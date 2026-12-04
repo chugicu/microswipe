@@ -2,6 +2,7 @@
 import { preparerDialogue } from './regles-dialogue.js';
 import { memoriserLeFocus, pieger } from './piege-focus.js';
 import { pileDeRetour } from './retour.js';
+import { lireDuree } from './mouvement.js';
 
 let compteur = 0;
 let courant = null;
@@ -77,7 +78,8 @@ function ouvrirVraiment(entree, enchaine = false, focusHerite = null) {
       }
     };
     voile.addEventListener('animationend', terminer, { once: true });
-    setTimeout(terminer, 400);
+    // Filet de sécurité si animationend ne vient pas : la durée du fondu, plus une marge.
+    setTimeout(terminer, lireDuree(suivi ? '--duree-longue' : '--duree-moyenne') + 160);
     if (typeof rappel === 'function') rappel();
   }
   entree.fermer = () => fermer();
