@@ -6,6 +6,8 @@ Phase 0, lot 3 (conversation C, 16 et 17 novembre 2026, Opus 5.5). Complète le 
 
 **Mise à jour du 17 novembre** : la maquette a été retravaillée avec l'auteur (planches « B + D », E1, E2 et E3 de la toile). Les décisions de cette suite sont au § 0 bis ; elles remplacent, là où elles le contredisent, ce qui avait été écrit le 16 novembre. La toile est la **référence visuelle** des lots 202, 203, 212 et suivants ; ce document en est la **règle** : en cas d'écart, ce document l'emporte. Les finitions (alignements, rythmes) se règlent sur l'appli réelle, lot par lot.
 
+**Mise à jour du 3 décembre 2026** (conversation de spec du lot 106, Opus 5.5) : habillage du dialogue (§ 9.11, planche G2 de la toile), bouton de danger (§ 9.1), barre du haut hors de la carte (§ 9.2), navigation (§ 9.3), carte d'invitation (§ 9.13), lames de microscope (§ 9.20), onglets hors de la carte (§ 10 bis), glissement de la fiche (§ 7.2), changements d'écran et bouton Retour (§ 7.6) ; écarts relevés par la spec 105 alignés (index des lots, point 79 : § 3.4, § 3.6, § 3.10, § 4.1, § 4.2, § 5.4, § 6.3, § 7.1) ; valeurs prises dans la toile rassemblées au § 16. Les décisions sont au § 0 ter.
+
 **Ce que ce document fixe** : couleurs, typographie, espacements, rayons, ombres, durées et courbes d'animation, composants, et les écrans du mode test, du boss verrouillé et de l'espace Admin. Tout écran de l'appli prend ses valeurs ici. Une valeur visuelle absente de ce document ne s'invente pas dans un lot : Claude s'arrête et demande.
 
 **Pas de code ici.** Les noms de variables (`--bleu`…) sont des noms à reprendre tels quels au lot 105 ; leur écriture en CSS relève de ce lot.
@@ -62,6 +64,27 @@ Les autres choix de ce document (durées, courbes, espacements, polices héberg�
 | 33 | Résumés de la pile | Une petite fiche par monde, avec le scotch « Monde N » à cheval sur son bord, le nom centré (une ligne, ou deux lignes centrées) et une pastille d'état ; les objets sont dans la colonne des résumés, entre eux (§ 10.1). |
 | 34 | Monde maîtrisé | **Rejouable**, niveau par niveau, comme tout niveau réussi. |
 | 35 | Bandeau de la fiche | Suit la couleur de la gélose du monde (clé `Milieu`). |
+
+## 0 ter. Décisions de l'auteur (24 novembre et 3 décembre 2026)
+
+Le 24 novembre, avec la spec 105 (écarts du point 79 de l'index) ; le 3 décembre, avec la spec 106, sur les planches F et G de la toile (« Lot 106 : onglets hors carte et habillage du dialogue »). Elles remplacent, là où elles le contredisent, ce qui avait été écrit les 16 et 17 novembre.
+
+| # | Sujet | Décision |
+|---|---|---|
+| 36 | Boutons (24 nov.) | Les valeurs du § 9.1 l'emportent sur l'ancienne échelle : bouton principal Inter 800, 19 px ; bouton secondaire Inter 700, 16 px (§ 4.2). Un bouton en relief **descend** à l'appui, sans changer de couleur (§ 7.1), et **son ombre portée ne change pas** (réalisation du lot 105). |
+| 37 | Étoile vide (24 nov.) | Fond plein `#F4F6F9`, contour `--bordure-forte` (§ 9.5) : il n'y a plus d'étoile à « intérieur vide » (§ 3.4). |
+| 38 | Inter (24 nov.) | Graisses 400 à 800 (§ 4.1). |
+| 39 | Fond du dialogue (24 nov.) | Jamais `--surface` : paillasse claire et reflet de la fiche (décision 18). |
+| 40 | Dialogue (3 déc.) | **Piste B, « scotch posé »** (planche G2) : le titre est écrit sur un scotch centré, de travers, à cheval sur le bord haut ; le dialogue se pose en montant (§ 9.11, § 7.6). |
+| 41 | Bouton de danger (3 déc.) | **Sans fond** : bord et texte `--faux` posés sur la matière (§ 9.1). C'est l'action d'un dialogue irréversible. |
+| 42 | Profil (3 déc.) | Lignes en **lames de microscope** (§ 9.20, planche F). Plus de case blanche. |
+| 43 | Invitation sur iPhone (3 déc.) | Consignes **mimées par deux étiquettes encre**, « Partager » puis « Sur l'écran d'accueil », au-dessus du texte validé de la spec 103 (§ 9.13). |
+| 44 | Écrans vides (3 déc.) | Modes : « Les modes de jeu arrivent bientôt. » ; Collection : « Ta collection se remplira au fil des niveaux. » (§ 10 bis). |
+| 45 | Bandeaux (3 déc.) | **72 px** (barre du haut) et **76 px** (navigation), plus les marges de sécurité : le § 5.4 du 16 novembre (56 et 64 px) cède au § 9.2, au § 9.3 et à la toile. |
+| 46 | Barre du haut hors de la carte (3 déc.) | Surtitre « MICROSWIPE », titre = nom de l'onglet ; **pastille du total d'étoiles sur la carte seulement** ; **pas de bouton icône** (§ 9.2). |
+| 47 | Bouton Retour d'Android (3 déc.) | Il **referme d'abord** : le dialogue, puis la fiche, puis l'écran enfant, puis ramène à la carte ; depuis la carte, il quitte. L'adresse de la page ne change jamais (§ 7.6). |
+| 48 | Glissement de la fiche (3 déc.) | Le doigt la tire depuis son haut, ou depuis son contenu quand celui-ci est remonté tout en haut (§ 7.2). |
+| 49 | Retour des boutons plats (3 déc.) | **Transition CSS de 80 ms**, pas de ressort : les ressorts restent pour ce qui suit le doigt (§ 6.3, § 7.1). |
 
 ---
 
@@ -159,7 +182,7 @@ Contrastes calculés selon WCAG 2.1 ; seuil AA : 4,5:1 pour le texte, 3:1 pour l
 | `--etoile-vide-sombre` | `#8C96A6` | Étoile vide sur la pastille (contour) | 5,2:1 |
 | `--pastille` | `#1B2433` à 80 % | Fond de la pastille d'étoiles sur la carte | — |
 | `--etoile-claire` | `#B97A0E` | Étoile pleine sur fond clair (fiche, fin de niveau, en-tête) | 3,6:1 sur blanc |
-| `--etoile-vide-claire` | contour `--bordure-forte`, intérieur vide | Étoile vide sur fond clair | 3,6:1 |
+| `--etoile-vide-claire` | contour `--bordure-forte`, fond plein `#F4F6F9` (`--etoile-vide-fond`, § 9.5 ; décision 37) | Étoile vide sur fond clair | 3,6:1 (contour) |
 | `--or-fond` | `#FFF6DC` | Case d'un seuil atteint | — |
 | `--or` | dégradé radial `#FFF4C2` → `#F0C44C` → `#B8860B` | Colonies d'un monde maîtrisé, bouclier d'un boss réussi (décor) | — |
 
@@ -180,7 +203,7 @@ Permis seulement pour le retour sur une réponse (décision 11), **jamais sur un
 
 | Variable | Valeur | Usage |
 |---|---|---|
-| `--revision` | `#E3E7ED`, texte `#2E3A4B` (10,2:1) | Étiquette « à réviser », encadré « À réviser », case « Référence » de l'Admin |
+| `--revision` | `#E3E7ED`, texte `#2E3A4B` (9,3:1, calculé au lot 105) | Étiquette « à réviser », encadré « À réviser », case « Référence » de l'Admin |
 | Voile de contamination | dégradé radial `#ECEEF2` à 94 % → `#D0D5DC` à 80 % → transparent | Sur la colonie à réviser (décor) |
 
 ### 3.7 Couleurs retirées de l'interface
@@ -235,7 +258,7 @@ La famille qui donne son identité aux boutons, aux bandeaux et à la fiche du b
 | `--creme` | `#FFE9B0` | Texte et icônes sur l'encre, onglet actif | — |
 | `--gris-sur-encre` | `#AEB8C6` | Texte secondaire sur l'encre, onglets inactifs | 7,8:1 |
 | `--orange-sur-encre` | `#F5B25C` | Mot « Boss », seuil du boss | 8,5:1 |
-| `--orange-boss` | dégradé `#F7A04A` → `#F28C28`, tranche `#A0520C`, texte `#2A1600` | Bouton « Jouer » du boss | 8,3:1 |
+| `--orange-boss` | dégradé `#F7A04A` → `#F28C28`, tranche `#A0520C`, texte `#2A1600` | Bouton « Jouer » du boss | 8,3:1 sur le haut du dégradé, 7,1:1 sur le bas (calculé au lot 105) |
 
 ### 3.11 Scotch (17 novembre)
 
@@ -263,8 +286,8 @@ Bords irréguliers (découpe en polygone), ombre `--ombre-1`, texte en Caveat, p
 | Rôle | Police | Graisses | Usage |
 |---|---|---|---|
 | Titres | Bricolage Grotesque | 600, 700 | Titres d'écran et de fiche, score de fin de niveau |
-| Texte | Inter | 400, 500, 600, 700 | Tout le reste |
-| Manuscrite | Caveat | 600, 700 | **Seulement** le scotch (§ 3.11) : étiquettes des boîtes, des mécaniques, « à réviser », scotch d'un monde fermé, résumés de la pile, « Niveau suivant débloqué » |
+| Texte | Inter | 400 à 800 (décision 38) | Tout le reste |
+| Manuscrite | Caveat | 600, 700 | **Seulement** le scotch (§ 3.11) : étiquettes des boîtes, des mécaniques, « à réviser », scotch d'un monde fermé, résumés de la pile, « Niveau suivant débloqué », titre du dialogue (§ 9.11) |
 | Identifiants | police à chasse fixe du système (aucun téléchargement) | 400 | Identifiants et codes du mode test et de l'Admin |
 
 - **Hébergées dans le dépôt** (`client/polices/`), au format woff2, réduites aux caractères latins et latins étendus, avec leurs licences (SIL Open Font License) ; mises en cache par le service worker. **Aucun appel à Google Fonts** : hors ligne, et aucune adresse IP envoyée à un tiers.
@@ -273,7 +296,7 @@ Bords irréguliers (découpe en polygone), ombre `--ombre-1`, texte en Caveat, p
 
 ### 4.2 Échelle
 
-Tailles en px pour une taille de texte du téléphone par défaut ; elles s'expriment en rem (1 rem = 16 px) pour suivre le zoom. Le zoom de la page n'est jamais bloqué.
+Tailles en px pour une taille de texte du téléphone par défaut ; elles s'expriment en rem (1 rem = 16 px). Le zoom par pincement est bloqué depuis le lot 103 (décision de l'auteur du 23 novembre) ; les tailles restent en rem, pour suivre la taille de texte choisie dans le téléphone.
 
 | Variable | Taille / interligne | Graisse | Usage |
 |---|---|---|---|
@@ -281,12 +304,15 @@ Tailles en px pour une taille de texte du téléphone par défaut ; elles s'expr
 | `--texte-titre-1` | 24 / 1,15 | Bricolage 700 | Titre d'écran, titre de fiche |
 | `--texte-titre-2` | 18 / 1,25 | Bricolage 700 | Titre de la barre du haut, titre de section |
 | `--texte-question` | 20 / 1,3 | Inter 600 | Énoncé d'une question, nom au-dessus d'un dessin |
-| `--texte-bouton` | 17 / 1 | Inter 700 | Bouton principal |
+| `--texte-bouton` | 19 / 1 | Inter 800 | Bouton principal, bouton du boss (décision 36) |
 | `--texte-corps` | 15 / 1,45 | Inter 400 | Consigne, explication, texte courant |
-| `--texte-bouton-2` | 15 / 1 | Inter 600 | Bouton secondaire, choix de QCM |
+| `--texte-bouton-2` | 16 / 1 | Inter 700 | Bouton secondaire, choix de QCM (décision 36) |
 | `--texte-petit` | 13 / 1,4 | Inter 400 ou 600 | Encadrés, mentions, sous-titres |
 | `--texte-legende` | 12 / 1,2 | Inter 600 ou 700 | Navigation, puces, pastilles. **Taille minimale de l'appli.** |
 | `--texte-ruban` | 20 / 1 | Caveat 600 | Étiquette des boîtes |
+| `--texte-titre-scotch` | 24 / 1 | Caveat 700 | Titre du dialogue, écrit sur son scotch (§ 9.11 ; décision 40) |
+| `--texte-etiquette` | 14 / 1,2 | Bricolage 700 | Étiquette encre : nom de la mécanique (§ 9.4), étapes de l'invitation sur iPhone (§ 9.13) |
+| `--texte-surtitre` | 12 / 1,2 | Inter 700, petites capitales espacées (0,08 em) | Surtitre de la barre du haut (« CARTE », « MICROSWIPE ») |
 
 L'étiquette manuscrite est décorative : son texte est aussi donné aux lecteurs d'écran par le libellé de la boîte.
 
@@ -332,10 +358,11 @@ Au toucher, un élément ombré passe à l'ombre du niveau inférieur.
 
 - **Largeur de référence : 390 px**, portrait seul (décision du lot 103). Au-delà de 480 px de large, l'appli reste une colonne de 480 px centrée sur `--fond`, sans message. Exception : l'espace Admin (§ 13.2).
 - **Marges de sécurité** de l'appareil (encoche, barre d'accueil de l'iPhone, barre de gestes d'Android) ajoutées en haut de la barre du haut et en bas de la navigation et de la fiche.
-- **Barre du haut** : 56 px + marge haute. **Navigation du bas** : 64 px + marge basse.
-- **Zone du pouce** : les commandes de jeu et les boutons principaux sont dans le tiers bas de l'écran. Rien d'essentiel dans les 56 px du haut, sauf la sortie du mode test.
+- **Barre du haut** : 72 px + marge haute. **Navigation du bas** : 76 px + marge basse (décision 45 ; § 9.2, § 9.3).
+- **Zone du pouce** : les commandes de jeu et les boutons principaux sont dans le tiers bas de l'écran. Rien d'essentiel dans les 72 px du haut, sauf la sortie du mode test.
 - **Cibles** : au moins 44 × 44 px de zone touchable, même si le dessin est plus petit ; au moins 8 px entre deux cibles.
 - **Plans** (du dessous au dessus) : contenu 0 ; barres 20 ; annonce 30 ; voile 40 ; fiche 41 ; dialogue 60 ; bannière du mode test 70.
+- **L'écran d'ouverture** (§ 7.7) n'a pas de plan : il est au-dessus parce que les bandeaux n'entrent dans la page qu'après sa disparition (lot 106). Un écran enfant (§ 7.6) est au plan du contenu : les bandeaux sont retirés tant qu'il est ouvert.
 
 ---
 
@@ -366,10 +393,10 @@ Tout ce qui suit le doigt revient ou part **en ressort**, jamais avec une durée
 
 | Ressort | Raideur | Amortissement | Usage |
 |---|---|---|---|
-| Vif | 420 | 32 | Relâchement d'un bouton, carte relâchée qui part |
+| Vif | 420 | 32 | Carte de swipe relâchée qui part (les boutons reviennent par une transition CSS, décision 49) |
 | Doux | 260 | 24 | Carte de swipe qui revient au centre, fiche relâchée qui revient |
 
-Le ressort démarre à la vitesse du doigt au moment du relâchement. Il s'arrête quand l'écart est inférieur à 0,5 px et la vitesse à 0,01 px/ms.
+Le ressort démarre à la vitesse du doigt au moment du relâchement. Il s'arrête quand l'écart est inférieur à 0,5 px et la vitesse à 0,01 px/ms. Ces paramètres sont des jetons de `jetons.css` (lot 106), lus par le code : ils ne s'écrivent nulle part ailleurs.
 
 ### 6.4 Règles de performance
 
@@ -409,15 +436,19 @@ Toute séquence de plus de 400 ms se passe d'un toucher n'importe où : elle sau
 
 ### 7.1 Appui sur un bouton
 
-- **Au contact** : échelle 0,97, ombre du niveau inférieur, fond `--bleu-presse` pour un bouton principal ; `--duree-contact`, `--courbe-standard`.
-- **Au relâchement** : retour en ressort vif. L'action part au relâchement, sans attendre la fin du ressort.
-- Doigt qui glisse hors du bouton avant de relâcher : retour en ressort, aucune action.
+- **Bouton en relief** (principal, boss, « Tous les mondes ») : au contact, il descend de 4 px et sa tranche passe de 5 px à 1 px ; son ombre portée ne bouge pas ; aucune couleur ne change (décision 36).
+- **Bouton plat** (secondaire, lien d'action, icône, danger) : au contact, échelle 0,97. **Onglet de la navigation** : l'icône passe à l'échelle 0,92 (§ 9.3).
+- Contact et relâchement : transition de `--duree-contact`, `--courbe-standard` ; **pas de ressort** (décision 49). L'action part au relâchement.
+- Doigt qui glisse hors du bouton avant de relâcher : retour à l'état de repos, aucune action.
 - Bouton désactivé : aucune réaction.
 
 ### 7.2 Fiche de niveau (continuité)
 
 - **Ouverture** : la colonie touchée grandit et glisse jusqu'à la place de l'aperçu rond de la fiche, pendant que la fiche monte du bas ; 400 ms, `--courbe-sortie`. Le voile et le flou apparaissent en 240 ms.
-- **Fermeture** (bouton, toucher sur le voile, ou glissement vers le bas au-delà de 30 % de la hauteur ou à plus de 0,5 px/ms) : l'inverse en 240 ms, `--courbe-entree`. Un glissement trop court ramène la fiche en ressort doux.
+- **Fermeture** (bouton, toucher sur le voile, touche Échap, bouton Retour, ou glissement vers le bas au-delà de 30 % de la hauteur ou à plus de 0,5 px/ms) : l'inverse en 240 ms, `--courbe-entree`. Un glissement trop court ramène la fiche en ressort doux.
+- **Glissement** (décision 48) : le doigt tire la fiche depuis son haut (bandeau, poignée), ou depuis son contenu quand celui-ci est remonté tout en haut de son défilement ; sinon, le doigt fait défiler le contenu. La fiche suit le doigt 1:1 vers le bas et ne monte jamais au-dessus de sa place.
+- **Mouvement réduit** : la fiche et le voile apparaissent et disparaissent en fondu de 120 ms ; un glissement suit toujours le doigt (c'est un geste) ; relâchée, la fiche part en fondu ou reprend sa place d'un coup.
+- La montée, la fermeture et le glissement sont faits au lot 106 ; la continuité colonie → médaillon, au lot 203.
 - Fiche du boss ou d'un niveau verrouillé : même animation, depuis le bouclier ou le cercle pointillé.
 
 ### 7.3 Sur la carte, après une partie
@@ -471,9 +502,11 @@ Aucune de ces animations ne joue après une partie du mode test (spec 213, § 6.
 
 ### 7.6 Changements d'écran
 
-- Entre les onglets de la navigation : fondu 120 ms, sans déplacement.
-- Vers un écran enfant (fiche espèce, écran de jeu) : l'écran arrive de 16 px plus bas en fondu, 240 ms, `--courbe-sortie` ; retour en sens inverse, 240 ms.
-- Ouverture d'un dialogue : voile 240 ms, dialogue de l'échelle 0,96 à 1 en fondu, 240 ms.
+- Entre les onglets de la navigation : fondu 120 ms, sans déplacement. L'appli s'ouvre toujours sur la carte.
+- Vers un écran enfant (fiche espèce, écran de jeu, écran de fin) : l'écran arrive de 16 px plus bas en fondu, 240 ms, `--courbe-sortie` ; retour en sens inverse, 240 ms, `--courbe-entree`. Il occupe toute la colonne : la barre du haut et la navigation sont retirées tant qu'il est ouvert.
+- Ouverture d'un dialogue : voile 240 ms ; le dialogue monte de 12 px en passant de l'échelle 0,96 à 1, en fondu, 240 ms, `--courbe-sortie` (décision 40). Fermeture : l'inverse, 240 ms, `--courbe-entree`.
+- En mouvement réduit, chacun de ces changements est un fondu de 120 ms, sans déplacement ni échelle.
+- **Bouton Retour** d'Android et geste retour (décision 47) : il ferme d'abord le dialogue ouvert (comme son bouton secondaire), sinon la fiche, sinon l'écran enfant ; sinon, depuis un autre onglet, il ramène à la carte ; depuis la carte, il laisse le téléphone quitter l'appli. L'adresse de la page ne change jamais : recharger rouvre la carte.
 
 ### 7.7 Logo à l'ouverture (lot 103)
 
@@ -508,24 +541,27 @@ Chaque composant a les états : repos, appui (§ 7.1), focus (§ 8), désactivé
 | Secondaire (Rejouer sur l'écran de fin, Précédent / Suivant de l'Admin) | 50 | Surface claire translucide, bord 1,5 px `#B8C3D1`, texte `--texte` | 16 | Inter 700, 16 px |
 | Lien d'action (Revoir les fiches espèces) | 44 | Sans fond, icône + texte `#3A2E14` | — | Inter 600, 15 px |
 | Icône | 44 × 44 | Rond, blanc à 88 % sur la gélose, `rgba(255,255,255,.10)` sur l'encre | rond | icône 18 |
-| Danger (Admin) | 48 | `--surface`, bord 1,5 px `--faux`, texte `--faux` | 16 | Inter 600, 15 px |
+| Danger (Admin, action d'un dialogue irréversible) | 48 | **Sans fond** (décision 41), bord 1,5 px `--faux`, texte `--faux` | 16 | Inter 600, 15 px |
 
-- **Appui d'un bouton en relief** : il descend de 4 px et sa tranche passe de 5 px à 1 px, en 80 ms ; il remonte au relâchement. Un bouton plat se comprime (échelle 0,97).
+- **Appui d'un bouton en relief** : il descend de 4 px et sa tranche passe de 5 px à 1 px, en 80 ms ; il remonte au relâchement ; son ombre portée ne change pas. Un bouton plat se comprime (échelle 0,97). Aucun ressort (§ 7.1).
 - **Désactivé** : opacité 0,45, aucune réaction ; si la raison n'est pas évidente, un texte à côté la donne.
 - **Enregistrement en cours** (cas permis seulement) : l'indicateur du § 9.10 précède le texte (« Enregistrement… ») ; le bouton est inactif pendant ce temps.
 - Jamais de curseur loupe : le curseur d'un élément touchable est la main.
 
 ### 9.2 Barre du haut
 
-- **Masquée par défaut** sur la carte (décision 31). Elle apparaît 2,5 s à l'ouverture de l'appli, pour qu'on sache qu'elle existe, puis glisse hors de l'écran (240 ms). Un toucher sur la paillasse, hors d'un niveau ou d'une boîte, la fait revenir ; un second la cache. Un glissement ne la déclenche pas.
-- 72 px + marge haute ; fond **`--encre` uni** ; filet `--creme` à 22 % sur le bord bas ; ombre portée.
-- De gauche à droite : logo (§ 9.14) ; « CARTE » (12 px, 700, petites capitales espacées, `--gris-sur-encre`) au-dessus du titre (Bricolage 18 px, blanc : « Monde 2 · Entérobactéries » dans la vue zoomée, « Tous les mondes » dans la pile) ; pastille du total d'étoiles (fond `--creme` à 12 %, filet `--creme` à 30 %, étoile `#F7C843`, nombre `--creme` en chiffres à chasse fixe) ; bouton icône.
-- Hors de la carte (Modes, Collection, Profil, Admin), la barre reste affichée.
+- **Masquée par défaut** sur la carte (décision 31). Elle apparaît 2,5 s à l'ouverture de l'appli, une fois l'écran d'ouverture disparu, pour qu'on sache qu'elle existe, puis glisse hors de l'écran : translation de toute sa hauteur et fondu, 240 ms, `--courbe-sortie` (en mouvement réduit : fondu de 120 ms). Un toucher sur la paillasse, hors d'un niveau ou d'une boîte, la fait revenir ; un second la cache. Un glissement ne la déclenche pas. Le focus du clavier sur l'un de ses éléments la fait revenir.
+- 72 px + marge haute ; padding 0 16 px ; écart 12 px ; fond **`--encre` uni** ; filet `--creme` à 22 % sur le bord bas ; ombre portée `0 10px 24px rgba(10,16,28,.30)` (toile).
+- De gauche à droite : logo (§ 9.14) ; surtitre (`--texte-surtitre`, `--gris-sur-encre`) au-dessus du titre (Bricolage 18 px, 700, blanc, sur une ligne, coupé par des points de suspension) ; sur la carte, la pastille du total d'étoiles (padding 6 / 11 px, fond `--creme` à 12 %, filet `--creme` à 30 %, étoile `#F7C843` de 15 px, nombre `--creme` en Inter 800, 14 px, chiffres à chasse fixe).
+- **Sur la carte** : surtitre « CARTE », titre « Monde 2 · Entérobactéries » dans la vue zoomée, « Tous les mondes » dans la pile (lot 202) ; la pastille d'étoiles n'apparaît que si la progression donne un total (lots 202 et 208), jamais en mode test (§ 12.3).
+- **Hors de la carte** (Modes, Collection, Profil, Admin) : la barre reste affichée ; surtitre « MICROSWIPE », titre = nom de l'onglet ; pas de pastille d'étoiles (décision 46).
+- **Pas de bouton icône** (décision 46) : un lot qui en aurait l'usage le demande, avec son icône.
 
 ### 9.3 Navigation du bas
 
-- Masquée et rappelée avec la barre du haut, sur la carte seulement.
-- 76 px + marge basse ; fond **`--encre` uni** ; filet `--creme` à 22 % sur le bord haut.
+- Masquée et rappelée avec la barre du haut, sur la carte seulement (même mouvement, vers le bas).
+- 76 px + marge basse ; padding 6 / 8 / 10 px ; une colonne par entrée, écart 4 px ; fond **`--encre` uni** ; filet `--creme` à 22 % sur le bord haut ; ombre portée `0 -10px 24px rgba(10,16,28,.30)` (toile).
+- Chaque entrée est un vrai bouton : icône de 22 px (marge 4 / 14 px, rayon 12) au-dessus du libellé (`--texte-legende`), écart 4 px.
 - **Carte, Modes, Collection, Profil**, et **Admin** en cinquième entrée pour un compte qui a le droit « contenu ». Icônes de labo, trait 1,8 px :
 
 | Entrée | Icône |
@@ -536,7 +572,8 @@ Chaque composant a les états : repos, appui (§ 7.1), focus (§ 8), désactivé
 | Profil | Blouse de labo |
 | Admin | À dessiner avec le lot 501 (une clé de labo, par exemple) |
 
-- Entrée active : `--creme`, 800, pastille `--creme` à 14 % derrière l'icône (rayon 12) ; marquée comme page courante. Inactives : `--gris-sur-encre`, 600. Au toucher, l'icône se comprime (0,92).
+- Entrée active : `--creme`, 800, pastille `--creme` à 14 % derrière l'icône (rayon 12), avec un filet intérieur `--creme` à 28 % (toile) ; marquée comme page courante. Inactives : `--gris-sur-encre`, 600. Au toucher, l'icône se comprime (0,92).
+- Les tracés des quatre icônes sont ceux de la toile (planche « B + D ») ; l'icône d'Admin reste à dessiner (§ 15, point 9).
 
 ### 9.4 Nom de la mécanique
 
@@ -595,7 +632,14 @@ Anneau de 20 px qui tourne (rotation, 800 ms par tour), `--bleu` sur `--surface-
 
 ### 9.11 Dialogue de confirmation
 
-Centré, largeur 100 % − 32 px (au plus 400 px), `--surface`, rayon 16, padding 24, `--ombre-4`, sur `--voile`. Titre `--texte-titre-2`, texte `--texte-corps`, puis les boutons : sur téléphone, empilés (l'action en principal, « Annuler » en secondaire) ; au-delà de 600 px, côte à côte, l'action à droite. Le dialogue ne se ferme pas d'un toucher sur le voile quand l'action est irréversible.
+Référence visuelle : planche G2 de la toile (décision 40).
+
+- Centré sur `--voile` (sans flou), largeur 100 % − 32 px (au plus 400 px), rayon 16, **paillasse claire** (§ 9.19, décision 39) avec le reflet de la fiche, ombre `--ombre-4` ; padding 40 px en haut, 24 px ailleurs.
+- **Titre sur un scotch** (§ 9.16) : `--texte-titre-scotch`, texte et fond du scotch, sur une ligne ; **centré sur l'axe horizontal**, tourné de −3°, à cheval sur le bord haut (son haut 17 px au-dessus du dialogue) ; ombre `--ombre-1`. C'est le vrai titre du dialogue, lu par les lecteurs d'écran.
+- Texte `--texte-corps`, `--texte`, aligné à gauche, 20 px au-dessus des boutons.
+- Boutons : sur téléphone, empilés, écart 12 px, l'action au-dessus ; au-delà de 600 px, côte à côte, l'action à droite. L'action est un **bouton principal**, ou un **bouton de danger** quand elle est irréversible (décision 41) ; l'autre est un bouton secondaire (« Annuler » par défaut).
+- Le dialogue ne se ferme pas d'un toucher sur le voile quand l'action est irréversible ; Échap et le bouton Retour valent toujours le bouton secondaire.
+- Entrée et sortie : § 7.6.
 
 ### 9.12 Champs (Admin, outils du mode test)
 
@@ -603,7 +647,16 @@ Libellé au-dessus (13 600, `--texte`), champ 44 px de haut (plus pour un texte 
 
 ### 9.13 Carte d'invitation à installer (lot 103)
 
-Carte claire avec la matière de paillasse (§ 9.19), rayon 16, `--ombre-2`, padding 16 : titre `--texte-titre-2`, texte `--texte-corps`, bouton principal et lien d'action. Textes : ceux de la spec 103.
+Référence visuelle : planche F de la toile, téléphones 3 et 4. Carte en paillasse claire (§ 9.19), rayon 16, `--ombre-2` et reflet de la fiche, padding 16, contenu en colonne, écart 12 px :
+
+1. titre `--texte-titre-2` ;
+2. texte `--texte-corps` ;
+3. selon le moyen d'installer (spec 103) :
+   - **bouton** (Android, ordinateur) : bouton principal « Installer », sur toute la largeur ;
+   - **consignes** (iPhone, décision 43) : deux étiquettes encre (`--encre` / `--creme`, `--texte-etiquette`, rayon pastille, padding 6 / 12 / 6 / 10 px, icône de 16 px, ombre de l'étiquette) séparées par une flèche (`--texte-2`), centrées et passant à la ligne s'il le faut : « Partager » (icône de partage) puis « Sur l'écran d'accueil » (carré avec un plus) ; décoratives (ignorées des lecteurs d'écran) ; dessous, le texte de la spec 103, centré, `--texte-corps`, `--texte-2` ;
+4. lien d'action « Plus tard ».
+
+Textes : ceux de la spec 103, et les deux étiquettes ci-dessus. Dans Profil, la carte prend la place de la ligne « Installer l'appli sur l'écran d'accueil » (§ 10 bis) ; sur l'écran de fin de niveau, elle a sa place (lot 207).
 
 ### 9.14 Logo
 
@@ -641,6 +694,7 @@ Le motif signature de l'appli (§ 3.11). Usages, et seulement ceux-là :
 | Titre de la fiche et de l'écran de fin (« Monde 2 · Niveau 4 ») | Sur le bandeau de gélose, en haut à gauche | `--scotch` |
 | Résumé d'un monde dans la pile (« Monde 2 ») | À cheval sur le haut de la petite fiche | `--scotch` |
 | « Niveau suivant débloqué », « Monde suivant débloqué » | Écran de fin | `--scotch` |
+| Titre d'un dialogue | Centré, à cheval sur le bord haut du dialogue, tourné de −3° (§ 9.11) | `--scotch` |
 
 Quand un monde s'ouvre, son scotch part avec le couvercle.
 
@@ -666,6 +720,20 @@ Aucune surface n'est d'une couleur unie, sauf les bandeaux et les boutons :
 - **Paillasse sombre** (fiche du boss) : dégradé `--encre` → `#121A26`, grain fin.
 - **Gélose** : le dégradé du milieu (§ 3.8) et un **grain irrégulier** clair et foncé mêlés (bruit), **jamais une grille de points** (décision 28).
 - Ces textures sont des filtres de bruit fixes, posés une fois (§ 6.4).
+
+### 9.20 Lames de microscope (lignes de Profil)
+
+Référence visuelle : planche F de la toile, téléphone 1 (décision 42). Une ligne de Profil est une **lame de verre** posée sur la paillasse :
+
+- toute la largeur, au moins 60 px de haut, rayon 4, écart 10 px entre deux lames ;
+- verre : dégradé vertical blanc à 42 % → `#D6E4F2` à 30 % ; bord intérieur de 1 px `rgba(110,140,175,.42)` ; reflet de 1 px en haut (celui de la fiche) ; ombre `0 3px 6px rgba(20,30,50,.12)` ;
+- à gauche, le **bout dépoli** (60 px de large, toute la hauteur) : `#F4F6F9` à 86 %, séparé du verre par un filet de 1 px `rgba(110,140,175,.30)` ; il porte l'icône de la ligne (22 px, trait 1,8, `--revision-texte`) ;
+- le texte, à 12 px du bout dépoli : `--texte-corps` ; **ligne d'action** (un vrai bouton) en 600 `--texte`, avec un chevron de 18 px `--texte-2` à droite ; **ligne d'information** en 400 `--texte-2`, sans chevron ;
+- une ligne d'action se comprime à l'appui (§ 7.1) ; focus du § 8.
+
+### 9.21 Écran vide
+
+En attendant le lot qui le remplit (Modes, Collection) : au centre de la zone de contenu, l'icône de l'onglet en grand (48 px, trait 1,4, `--texte-3`) au-dessus d'une ligne `--texte-corps`, `--texte-2`, centrée ; écart 12 px ; marges latérales 32 px. Textes : § 10 bis.
 
 ---
 
@@ -759,6 +827,22 @@ Référence visuelle : planche E1 et fiche de la planche « B + D ». De haut en
 9. **Lien d'action** « Revoir les fiches espèces », seulement si le niveau mène à au moins une fiche débloquée.
 
 Fond : paillasse claire (§ 9.19), avec l'objet du monde (§ 9.18).
+
+---
+
+## 10 bis. Onglets hors de la carte (3 décembre)
+
+Référence visuelle : planche F de la toile.
+
+- **Fond** : paillasse claire (§ 9.19), toute la hauteur de la colonne, sous la barre du haut et la navigation, toujours affichées (§ 9.2, § 9.3). Le contenu est entre les deux, avec 24 px de marge en haut et en bas et 16 px sur les côtés ; il défile s'il dépasse.
+- **Modes** (rempli au lot 404) et **Collection** (lots 210, 703), en attendant : écran vide (§ 9.21), avec les textes « Les modes de jeu arrivent bientôt. » et « Ta collection se remplira au fil des niveaux. » (décision 44).
+- **Profil** : une colonne de lames (§ 9.20), dans un ordre fixe :
+  1. « Installer l'appli sur l'écran d'accueil » (ligne d'action, spec 103), tant que l'appli n'est pas installée et qu'un moyen d'installer existe ; un appui la remplace par la carte d'invitation (§ 9.13) ; « Plus tard » la rend ;
+  2. « N réponses en attente d'envoi » (ligne d'information, lot 309) ;
+  3. « ELO 1012 · provisoire » (ligne d'information, lot 402).
+
+  Une ligne sans texte n'apparaît pas. Un lot qui ajoute une ligne (vibration, par exemple) l'insère à sa place dans cet ordre.
+- **Admin** : écran du lot 213, puis du lot 501 (§ 13).
 
 ---
 
@@ -946,8 +1030,9 @@ Les boutons sont actifs dès l'ouverture. Un toucher ailleurs saute à l'état f
 5. ~~**Textes à confirmer**~~ : confirmés le 17 novembre : « Gagne encore N étoiles en rejouant des niveaux. » (boss verrouillé) ; « Monde suivant débloqué » (fin du boss) ; « N bonnes réponses sur M » (fin de niveau) ; « N questions » et « X % pour ouvrir le monde suivant » (fiche du boss). « Tirées au hasard » est retiré, à la demande de l'auteur.
 6. **Enchaînement après une réponse** (délai, explication automatique ou sur appui) : à trancher dans la spec 204.
 7. **Écrans de jeu** (Swipe, QCM, Tri, Intrus, Révélation, explication, re-test) : direction visuelle à maquetter avant la spec 204, au niveau de la direction seulement. Le geste mimé de chaque mécanique (§ 10.6) se dessine avec elle.
-8. **Onglets Modes, Collection, Profil, écran d'ouverture, connexion, espace Admin** : pas encore maquettés.
-9. **Textes des outils du mode test** autres que les deux confirmés : spec 315. **Texte hors ligne de l'espace Admin** : spec 501. **Icône de l'entrée Admin** : lot 501.
+8. ~~**Onglets Modes, Collection, Profil**~~ : maquettés le 3 décembre (planche F, § 10 bis). **Écran d'ouverture, connexion, espace Admin** : pas encore maquettés.
+9. **Textes des outils du mode test** autres que les deux confirmés : spec 315. **Texte hors ligne de l'espace Admin** : spec 501. **Icône de l'entrée Admin** : lot 501 ; or le lot 213 affiche l'entrée avant lui : à demander à l'auteur dans la spec 213.
+14. **Anneau de focus sur la paillasse sombre** : `--bleu` y est peu visible (environ 2,6:1 sur `--encre`) ; la toile y met `#8FB0FF`. À trancher avec la fiche du boss (lot 203).
 10. **Filtres de bruit** (grain, marbrure) : rendu et fluidité à vérifier sur iPhone et Android au lot 108 ; si le coût est trop élevé, une image de bruit précalculée, hébergée dans le dépôt, les remplace.
 11. **Sons** : sans lot. **Indice de certitude** (P3) : réservé, sans lot.
 12. ~~**Briefing § 6 à aligner**~~ **Fait le 17 novembre** (le briefing § 6 résume ces décisions et renvoie ici) : fond clair à matière, encre et crème, scotch, objets de paillasse, carte à deux niveaux (pile et zoom), bandeaux masqués, étiquette de la mécanique sur la carte après la 1re partie, fiche de paillasse, monde maîtrisé défini et rejouable, vert et rouge permis pour le retour juste / faux.
@@ -959,7 +1044,7 @@ Les boutons sont actifs dès l'ouverture. Un toucher ailleurs saute à l'état f
 |---|---|
 | 103 | Logo à l'ouverture (§ 7.7), carte d'invitation (§ 9.13), polices dans le cache (§ 4.1) |
 | 105 | Variables des § 3 à § 6, composants du § 9 (boutons en relief, scotch, étoiles, matière, médaillon, tampon, objets) |
-| 106 | Barre du haut et navigation masquables (§ 9.2, § 9.3), changements d'écran (§ 7.6), plans (§ 5.4) |
+| 106 | Mouvement de la fiche (§ 7.2), ressorts (§ 6.3), changements d'écran et bouton Retour (§ 7.6), séquences passables (§ 6.7), mouvement réduit (§ 6.6), plans (§ 5.4), barre du haut et navigation masquables (§ 9.2, § 9.3), dialogue (§ 9.11), carte d'invitation (§ 9.13), lames et écran vide (§ 9.20, § 9.21), onglets (§ 10 bis) |
 | 108 | 60 images par seconde (§ 6.4), coût des filtres de bruit (§ 15, point 10), vibration |
 | 202, 203 | Carte à deux niveaux et défilement (§ 10), fiche de paillasse (§ 10.6), fiche du boss (§ 11) |
 | 204 à 206 | Cadre de jeu (§ 14.1), swipe (§ 7.4), retour (§ 7.5), dessins (§ 3.9), geste mimé de la mécanique (§ 10.6) |
@@ -967,3 +1052,25 @@ Les boutons sont actifs dès l'ouverture. Un toucher ailleurs saute à l'état f
 | 211, 212 | Révélation, animations de la carte (§ 7.3), monde maîtrisé (§ 10.4) |
 | 213, 315 | Mode test (§ 12) |
 | 403, 501, 505, 506 | Espace Admin (§ 13) |
+
+---
+
+## 16. Valeurs prises dans la toile
+
+Le design system ne les chiffrait pas ; les lots 105 et 106 les ont reprises de la toile, avec l'accord de l'auteur. Elles sont dans `jetons.css` (tableau du `lot-105.md` § 6.1, où elles sont marquées « (toile) »), et font foi comme le reste de ce document.
+
+| Élément | Valeur | Lot |
+|---|---|---|
+| Fond de la carte (`--paillasse`) | ellipse centrée à 50 % / 30 % | 105 |
+| Bouton en relief | reflet `rgba(255,255,255,.14)` ; ombre `0 10px 20px rgba(10,16,28,.28)` (boss : `rgba(242,140,40,.28)`) ; icône 20 px, écart 10 px | 105 |
+| Bouton secondaire | fond blanc à 70 % ; icône 18 px, écart 8 px | 105 |
+| Fiche | reflet `inset 0 1px 0 rgba(255,255,255,.9)` ; fiche sombre : ombre `0 -10px 30px rgba(0,0,0,.35)` | 105 |
+| Paillasse claire | dégradé à 170° (`#F3F6FA`, `#E9EFF5` à 55 %, `#E1E8F0`) ; lumière en haut à gauche (blanc à 55 %) ; ombre bleutée en bas (`rgba(46,77,114,.14)`) | 105 |
+| Paillasse sombre | dégradé vertical `--encre` → `#121A26` | 105 |
+| Filtres de bruit | marbrure, grain fin et grain de gélose : paramètres du `lot-105.md` § 6.3 | 105 |
+| Scotch | découpe en polygone et marges 6 / 14 / 5 px : `lot-105.md` § 6.1 | 105 |
+| Étoile | tracé, reflet (blanc à 85 %) et ombre dorée : `lot-105.md` § 6.10 ; écart du trio 16 px | 105 |
+| Bandeaux | ombres `0 10px 24px` et `0 -10px 24px rgba(10,16,28,.30)` ; filet de l'onglet actif `--creme` à 28 % ; icônes et leurs marges (§ 9.3) | 106 |
+| Lames de microscope | § 9.20 (planche F) | 106 |
+| Étiquette encre | ombre `0 3px 8px rgba(10,16,28,.25)` | 106 |
+| Dialogue | scotch du titre : 17 px au-dessus du bord, −3°, Caveat 24 px ; padding haut 40 px ; montée de 12 px (planche G2) | 106 |
