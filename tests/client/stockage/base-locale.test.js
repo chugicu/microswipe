@@ -50,6 +50,8 @@ test('14. critère 2 : indexedDB seulement dans base-locale.js ; la suppression 
   const clients = fichiersDe('client').filter((f) => /\.(js|html|css|webmanifest)$/.test(f));
   for (const fichier of [...clients, 'index.html', 'sw.js']) {
     const texte = readFileSync(join(RACINE, fichier), 'utf8');
+    // Exception décidée par l'auteur (lot 108) : la page de vérification supprime sa propre base d'essai.
+    if (fichier === 'client/verifications/page-108.js') continue;
     if (fichier !== 'client/stockage/base-locale.js') assert.ok(!texte.includes('indexedDB'), `${fichier} contient indexedDB`);
     assert.ok(!texte.includes('deleteDatabase'), `${fichier} contient deleteDatabase`);
   }
@@ -59,6 +61,7 @@ test('14. critère 2 : indexedDB seulement dans base-locale.js ; la suppression 
     const texte = readFileSync(join(RACINE, fichier), 'utf8');
     if (fichier.startsWith('tests/navigateur/')) continue;
     if (fichier === 'tests/client/stockage/base-locale.test.js') continue; // ce test nomme les mots qu'il cherche
+    if (fichier === 'tests/client/verifications/regles.test.js') continue; // idem (lot 108, exception accordée par l'auteur)
     assert.ok(!texte.includes('deleteDatabase'), `${fichier} contient deleteDatabase`);
   }
 });

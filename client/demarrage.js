@@ -25,5 +25,12 @@ document.addEventListener('gesturestart', (evenement) => evenement.preventDefaul
 lancer(demarrerInstallation);
 lancer(() => demarrerMiseAJour({ pendantLAccueil: true }));
 DEMARRAGES_BRANCHES.forEach(lancer);
-lancer(() => afficherLaNavigation(document.getElementById('appli')));
+// Page de vérification du lot 108 (réservée à l'auteur, retirée à la recette, lot 319) : l'ancre exacte l'affiche à la place de la navigation.
+if (location.hash === '#verifications-108') {
+  import('./verifications/page-108.js')
+    .then((page) => page.afficherLaPageDeVerification(document.getElementById('appli')))
+    .catch((erreur) => console.error(erreur));
+} else {
+  lancer(() => afficherLaNavigation(document.getElementById('appli')));
+}
 annoncerAppliPrete();
