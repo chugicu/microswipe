@@ -1,0 +1,385 @@
+/* Navigation et écrans (spec du lot 106 § 6.9 à § 6.13 ; design system § 9.2, § 9.3, § 9.13, § 9.20, § 9.21, § 10 bis) : seulement des var(--…) de jetons.css ; seules transform et opacity s'animent. */
+
+/* ---------- Écrans des onglets (§ 6.10) ---------- */
+
+.ecran-onglet,
+.ecran-enfant {
+  box-sizing: border-box;
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: var(--plan-contenu);
+  width: 100%;
+  max-width: var(--largeur-colonne);
+  margin: 0 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Un onglet quitté est gardé (défilement et état), seulement caché. */
+.ecran-cache {
+  visibility: hidden;
+}
+
+.ecran-carte {
+  background: var(--paillasse);
+}
+
+.ecran-page {
+  padding:
+    calc(var(--decalage-bandeau-test) + var(--hauteur-barre-haut) + env(safe-area-inset-top) + var(--esp-6))
+    var(--esp-4)
+    calc(var(--hauteur-navigation) + env(safe-area-inset-bottom) + var(--esp-6));
+}
+
+/* ---------- Écran enfant (§ 6.8) : toute la colonne, au plan du contenu, sans bandeaux ---------- */
+
+.ecran-enfant {
+  background: var(--fond);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+.ecran-enfant:focus {
+  outline: none;
+}
+
+/* ---------- Bandeaux (§ 6.9) ---------- */
+
+.barre-haut,
+.navigation {
+  box-sizing: border-box;
+  position: fixed;
+  left: 0;
+  right: 0;
+  z-index: var(--plan-barres);
+  width: 100%;
+  max-width: var(--largeur-colonne);
+  margin: 0 auto;
+  background: var(--encre);
+  transition:
+    transform var(--duree-moyenne) var(--courbe-sortie),
+    opacity var(--duree-moyenne) var(--courbe-sortie);
+}
+
+.barre-haut {
+  top: var(--decalage-bandeau-test);
+  display: flex;
+  align-items: center;
+  gap: var(--esp-3);
+  height: calc(var(--hauteur-barre-haut) + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) var(--esp-4) 0;
+  border-bottom: 1px solid var(--filet-creme);
+  box-shadow: var(--ombre-barre-haut);
+}
+
+.navigation {
+  bottom: 0;
+  height: calc(var(--hauteur-navigation) + env(safe-area-inset-bottom));
+  padding: 6px var(--esp-2) calc(10px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--filet-creme);
+  box-shadow: var(--ombre-navigation);
+}
+
+/* Masquées : hors de l'écran et effacées, sans toucher, mais encore dans l'ordre du clavier. */
+.barre-haut.barres-masquees {
+  transform: translateY(-100%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.navigation.barres-masquees {
+  transform: translateY(100%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.barre-logo {
+  flex: none;
+  width: var(--taille-logo-barre);
+  height: var(--taille-logo-barre);
+  border-radius: var(--rayon-logo-barre);
+}
+
+.barre-textes {
+  flex: 1;
+  min-width: 0;
+}
+
+.barre-surtitre {
+  margin: 0;
+  color: var(--gris-sur-encre);
+  font: var(--texte-surtitre);
+  letter-spacing: var(--espacement-surtitre);
+  text-transform: uppercase;
+}
+
+.barre-titre {
+  margin: 0;
+  overflow: hidden;
+  color: var(--surface);
+  font: var(--texte-titre-2);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.pastille-etoiles {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-1);
+  margin: 0;
+  padding: 6px 11px;
+  border: 1px solid var(--pastille-etoiles-filet);
+  border-radius: var(--rayon-pastille);
+  background: var(--pastille-etoiles-fond);
+  color: var(--creme);
+  font: var(--texte-pastille-etoiles);
+}
+
+.pastille-etoiles[hidden] {
+  display: none;
+}
+
+.navigation-entrees {
+  display: flex;
+  gap: var(--esp-1);
+  height: 100%;
+}
+
+.onglet {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--esp-1);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--gris-sur-encre);
+  font: var(--texte-legende);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.onglet:focus-visible {
+  outline: var(--anneau-focus) solid var(--bleu);
+  outline-offset: var(--decalage-focus);
+  border-radius: var(--rayon-onglet);
+}
+
+.onglet-icone {
+  display: flex;
+  padding: var(--marge-icone-onglet);
+  border-radius: var(--rayon-onglet);
+  transition: transform var(--duree-contact) var(--courbe-standard);
+}
+
+.onglet-icone svg {
+  width: var(--taille-icone-onglet);
+  height: var(--taille-icone-onglet);
+}
+
+.onglet:active .onglet-icone {
+  transform: scale(var(--echelle-appui-onglet));
+}
+
+.onglet[aria-current="page"] {
+  color: var(--creme);
+  font-weight: 800;
+}
+
+.onglet[aria-current="page"] .onglet-icone {
+  background: var(--onglet-actif-fond);
+  box-shadow: inset 0 0 0 1px var(--onglet-actif-filet);
+}
+
+/* ---------- Écran vide (§ 6.11 ; design system § 9.21) ---------- */
+
+.ecran-vide {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--esp-3);
+  min-height: 100%;
+  padding: 0 var(--esp-7);
+  text-align: center;
+}
+
+.ecran-vide-icone {
+  width: var(--taille-icone-vide);
+  height: var(--taille-icone-vide);
+  color: var(--texte-3);
+}
+
+.ecran-vide-texte {
+  margin: 0;
+  color: var(--texte-2);
+  font: var(--texte-corps);
+}
+
+/* ---------- Lames (§ 6.12 ; design system § 9.20) ---------- */
+
+.colonne-lames {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ecart-lames);
+}
+
+.lame {
+  box-sizing: border-box;
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  min-height: var(--hauteur-lame);
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--rayon-lame);
+  background: var(--lame-verre);
+  box-shadow: inset 0 0 0 1px var(--lame-bord), var(--reflet-fiche), var(--ombre-lame);
+  font: var(--texte-corps);
+  text-align: left;
+}
+
+.lame-action {
+  cursor: pointer;
+  color: var(--texte);
+  font-weight: 600;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: transform var(--duree-contact) var(--courbe-standard);
+}
+
+.lame-action:active {
+  transform: scale(var(--echelle-appui));
+}
+
+.lame-action:focus-visible {
+  outline: var(--anneau-focus) solid var(--bleu);
+  outline-offset: var(--decalage-focus);
+}
+
+.lame-information {
+  color: var(--texte-2);
+  font-weight: 400;
+}
+
+.lame-depoli {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--largeur-depoli);
+  background: var(--lame-depoli);
+  border-right: 1px solid var(--lame-depoli-filet);
+  color: var(--revision-texte);
+}
+
+.lame-depoli svg {
+  width: var(--taille-icone-lame);
+  height: var(--taille-icone-lame);
+}
+
+.lame-texte {
+  flex: 1;
+  align-self: center;
+  padding: var(--esp-2) var(--esp-3);
+}
+
+.lame-chevron {
+  flex: none;
+  align-self: center;
+  margin-right: var(--esp-3);
+  color: var(--texte-2);
+}
+
+/* ---------- Carte d'invitation (§ 6.12 ; design system § 9.13) ---------- */
+
+.carte-invitation {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+  padding: var(--esp-4);
+  border-radius: var(--rayon-3);
+  box-shadow: var(--ombre-2), var(--reflet-fiche);
+  color: var(--texte);
+}
+
+.carte-invitation-titre {
+  margin: 0;
+  font: var(--texte-titre-2);
+}
+
+.carte-invitation-titre:focus {
+  outline: none;
+}
+
+.carte-invitation-texte {
+  margin: 0;
+  font: var(--texte-corps);
+}
+
+.carte-invitation-bouton {
+  width: 100%;
+}
+
+.carte-invitation-etapes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--esp-2);
+}
+
+.etiquette-encre {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px 6px 10px;
+  border-radius: var(--rayon-pastille);
+  background: var(--encre);
+  box-shadow: var(--ombre-etiquette);
+  color: var(--creme);
+  font: var(--texte-etiquette);
+}
+
+.carte-invitation-fleche {
+  color: var(--texte-2);
+}
+
+.carte-invitation-consignes {
+  margin: 0;
+  color: var(--texte-2);
+  font: var(--texte-corps);
+  text-align: center;
+}
+
+.carte-invitation-plus-tard {
+  align-self: center;
+}
+
+/* ---------- Mouvement réduit : fondu seul, sans déplacement ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .barre-haut,
+  .navigation {
+    transition: opacity var(--duree-courte) linear;
+  }
+  .barre-haut.barres-masquees,
+  .navigation.barres-masquees {
+    transform: none;
+  }
+  .onglet-icone,
+  .lame-action {
+    transition: none;
+  }
+}

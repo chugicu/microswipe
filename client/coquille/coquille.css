@@ -11,24 +11,14 @@ body {
   background: var(--fond);
 }
 
-/* Colonne au plus de 480 px, centrée, sans message en paysage ou sur grand écran. */
+/* Colonne au plus de 480 px, centrée, sans message en paysage ou sur grand écran ; repère des écrans (lot 106), les marges de sécurité sont dans les bandeaux. */
 #appli {
   box-sizing: border-box;
+  position: relative;
   max-width: var(--largeur-colonne);
   min-height: 100vh;
   min-height: 100dvh;
   margin: 0 auto;
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-/* Logo discret de la coquille vide : taille et rayon de la barre du haut (§ 9.14). */
-#appli .logo-discret {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
 }
 
 #accueil {

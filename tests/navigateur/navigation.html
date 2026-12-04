@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Vérification de la navigation (lot 106)</title>
+  <link rel="stylesheet" href="../../client/design/polices.css">
+  <link rel="stylesheet" href="../../client/design/jetons.css">
+  <link rel="stylesheet" href="../../client/design/composants.css">
+  <link rel="stylesheet" href="../../client/coquille/coquille.css">
+  <link rel="stylesheet" href="../../client/navigation/navigation.css">
+  <style>
+    /* Panneau de la page de vérification seulement, au-dessus de l'appli. */
+    #panneau { position: fixed; top: 0; right: 0; z-index: 100; max-width: 260px; max-height: 70vh; overflow: auto; padding: 8px; background: rgba(255,255,255,.94); font: 12px/1.4 system-ui; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
+    #panneau.replie > :not(#replier) { display: none; }
+    #panneau button { font: inherit; margin: 2px 0; }
+    #resultats { list-style: none; padding: 0; margin: 4px 0; }
+    #resultats li.ok::before { content: "● "; color: green; }
+    #resultats li.ko::before { content: "● "; color: red; }
+  </style>
+</head>
+<body>
+  <div id="appli"></div>
+  <div id="panneau">
+    <button id="replier" type="button">Panneau</button>
+    <div><button id="lancer" type="button">Lancer</button> <strong id="resume"></strong></div>
+    <ul id="resultats"></ul>
+    <div>Installation :
+      <button type="button" data-etat="bouton">Non installée, bouton</button>
+      <button type="button" data-etat="consignes">Non installée, consignes</button>
+      <button type="button" data-etat="installee">Installée</button>
+      <button type="button" data-etat="aucun">Aucun moyen</button>
+    </div>
+  </div>
+  <script type="module" src="navigation.js"></script>
+</body>
+</html>

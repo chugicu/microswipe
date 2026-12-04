@@ -18,3 +18,6 @@
 .echelle p { margin: 0 0 var(--esp-2); }
 .matiere { min-height: 96px; margin-bottom: var(--esp-2); border-radius: var(--rayon-2); padding: var(--esp-4); }
 .carre-essai { display: inline-block; width: var(--esp-7); height: var(--esp-7); border-radius: var(--rayon-2); background: var(--bleu); }
+.ecran-vide-essai { min-height: 220px; display: flex; }
+.ecran-vide-essai .ecran-vide { flex: 1; }
+.pastille svg { display: block; margin: 0 auto var(--esp-1); }

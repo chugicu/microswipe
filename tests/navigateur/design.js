@@ -7,6 +7,10 @@ import { creerScotch } from '../../client/design/scotch.js';
 import { creerTrio, creerRangeeDEtoiles } from '../../client/design/etoiles.js';
 import { pileDeRetour } from '../../client/design/retour.js';
 import { jouerSequence } from '../../client/design/sequence.js';
+import { ICONES, creerIcone } from '../../client/design/icones.js';
+import { creerLame } from '../../client/design/lame.js';
+import { creerCarteInvitation } from '../../client/design/invitation.js';
+import { creerEcranVide } from '../../client/design/ecran-vide.js';
 
 installerMatieres();
 
@@ -139,6 +143,35 @@ el('p', '', 'Le dialogue (normal et irréversible) et la fiche (qui monte, se ti
 const surPapier = el('div', 'zone paillasse-claire');
 el('p', '', 'Bouton de danger sur paillasse claire (sans fond) :', surPapier);
 bouton('bouton-danger', 'Archiver', surPapier);
+
+// --- Navigation et écrans (lot 106, étape 2) ---
+section('Lames (lignes de Profil)');
+const zoneLames = el('div', 'zone paillasse-claire');
+const colonne = el('div', 'colonne-lames', undefined, zoneLames);
+colonne.append(
+  creerLame({ icone: 'installer', texte: 'Ligne d’action d’essai', surAppui() {} }),
+  creerLame({ icone: 'envoi', texte: 'Ligne d’information d’essai' }),
+  creerLame({ icone: 'elo', texte: 'Autre ligne d’information' }),
+);
+
+section('Carte d’invitation');
+for (const moyen of ['bouton', 'consignes']) {
+  el('p', '', `Moyen : ${moyen}`);
+  const zone = el('div', 'zone');
+  zone.append(creerCarteInvitation({ moyen, surInstaller() {}, surPlusTard() {} }));
+}
+
+section('Écran vide');
+const zoneVide = el('div', 'zone paillasse-claire ecran-vide-essai');
+zoneVide.append(creerEcranVide({ icone: 'collection', texte: 'Texte d’essai d’un écran vide.' }));
+
+section('Icônes');
+const icones = rangee(el('div', 'zone paillasse-claire'));
+for (const nom of Object.keys(ICONES)) {
+  const p = el('div', 'pastille', undefined, icones);
+  p.append(creerIcone(nom, 24));
+  el('span', '', nom, p);
+}
 
 // --- Contrôles automatiques ---
 const attendre = (condition, delai = 1500) => new Promise((resolve, reject) => {
