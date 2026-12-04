@@ -594,12 +594,12 @@ Ajouter une mécanique = ajouter une ligne à cette table (et au client) ; « Je
 ### 9.5 Étoiles
 
 - **Forme commune** : étoile à cinq branches arrondies. Pleine : dégradé or (`#FFE9A0` → `#F7C843` → `#E09A1B`), contour `--etoile-claire`, petit reflet blanc, ombre dorée. Vide : **fond plein `#F4F6F9`**, contour `--bordure-forte`, pour rester lisible sur n'importe quel fond.
-- **Trio de la fiche et de l'écran de fin** : trois étoiles, **celle du milieu plus grande et plus haute** (fiche : 50 / 66 / 50 px, relevée de 14 px ; fin : 64 / 84 / 64 px, relevée de 16 px).
+- **Trio de la fiche et de l'écran de fin** : trois étoiles, **celle du milieu plus grande et plus haute** et celle de droite un peu plus grande que celle de gauche (fiche : 50 / 66 / 58 px, relevée de 14 px ; fin : 64 / 84 / 74 px, relevée de 16 px ; tailles de droite choisies par l'auteur le 3 décembre).
   - Gauche = 1re étoile (`etoiles.seuil_1`), droite = 2e (`seuil_2`), milieu = 3e (`seuil_3`).
   - Sur la fiche, le pourcentage est écrit sous chaque étoile (12 px, 700, `--texte-2`).
   - Elles se remplissent **dans cet ordre : gauche, droite, milieu** (§ 7.3).
   - Le trio ne chevauche jamais une gélose.
-- **Pastille de la carte** : sous la colonie, fond `--pastille`, trois petites étoiles de 9 px (`--etoile` / contour `--etoile-vide-sombre`), dans la vue zoomée seulement.
+- **Pastille de la carte** : sous la colonie, fond `--pastille`, trois petites étoiles de 9 px (`--etoile` / contour `--etoile-vide-sombre`), dans la vue zoomée seulement. À la suite sur une ligne, elles se remplissent **de gauche à droite** (décision de l'auteur, 3 décembre).
 - **Jamais sur un boss.**
 
 ### 9.6 Pastille d'état

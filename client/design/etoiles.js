@@ -53,8 +53,8 @@ export function creerEtoile({ pleine = false, taille = 24, sombre = false } = {}
 }
 
 const VARIANTES = {
-  fiche: { tailles: [50, 66, 50], relevee: 14 },
-  fin: { tailles: [64, 84, 64], relevee: 16 },
+  fiche: { tailles: [50, 66, 58], relevee: 14 },
+  fin: { tailles: [64, 84, 74], relevee: 16 },
 };
 
 export function creerTrio({ nombre = 0, pourcentages, variante = 'fiche', libelle } = {}) {
@@ -85,6 +85,8 @@ export function creerTrio({ nombre = 0, pourcentages, variante = 'fiche', libell
 export function creerRangeeDEtoiles({ nombre = 0 } = {}) {
   const rangee = document.createElement('div');
   rangee.className = 'rangee-etoiles';
-  for (const pleine of etatsDuTrio(nombre)) rangee.append(creerEtoile({ pleine, taille: 9, sombre: true }));
+  // À la suite sur une ligne, elles se remplissent de gauche à droite (demande de l'auteur, 3 décembre).
+  const n = Number.isInteger(nombre) ? Math.min(3, Math.max(0, nombre)) : 0;
+  for (const pleine of [n >= 1, n >= 2, n >= 3]) rangee.append(creerEtoile({ pleine, taille: 9, sombre: true }));
   return rangee;
 }
