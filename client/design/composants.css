@@ -181,7 +181,7 @@ body {
   height: 48px;
   border: 1.5px solid var(--faux);
   border-radius: var(--rayon-3);
-  background: var(--surface);
+  background: transparent;
   color: var(--faux);
   font: var(--texte-lien);
 }
@@ -265,7 +265,7 @@ body {
   overflow: hidden;
 }
 
-/* ---------- Fiche, statique (§ 6.6) ---------- */
+/* ---------- Fiche (§ 6.6) ; son mouvement est posé par fiche.js (lot 106) ---------- */
 
 .fiche-voile {
   position: fixed;
@@ -329,9 +329,10 @@ body {
 
 .dialogue {
   box-sizing: border-box;
+  position: relative;
   width: calc(100% - var(--marge-dialogue));
   max-width: var(--largeur-dialogue-max);
-  padding: var(--esp-6);
+  padding: var(--marge-haute-dialogue) var(--esp-6) var(--esp-6);
   border-radius: var(--rayon-3);
   box-shadow: var(--ombre-4), var(--reflet-fiche);
   color: var(--texte);
@@ -346,14 +347,24 @@ body {
   outline: none;
 }
 
-.dialogue-titre {
-  margin: 0 0 var(--esp-2);
-  font: var(--texte-titre-2);
+/* Piste B, « scotch posé » : l'enveloppe est centrée sur l'axe et tournée ; elle porte l'ombre. */
+.dialogue-titre-enveloppe {
+  position: absolute;
+  top: calc(-1 * var(--debord-titre-dialogue));
+  left: 50%;
+  transform: translateX(-50%) rotate(var(--angle-titre-dialogue));
+  filter: drop-shadow(var(--ombre-1));
+}
+
+.dialogue .dialogue-titre.scotch {
+  margin: 0;
+  font: var(--texte-titre-scotch);
 }
 
 .dialogue-texte {
-  margin: 0 0 var(--esp-4);
+  margin: 0 0 var(--esp-5);
   font: var(--texte-corps);
+  text-align: left;
 }
 
 /* Téléphone : boutons empilés, l'action en haut. */
@@ -383,13 +394,13 @@ body {
 }
 
 @keyframes dialogue-ouverture {
-  from { opacity: 0; transform: scale(0.96); }
-  to { opacity: 1; transform: scale(1); }
+  from { opacity: 0; transform: translateY(var(--montee-dialogue)) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 @keyframes dialogue-fermeture {
-  from { opacity: 1; transform: scale(1); }
-  to { opacity: 0; transform: scale(0.96); }
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(var(--montee-dialogue)) scale(0.96); }
 }
 
 @keyframes dialogue-fondu-ouverture {

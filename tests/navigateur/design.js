@@ -1,10 +1,12 @@
-// Catalogue et contrôles du lot 105 (16 à 22) : tous les composants communs avec des textes fictifs ; les lots suivants y ajoutent les leurs.
+// Catalogue et contrôles des lots 105 (16 à 22) et 106 (14 à 20, marqués « L106 ») : tous les composants communs avec des textes fictifs ; les lots suivants y ajoutent les leurs.
 import { installerMatieres } from '../../client/design/matieres.js';
 import { MILIEUX, poserMilieu } from '../../client/design/milieux.js';
 import { ouvrirDialogue } from '../../client/design/dialogue.js';
 import { ouvrirFiche } from '../../client/design/fiche.js';
 import { creerScotch } from '../../client/design/scotch.js';
 import { creerTrio, creerRangeeDEtoiles } from '../../client/design/etoiles.js';
+import { pileDeRetour } from '../../client/design/retour.js';
+import { jouerSequence } from '../../client/design/sequence.js';
 
 installerMatieres();
 
@@ -118,6 +120,26 @@ bouton('bouton-secondaire', 'Ouvrir un dialogue', ouvertures).addEventListener('
 bouton('bouton-secondaire', 'Ouvrir un dialogue irréversible', ouvertures).addEventListener('click', () => essai({ irreversible: true }));
 bouton('bouton-secondaire', 'Ouvrir deux dialogues', ouvertures).addEventListener('click', () => { essai({ titre: 'Premier' }); essai({ titre: 'Second' }); });
 
+// --- Mouvement (lot 106) ---
+section('Mouvement : séquence d’essai');
+el('p', '', 'Trois carrés apparaissent l’un après l’autre en 1 200 ms ; un toucher n’importe où saute à la fin.');
+const zoneSequence = el('div', 'zone paillasse-claire');
+const carres = rangee(zoneSequence);
+const creerCarres = () => {
+  carres.replaceChildren();
+  return [0, 1, 2].map(() => el('i', 'carre-essai', undefined, carres));
+};
+const etapesEssai = (elements) => elements.map((element, i) => ({
+  element, debut: i * 400, duree: 400, courbe: 'courbe-sortie',
+  images: [{ opacity: 0, transform: 'scale(0.6)' }, { opacity: 1, transform: 'scale(1)' }],
+}));
+bouton('bouton-secondaire', 'Jouer la séquence', zoneSequence).addEventListener('click', () => jouerSequence(etapesEssai(creerCarres())));
+creerCarres();
+el('p', '', 'Le dialogue (normal et irréversible) et la fiche (qui monte, se tire par le haut ou par son contenu remonté) s’ouvrent dans la section suivante.');
+const surPapier = el('div', 'zone paillasse-claire');
+el('p', '', 'Bouton de danger sur paillasse claire (sans fond) :', surPapier);
+bouton('bouton-danger', 'Archiver', surPapier);
+
 // --- Contrôles automatiques ---
 const attendre = (condition, delai = 1500) => new Promise((resolve, reject) => {
   const debut = performance.now();
@@ -130,9 +152,105 @@ const attendre = (condition, delai = 1500) => new Promise((resolve, reject) => {
 const verifier = (c, m) => { if (!c) throw new Error(m); };
 const dialogues = () => document.querySelectorAll('.dialogue-voile');
 const touche = (cible, key, extra = {}) => cible.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...extra }));
-const fermerTout = async () => { for (const v of [...document.querySelectorAll('.fiche, .fiche-voile')]) v.remove(); };
+const fichesVisibles = () => document.querySelectorAll('.fiche');
+const fermerTout = async () => {
+  for (const f of fichesVisibles()) f.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  await attendre(() => document.querySelectorAll('.fiche, .fiche-voile').length === 0).catch(() => {});
+  for (const v of [...document.querySelectorAll('.fiche, .fiche-voile')]) v.remove();
+};
+const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+const retourArriere = async () => { history.back(); await pause(150); };
+function doigt(cible, type, y, t) {
+  const touche = new Touch({ identifier: 1, target: cible, clientX: 100, clientY: y });
+  cible.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, touches: type === 'touchend' ? [] : [touche], changedTouches: [touche] }));
+}
+// Un glissement lent : 10 points, 100 ms entre chacun (vitesse faible).
+async function glisser(f, fraction, cible = f.element) {
+  const h = f.element.offsetHeight;
+  doigt(cible, 'touchstart', 100, 0);
+  for (let i = 1; i <= 10; i += 1) { doigt(cible, 'touchmove', 100 + (h * fraction * i) / 10, i); await pause(100); }
+  doigt(cible, 'touchend', 100 + h * fraction, 11);
+}
 
 const CONTROLES = [
+  [14, 'L106 · ouvrirFiche : montée de 400 ms, voile de 240 ms, fermeture', async () => {
+    let fermetures = 0;
+    const f = ouvrirFiche({ libelle: 'Fiche d’essai', surFermeture: () => { fermetures += 1; } });
+    const a = f.element.getAnimations().find((x) => x.effect.getKeyframes().some((k) => k.transform));
+    const v = document.querySelector('.fiche-voile').getAnimations().find((x) => x.effect.getKeyframes().some((k) => k.opacity !== undefined));
+    verifier(a && a.effect.getTiming().duration === 400, 'montée de 400 ms');
+    verifier(v && v.effect.getTiming().duration === 240, 'voile de 240 ms');
+    f.fermer();
+    f.fermer();
+    verifier(f.element.isConnected, 'encore là pendant la fermeture');
+    await attendre(() => !f.element.isConnected);
+    verifier(fermetures === 1 && !document.querySelector('.fiche-voile'), 'retirée, surFermeture une fois');
+    verifier(pileDeRetour().nombre() === 0, 'pile vide');
+  }],
+  [15, 'L106 · glissement : 20 % lentement revient, 40 % ferme', async () => {
+    const f = ouvrirFiche({ libelle: 'Fiche d’essai' });
+    await pause(450);
+    await glisser(f, 0.2);
+    await attendre(() => f.element.style.transform === '' && f.element.isConnected, 2500);
+    verifier(Math.abs(f.element.getBoundingClientRect().bottom - innerHeight) < 1, 'revenue à sa place');
+    await glisser(f, 0.4);
+    await attendre(() => !f.element.isConnected);
+  }],
+  [16, 'L106 · contenu défilé : le geste ne tire pas la fiche', async () => {
+    const long = document.createElement('div');
+    long.style.height = '3000px';
+    const f = ouvrirFiche({ libelle: 'Fiche longue', contenu: long });
+    await pause(450);
+    f.corps.scrollTop = 200;
+    const cible = f.corps;
+    doigt(cible, 'touchstart', 100, 0);
+    doigt(cible, 'touchmove', 300, 1);
+    verifier(f.element.style.transform === '', 'la fiche ne bouge pas');
+    doigt(cible, 'touchend', 300, 2);
+    f.fermer();
+    await attendre(() => !f.element.isConnected);
+  }],
+  [17, 'L106 · Retour : le dialogue se ferme avant la fiche', async () => {
+    const f = ouvrirFiche({ libelle: 'Fiche d’essai' });
+    let secondaire = 0;
+    const d = essai({ secondaire: { libelle: 'Non', surAppui: () => { secondaire += 1; } } });
+    verifier(pileDeRetour().nombre() === 2, 'deux entrées');
+    await retourArriere();
+    verifier(secondaire === 1, 'secondaire appelé');
+    await attendre(() => dialogues().length === 0);
+    verifier(f.element.isConnected && !f.element.getAnimations().some((a) => a.playState === 'running' && a.effect.getTiming().fill === 'forwards'), 'la fiche reste');
+    await retourArriere();
+    await attendre(() => !f.element.isConnected);
+    verifier(pileDeRetour().nombre() === 0, 'pile vide à la fin');
+    d.fermer();
+  }],
+  [18, 'L106 · dialogue piste B : scotch tourné et centré, danger sans fond', async () => {
+    const d = essai({ irreversible: true });
+    const dialogue = d.element.querySelector('.dialogue');
+    const titre = dialogue.querySelector('h2.scotch');
+    verifier(titre && dialogue.getAttribute('aria-labelledby') === titre.id, 'h2.scotch lié');
+    const enveloppe = titre.parentElement;
+    const m = new DOMMatrix(getComputedStyle(enveloppe).transform);
+    const angle = Math.atan2(m.b, m.a) * 180 / Math.PI;
+    verifier(Math.abs(angle + 3) < 0.05, `angle ${angle}`);
+    const e = enveloppe.getBoundingClientRect();
+    const c = dialogue.getBoundingClientRect();
+    verifier(Math.abs((e.left + e.width / 2) - (c.left + c.width / 2)) < 1, 'centré');
+    const action = d.element.querySelector('.dialogue-boutons button');
+    verifier(action.classList.contains('bouton-danger'), 'bouton-danger');
+    verifier(getComputedStyle(action).backgroundColor === 'rgba(0, 0, 0, 0)', 'fond transparent');
+    d.element.querySelector('.bouton-secondaire').click();
+    await attendre(() => dialogues().length === 0);
+  }],
+  [19, 'L106 · séquence passable : un toucher saute à la fin', async () => {
+    const elements = [0, 1, 2].map(() => el('i', 'carre-essai', undefined, document.body));
+    const s = jouerSequence(etapesEssai(elements));
+    await pause(300);
+    document.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    await attendre(() => elements.every((x) => x.getAnimations().every((a) => a.playState === 'finished')), 500);
+    await s.termine;
+    elements.forEach((x) => x.remove());
+  }],
   [16, 'dialogue : rôles, libellés et focus', async () => {
     const d = essai();
     const dialogue = d.element.querySelector('.dialogue');
@@ -193,10 +311,12 @@ const CONTROLES = [
     const f = ouvrirFiche({ libelle: 'Fiche d’essai', surFermeture: () => { fermetures += 1; } });
     verifier(f.element.getAttribute('role') === 'dialog' && f.element.getAttribute('aria-label') === 'Fiche d’essai', 'role / aria-label');
     touche(document, 'Escape');
-    verifier(fermetures === 1 && !f.element.isConnected, 'Échap ferme');
+    await attendre(() => !f.element.isConnected);
+    verifier(fermetures === 1, 'Échap ferme');
     const g = ouvrirFiche({ libelle: 'Autre', surFermeture: () => { fermetures += 1; } });
     document.querySelector('.fiche-voile').click();
-    verifier(fermetures === 2 && !g.element.isConnected, 'voile ferme');
+    await attendre(() => !g.element.isConnected);
+    verifier(fermetures === 2, 'voile ferme');
     let premiere = 0;
     const h = ouvrirFiche({ libelle: 'Première', surFermeture: () => { premiere += 1; } });
     const i = ouvrirFiche({ libelle: 'Seconde' });

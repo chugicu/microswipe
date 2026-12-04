@@ -17,3 +17,4 @@
 #resume { font: var(--texte-corps); font-weight: 700; }
 .echelle p { margin: 0 0 var(--esp-2); }
 .matiere { min-height: 96px; margin-bottom: var(--esp-2); border-radius: var(--rayon-2); padding: var(--esp-4); }
+.carre-essai { display: inline-block; width: var(--esp-7); height: var(--esp-7); border-radius: var(--rayon-2); background: var(--bleu); }
