@@ -1,4 +1,4 @@
-// Tests 1 à 5 du lot 108 : marqueur, comparaison, compte rendu, fichiers du lot.
+// Tests 1 à 6 du lot 108 : marqueur, comparaison, compte rendu, fichiers du lot, ligne de Profil.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
@@ -52,4 +52,14 @@ test('5. aucun stockage de page ; deleteDatabase vise seulement la base d\'essai
     for (const m of t.matchAll(/deleteDatabase\(([^)]*)\)/g)) assert.equal(m[1], 'NOM_ESSAI', f);
     if (t.includes('deleteDatabase')) assert.match(t, /const NOM_ESSAI = 'microbio-essai-108'/);
   }
+});
+
+test('6. ligne de Profil : chargée par import dynamique seulement (la coquille reste complète hors ligne), ordre libre', () => {
+  const demarrage = readFileSync(join(RACINE, 'client/demarrage.js'), 'utf8');
+  assert.ok(!/^import .*verifications\//m.test(demarrage), 'import statique de client/verifications/');
+  assert.match(demarrage, /import\('\.\/verifications\/ligne-profil\.js'\)/);
+  assert.match(demarrage, /import\('\.\/verifications\/page-108\.js'\)/);
+  const ligne = readFileSync(join(RACINE, 'client/verifications/ligne-profil.js'), 'utf8');
+  assert.match(ligne, /ORDRE_LIGNE_VERIFICATION = 90;/);
+  assert.ok(!ligne.includes('history'), 'history est réservé à retour.js');
 });

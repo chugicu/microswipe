@@ -5,7 +5,7 @@ Mémoire du projet d'une session à l'autre : lis ce fichier en premier, mets-le
 ## État
 
 - **Lot 108 en cours** (vérifications sur téléphone), le 3 décembre 2026 : page de vérification codée, tests Node (165) réussis, vérifiée en local à 390 px ; reste la publication (accord de l'auteur), les mesures M1 à M9 sur les deux téléphones et leur compte rendu.
-- État de `main` relevé le 3 décembre 2026 : `1fee088` (lot 107), en retard de 20 commits sur `dev` (`d13a7ae`) : le lot 106 n'est pas encore publié. Reports du lot 106 dans `documents-depot/` et `claude/depot/` faits par l'auteur (dit par lui le 3 décembre ; `docs/` et `documents-depot/` identiques à cette date).
+- **Correction** : `origin/main` était bien à `d13a7ae` (lot 106 publié) ; seule la branche `main` locale, jamais mise à jour, restait à `1fee088`. Le 3 décembre 2026, `main` avancée jusqu'à `669fc3c` (page de vérification publiée, critère 3), puis jusqu'au commit de la ligne de Profil. Reports du lot 106 dans `documents-depot/` et `claude/depot/` faits par l'auteur (dit par lui le 3 décembre ; `docs/` et `documents-depot/` identiques à cette date).
 - Dernier lot fait : **106** (design system 2 : mouvement, transitions, navigation du bas, écrans), le 3 décembre 2026 : code, tests Node (161), contrôles 14 à 26 réussis à 390 et 800 px ; **étapes 1 et 2 validées par l'auteur** (critère 3), après retouches ; mouvement réduit, service worker et Retour Android à vérifier (voir « Points à vérifier »). Avant lui : **105** (design system 1), le 24 novembre 2026 : code, tests Node (148), contrôles 16 à 22 et critères 2 à 6 vérifiés ; **critère 3 validé par l'auteur** (aspect du catalogue à 390 et 800 px, dialogue sur paillasse claire compris). Avant lui : **107** (chargement du contenu), le 24 novembre 2026 : code, tests Node et critère 6 vérifiés ; mouvement réduit soldé au lot 105. Avant lui : **104** (stockage local IndexedDB), le 23 novembre 2026, page de vérification passée dans Chrome et Safari (ordinateur). Avant lui : **103** (coquille PWA), le 23 novembre 2026, **sauf** l'activation de GitHub Pages, la publication et les vérifications sur téléphone (voir « Reste »). Avant lui : **102** (format du paquet de contenu et jeu de données fictif), le 23 novembre 2026. Avant lui : **101** (dépôt, garde-fous, `node --test`, `PROGRESS.md`, documents dans `docs/`), le 17 novembre 2026.
 - Prochain lot : fin du 108
 
@@ -242,7 +242,7 @@ Un dossier vide n'est pas créé (git ne le garde pas). La place de la page d'en
 
 **Règles pour les lots suivants**
 
-- **Page de vérification à retirer à la recette (lot 319)** : `client/verifications/` (hors coquille), la branche `#verifications-108` de `client/demarrage.js`, et les deux exceptions du test 14 du lot 104 (voir Décisions).
+- **Page de vérification à retirer à la recette (lot 319)** : `client/verifications/` (hors coquille), les deux imports dynamiques de `client/demarrage.js` (page et ligne de Profil `Vérifications 108`), et les deux exceptions du test 14 du lot 104 (voir Décisions).
 - **Règle G14 décidée d'avance** (décision 3 de la spec) : si la vibration ne marche pas sur iPhone, le réglage « Vibration en cas d'erreur » est masqué là où elle ne marche pas ; le retour d'erreur reste visuel partout. Le lot qui code G14 le teste par `"vibrate" in navigator` et par le ressenti mesuré ici.
 
 **Fichiers et signatures**
@@ -250,8 +250,9 @@ Un dossier vide n'est pas créé (git ne le garde pas). La place de la page d'en
 - `client/verifications/regles.js` (pur) : `MESURES` (`[id, titre]` de M1 à M9), `creerMarqueur(octets, date)` → `{ code, date }`, `comparerMarqueurs(ecrit, lu)` → `partage` | `separe` | `autre`, `resumerMesures(mesures)` → texte, une ligne par mesure (« non mesuré » si absente).
 - `client/verifications/page-108.js` : `afficherLaPageDeVerification(conteneur)` ; base d'essai `microbio-essai-108` (magasin `marqueurs`, clé `cle`), seule base qu'elle supprime.
 - `client/demarrage.js` : si `location.hash` vaut exactement `#verifications-108`, import dynamique de la page **à la place de la navigation** ; sinon rien ne change.
-- `VERSION_CLIENT` et `VERSION_DE_LA_COQUILLE` passés de 6 à 7.
-- **Tests** : `tests/client/verifications/regles.test.js` (1, 2, 3, 5 ; le test 4 est la suite entière des tests du lot 103).
+- `client/verifications/ligne-profil.js` : `ORDRE_LIGNE_VERIFICATION` (90), `ajouterLigneDeVerification()` ; la ligne recharge l'appli à `#verifications-108`. Chargée par import dynamique depuis `client/demarrage.js` : hors ligne, elle manque sans rien casser.
+- `VERSION_CLIENT` et `VERSION_DE_LA_COQUILLE` passés de 6 à 7, puis à 8 (ligne de Profil).
+- **Tests** : `tests/client/verifications/regles.test.js` (1, 2, 3, 5, et 6 pour la ligne de Profil ; le test 4 est la suite entière des tests du lot 103).
 
 ## Décisions
 
@@ -288,6 +289,7 @@ Un dossier vide n'est pas créé (git ne le garde pas). La place de la page d'en
 - 3 décembre 2026 (lot 108) : écarts entre la spec et l'état réel, signalés à l'auteur. **La page remplace la navigation** (la spec parle de « coquille vide », remplacée par la navigation au lot 106). **M9 n'affiche pas le nom du cache réel** : le test 11 du lot 103 interdit l'API de cache dans `client/` ; la page affiche `VERSION_CLIENT`, l'état du service worker et le nom attendu `microbio-coquille-v<version>`, marqué « déduit ». Base `microbio-essai-108` malgré la règle 13 (« une seule base ») : même précédent que `microbio-essai-104`.
 - 3 décembre 2026 (lot 108) : **test 14 du lot 104 adapté, avec l'accord de l'auteur** : il exempte `client/verifications/page-108.js` (la page supprime sa base d'essai, § 6.3 de la spec) et `tests/client/verifications/regles.test.js` (le test 5 nomme le mot qu'il cherche, comme `base-locale.test.js`). Partout ailleurs la règle reste entière.
 - 3 décembre 2026 (lot 108) : M1 se compare d'un contexte à l'autre par un champ où l'auteur saisit le code écrit dans l'autre contexte (rien n'est gardé d'un contexte à l'autre hors de la base d'essai). Le compte rendu copié commence par une ligne de contexte (installée ou navigateur, agent utilisateur), puis les neuf lignes de `resumerMesures`.
+- 3 décembre 2026 (lot 108) : **ligne temporaire « Vérifications 108 » dans Profil, accordée par l'auteur** : sur iPhone, l'appli installée depuis l'adresse avec l'ancre s'ouvre sur la carte (elle démarre au `start_url` du manifeste, `./`, sans l'ancre ; manifeste non modifié). La ligne est le « lien ouvert depuis l'appli » de la spec (§ 6.1). Icône `fleche`, ordre 90.
 
 - Rien n'est poussé : le commit du lot 102 est sur `dev`, local ; le push attend l'accord de l'auteur.
 

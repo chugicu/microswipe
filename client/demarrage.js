@@ -32,5 +32,7 @@ if (location.hash === '#verifications-108') {
     .catch((erreur) => console.error(erreur));
 } else {
   lancer(() => afficherLaNavigation(document.getElementById('appli')));
+  // Ligne de Profil qui ouvre cette page dans l'appli installée ; import dynamique : hors ligne, elle manque sans rien casser.
+  lancer(() => import('./verifications/ligne-profil.js').then((ligne) => ligne.ajouterLigneDeVerification()));
 }
 annoncerAppliPrete();
