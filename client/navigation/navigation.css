@@ -229,6 +229,7 @@
 .colonne-lames {
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: var(--ecart-lames);
 }
 
@@ -236,7 +237,7 @@
   box-sizing: border-box;
   display: flex;
   align-items: stretch;
-  width: 100%;
+  width: min(100%, var(--largeur-lame));
   min-height: var(--hauteur-lame);
   margin: 0;
   padding: 0;
@@ -247,6 +248,8 @@
   box-shadow: inset 0 0 0 1px var(--lame-bord), var(--reflet-fiche), var(--ombre-lame);
   font: var(--texte-corps);
   text-align: left;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .lame-action {
@@ -273,6 +276,8 @@
 }
 
 .lame-depoli {
+  position: relative;
+  isolation: isolate;
   flex: none;
   display: flex;
   align-items: center;
@@ -281,6 +286,17 @@
   background: var(--lame-depoli);
   border-right: 1px solid var(--lame-depoli-filet);
   color: var(--revision-texte);
+}
+
+/* Verre délavé : un voile clair passé au grain fin, sous l'icône. */
+.lame-depoli::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--lame-depoli-grain);
+  filter: url(#matiere-grain-fin);
+  pointer-events: none;
 }
 
 .lame-depoli svg {

@@ -197,14 +197,16 @@
   --ombre-etiquette: 0 3px 8px rgba(10, 16, 28, 0.25);
   --lame-verre: linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(214, 228, 242, 0.3) 100%);
   --lame-bord: rgba(110, 140, 175, 0.42);
-  --lame-depoli: rgba(244, 246, 249, 0.86);
+  --lame-depoli: linear-gradient(135deg, rgba(255, 255, 255, 0.55) 0%, rgba(214, 228, 242, 0.22) 100%);
   --lame-depoli-filet: rgba(110, 140, 175, 0.3);
   --ombre-lame: 0 3px 6px rgba(20, 30, 50, 0.12);
   --rayon-lame: 4px;
-  --hauteur-lame: 60px;
+  --hauteur-lame: 84px;
   --largeur-depoli: 60px;
   --ecart-lames: 10px;
   --taille-icone-lame: 22px;
   --taille-icone-vide: 48px;
   --hauteur-bouton-dialogue: 50px;
+  --largeur-lame: 300px;
+  --lame-depoli-grain: rgba(255, 255, 255, 0.35);
 }

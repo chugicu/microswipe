@@ -725,9 +725,9 @@ Aucune surface n'est d'une couleur unie, sauf les bandeaux et les boutons :
 
 Référence visuelle : planche F de la toile, téléphone 1 (décision 42). Une ligne de Profil est une **lame de verre** posée sur la paillasse :
 
-- toute la largeur, au moins 60 px de haut, rayon 4, écart 10 px entre deux lames ;
+- centrée, au plus 300 px de large, au moins 84 px de haut (retouche de l'auteur, 3 décembre : proportions d'une vraie lame), rayon 4, écart 10 px entre deux lames ; le texte n'est pas sélectionnable ;
 - verre : dégradé vertical blanc à 42 % → `#D6E4F2` à 30 % ; bord intérieur de 1 px `rgba(110,140,175,.42)` ; reflet de 1 px en haut (celui de la fiche) ; ombre `0 3px 6px rgba(20,30,50,.12)` ;
-- à gauche, le **bout dépoli** (60 px de large, toute la hauteur) : `#F4F6F9` à 86 %, séparé du verre par un filet de 1 px `rgba(110,140,175,.30)` ; il porte l'icône de la ligne (22 px, trait 1,8, `--revision-texte`) ;
+- à gauche, le **bout dépoli** (60 px de large, toute la hauteur) : **verre délavé** (retouche du 3 décembre), dégradé en diagonale blanc à 55 % → `#D6E4F2` à 22 %, sous un voile blanc à 35 % passé au grain fin (§ 9.19), séparé du verre par un filet de 1 px `rgba(110,140,175,.30)` ; il porte l'icône de la ligne (22 px, trait 1,8, `--revision-texte`) ;
 - le texte, à 12 px du bout dépoli : `--texte-corps` ; **ligne d'action** (un vrai bouton) en 600 `--texte`, avec un chevron de 18 px `--texte-2` à droite ; **ligne d'information** en 400 `--texte-2`, sans chevron ;
 - une ligne d'action se comprime à l'appui (§ 7.1) ; focus du § 8.
 
