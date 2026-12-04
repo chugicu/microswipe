@@ -374,9 +374,14 @@ body {
   gap: var(--esp-3);
 }
 
-/* Dans le dialogue, les deux boutons ont la même hauteur (jeton de la retouche du 3 décembre). */
+/* Dans le dialogue, les deux boutons ont la même taille apparente (retouche de l'auteur, 3 décembre) : le bouton en relief compte sa tranche dans la hauteur et prend le texte du secondaire. */
 .dialogue-boutons > button {
   height: var(--hauteur-bouton-dialogue);
+}
+
+.dialogue-boutons > .bouton-principal {
+  height: calc(var(--hauteur-bouton-dialogue) - var(--tranche-relief));
+  font: var(--texte-bouton-2);
 }
 
 @media (min-width: 601px) {
