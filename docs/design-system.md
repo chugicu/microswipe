@@ -637,7 +637,7 @@ Référence visuelle : planche G2 de la toile (décision 40).
 - Centré sur `--voile` (sans flou), largeur 100 % − 32 px (au plus 400 px), rayon 16, **paillasse claire** (§ 9.19, décision 39) avec le reflet de la fiche, ombre `--ombre-4` ; padding 40 px en haut, 24 px ailleurs.
 - **Titre sur un scotch** (§ 9.16) : `--texte-titre-scotch`, texte et fond du scotch, sur une ligne ; **centré sur l'axe horizontal**, tourné de −3°, à cheval sur le bord haut (son haut 17 px au-dessus du dialogue) ; ombre `--ombre-1`. C'est le vrai titre du dialogue, lu par les lecteurs d'écran.
 - Texte `--texte-corps`, `--texte`, aligné à gauche, 20 px au-dessus des boutons.
-- Boutons : sur téléphone, empilés, écart 12 px, l'action au-dessus ; au-delà de 600 px, côte à côte, l'action à droite. L'action est un **bouton principal**, ou un **bouton de danger** quand elle est irréversible (décision 41) ; l'autre est un bouton secondaire (« Annuler » par défaut).
+- Boutons : sur téléphone, empilés, écart 12 px, l'action au-dessus ; au-delà de 600 px, côte à côte, l'action à droite. L'action est un **bouton principal**, ou un **bouton de danger** quand elle est irréversible (décision 41) ; l'autre est un bouton secondaire (« Annuler » par défaut). **Les deux boutons ont la même hauteur, `--hauteur-bouton-dialogue` (50 px)** (retouche de l'auteur, 3 décembre).
 - Le dialogue ne se ferme pas d'un toucher sur le voile quand l'action est irréversible ; Échap et le bouton Retour valent toujours le bouton secondaire.
 - Entrée et sortie : § 7.6.
 

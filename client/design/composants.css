@@ -374,6 +374,11 @@ body {
   gap: var(--esp-3);
 }
 
+/* Dans le dialogue, les deux boutons ont la même hauteur (jeton de la retouche du 3 décembre). */
+.dialogue-boutons > button {
+  height: var(--hauteur-bouton-dialogue);
+}
+
 @media (min-width: 601px) {
   .dialogue-boutons {
     flex-direction: row-reverse;
