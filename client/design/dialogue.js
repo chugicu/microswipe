@@ -7,14 +7,16 @@ let compteur = 0;
 let courant = null;
 const file = [];
 
-function ouvrirVraiment(entree) {
+function ouvrirVraiment(entree, enchaine = false, focusHerite = null) {
   courant = entree;
   const { options, prepare } = entree;
   const identifiant = `dialogue-${++compteur}`;
-  const rendreLeFocus = memoriserLeFocus();
+  // Enchaîné, le focus reviendra là où il était avant le premier dialogue.
+  const rendreLeFocus = focusHerite ?? memoriserLeFocus();
 
   const voile = document.createElement('div');
-  voile.className = 'dialogue-voile';
+  // Enchaîné : le voile du dialogue d'avant était encore là ; il ne refait pas de fondu (pas de flash).
+  voile.className = enchaine ? 'dialogue-voile enchaine' : 'dialogue-voile';
   const dialogue = document.createElement('div');
   dialogue.className = 'dialogue paillasse-claire';
   dialogue.setAttribute('role', 'dialog');
@@ -55,16 +57,24 @@ function ouvrirVraiment(entree) {
     retirerDuRetour();
     window.removeEventListener('keydown', surTouche, true);
     // Les rappels partent au début de la fermeture : elle ne bloque rien.
+    // Un dialogue attend : seul la carte s'en va, le voile reste pour le suivant.
+    const suivi = file.length > 0;
+    if (suivi) voile.classList.add('enchaine');
     voile.classList.add('se-ferme');
     voile.style.pointerEvents = 'none';
     let fini = false;
     const terminer = () => {
       if (fini) return;
       fini = true;
-      voile.remove();
-      rendreLeFocus();
       courant = null;
-      suivant();
+      if (suivi && file.length > 0) {
+        suivant(true, rendreLeFocus); // le nouveau voile entre avant que l'ancien parte
+        voile.remove();
+      } else {
+        voile.remove();
+        rendreLeFocus();
+        suivant();
+      }
     };
     voile.addEventListener('animationend', terminer, { once: true });
     setTimeout(terminer, 400);
@@ -103,9 +113,9 @@ function bouton(classe, libelle, surClic) {
   return b;
 }
 
-function suivant() {
+function suivant(enchaine = false, focusHerite = null) {
   if (courant || file.length === 0) return;
-  ouvrirVraiment(file.shift());
+  ouvrirVraiment(file.shift(), enchaine, focusHerite);
 }
 
 // Rend { element, fermer() } ; l'élément est celui du voile, ou null tant que le dialogue attend son tour.

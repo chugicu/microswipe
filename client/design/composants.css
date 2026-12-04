@@ -343,6 +343,12 @@ body {
   animation: dialogue-fermeture var(--duree-moyenne) var(--courbe-entree) both;
 }
 
+/* Deux dialogues à la suite : le voile reste en place, seule la carte change (pas de flash). */
+.dialogue-voile.enchaine,
+.dialogue-voile.se-ferme.enchaine {
+  animation: none;
+}
+
 .dialogue:focus {
   outline: none;
 }
@@ -486,6 +492,10 @@ body {
   .dialogue-voile.se-ferme,
   .dialogue-voile.se-ferme .dialogue {
     animation: dialogue-fondu-fermeture var(--duree-courte) linear both;
+  }
+  .dialogue-voile.enchaine,
+  .dialogue-voile.se-ferme.enchaine {
+    animation: none;
   }
   /* Boutons : l'appui reste, sans transition. */
   .bouton-principal,
