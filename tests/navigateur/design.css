@@ -21,3 +21,5 @@
 .ecran-vide-essai { min-height: 220px; display: flex; }
 .ecran-vide-essai .ecran-vide { flex: 1; }
 .pastille svg { display: block; margin: 0 auto var(--esp-1); }
+/* coquille.css coupe le rebond (overscroll-behavior: none) sur body, qui ne passe alors plus la molette à la page : le catalogue, lui, défile comme une page. */
+body { overscroll-behavior: auto; }
