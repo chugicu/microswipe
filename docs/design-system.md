@@ -567,8 +567,8 @@ Chaque composant a les états : repos, appui (§ 7.1), focus (§ 8), désactivé
 | Entrée | Icône |
 |---|---|
 | Carte | Boîte de Pétri vue de dessus, avec sa strie |
-| Modes | Portoir à tubes |
-| Collection | Lames de microscope empilées |
+| Modes | Deux tubes à essai inclinés en V, avec liquide et bulles (choix de l'auteur, 3 décembre) |
+| Collection | Bocal d'échantillons, avec liquide et colonies (choix de l'auteur, 3 décembre) |
 | Profil | Blouse de labo |
 | Admin | À dessiner avec le lot 501 (une clé de labo, par exemple) |
 
