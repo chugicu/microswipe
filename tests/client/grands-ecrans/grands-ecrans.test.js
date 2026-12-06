@@ -75,6 +75,11 @@ test('3. mise en page large', () => {
   const composants = lire('client/design/composants.css');
   assert.match(composants, /\.colonne-de-lecture\s*\{/);
   assert.match(composants, /\.zone-de-jeu\s*\{/);
+  // Portrait : pas de plafond de colonne (décision de l'auteur, 6 décembre) ; le plafond ne vaut qu'en paysage.
+  for (const [f, sel] of [['client/coquille/coquille.css', '#appli'], ['client/navigation/navigation.css', '.navigation']]) {
+    const m = retirerCommentairesCss(lire(f)).match(/@media \(orientation: portrait\) \{([\s\S]*?\n\})/);
+    assert.ok(m && m[1].includes(sel) && /max-width: none/.test(m[1]), f);
+  }
   for (const f of css) assert.ok(!/container-type/.test(retirerCommentairesCss(lire(f))), f);
 });
 

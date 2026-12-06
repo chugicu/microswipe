@@ -416,6 +416,17 @@
   align-self: center;
 }
 
+/* ---------- Colonne sans plafond en portrait (décision de l'auteur, 6 décembre) : écrans et bandeaux suivent #appli ---------- */
+
+@media (orientation: portrait) {
+  .ecran-onglet,
+  .ecran-enfant,
+  .barre-haut,
+  .navigation {
+    max-width: none;
+  }
+}
+
 /* ---------- Mise en page large (lot 109 ; design system § 5.5) : à partir de 600 px de colonne ---------- */
 
 @media (min-width: 600px) {

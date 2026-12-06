@@ -24,6 +24,13 @@ body {
   box-shadow: var(--ombre-colonne);
 }
 
+/* En portrait, la colonne n'a pas de plafond : elle prend toute la fenêtre (décision de l'auteur, 6 décembre, après essai sur la Galaxy Tab S9 FE). Le plafond ne vaut qu'en paysage. */
+@media (orientation: portrait) {
+  #appli {
+    max-width: none;
+  }
+}
+
 #accueil {
   position: fixed;
   inset: 0;
