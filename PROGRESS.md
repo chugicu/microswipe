@@ -4,10 +4,10 @@ Mémoire du projet d'une session à l'autre : lis ce fichier en premier, mets-le
 
 ## État
 
-- **Lot 108 en cours** (vérifications sur téléphone), le 3 décembre 2026 : page de vérification codée, tests Node (165) réussis, vérifiée en local à 390 px ; reste la publication (accord de l'auteur), les mesures M1 à M9 sur les deux téléphones et leur compte rendu.
+- Dernier lot fait : **108** (vérifications sur iPhone et Android), du 3 au 6 décembre 2026 : page de vérification publiée (`main` = `41bea9d`), tests Node (166) réussis, mesures M1 à M9 faites dans les quatre contextes (Android sur une tablette), compte rendu et conséquences à trancher dans « Points vérifiés ».
 - **Correction** : `origin/main` était bien à `d13a7ae` (lot 106 publié) ; seule la branche `main` locale, jamais mise à jour, restait à `1fee088`. Le 3 décembre 2026, `main` avancée jusqu'à `669fc3c` (page de vérification publiée, critère 3), puis jusqu'au commit de la ligne de Profil. Reports du lot 106 dans `documents-depot/` et `claude/depot/` faits par l'auteur (dit par lui le 3 décembre ; `docs/` et `documents-depot/` identiques à cette date).
-- Dernier lot fait : **106** (design system 2 : mouvement, transitions, navigation du bas, écrans), le 3 décembre 2026 : code, tests Node (161), contrôles 14 à 26 réussis à 390 et 800 px ; **étapes 1 et 2 validées par l'auteur** (critère 3), après retouches ; mouvement réduit, service worker et Retour Android à vérifier (voir « Points à vérifier »). Avant lui : **105** (design system 1), le 24 novembre 2026 : code, tests Node (148), contrôles 16 à 22 et critères 2 à 6 vérifiés ; **critère 3 validé par l'auteur** (aspect du catalogue à 390 et 800 px, dialogue sur paillasse claire compris). Avant lui : **107** (chargement du contenu), le 24 novembre 2026 : code, tests Node et critère 6 vérifiés ; mouvement réduit soldé au lot 105. Avant lui : **104** (stockage local IndexedDB), le 23 novembre 2026, page de vérification passée dans Chrome et Safari (ordinateur). Avant lui : **103** (coquille PWA), le 23 novembre 2026, **sauf** l'activation de GitHub Pages, la publication et les vérifications sur téléphone (voir « Reste »). Avant lui : **102** (format du paquet de contenu et jeu de données fictif), le 23 novembre 2026. Avant lui : **101** (dépôt, garde-fous, `node --test`, `PROGRESS.md`, documents dans `docs/`), le 17 novembre 2026.
-- Prochain lot : fin du 108
+- Avant lui : **106** (design system 2 : mouvement, transitions, navigation du bas, écrans), le 3 décembre 2026 : code, tests Node (161), contrôles 14 à 26 réussis à 390 et 800 px ; **étapes 1 et 2 validées par l'auteur** (critère 3), après retouches ; mouvement réduit et service worker à vérifier (voir « Points à vérifier ») ; Retour Android vérifié au lot 108 ; publié. Avant lui : **105** (design system 1), le 24 novembre 2026 : code, tests Node (148), contrôles 16 à 22 et critères 2 à 6 vérifiés ; **critère 3 validé par l'auteur** (aspect du catalogue à 390 et 800 px, dialogue sur paillasse claire compris). Avant lui : **107** (chargement du contenu), le 24 novembre 2026 : code, tests Node et critère 6 vérifiés ; mouvement réduit soldé au lot 105. Avant lui : **104** (stockage local IndexedDB), le 23 novembre 2026, page de vérification passée dans Chrome et Safari (ordinateur). Avant lui : **103** (coquille PWA), le 23 novembre 2026, **sauf** l'activation de GitHub Pages, la publication et les vérifications sur téléphone (voir « Reste »). Avant lui : **102** (format du paquet de contenu et jeu de données fictif), le 23 novembre 2026. Avant lui : **101** (dépôt, garde-fous, `node --test`, `PROGRESS.md`, documents dans `docs/`), le 17 novembre 2026.
+- Prochain lot : à choisir par l'auteur, après avoir tranché les conséquences du lot 108
 
 ## Environnement
 
@@ -293,6 +293,48 @@ Un dossier vide n'est pas créé (git ne le garde pas). La place de la page d'en
 
 - Rien n'est poussé : le commit du lot 102 est sur `dev`, local ; le push attend l'accord de l'auteur.
 
+## Points vérifiés
+
+### Lot 108 — mesures sur téléphone (3 au 6 décembre 2026)
+
+Version publiée : `VERSION_CLIENT` 8 (`main` = `41bea9d`), sur `https://chugicu.github.io/microswipe/`. Appareils :
+
+- **iPhone 13, iOS 26.5.2, Safari 26.5.2** (l'agent utilisateur annonce « iPhone OS 18_7 » : iOS 26 fige ce numéro).
+- **Tablette Samsung sous Android, Chrome 140** (agent utilisateur réduit : « Android 10 ; K ») ; modèle et version d'Android non précisés. **Aucun téléphone Android** : les colonnes Android sont mesurées sur cette tablette (§ 7 de la spec, manque noté).
+
+| Mesure | iPhone navigateur | iPhone installée | Android navigateur (tablette) | Android installée (tablette) |
+|---|---|---|---|---|
+| M1 Partage du stockage | Chaque contexte ne relit que son propre marqueur (deux fois, verdict affiché `autre` à cause d'anciens marqueurs) ; puis, base de l'appli effacée et marqueur écrit dans Safari : l'appli lit « aucun ». → **`separe`** dans les deux sens | idem → **`separe`** | Code écrit dans Chrome lu par l'appli installée → **`partage`** ; sens inverse « bon » selon l'auteur (valeur non collée) | **`partage`** |
+| M2 Vibration | Fonction absente ; rien senti | Fonction absente ; rien senti | Présente, `vibrate(200)` rend `true` ; **rien senti** | Présente, rend `true` ; **rien senti** |
+| M3 Stockage persistant | Avant `false`, demande `false`, après `false` ; pas de fenêtre | Avant `false`, demande **`true`**, après `true` ; pas de fenêtre | Avant `false`, demande `false`, après `false` ; pas de fenêtre | Avant `false`, demande **`true`**, après `true` ; pas de fenêtre |
+| M4 Place | Quota 39 322 Mo, usage 3 Mo | Quota 39 322 Mo, usage 1 Mo | Quota 64 496 Mo, usage 1 Mo | Quota 64 496 Mo, usage 1 Mo |
+| M5 Installation | `installee` false, moyen `consignes` ; justes | `installee` true, moyen `consignes` ; justes | `installee` false, moyen `bouton` ; justes | `installee` true, moyen `aucun` ; justes |
+| M6 Hors ligne | — (mesure de l'appli installée) | La carte s'ouvre en mode avion | — | S'ouvre en mode avion |
+| M7 Portrait | Pivote ; colonne centrée | Pivote ; colonne centrée | Pivote ; colonne centrée | Pivote ; colonne centrée |
+| M8 Authentification par le téléphone | `PublicKeyCredential` présent ; disponible `true` | Présent ; `true` | Présent ; `true` | Présent ; `true` |
+| M9 Version | 7, service worker en service (`activated`) | 8 | 8, service worker en service (`activated`) | « bon » selon l'auteur (valeur non collée ; la ligne de Profil de la version 8 était là) |
+
+Cache M9 : nom attendu `microbio-coquille-v<version>`, déduit et non lu (voir Décisions du lot 108). Aucune fenêtre d'autorisation inattendue, aucune clé créée.
+
+**Ouverture de la page dans l'appli installée** : par l'ancre, impossible (l'appli démarre au `start_url`, `./`) ; ouverte par la ligne temporaire « Vérifications 108 » de Profil (accord de l'auteur).
+
+**Base d'essai `microbio-essai-108`** (critère 4) : effacée sur la tablette Android selon l'auteur (« c'est bon pour android ») ; sur l'iPhone, effacement demandé dans les deux contextes, **non confirmé explicitement**. Sur l'ordinateur de développement, effacée et `microbio` intacte (vérifié).
+
+**Critère 7 du lot 106 (Retour Android)** : « bon » selon l'auteur le 6 décembre 2026, sur la tablette, sans détail (Profil → carte → sortie de l'appli).
+
+**Conséquences, à trancher par l'auteur** (rien n'est codé) :
+
+1. **M1 `separe` sur iPhone** : l'appli installée a sa propre session ; connexion et Face ID à refaire une fois dans l'appli (architecture § 3). À reporter dans la spec 303.
+2. **M1 `partage` sur Android** : la session de Carnet Réa pourrait être visible depuis l'appli installée ; le lot 303 tranche (point signalé 11). Les deux comportements coexistent : le lot 303 doit traiter les deux.
+3. **M2 négatif sur iPhone** : **déjà décidé** (décision 3) : réglage G14 masqué là où la vibration ne marche pas ; le retour d'erreur reste visuel partout. Le lot qui code G14 le teste par `"vibrate" in navigator` (absent sur iPhone) et par le ressenti mesuré ici. **Sur Android, M2 n'est pas concluant** : la fonction existe et répond `true`, mais rien n'est senti sur une tablette, probablement sans moteur de vibration. À mesurer sur un téléphone Android avant le lot G14 ; sinon, G14 s'afficherait sur un appareil qui ne vibre pas.
+4. **M3** : aucune fenêtre d'autorisation, nulle part. La demande est refusée dans les navigateurs et acceptée dans les applis installées. Le lot 309 peut garder sa demande à la première fin de partie (`lot-309.md` § 10) : à confirmer par l'auteur.
+5. **M5** : justes partout ; rien à corriger.
+6. **M6** : réussi sur les deux appareils ; rien à corriger.
+7. **M7** : l'écran pivote partout, appli installée comprise (`orientation: portrait` du manifeste non appliqué) ; rien à faire : la colonne centrée est la règle (lot 103, décision 6).
+8. **M8** : disponible partout, appli installée comprise ; rien à reporter dans la spec 303.
+9. **Tablette : l'appli n'occupe qu'une colonne de 480 px** (remarque de l'auteur, capture du 6 décembre). Conforme au design system (§ 5 : colonne de 480 px centrée au-delà de 480 px). Faut-il l'élargir sur les grands écrans ? Décision du design system à rouvrir par l'auteur, ou non.
+10. **Ouverture de la page dans l'appli installée** : la ligne « Vérifications 108 » de Profil est publiée et visible de tous ; à retirer à la recette (lot 319) avec la page.
+
 ## Points à vérifier
 
 - `docs/specs/cadrage-lot-611.md` n'est **pas** copié : la spec (§ 6.6) ne liste que l'index et les `lot-N.md`. À confirmer par l'auteur si le cadrage doit aussi entrer dans `docs/specs/`.
@@ -313,7 +355,7 @@ Un dossier vide n'est pas créé (git ne le garde pas). La place de la page d'en
   - critère 5 : seconde connexion à `microbio` en version 99 → le dialogue s'affiche avec les mêmes textes, le focus est dans le dialogue ; Échap le ferme et il ne revient pas ; à l'appui (état forcé), le bouton descend de 4 px et la tranche passe de 5 à 1 px, sans saut d'ombre (ombre fixe). Le bouton « Recharger » n'a pas été cliqué (rechargement de page non exercé) ;
   - **critère 6, soldé** : en émulation `prefers-reduced-motion: reduce`, le dialogue apparaît et disparaît en fondu de 0,12 s (`linear`), sans échelle, retiré 123 ms après la fermeture (contre 0,24 s et 249 ms sans réduction) ; transition des boutons 0 s. **La réserve du lot 107 est donc soldée** (vérifiée dans Chrome, pas sur iPhone).
   - **Critère 3 validé par l'auteur le 24 novembre 2026** : captures du catalogue à 390 et 800 px, puis du dialogue sur paillasse claire. Rendu des filtres de bruit : fluide dans Chrome de l'ordinateur ; coût sur iPhone à mesurer au lot 108.
-- **Lot 106, vérifications du 3 décembre 2026** (navigateur intégré, serveur Python sans cache) : `node --test` 161 réussis ; catalogue « 13 contrôles réussis » et `navigation.html` « 6 contrôles réussis » à 390 et 800 px, sans erreur dans la console ; appli : bandeaux 2,5 s puis cachés, rappel par un toucher, onglets, bouton précédent → carte puis sortie de la page, rechargement → carte. `git diff` vide sur les tests Node des lots 103, 105 et 107. **Non vérifiés** (le navigateur intégré ne gère ni l'émulation du mouvement réduit ni le service worker) : critère 5 (mouvement réduit), critère 6 en mouvement réduit, cache de la version 6, glissement de la fiche sur un vrai écran tactile. **Critère 7 à vérifier** : sur Android, le bouton Retour ferme une fiche avant de quitter (à faire à la publication). Profil vu vide dans le navigateur intégré (aucun moyen d'installer) : la ligne d'installation et les deux variantes de la carte d'invitation ont été vues dans le catalogue et dans `navigation.html` avec des doublures.
+- **Lot 106, vérifications du 3 décembre 2026** (navigateur intégré, serveur Python sans cache) : `node --test` 161 réussis ; catalogue « 13 contrôles réussis » et `navigation.html` « 6 contrôles réussis » à 390 et 800 px, sans erreur dans la console ; appli : bandeaux 2,5 s puis cachés, rappel par un toucher, onglets, bouton précédent → carte puis sortie de la page, rechargement → carte. `git diff` vide sur les tests Node des lots 103, 105 et 107. **Non vérifiés** (le navigateur intégré ne gère ni l'émulation du mouvement réduit ni le service worker) : critère 5 (mouvement réduit), critère 6 en mouvement réduit, cache de la version 6, glissement de la fiche sur un vrai écran tactile. **Critère 7** : vérifié par l'auteur le 6 décembre 2026 sur une tablette Android (voir « Points vérifiés », lot 108). Profil vu vide dans le navigateur intégré (aucun moyen d'installer) : la ligne d'installation et les deux variantes de la carte d'invitation ont été vues dans le catalogue et dans `navigation.html` avec des doublures.
 - **Lot 106 — à reporter dans `documents-depot/` puis `claude/depot/`** (les copies de `docs/` ont été modifiées ici, à la demande de l'auteur) : `design-system.md` § 9.3 (icônes Modes et Collection), § 9.5 (tailles 58 / 74 px, rangée de gauche à droite), § 9.11 (boutons du dialogue à la même hauteur), § 9.20 (lame centrée, 300 px au plus, 84 px au moins, texte non sélectionnable, bout en verre délavé) ; `specs/lot-105.md` § 6.1 (`--lame-depoli`, `--hauteur-lame`, `--hauteur-bouton-dialogue`, `--largeur-lame`, `--lame-depoli-grain`) et lignes de `creerTrio` / `creerRangeeDEtoiles` ; `specs/lot-106.md` § 6.13 (tracés de `modes` et `collection`). Tant que ce n'est pas fait, une nouvelle copie octet pour octet effacerait ces changements et ferait échouer le test 1 du lot 105 et le test 11 du lot 106.
 - Licence du dépôt : non choisie (point signalé de l'index).
 
@@ -327,6 +369,6 @@ Un dossier vide n'est pas créé (git ne le garde pas). La place de la page d'en
 - Lot 104 : publication (avance de `main`) seulement avec l'accord de l'auteur.
 - Lot 105 : fait et poussé sur `dev` (critère 3 validé). Corriger dans le design system les trois écarts de la décision 10 de la spec (§ 4.2, § 7.1, § 3.4) : à la source.
 - Lot 107 : fait ; mouvement réduit du dialogue soldé au lot 105 ; **à reporter dans `claude/depot/specs/lot-107.md`** si la spec y a encore l'ancienne version (voir Décisions du lot 104). Publication (avance de `main`) seulement avec l'accord de l'auteur.
-- Lot 106 : fait et poussé sur `dev` (étapes 1 et 2 validées par l'auteur). Reste : reports dans `documents-depot/` (voir « Points à vérifier »), mouvement réduit, service worker et Retour Android ; publication (avance de `main`) seulement avec l'accord de l'auteur.
-- Lot 108 : page codée et vérifiée en local (390 px : mesures, texte de secours quand la copie est refusée, effacement de `microbio-essai-108` seule, appli inchangée sans l'ancre ; service worker non vérifiable dans le navigateur intégré). Reste : publication (accord de l'auteur), mesures M1 à M9 dans les quatre contextes, critère 7 du lot 106 sur Android, compte rendu du § 6.4 et conséquences à trancher.
+- Lot 106 : fait et poussé sur `dev` (étapes 1 et 2 validées par l'auteur). Publié ; reports dans `documents-depot/` et `claude/depot/` faits (dit par l'auteur le 3 décembre 2026) ; Retour Android vérifié (lot 108). Reste : mouvement réduit et service worker.
+- Lot 108 : fait et publié. Reste : trancher les conséquences (« Points vérifiés ») ; mesurer M2 sur un téléphone Android ; confirmer l'effacement de `microbio-essai-108` sur l'iPhone ; retirer la page et la ligne de Profil à la recette (lot 319).
 - `main` n'avance qu'avec l'accord de l'auteur.
