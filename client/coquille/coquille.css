@@ -27,6 +27,8 @@ body {
 #accueil {
   position: fixed;
   inset: 0;
+  /* Au-dessus des écrans du contenu (plan 0), qui le recouvraient pendant l'ouverture ; sous les bandeaux et sous l'écran de rotation. */
+  z-index: var(--plan-accueil);
   display: flex;
   align-items: center;
   justify-content: center;

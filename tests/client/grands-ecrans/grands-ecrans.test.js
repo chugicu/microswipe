@@ -14,7 +14,7 @@ const fichiersClient = fichiersDe('client');
 const css = fichiersClient.filter((f) => f.endsWith('.css'));
 const js = fichiersClient.filter((f) => f.endsWith('.js'));
 const horsCoquille = (f) => DOSSIERS_HORS_COQUILLE.some((d) => f.startsWith(d));
-const SEPT = ['--seuil-large', '--largeur-lecture', '--largeur-fiche-max', '--largeur-jeu-max', '--largeur-lame-large', '--ombre-colonne', '--plan-orientation'];
+const SEPT = ['--seuil-large', '--largeur-lecture', '--largeur-fiche-max', '--largeur-jeu-max', '--largeur-lame-large', '--ombre-colonne', '--plan-orientation', '--plan-accueil'];
 
 test('1. jetons', () => {
   const jetons = jetonsDuCss().map(([nom]) => nom);
