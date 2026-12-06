@@ -8,17 +8,20 @@ body {
   touch-action: pan-y;
   overflow-x: hidden;
   overscroll-behavior: none;
-  background: var(--fond);
+  /* Fond de secours : la paillasse claire, jamais --fond (lot 109) ; le fond de page de navigation.css prend le relais. */
+  background: var(--paillasse-claire);
 }
 
-/* Colonne au plus de 480 px, centrée, sans message en paysage ou sur grand écran ; repère des écrans (lot 106), les marges de sécurité sont dans les bandeaux. */
+/* Colonne : toute la largeur jusqu'à --largeur-colonne-max, puis centrée, sans message, avec son ombre ; repère des écrans (lot 106), les marges de sécurité sont dans les bandeaux. */
 #appli {
   box-sizing: border-box;
   position: relative;
-  max-width: var(--largeur-colonne);
+  width: 100%;
+  max-width: var(--largeur-colonne-max);
   min-height: 100vh;
   min-height: 100dvh;
   margin: 0 auto;
+  box-shadow: var(--ombre-colonne);
 }
 
 #accueil {
@@ -54,4 +57,42 @@ body {
     animation: none;
     transition: none;
   }
+}
+
+/* Écran « Tourne ton téléphone » (lot 109 ; design system § 5.5, décision 51) : couvre toute la fenêtre, hors de la colonne, sans animation. */
+.ecran-orientation {
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0;
+  z-index: var(--plan-orientation);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--esp-3);
+  padding:
+    env(safe-area-inset-top)
+    calc(var(--esp-7) + env(safe-area-inset-right))
+    env(safe-area-inset-bottom)
+    calc(var(--esp-7) + env(safe-area-inset-left));
+  background: var(--encre);
+  color: var(--creme);
+  text-align: center;
+}
+
+.ecran-orientation[hidden] {
+  display: none;
+}
+
+.ecran-orientation:focus {
+  outline: none;
+}
+
+.ecran-orientation-icone {
+  flex: none;
+}
+
+.ecran-orientation-texte {
+  margin: 0;
+  font: var(--texte-corps);
 }

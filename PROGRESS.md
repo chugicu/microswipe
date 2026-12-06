@@ -4,7 +4,7 @@ Mémoire du projet d'une session à l'autre : lis ce fichier en premier, mets-le
 
 ## État
 
-- Dernier lot fait : **108** (vérifications sur iPhone et Android), du 3 au 6 décembre 2026 : page de vérification publiée (`main` = `41bea9d`), tests Node (166) réussis, mesures M1 à M9 faites dans les quatre contextes (Android sur une tablette), compte rendu et conséquences à trancher dans « Points vérifiés ».
+- Dernier lot codé : **109** (grands écrans), le 6 décembre 2026 : code, tests Node (174) et contrôles 9 à 15 (28 lignes, quatre tailles, Chrome du navigateur intégré) réussis ; **critères 3, 5 et 6 non faits** (voir « Points à vérifier »). Avant lui, dernier lot fait : **108** (vérifications sur iPhone et Android), du 3 au 6 décembre 2026 : page de vérification publiée (`main` = `41bea9d`), tests Node (166) réussis, mesures M1 à M9 faites dans les quatre contextes (Android sur une tablette), compte rendu et conséquences à trancher dans « Points vérifiés ».
 - **Correction** : `origin/main` était bien à `d13a7ae` (lot 106 publié) ; seule la branche `main` locale, jamais mise à jour, restait à `1fee088`. Le 3 décembre 2026, `main` avancée jusqu'à `669fc3c` (page de vérification publiée, critère 3), puis jusqu'au commit de la ligne de Profil. Reports du lot 106 dans `documents-depot/` et `claude/depot/` faits par l'auteur (dit par lui le 3 décembre ; `docs/` et `documents-depot/` identiques à cette date).
 - Avant lui : **106** (design system 2 : mouvement, transitions, navigation du bas, écrans), le 3 décembre 2026 : code, tests Node (161), contrôles 14 à 26 réussis à 390 et 800 px ; **étapes 1 et 2 validées par l'auteur** (critère 3), après retouches ; mouvement réduit et service worker à vérifier (voir « Points à vérifier ») ; Retour Android vérifié au lot 108 ; publié. Avant lui : **105** (design system 1), le 24 novembre 2026 : code, tests Node (148), contrôles 16 à 22 et critères 2 à 6 vérifiés ; **critère 3 validé par l'auteur** (aspect du catalogue à 390 et 800 px, dialogue sur paillasse claire compris). Avant lui : **107** (chargement du contenu), le 24 novembre 2026 : code, tests Node et critère 6 vérifiés ; mouvement réduit soldé au lot 105. Avant lui : **104** (stockage local IndexedDB), le 23 novembre 2026, page de vérification passée dans Chrome et Safari (ordinateur). Avant lui : **103** (coquille PWA), le 23 novembre 2026, **sauf** l'activation de GitHub Pages, la publication et les vérifications sur téléphone (voir « Reste »). Avant lui : **102** (format du paquet de contenu et jeu de données fictif), le 23 novembre 2026. Avant lui : **101** (dépôt, garde-fous, `node --test`, `PROGRESS.md`, documents dans `docs/`), le 17 novembre 2026.
 - Prochain lot : à choisir par l'auteur, après avoir tranché les conséquences du lot 108
@@ -254,6 +254,36 @@ Un dossier vide n'est pas créé (git ne le garde pas). La place de la page d'en
 - `VERSION_CLIENT` et `VERSION_DE_LA_COQUILLE` passés de 6 à 7, puis à 8 (ligne de Profil).
 - **Tests** : `tests/client/verifications/regles.test.js` (1, 2, 3, 5, et 6 pour la ligne de Profil ; le test 4 est la suite entière des tests du lot 103).
 
+### Lot 109
+
+**Règles pour les lots suivants**
+
+- **Une mise en page se choisit par `@media (min-width: 600px)`, c'est-à-dire par la largeur de la colonne, jamais par le type d'appareil ; 600 px est la seule valeur permise hors de `jetons.css`.** `--largeur-colonne` n'existe plus : `--largeur-colonne-max` (768 px).
+- **Le voile et l'écran « Tourne ton téléphone » sont les seuls éléments hors de la colonne.** Aucun `container-type`.
+- **`orientation-change` (`evenements` de `client/coquille/orientation.js`, `detail.bloquee`) est le point de branchement du lot 204** : pause de la partie (chronomètre arrêté) à `true`, reprise à `false`.
+
+| Lot | Reçoit |
+|---|---|
+| 202 | La carte suit la colonne : une seule échelle ; vue zoomée à 92 % de la largeur de la colonne, au plus 62 % de la hauteur de l'écran et 640 px ; pile à 49 %, au plus 300 px, résumés 320 px ; zone touchable d'au moins 48 px (58 px pour le boss) mesurée à l'écran ; glissement de 70 px et effet élastique mesurés à l'écran. Le fond de page passe à `--paillasse` de lui-même sur la carte. |
+| 203 | Contenu de la fiche dans `.colonne-de-lecture` ; la fiche fait déjà 600 px au plus. |
+| 204 | Écran de jeu dans `.zone-de-jeu`, swipe mesuré sur elle ; pause sur `orientation-change`. |
+| 207 | Boîte de fin : 236 px, 300 px à partir de 600 px (jetons à ajouter) ; contenu dans `.colonne-de-lecture`. |
+| 213 | Bannière du mode test dans la colonne ; sous l'écran de rotation (70 contre 80). |
+| 319 | Vérification sur tablette (Galaxy Tab S), deux orientations. |
+
+**Fichiers et signatures**
+
+- `client/design/jetons.css` : `--largeur-colonne-max`, et à la fin `--seuil-large`, `--largeur-lecture`, `--largeur-fiche-max`, `--largeur-jeu-max`, `--largeur-lame-large`, `--ombre-colonne`, `--plan-orientation`.
+- `client/design/mouvement.js` : `lireLongueur(nom)` → nombre de px (`jeton_illisible`, `jeton_absent`). `client/design/icones.js` : `telephone-tourne` (12 icônes).
+- `client/design/composants.css` : `.colonne-de-lecture`, `.zone-de-jeu`, fiche à `--largeur-fiche-max` ; condition du dialogue réécrite `(min-width: 600px)` (était `601px`).
+- `client/navigation/fond.js` : `matiereDuFond({ onglet, ecranEnfantOuvert })` (pure), `installerFondDePage({ evenements, ongletCourant })`, appelée par `afficherLaNavigation`. `navigation.css` : `.fond-de-page`, entrées de la navigation, lames et carte d'invitation en mise en page large.
+- `client/coquille/regles-orientation.js` (pur) : `TEXTE_ORIENTATION`, `estTelephone({ largeurEcran, hauteurEcran, seuil })`, `estEnPaysage({ typeOrientation, largeurFenetre, hauteurFenetre })`, `orientationBloquee(mesures)`.
+- `client/coquille/orientation.js` : `demarrerOrientation({ lireMesures, ecouter } = {})`, `orientationBloquee()`, `evenements`. Seul fichier qui lit `screen`. Branché après `installerMatieres` dans `DEMARRAGES_BRANCHES`.
+- `client/ecrans/profil.js` et `client/design/ecran-vide.js` : classe `colonne-de-lecture`. `manifest.webmanifest` : `orientation` = `any`.
+- `VERSION_CLIENT` et `VERSION_DE_LA_COQUILLE` passés de 8 à 9 ; trois fichiers ajoutés à `FICHIERS_DE_LA_COQUILLE`.
+- **Tests** : `tests/client/grands-ecrans/grands-ecrans.test.js` (1 à 8). Pages : `tests/navigateur/grands-ecrans.html` (contrôles 9 à 15, bouton « Lancer »), `grands-ecrans-appli.html` ; sections ajoutées à `design.html`.
+- Tests des lots précédents modifiés (permis) : test 10 du lot 103 (`any`) ; test 11 du lot 106 (douze icônes **et** expression `[a-z-]+` du nom, sans quoi `telephone-tourne` n'était pas lu).
+
 ## Décisions
 
 - 23 novembre 2026 (lot 103, après essai sur téléphone) : la coquille se zoomait et se déplaçait dans tous les sens ; sur le choix de l'auteur, zoom par pincement, déplacement horizontal et rebond de la page sont bloqués (`maximum-scale=1, user-scalable=no`, `touch-action: pan-y`, `overscroll-behavior: none`, `gesturestart` annulé pour l'iPhone). Le défilement vertical reste. Contrepartie : plus d'agrandissement du texte par pincement. `VERSION_CLIENT` et `VERSION_DE_LA_COQUILLE` passent à 2. Publié le 23 novembre ; installé sur le téléphone de l'auteur : icône correcte. Vérifié par l'auteur sur Safari (iPhone) avec la version 2 : ni zoom ni déplacement. Critère 7 : icône et affichage vus ; mode avion, installation sous Android et critères 3 et 4 (navigateur de bureau) restent à vérifier.
@@ -336,6 +366,9 @@ Cache M9 : nom attendu `microbio-coquille-v<version>`, déduit et non lu (voir D
 10. **Ouverture de la page dans l'appli installée** : la ligne « Vérifications 108 » de Profil est publiée et visible de tous ; à retirer à la recette (lot 319) avec la page.
 
 ## Points à vérifier
+
+- **Lot 109, à faire par l'auteur** : critère 3 (regarder la carte, Profil, Modes, une fiche, un dialogue, l'écran « Tourne ton téléphone » aux quatre tailles, via `tests/navigateur/grands-ecrans.html` ; jonction entre colonne et fond, point signalé 93) ; critère 4 (mode appareil de Chrome, paysage/portrait) et critère 5 (mouvement réduit) non faits ; critère 6 (Galaxy Tab S, téléphone Android) à vérifier après publication, sinon repris au lot 319. Modèle exact de la tablette : non donné.
+- Lot 109 : le contrôle 10 attend que le fond de page reçoive le test de position dans la marge ; le fond n'a donc pas `pointer-events: none` (il est sous tout le reste, sans effet). Les cadres du contrôle 9 à 14 ferment fiche, dialogue et écran enfant par un `popstate` rejoué : Chrome ignore `history.back()` sans geste dans un cadre.
 
 - `docs/specs/cadrage-lot-611.md` n'est **pas** copié : la spec (§ 6.6) ne liste que l'index et les `lot-N.md`. À confirmer par l'auteur si le cadrage doit aussi entrer dans `docs/specs/`.
 - Règle de refus `git config *core.hooksPath*` : elle bloque aussi la simple lecture (`git config core.hooksPath`) dans une session Claude Code. Le test 7 la lit par Node, sans passer par cette règle.

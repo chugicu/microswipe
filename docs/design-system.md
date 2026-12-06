@@ -8,6 +8,8 @@ Phase 0, lot 3 (conversation C, 16 et 17 novembre 2026, Opus 5.5). Complète le 
 
 **Mise à jour du 3 décembre 2026** (conversation de spec du lot 106, Opus 5.5) : habillage du dialogue (§ 9.11, planche G2 de la toile), bouton de danger (§ 9.1), barre du haut hors de la carte (§ 9.2), navigation (§ 9.3), carte d'invitation (§ 9.13), lames de microscope (§ 9.20), onglets hors de la carte (§ 10 bis), glissement de la fiche (§ 7.2), changements d'écran et bouton Retour (§ 7.6) ; écarts relevés par la spec 105 alignés (index des lots, point 79 : § 3.4, § 3.6, § 3.10, § 4.1, § 4.2, § 5.4, § 6.3, § 7.1) ; valeurs prises dans la toile rassemblées au § 16. Les décisions sont au § 0 ter.
 
+**Mise à jour du 6 décembre 2026** (décision de l'auteur, Opus 5.5) : **grands écrans** (décision 50). La colonne fixe de 480 px cède à une colonne qui s'élargit jusqu'à 768 px, avec deux mises en page, compacte et large, une carte qui suit la largeur et une tablette jouable dans les deux orientations (§ 5.5). Mis à jour en conséquence : § 5.4, § 7.4, § 9.8, § 9.20, § 10.1, § 14.1, § 14.2, § 15 et le tableau « Ce que les lots en tirent ». **Le même jour, avec la spec 109** : écran « Tourne ton téléphone » tranché (décision 51 ; § 5.4, § 5.5), § 15 (points 15 et 16) et tableau « Ce que les lots en tirent » mis à jour.
+
 **Ce que ce document fixe** : couleurs, typographie, espacements, rayons, ombres, durées et courbes d'animation, composants, et les écrans du mode test, du boss verrouillé et de l'espace Admin. Tout écran de l'appli prend ses valeurs ici. Une valeur visuelle absente de ce document ne s'invente pas dans un lot : Claude s'arrête et demande.
 
 **Pas de code ici.** Les noms de variables (`--bleu`…) sont des noms à reprendre tels quels au lot 105 ; leur écriture en CSS relève de ce lot.
@@ -65,9 +67,9 @@ Les autres choix de ce document (durées, courbes, espacements, polices héberg�
 | 34 | Monde maîtrisé | **Rejouable**, niveau par niveau, comme tout niveau réussi. |
 | 35 | Bandeau de la fiche | Suit la couleur de la gélose du monde (clé `Milieu`). |
 
-## 0 ter. Décisions de l'auteur (24 novembre et 3 décembre 2026)
+## 0 ter. Décisions de l'auteur (24 novembre, 3 et 6 décembre 2026)
 
-Le 24 novembre, avec la spec 105 (écarts du point 79 de l'index) ; le 3 décembre, avec la spec 106, sur les planches F et G de la toile (« Lot 106 : onglets hors carte et habillage du dialogue »). Elles remplacent, là où elles le contredisent, ce qui avait été écrit les 16 et 17 novembre.
+Le 24 novembre, avec la spec 105 (écarts du point 79 de l'index) ; le 3 décembre, avec la spec 106, sur les planches F et G de la toile (« Lot 106 : onglets hors carte et habillage du dialogue ») ; le 6 décembre, en tranchant la largeur sur les grands écrans, puis avec la spec 109. Elles remplacent, là où elles le contredisent, ce qui avait été écrit les 16 et 17 novembre.
 
 | # | Sujet | Décision |
 |---|---|---|
@@ -85,6 +87,8 @@ Le 24 novembre, avec la spec 105 (écarts du point 79 de l'index) ; le 3 décemb
 | 47 | Bouton Retour d'Android (3 déc.) | Il **referme d'abord** : le dialogue, puis la fiche, puis l'écran enfant, puis ramène à la carte ; depuis la carte, il quitte. L'adresse de la page ne change jamais (§ 7.6). |
 | 48 | Glissement de la fiche (3 déc.) | Le doigt la tire depuis son haut, ou depuis son contenu quand celui-ci est remonté tout en haut (§ 7.2). |
 | 49 | Retour des boutons plats (3 déc.) | **Transition CSS de 80 ms**, pas de ressort : les ressorts restent pour ce qui suit le doigt (§ 6.3, § 7.1). |
+| 50 | Grands écrans (6 déc.) | **Une vraie mise en page dès le lancement** pour les tablettes, les grands téléphones et les téléphones pliants : la colonne suit la largeur de l'écran **jusqu'à 768 px** ; deux mises en page, **compacte** (colonne de moins de 600 px) et **large** (600 px et plus) ; la carte suit la largeur ; la tablette se joue **dans les deux orientations**, le téléphone en portrait (§ 5.5). Remplace la colonne fixe de 480 px du § 5.4. Les valeurs chiffrées du § 5.5 sont des choix de Claude, annoncés à l'auteur. |
+| 51 | Écran « Tourne ton téléphone » (6 déc., spec 109) | Texte **« Tourne ton téléphone pour jouer. »** confirmé ; icône `telephone-tourne` (un téléphone debout entre deux flèches de rotation, tracé dans `lot-109.md` § 6.7), aux mesures de l'écran vide (§ 9.21) ; **plan 80**, au-dessus de tout, **écran d'ouverture compris**. Un téléphone se reconnaît au **plus petit côté de l'écran de l'appareil** (sous 600 px), pas à la fenêtre. Les reprises des lots 103, 105 et 106 forment le **lot 109**, inséré après le 108 (le 106 étant déjà codé). Vérification sur la **Galaxy Tab S** de l'auteur. |
 
 ---
 
@@ -356,13 +360,64 @@ Au toucher, un élément ombré passe à l'ombre du niveau inférieur.
 
 ### 5.4 Mise en page
 
-- **Largeur de référence : 390 px**, portrait seul (décision du lot 103). Au-delà de 480 px de large, l'appli reste une colonne de 480 px centrée sur `--fond`, sans message. Exception : l'espace Admin (§ 13.2).
+- **Largeur de référence : 390 px** (téléphone en portrait). La colonne de l'appli suit la largeur de l'écran **jusqu'à 768 px**, puis reste centrée ; au-delà de 600 px, la mise en page large s'applique ; la tablette se joue dans les deux orientations (§ 5.5, décision 50, qui remplace la colonne fixe de 480 px). Exception : l'espace Admin (§ 13.2).
 - **Marges de sécurité** de l'appareil (encoche, barre d'accueil de l'iPhone, barre de gestes d'Android) ajoutées en haut de la barre du haut et en bas de la navigation et de la fiche.
 - **Barre du haut** : 72 px + marge haute. **Navigation du bas** : 76 px + marge basse (décision 45 ; § 9.2, § 9.3).
 - **Zone du pouce** : les commandes de jeu et les boutons principaux sont dans le tiers bas de l'écran. Rien d'essentiel dans les 72 px du haut, sauf la sortie du mode test.
 - **Cibles** : au moins 44 × 44 px de zone touchable, même si le dessin est plus petit ; au moins 8 px entre deux cibles.
-- **Plans** (du dessous au dessus) : contenu 0 ; barres 20 ; annonce 30 ; voile 40 ; fiche 41 ; dialogue 60 ; bannière du mode test 70.
+- **Plans** (du dessous au dessus) : contenu 0 ; barres 20 ; annonce 30 ; voile 40 ; fiche 41 ; dialogue 60 ; bannière du mode test 70 ; **écran « Tourne ton téléphone » 80** (décision 51, § 5.5 : au-dessus de tout, écran d'ouverture compris).
 - **L'écran d'ouverture** (§ 7.7) n'a pas de plan : il est au-dessus parce que les bandeaux n'entrent dans la page qu'après sa disparition (lot 106). Un écran enfant (§ 7.6) est au plan du contenu : les bandeaux sont retirés tant qu'il est ouvert.
+
+### 5.5 Grands écrans (décision 50, 6 décembre)
+
+Tablettes, grands téléphones et téléphones pliants ont une vraie mise en page dès le lancement. Les valeurs ci-dessous sont des jetons, à ajouter à `jetons.css` avec les autres.
+
+**La colonne**
+
+- La colonne de l'appli prend toute la largeur de l'écran, **jusqu'à `--largeur-colonne-max` (768 px)**. Au-delà, elle reste centrée, sans message.
+- **De part et d'autre de la colonne, la matière continue** : la paillasse claire (§ 9.19), ou `--paillasse` quand la carte est affichée ; jamais `--fond` uni (décision 18). La colonne porte une ombre douce sur ses deux bords, `--ombre-colonne` : `0 0 24px rgba(20,30,50,.12)`.
+- Tout reste dans la colonne : bandeaux, fiche, écran enfant, dialogue, annonce, bannière du mode test. Seul le voile (§ 3.1) couvre tout l'écran, avec l'écran « Tourne ton téléphone » (ci-dessous).
+- Exception inchangée : l'espace Admin (§ 13.2).
+
+**Deux mises en page**, choisies par la largeur de la colonne, jamais par le type d'appareil :
+
+| Mise en page | Largeur de la colonne | Exemples |
+|---|---|---|
+| **Compacte** | moins de 600 px (`--seuil-large`) | tous les téléphones en portrait, grands téléphones compris |
+| **Large** | 600 px et plus | iPad et tablettes Android, téléphone pliant ouvert, ordinateur |
+
+Tout le reste de ce document décrit la mise en page compacte ; la large n'en change que ce qui suit. Le seuil de 600 px est celui qui met déjà les boutons du dialogue côte à côte (§ 9.11). CSS ne permet pas de variable dans une condition de largeur (`@media`, `@container`) : 600 px y est écrit en clair, **seule valeur permise hors de `jetons.css`**, et un test vérifie qu'il vaut le jeton.
+
+**Ce que change la mise en page large**
+
+| Élément | Compacte | Large |
+|---|---|---|
+| Contenu des écrans (fiche, onglets, écran de fin, textes) | toute la colonne, moins les marges | centré dans `--largeur-lecture` : 560 px au plus |
+| Fiche (§ 9.8) | toute la colonne | `--largeur-fiche-max` : 600 px au plus, centrée au bas de la colonne ; hauteur inchangée |
+| Lames de Profil (§ 9.20) | 300 px au plus | 440 px au plus |
+| Entrées de la navigation (§ 9.3) | toute la largeur | réparties sur 560 px au plus, centrées ; le bandeau couvre toujours toute la colonne |
+| Boîte de l'écran de fin (§ 14.2) | 236 px | 300 px |
+| Zone de jeu (§ 14.1) | toute la colonne | `--largeur-jeu-max` : 560 px au plus, centrée |
+
+Ne changent pas : les tailles de texte (en rem, § 4.2), les boutons, les cibles, les rayons, les espacements, les bandeaux (72 et 76 px), le dialogue (400 px au plus, § 9.11) et l'annonce.
+
+**La carte suit la colonne**, dans les deux mises en page :
+
+- toute la scène (boîtes, colonies, strie, scotchs, pastilles, objets) est dessinée à une seule échelle, celle de la caméra (§ 10.1) ;
+- **vue zoomée** : la boîte mesure **92 % de la largeur de la colonne, sans dépasser 62 % de la hauteur de l'écran ni 640 px** (environ 360 px sur un téléphone de 390 px) ;
+- **pile** : les boîtes mesurent **49 % de la largeur de la colonne, au plus 300 px** ; les résumés prennent le reste, au plus 320 px de large ;
+- la zone touchable d'un point garde **au moins 48 px (58 px pour le boss) à l'écran**, quelle que soit l'échelle : sur un écran étroit, seul le dessin rétrécit ;
+- le glissement d'environ 70 px qui change de monde et l'effet élastique (§ 10.1) se mesurent à l'écran, pas dans la scène.
+
+**Zone de jeu** : le swipe (§ 7.4) s'y mesure (seuils, rotation, boutons de direction à ses bords). Sur une tablette tenue à deux mains, les boutons restent ainsi près des pouces ; à vérifier sur tablette au lot 204.
+
+**Orientation**
+
+- **Téléphone** (plus petit côté **de l'écran de l'appareil** sous 600 px ; décision 51 : jamais celui de la fenêtre) : **portrait**. Tourné en paysage, l'appli est recouverte d'un écran plein `--encre`, au plan 80 (au-dessus de tout, écran d'ouverture compris), avec l'icône `telephone-tourne` (un téléphone debout entre deux flèches de rotation ; fixe, sans animation ; 48 px, trait 1,4, `--creme`, mesures de l'écran vide, § 9.21) et le texte **« Tourne ton téléphone pour jouer. »** (`--texte-corps`, `--creme`, centré, 12 px sous l'icône ; marges latérales 32 px ; **texte confirmé par l'auteur le 6 décembre**). L'écran apparaît et disparaît d'un coup. Rien n'est perdu : une partie en cours se met en pause, son chronomètre éventuel s'arrête, et elle reprend là où elle était quand le téléphone revient en portrait.
+- **Tablette** (plus petit côté de 600 px ou plus) : **les deux orientations**. En paysage, la colonne de 768 px est centrée ; la carte respecte la limite de hauteur ci-dessus ; la fiche garde au plus 88 % de la hauteur (§ 9.8). L'ordinateur suit la même règle.
+- Le manifeste ne fixe donc plus l'orientation : `orientation` passe de `portrait` à `any` (lot 103) ; c'est l'appli qui décide.
+
+**Vérification** : le catalogue `tests/navigateur/design.html` montre chaque composant à quatre tailles : 390 px (téléphone), 600 px (seuil), 768 × 1024 px (tablette en portrait) et 1180 × 820 px (tablette en paysage). Sur un vrai appareil : la Galaxy Tab S de l'auteur (lot 109, puis recette).
 
 ---
 
@@ -484,13 +539,14 @@ Aucune de ces animations ne joue après une partie du mode test (spec 213, § 6.
 
 ### 7.4 Swipe
 
-- La carte suit le doigt **1:1**. Rotation = déplacement horizontal / largeur de l'écran × 12°, au plus 12°.
+- Les largeurs, hauteurs et bords de cette section sont ceux de la **zone de jeu** (§ 5.5, § 14.1), jamais ceux de l'écran.
+- La carte suit le doigt **1:1**. Rotation = déplacement horizontal / largeur de la zone de jeu × 12°, au plus 12°.
 - **Validation** : déplacement au-delà de 30 % de la largeur (directions gauche et droite) ou de 25 % de la hauteur (haut, bas, diagonales), **ou** vitesse d'au moins 0,6 px/ms dans une direction affichée au relâchement.
 - **Direction** : le secteur angulaire le plus proche parmi les directions affichées (2 à 5). Un geste vers une direction non affichée est un geste trop court.
 - **Zone cible** : le bouton de la direction s'allume progressivement entre 40 % et 100 % du seuil (opacité 0,6 → 1, échelle 1 → 1,06).
-- **Départ** : la carte continue à sa vitesse et sort de l'écran, en 240 ms au plus.
+- **Départ** : la carte continue à sa vitesse et sort de la zone de jeu, en 240 ms au plus.
 - **Geste trop court** : retour au centre en ressort doux.
-- **Boutons aux bords** : chaque direction a un vrai bouton, au bord de l'écran, qui fait partir la carte dans sa direction ; c'est aussi l'accès des lecteurs d'écran et du clavier.
+- **Boutons aux bords** : chaque direction a un vrai bouton, au bord de la zone de jeu, qui fait partir la carte dans sa direction ; c'est aussi l'accès des lecteurs d'écran et du clavier.
 - La carte suivante est déjà en place, sous la première, à l'échelle 0,96 ; elle passe à 1 en 240 ms.
 
 ### 7.5 Retour juste / faux
@@ -574,6 +630,7 @@ Chaque composant a les états : repos, appui (§ 7.1), focus (§ 8), désactivé
 
 - Entrée active : `--creme`, 800, pastille `--creme` à 14 % derrière l'icône (rayon 12), avec un filet intérieur `--creme` à 28 % (toile) ; marquée comme page courante. Inactives : `--gris-sur-encre`, 600. Au toucher, l'icône se comprime (0,92).
 - Les tracés des quatre icônes sont ceux de la toile (planche « B + D ») ; l'icône d'Admin reste à dessiner (§ 15, point 9).
+- En mise en page large, les entrées se répartissent sur 560 px au plus, centrées (§ 5.5).
 
 ### 9.4 Nom de la mécanique
 
@@ -620,7 +677,7 @@ Restent des encadrés : l'erreur (`--faux-clair`, texte `#9A2A22`, toujours suiv
 
 ### 9.8 Fiche (feuille qui monte)
 
-Hauteur 704 px (au plus 88 % de l'écran ; au-delà, le contenu défile) ; rayon 26 en haut ; ombre `--ombre-3` ; voile `--voile` et flou fixe de 5 px derrière. Le contenu est au § 10.6 (niveau) et au § 11 (boss).
+Hauteur 704 px (au plus 88 % de l'écran ; au-delà, le contenu défile) ; rayon 26 en haut ; ombre `--ombre-3` ; voile `--voile` et flou fixe de 5 px derrière. Le contenu est au § 10.6 (niveau) et au § 11 (boss). En mise en page large, la fiche mesure 600 px de large au plus, centrée au bas de la colonne (§ 5.5).
 
 ### 9.9 Annonce
 
@@ -725,7 +782,7 @@ Aucune surface n'est d'une couleur unie, sauf les bandeaux et les boutons :
 
 Référence visuelle : planche F de la toile, téléphone 1 (décision 42). Une ligne de Profil est une **lame de verre** posée sur la paillasse :
 
-- centrée, au plus 300 px de large, au moins 84 px de haut (retouche de l'auteur, 3 décembre : proportions d'une vraie lame), rayon 4, écart 10 px entre deux lames ; le texte n'est pas sélectionnable ;
+- centrée, au plus 300 px de large (440 px en mise en page large, § 5.5), au moins 84 px de haut (retouche de l'auteur, 3 décembre : proportions d'une vraie lame), rayon 4, écart 10 px entre deux lames ; le texte n'est pas sélectionnable ;
 - verre : dégradé vertical blanc à 42 % → `#D6E4F2` à 30 % ; bord intérieur de 1 px `rgba(110,140,175,.42)` ; reflet de 1 px en haut (celui de la fiche) ; ombre `0 3px 6px rgba(20,30,50,.12)` ;
 - à gauche, le **bout dépoli** (60 px de large, toute la hauteur) : **verre délavé** (retouche du 3 décembre), dégradé en diagonale blanc à 55 % → `#D6E4F2` à 22 %, sous un voile blanc à 35 % passé au grain fin (§ 9.19), séparé du verre par un filet de 1 px `rgba(110,140,175,.30)` ; il porte l'icône de la ligne (22 px, trait 1,8, `--revision-texte`) ;
 - le texte, à 12 px du bout dépoli : `--texte-corps` ; **ligne d'action** (un vrai bouton) en 600 `--texte`, avec un chevron de 18 px `--texte-2` à droite ; **ligne d'information** en 400 `--texte-2`, sans chevron ;
@@ -743,7 +800,7 @@ En attendant le lot qui le remplit (Modes, Collection) : au centre de la zone de
 
 **La vue zoomée** (vue de jeu) :
 
-- une boîte en plein écran (environ 360 px de large), les bords des boîtes voisines visibles en haut et en bas ;
+- une boîte en plein écran (taille fixée au § 5.5 : environ 360 px de large sur un téléphone), les bords des boîtes voisines visibles en haut et en bas ;
 - les étiquettes (scotch de la boîte, mécaniques, « à réviser », « Jouer »), les pastilles d'étoiles et les objets y sont visibles ;
 - les niveaux y sont touchables ;
 - **l'appli s'ouvre zoomée sur le monde en cours**, pour que le premier niveau se joue tout de suite ;
@@ -752,7 +809,7 @@ En attendant le lot qui le remplit (Modes, Collection) : au centre de la zone de
 
 **La pile** (vue d'ensemble) :
 
-- les boîtes réduites (environ 190 px) en colonne à gauche ; à droite, en colonne, un **résumé** par monde, centré sur la hauteur de sa boîte (décision 33) :
+- les boîtes réduites (§ 5.5 : environ 190 px sur un téléphone) en colonne à gauche ; à droite, en colonne, un **résumé** par monde, centré sur la hauteur de sa boîte (décision 33) :
   - une petite fiche blanche à 92 %, rayon 14, filet bleuté et ombre douce, contenu centré ;
   - le scotch « Monde N » à cheval sur son bord supérieur ;
   - le nom du monde (Bricolage 15 px, 700), sur une ligne, ou sur deux lignes équilibrées et centrées ;
@@ -988,6 +1045,7 @@ Pour chaque colonne changée d'une ligne :
 
 Les mécaniques ont leurs specs (204 à 206 et suivantes) ; ce document fixe le cadre. **Leur direction visuelle reste à maquetter** (§ 15), au niveau de la direction seulement.
 
+- **Zone de jeu** : toute la colonne en mise en page compacte, 560 px au plus, centrée, en mise en page large (§ 5.5). Tout ce qui suit s'y place, et le swipe s'y mesure (§ 7.4).
 - **Fond** : paillasse claire (§ 9.19), jamais la gélose du monde (décision 12).
 - **En haut** : un bouton icône « Quitter la partie » et la progression de la partie, barre de 6 px et « 3 / 12 » en chiffres à chasse fixe.
 - **Au milieu** : la question (`--texte-question`), le dessin ou la carte.
@@ -1001,7 +1059,7 @@ Les mécaniques ont leurs specs (204 à 206 et suivantes) ; ce document fixe le 
 Référence visuelle : planche E3 et écran de fin de la planche « B + D ». Plein écran, paillasse claire avec l'objet du monde.
 
 1. Le scotch « Monde 2 · Niveau 4 », en haut, légèrement de travers.
-2. **La boîte** (236 px) avec la gélose du monde et un bout de strie ; **la colonie y pousse** (échelle 0,05 → 1,08 → 1, 700 ms, rebond, après 200 ms). Au boss : un bouclier doré à la place de la colonie.
+2. **La boîte** (236 px ; 300 px en mise en page large, § 5.5) avec la gélose du monde et un bout de strie ; **la colonie y pousse** (échelle 0,05 → 1,08 → 1, 700 ms, rebond, après 200 ms). Au boss : un bouclier doré à la place de la colonie.
 3. **Le trio d'étoiles**, sous la boîte, sans la chevaucher (§ 9.5), qui se remplit gauche, droite, milieu (§ 14.3). Pas d'étoiles au boss.
 4. **Le score** (Bricolage 60 px) et dessous « 10 bonnes réponses sur 12 » (au boss : « Boss réussi » ou « Pas encore »).
 5. Ce que la partie débloque, sur un scotch : « Niveau suivant débloqué » ; au boss, « Monde suivant débloqué » (texte confirmé le 17 novembre).
@@ -1037,6 +1095,13 @@ Les boutons sont actifs dès l'ouverture. Un toucher ailleurs saute à l'état f
 11. **Sons** : sans lot. **Indice de certitude** (P3) : réservé, sans lot.
 12. ~~**Briefing § 6 à aligner**~~ **Fait le 17 novembre** (le briefing § 6 résume ces décisions et renvoie ici) : fond clair à matière, encre et crème, scotch, objets de paillasse, carte à deux niveaux (pile et zoom), bandeaux masqués, étiquette de la mécanique sur la carte après la 1re partie, fiche de paillasse, monde maîtrisé défini et rejouable, vert et rouge permis pour le retour juste / faux.
 13. **Finitions** (alignements, rythmes, tailles) : sur l'appli réelle, lot par lot, à partir de ce que l'auteur voit sur son téléphone. La toile n'est plus retouchée pour des détails.
+15. **Grands écrans (décision 50)** : les lots 103, 105 et 106, écrits avant elle, suivent encore la colonne de 480 px. À reprendre :
+    - spec 103 : `orientation` du manifeste (`any`), critère 6 (« fenêtre en paysage : colonne centrée ») remplacé par le § 5.5, test 10 ;
+    - spec 105 : jeton `--largeur-colonne` (480 px) remplacé par `--largeur-colonne-max` (768 px) ; jetons nouveaux `--seuil-large`, `--largeur-lecture`, `--largeur-fiche-max`, `--largeur-jeu-max`, `--ombre-colonne` ; cas limite « fiche centrée, au plus 480 px » ; catalogue à quatre tailles ;
+    - spec 106 : cas limite « écran de plus de 480 px », matière de part et d'autre de la colonne, lames et navigation en mise en page large, écran « Tourne ton téléphone ».
+
+    ~~**Proposé** : un lot **109 « Grands écrans »**, juste après le 106 (ou, si le 106 n'est pas encore codé, ces reprises dans le 106 lui-même), à inscrire dans l'index avec l'accord de l'auteur.~~ **Décidé le 6 décembre** (décision 51) : le lot 106 étant déjà codé (comme tous les lots jusqu'au 108), ces reprises forment le **lot 109 « Grands écrans »** (`lot-109.md`), inséré après le 108 et inscrit dans l'index ; specs 103, 105 et 106 amendées le même jour. Jetons ajoutés en plus : `--largeur-lame-large` (440 px) et `--plan-orientation` (80). Les lots 202, 203, 204 et 207 appliquent directement le § 5.5 (contrats de l'index). La vérification sur tablette se fait sur la **Galaxy Tab S** de l'auteur, après publication du lot 109, puis à la recette (lot 319) ; le lot 108, déjà fait, n'est pas repris.
+16. ~~**Texte « Tourne ton téléphone pour jouer. »** (§ 5.5) : à confirmer par l'auteur.~~ **Confirmé par l'auteur le 6 décembre** (décision 51), avec l'icône `telephone-tourne` et le plan 80.
 
 ### Ce que les lots en tirent
 
@@ -1046,11 +1111,13 @@ Les boutons sont actifs dès l'ouverture. Un toucher ailleurs saute à l'état f
 | 105 | Variables des § 3 à § 6, composants du § 9 (boutons en relief, scotch, étoiles, matière, médaillon, tampon, objets) |
 | 106 | Mouvement de la fiche (§ 7.2), ressorts (§ 6.3), changements d'écran et bouton Retour (§ 7.6), séquences passables (§ 6.7), mouvement réduit (§ 6.6), plans (§ 5.4), barre du haut et navigation masquables (§ 9.2, § 9.3), dialogue (§ 9.11), carte d'invitation (§ 9.13), lames et écran vide (§ 9.20, § 9.21), onglets (§ 10 bis) |
 | 108 | 60 images par seconde (§ 6.4), coût des filtres de bruit (§ 15, point 10), vibration |
-| 202, 203 | Carte à deux niveaux et défilement (§ 10), fiche de paillasse (§ 10.6), fiche du boss (§ 11) |
-| 204 à 206 | Cadre de jeu (§ 14.1), swipe (§ 7.4), retour (§ 7.5), dessins (§ 3.9), geste mimé de la mécanique (§ 10.6) |
-| 207, 208 | Écran de fin (§ 14.2), libellés des raisons du boss (§ 11.3) |
+| 109 | Grands écrans (§ 5.5) : colonne jusqu'à 768 px, matière et ombre de part et d'autre, mises en page compacte et large, écran « Tourne ton téléphone » (décision 51, plan 80 du § 5.4) ; reprise des lots 103, 105 et 106 (§ 15, point 15) |
+| 202, 203 | Carte à deux niveaux et défilement (§ 10), échelle de la carte (§ 5.5), fiche de paillasse (§ 10.6), fiche du boss (§ 11), contenu de la fiche dans la colonne de lecture (§ 5.5) |
+| 204 à 206 | Cadre de jeu et zone de jeu (§ 14.1, § 5.5), swipe (§ 7.4), retour (§ 7.5), dessins (§ 3.9), geste mimé de la mécanique (§ 10.6), pause d'une partie quand le téléphone est tourné (§ 5.5) |
+| 207, 208 | Écran de fin et sa boîte en mise en page large (§ 14.2, § 5.5), libellés des raisons du boss (§ 11.3) |
 | 211, 212 | Révélation, animations de la carte (§ 7.3), monde maîtrisé (§ 10.4) |
 | 213, 315 | Mode test (§ 12) |
+| 319 | Vérification sur tablette (§ 5.5) |
 | 403, 501, 505, 506 | Espace Admin (§ 13) |
 
 ---

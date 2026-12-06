@@ -285,7 +285,7 @@ body {
   z-index: var(--plan-fiche);
   display: flex;
   flex-direction: column;
-  width: min(100%, var(--largeur-colonne));
+  width: min(100%, var(--largeur-colonne-max));
   height: min(var(--hauteur-fiche), var(--hauteur-fiche-max));
   margin: 0 auto;
   border-radius: var(--rayon-4) var(--rayon-4) 0 0;
@@ -394,7 +394,7 @@ body {
   font: var(--texte-bouton-2);
 }
 
-@media (min-width: 601px) {
+@media (min-width: 600px) {
   .dialogue-boutons {
     flex-direction: row-reverse;
   }
@@ -516,5 +516,35 @@ body {
   .bouton-icone,
   .bouton-danger {
     transition: none;
+  }
+}
+
+/* ---------- Mise en page large (lot 109 ; design system § 5.5) : se choisit par la largeur de la colonne, jamais par l'appareil ---------- */
+
+/* Colonne de lecture : contenu des onglets, de la fiche (lot 203) et de l'écran de fin (lot 207). */
+.colonne-de-lecture {
+  box-sizing: border-box;
+  width: 100%;
+}
+
+/* Zone de jeu : écran de jeu (lot 204), où se mesure le swipe. */
+.zone-de-jeu {
+  box-sizing: border-box;
+  width: 100%;
+}
+
+@media (min-width: 600px) {
+  .colonne-de-lecture {
+    max-width: var(--largeur-lecture);
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .zone-de-jeu {
+    max-width: var(--largeur-jeu-max);
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .fiche {
+    width: min(100%, var(--largeur-fiche-max));
   }
 }

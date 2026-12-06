@@ -78,7 +78,7 @@ export function creerEcranProfil(deps) {
   deps.evenementsDInstallation.addEventListener('installation-changee', () => rafraichirProfil());
   return function ecranProfil(conteneur) {
     colonne = document.createElement('div');
-    colonne.className = 'colonne-lames';
+    colonne.className = 'colonne-lames colonne-de-lecture';
     conteneur.append(colonne);
     rafraichirProfil();
   };

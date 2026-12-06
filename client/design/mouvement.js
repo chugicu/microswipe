@@ -25,6 +25,13 @@ export function lireDuree(nom) {
   return m[2] === 's' ? Number(m[1]) * 1000 : Number(m[1]);
 }
 
+// Nombre de pixels d'un jeton écrit en px (« 600px » → 600).
+export function lireLongueur(nom) {
+  const m = /^(-?[\d.]+)px$/.exec(lireJeton(nom));
+  if (!m) throw erreur('jeton_illisible');
+  return Number(m[1]);
+}
+
 export function parametresDuRessort(nom) {
   if (!RESSORTS.includes(nom)) throw erreur('ressort_inconnu');
   return {

@@ -11,6 +11,7 @@ import { ICONES, creerIcone } from '../../client/design/icones.js';
 import { creerLame } from '../../client/design/lame.js';
 import { creerCarteInvitation } from '../../client/design/invitation.js';
 import { creerEcranVide } from '../../client/design/ecran-vide.js';
+import { demarrerOrientation, evenements as evenementsOrientation } from '../../client/coquille/orientation.js';
 
 installerMatieres();
 
@@ -35,7 +36,7 @@ const icone = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true
 function avecIcone(b) { b.insertAdjacentHTML('afterbegin', icone); return b; }
 
 el('h1', '', 'Catalogue du design system');
-el('p', '', 'Textes fictifs. Largeur de référence : 390 px ; au-delà de 480 px, colonne centrée.');
+el('p', '', 'Textes fictifs. Largeur de référence : 390 px ; colonne jusqu\'à 768 px, centrée. Se regarde aussi à quatre tailles : grands-ecrans.html.');
 
 // --- Contrôles ---
 const barre = rangee();
@@ -164,6 +165,26 @@ for (const moyen of ['bouton', 'consignes']) {
 section('Écran vide');
 const zoneVide = el('div', 'zone paillasse-claire ecran-vide-essai');
 zoneVide.append(creerEcranVide({ icone: 'collection', texte: 'Texte d’essai d’un écran vide.' }));
+
+section('Colonne de lecture et zone de jeu');
+const blocLargeur = (classe, texte) => {
+  const b = el('div', `${classe} bloc-largeur`, texte);
+  const mesure = el('span', '', '', b);
+  const maj = () => { mesure.textContent = ` : ${Math.round(b.getBoundingClientRect().width)} px`; };
+  maj();
+  addEventListener('resize', maj);
+};
+blocLargeur('colonne-de-lecture', 'Colonne de lecture (560 px au plus à partir de 600 px)');
+blocLargeur('zone-de-jeu', 'Zone de jeu (560 px au plus à partir de 600 px)');
+
+section('Tourne ton téléphone');
+let mesureOrientation = { largeurEcran: 390, hauteurEcran: 844, typeOrientation: 'portrait-primary' };
+let signalOrientation = () => {};
+demarrerOrientation({ lireMesures: () => mesureOrientation, ecouter: (fn) => { signalOrientation = fn; } });
+evenementsOrientation.addEventListener('orientation-change', () => {});
+const orientation = rangee();
+bouton('bouton-secondaire', 'Afficher l’écran (téléphone en paysage)', orientation).addEventListener('click', () => { mesureOrientation = { largeurEcran: 390, hauteurEcran: 844, typeOrientation: 'landscape-primary' }; signalOrientation(); });
+bouton('bouton-secondaire', 'Cacher l’écran', orientation).addEventListener('click', () => { mesureOrientation = { largeurEcran: 390, hauteurEcran: 844, typeOrientation: 'portrait-primary' }; signalOrientation(); });
 
 section('Icônes');
 const icones = rangee(el('div', 'zone paillasse-claire'));

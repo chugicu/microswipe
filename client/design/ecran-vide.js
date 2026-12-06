@@ -7,7 +7,7 @@ const TRAIT_ICONE_VIDE = 1.4;
 
 export function creerEcranVide({ icone, texte }) {
   const ecran = document.createElement('div');
-  ecran.className = 'ecran-vide';
+  ecran.className = 'ecran-vide colonne-de-lecture';
   const dessin = creerIcone(icone, parseFloat(lireJeton('--taille-icone-vide')), TRAIT_ICONE_VIDE);
   dessin.classList.add('ecran-vide-icone');
   const ligne = document.createElement('p');

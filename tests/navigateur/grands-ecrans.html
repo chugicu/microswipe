@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vérification des grands écrans (lot 109)</title>
+  <style>
+    body { margin: 0; padding: 8px; font: 13px/1.4 system-ui; background: #ddd; }
+    #cadres { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
+    figure { margin: 0; }
+    figcaption { font-weight: 700; }
+    .vitrine { overflow: hidden; background: #fff; }
+    iframe { border: 0; transform-origin: 0 0; background: #fff; }
+    #resultats { list-style: none; padding: 0; }
+    #resultats li.ok::before { content: "● "; color: green; }
+    #resultats li.ko::before { content: "● "; color: red; }
+  </style>
+</head>
+<body>
+  <p><button id="lancer" type="button">Lancer</button> <strong id="resume"></strong></p>
+  <ul id="resultats"></ul>
+  <div id="cadres"></div>
+  <script type="module" src="grands-ecrans.js"></script>
+</body>
+</html>

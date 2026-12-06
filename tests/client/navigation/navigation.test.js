@@ -69,9 +69,9 @@ test('11. icônes : les tracés de la spec', () => {
   for (const ligne of section.split('\n')) {
     if (!ligne.startsWith('| `')) continue;
     const cellules = ligne.trim().slice(1, -1).split('|').map((c) => c.trim());
-    attendu[/`([a-z]+)`/.exec(cellules[0])[1]] = cellules[1].replace(/^`|`$/g, '');
+    attendu[/`([a-z-]+)`/.exec(cellules[0])[1]] = cellules[1].replace(/^`|`$/g, '');
   }
-  assert.equal(Object.keys(attendu).length, 11);
+  assert.equal(Object.keys(attendu).length, 12);
   assert.deepEqual(Object.keys(ICONES).sort(), Object.keys(attendu).sort());
   for (const [nom, trace] of Object.entries(attendu)) assert.equal(ICONES[nom], trace, nom);
   for (const trace of Object.values(ICONES)) assert.ok(!/fill="#|stroke="#/.test(trace));

@@ -11,6 +11,7 @@ export const ICONES = Object.freeze({
   ajouter: '<rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M12 8.5v7M8.5 12h7"/>',
   chevron: '<path d="M9 6l6 6-6 6"/>',
   fleche: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  'telephone-tourne': '<rect x="8" y="3" width="8" height="15" rx="1.8"/><path d="M10.8 15.5h2.4"/><path d="M4.5 15a8.5 8.5 0 0 1 1-8"/><path d="M3.6 8.6l1.9-1.6 1.6 1.9"/><path d="M19.5 9a8.5 8.5 0 0 1-1 8"/><path d="M20.4 15.4l-1.9 1.6-1.6-1.9"/>',
 });
 
 const NS = 'http://www.w3.org/2000/svg';

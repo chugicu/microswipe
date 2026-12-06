@@ -7,7 +7,8 @@ import { ecranModes } from '../ecrans/modes.js';
 import { ecranCollection } from '../ecrans/collection.js';
 import { creerEcranProfil, rafraichirProfil } from '../ecrans/profil.js';
 import { cacherApresLOuverture, insererLesBarres } from './barres.js';
-import { definirEcranParDefaut, installerLeRouteur, evenements as evenementsDuRouteur } from './routeur.js';
+import { definirEcranParDefaut, installerLeRouteur, ongletCourant, evenements as evenementsDuRouteur } from './routeur.js';
+import { installerFondDePage } from './fond.js';
 
 export function afficherLaNavigation(conteneur, dependances = {}) {
   if (!conteneur) return;
@@ -25,6 +26,7 @@ export function afficherLaNavigation(conteneur, dependances = {}) {
   definirEcranParDefaut('profil', creerEcranProfil(deps));
   // Profil est relu à chaque affichage.
   evenementsDuRouteur.addEventListener('onglet-change', (e) => { if (e.detail.id === 'profil') rafraichirProfil(); });
+  installerFondDePage({ evenements: evenementsDuRouteur, ongletCourant });
   installerLeRouteur(conteneur);
   deps.accueilTermine.then(() => {
     insererLesBarres(conteneur);

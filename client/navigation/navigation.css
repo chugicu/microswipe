@@ -1,5 +1,34 @@
 /* Navigation et écrans (spec du lot 106 § 6.9 à § 6.13 ; design system § 9.2, § 9.3, § 9.13, § 9.20, § 9.21, § 10 bis) : seulement des var(--…) de jetons.css ; seules transform et opacity s'animent. */
 
+/* ---------- Fond de page (lot 109 § 6.3) : la matière continue de part et d'autre de la colonne ; peint sous #appli par l'ordre du document, aucun plan ---------- */
+
+/* Sous #appli et sous tout le reste : il ne reçoit jamais le toucher, sauf dans la marge, où il ne fait rien. */
+.fond-de-page {
+  position: fixed;
+  inset: 0;
+  background: var(--paillasse-claire-ombre), var(--paillasse-claire-lumiere), var(--paillasse-claire);
+}
+
+.fond-de-page[data-matiere="carte"] {
+  background: var(--paillasse);
+}
+
+.fond-de-page[data-matiere="claire"]::before,
+.fond-de-page[data-matiere="claire"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.fond-de-page[data-matiere="claire"]::before {
+  filter: url(#matiere-marbrure);
+}
+
+.fond-de-page[data-matiere="claire"]::after {
+  filter: url(#matiere-grain-fin);
+}
+
 /* ---------- Écrans des onglets (§ 6.10) ---------- */
 
 .ecran-onglet,
@@ -12,7 +41,7 @@
   right: 0;
   z-index: var(--plan-contenu);
   width: 100%;
-  max-width: var(--largeur-colonne);
+  max-width: var(--largeur-colonne-max);
   margin: 0 auto;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -55,7 +84,7 @@
   right: 0;
   z-index: var(--plan-barres);
   width: 100%;
-  max-width: var(--largeur-colonne);
+  max-width: var(--largeur-colonne-max);
   margin: 0 auto;
   background: var(--encre);
   transition:
@@ -319,6 +348,10 @@
 
 /* ---------- Carte d'invitation (§ 6.12 ; design system § 9.13) ---------- */
 
+.colonne-lames > .carte-invitation {
+  width: 100%;
+}
+
 .carte-invitation {
   box-sizing: border-box;
   display: flex;
@@ -381,6 +414,18 @@
 
 .carte-invitation-plus-tard {
   align-self: center;
+}
+
+/* ---------- Mise en page large (lot 109 ; design system § 5.5) : à partir de 600 px de colonne ---------- */
+
+@media (min-width: 600px) {
+  .navigation-entrees {
+    max-width: var(--largeur-lecture);
+    margin: 0 auto;
+  }
+  .lame {
+    width: min(100%, var(--largeur-lame-large));
+  }
 }
 
 /* ---------- Mouvement réduit : fondu seul, sans déplacement ---------- */

@@ -55,7 +55,7 @@ test('10. le manifeste est conforme', () => {
   assert.equal(manifeste.start_url, './');
   assert.equal(manifeste.scope, './');
   assert.equal(manifeste.display, 'standalone');
-  assert.equal(manifeste.orientation, 'portrait');
+  assert.equal(manifeste.orientation, 'any');
   assert.equal(manifeste.lang, 'fr');
   assert.equal(manifeste.background_color, '#FFE9B0');
   assert.ok(manifeste.icons.length >= 2);
