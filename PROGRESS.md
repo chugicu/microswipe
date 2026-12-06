@@ -318,7 +318,7 @@ Cache M9 : nom attendu `microbio-coquille-v<version>`, déduit et non lu (voir D
 
 **Ouverture de la page dans l'appli installée** : par l'ancre, impossible (l'appli démarre au `start_url`, `./`) ; ouverte par la ligne temporaire « Vérifications 108 » de Profil (accord de l'auteur).
 
-**Base d'essai `microbio-essai-108`** (critère 4) : effacée sur la tablette Android selon l'auteur (« c'est bon pour android ») ; sur l'iPhone, effacement demandé dans les deux contextes, **non confirmé explicitement**. Sur l'ordinateur de développement, effacée et `microbio` intacte (vérifié).
+**Base d'essai `microbio-essai-108`** (critère 4) : effacée sur la tablette Android selon l'auteur (« c'est bon pour android ») ; sur l'iPhone, effacée dans Safari et dans l'appli installée (confirmé par l'auteur le 6 décembre 2026). Sur l'ordinateur de développement, effacée et `microbio` intacte (vérifié).
 
 **Critère 7 du lot 106 (Retour Android)** : « bon » selon l'auteur le 6 décembre 2026, sur la tablette, sans détail (Profil → carte → sortie de l'appli).
 
@@ -370,5 +370,5 @@ Cache M9 : nom attendu `microbio-coquille-v<version>`, déduit et non lu (voir D
 - Lot 105 : fait et poussé sur `dev` (critère 3 validé). Corriger dans le design system les trois écarts de la décision 10 de la spec (§ 4.2, § 7.1, § 3.4) : à la source.
 - Lot 107 : fait ; mouvement réduit du dialogue soldé au lot 105 ; **à reporter dans `claude/depot/specs/lot-107.md`** si la spec y a encore l'ancienne version (voir Décisions du lot 104). Publication (avance de `main`) seulement avec l'accord de l'auteur.
 - Lot 106 : fait et poussé sur `dev` (étapes 1 et 2 validées par l'auteur). Publié ; reports dans `documents-depot/` et `claude/depot/` faits (dit par l'auteur le 3 décembre 2026) ; Retour Android vérifié (lot 108). Reste : mouvement réduit et service worker.
-- Lot 108 : fait et publié. Reste : trancher les conséquences (« Points vérifiés ») ; mesurer M2 sur un téléphone Android ; confirmer l'effacement de `microbio-essai-108` sur l'iPhone ; retirer la page et la ligne de Profil à la recette (lot 319).
+- Lot 108 : fait et publié. Reste : trancher les conséquences (« Points vérifiés ») ; mesurer M2 sur un téléphone Android  ; retirer la page et la ligne de Profil à la recette (lot 319).
 - `main` n'avance qu'avec l'accord de l'auteur.
