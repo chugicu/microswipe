@@ -11,6 +11,26 @@ if (params.has('cadre')) {
     const natif = window.matchMedia.bind(window);
     window.matchMedia = (q) => (q.includes('prefers-reduced-motion') ? { matches: true, media: q, addEventListener() {}, removeEventListener() {} } : natif(q));
   }
+  // Essai de saccade sur téléphone : ?sans=flous,ombres,... coupe une famille d'effets pour trouver laquelle pèse (voir la page carte-essai.html).
+  const FAMILLES = {
+    flous: '.carte *, .carte *::before, .carte *::after { filter: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }',
+    ombres: '.carte *, .carte *::before, .carte *::after { box-shadow: none !important; text-shadow: none !important; }',
+    grain: 'body *::before, body *::after { filter: none !important; }',
+    portees: '.carte *:not(.boite-ombre) { filter: none !important; }',
+    flou: '.boite-ombre { filter: none !important; } .carte *, .carte *::before { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }',
+    objetsombres: '.objet-de-paillasse { filter: none !important; }',
+    strie: '.carte-strie { display: none !important; }',
+    objets: '.carte-objet, .carte-objet-pile { display: none !important; }',
+    anim: '.carte *, .carte *::before, .carte *::after { animation: none !important; }',
+    points: '.carte-points, .carte-couvercle { display: none !important; }',
+    textes: '.point-etiquette, .point-etoiles, .point-pastille, .point-jouer, .carte-resumes { display: none !important; }',
+    gelose: '.boite-reflet, .boite-bord, .goutte, .boite-scotch { display: none !important; }',
+    raster: '.carte-plateau { will-change: auto !important; }',
+  };
+  const sans = (params.get('sans') || '').split(',').filter(Boolean);
+  const feuille = document.createElement('style');
+  feuille.textContent = sans.flatMap((nom) => (nom === 'tout' ? Object.values(FAMILLES) : FAMILLES[nom] ? [FAMILLES[nom]] : [])).join('\n');
+  document.head.append(feuille);
   const { installerMatieres } = await import('../../client/design/matieres.js');
   const { creerCarte } = await import('../../client/carte/carte.js');
   const { definirActionDuNiveau } = await import('../../client/carte/source.js');

@@ -65,9 +65,10 @@
   pointer-events: none;
 }
 
+/* Ombre floue sans filtre (le flou calculé à chaque image pèse sur iPhone) : disque agrandi du flou, dégradé radial de bord à bord. */
 .boite-ombre {
-  background: var(--boite-ombre);
-  filter: blur(var(--boite-ombre-flou));
+  inset: calc(var(--boite-ombre-flou) * -1);
+  background: radial-gradient(closest-side, var(--boite-ombre) calc(100% - var(--boite-ombre-flou) * 2), transparent);
   transform: translateY(var(--boite-ombre-flou));
 }
 
