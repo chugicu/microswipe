@@ -10,6 +10,8 @@ Phase 0, lot 3 (conversation C, 16 et 17 novembre 2026, Opus 5.5). Complète le 
 
 **Mise à jour du 6 décembre 2026** (décision de l'auteur, Opus 5.5) : **grands écrans** (décision 50). La colonne fixe de 480 px cède à une colonne qui s'élargit jusqu'à 768 px, avec deux mises en page, compacte et large, une carte qui suit la largeur et une tablette jouable dans les deux orientations (§ 5.5). Mis à jour en conséquence : § 5.4, § 7.4, § 9.8, § 9.20, § 10.1, § 14.1, § 14.2, § 15 et le tableau « Ce que les lots en tirent ». **Le même jour, avec la spec 109** : écran « Tourne ton téléphone » tranché (décision 51 ; § 5.4, § 5.5), § 15 (points 15 et 16) et tableau « Ce que les lots en tirent » mis à jour.
 
+**Amendé le 6 décembre 2026 (lot 109, retour d'essai)** : après essai de l'auteur sur sa Galaxy Tab S9 FE et son iPhone, pendant le codage du lot 109 : **en portrait, la colonne n'a pas de plafond** et prend toute la largeur de la fenêtre ; le plafond de 768 px ne vaut qu'en paysage (décision 50, § 5.4, § 5.5, tableau « Ce que les lots en tirent ») ; **l'écran d'ouverture a un plan**, `--plan-accueil` = 1 (§ 5.4).
+
 **Ce que ce document fixe** : couleurs, typographie, espacements, rayons, ombres, durées et courbes d'animation, composants, et les écrans du mode test, du boss verrouillé et de l'espace Admin. Tout écran de l'appli prend ses valeurs ici. Une valeur visuelle absente de ce document ne s'invente pas dans un lot : Claude s'arrête et demande.
 
 **Pas de code ici.** Les noms de variables (`--bleu`…) sont des noms à reprendre tels quels au lot 105 ; leur écriture en CSS relève de ce lot.
@@ -87,7 +89,7 @@ Le 24 novembre, avec la spec 105 (écarts du point 79 de l'index) ; le 3 décemb
 | 47 | Bouton Retour d'Android (3 déc.) | Il **referme d'abord** : le dialogue, puis la fiche, puis l'écran enfant, puis ramène à la carte ; depuis la carte, il quitte. L'adresse de la page ne change jamais (§ 7.6). |
 | 48 | Glissement de la fiche (3 déc.) | Le doigt la tire depuis son haut, ou depuis son contenu quand celui-ci est remonté tout en haut (§ 7.2). |
 | 49 | Retour des boutons plats (3 déc.) | **Transition CSS de 80 ms**, pas de ressort : les ressorts restent pour ce qui suit le doigt (§ 6.3, § 7.1). |
-| 50 | Grands écrans (6 déc.) | **Une vraie mise en page dès le lancement** pour les tablettes, les grands téléphones et les téléphones pliants : la colonne suit la largeur de l'écran **jusqu'à 768 px** ; deux mises en page, **compacte** (colonne de moins de 600 px) et **large** (600 px et plus) ; la carte suit la largeur ; la tablette se joue **dans les deux orientations**, le téléphone en portrait (§ 5.5). Remplace la colonne fixe de 480 px du § 5.4. Les valeurs chiffrées du § 5.5 sont des choix de Claude, annoncés à l'auteur. |
+| 50 | Grands écrans (6 déc.) | **Une vraie mise en page dès le lancement** pour les tablettes, les grands téléphones et les téléphones pliants : la colonne suit la largeur de l'écran **jusqu'à 768 px en paysage** ; **en portrait, elle prend toute la largeur de la fenêtre, sans plafond** (retour d'essai du 6 décembre, Galaxy Tab S9 FE) ; deux mises en page, **compacte** (colonne de moins de 600 px) et **large** (600 px et plus) ; la carte suit la largeur ; la tablette se joue **dans les deux orientations**, le téléphone en portrait (§ 5.5). Remplace la colonne fixe de 480 px du § 5.4. Les valeurs chiffrées du § 5.5 sont des choix de Claude, annoncés à l'auteur. |
 | 51 | Écran « Tourne ton téléphone » (6 déc., spec 109) | Texte **« Tourne ton téléphone pour jouer. »** confirmé ; icône `telephone-tourne` (un téléphone debout entre deux flèches de rotation, tracé dans `lot-109.md` § 6.7), aux mesures de l'écran vide (§ 9.21) ; **plan 80**, au-dessus de tout, **écran d'ouverture compris**. Un téléphone se reconnaît au **plus petit côté de l'écran de l'appareil** (sous 600 px), pas à la fenêtre. Les reprises des lots 103, 105 et 106 forment le **lot 109**, inséré après le 108 (le 106 étant déjà codé). Vérification sur la **Galaxy Tab S** de l'auteur. |
 
 ---
@@ -360,13 +362,13 @@ Au toucher, un élément ombré passe à l'ombre du niveau inférieur.
 
 ### 5.4 Mise en page
 
-- **Largeur de référence : 390 px** (téléphone en portrait). La colonne de l'appli suit la largeur de l'écran **jusqu'à 768 px**, puis reste centrée ; au-delà de 600 px, la mise en page large s'applique ; la tablette se joue dans les deux orientations (§ 5.5, décision 50, qui remplace la colonne fixe de 480 px). Exception : l'espace Admin (§ 13.2).
+- **Largeur de référence : 390 px** (téléphone en portrait). La colonne de l'appli suit la largeur de l'écran : **en portrait, toute la largeur de la fenêtre, sans plafond** ; **en paysage, jusqu'à 768 px** (`--largeur-colonne-max`), puis elle reste centrée (retour d'essai du 6 décembre) ; au-delà de 600 px, la mise en page large s'applique ; la tablette se joue dans les deux orientations (§ 5.5, décision 50, qui remplace la colonne fixe de 480 px). Exception : l'espace Admin (§ 13.2).
 - **Marges de sécurité** de l'appareil (encoche, barre d'accueil de l'iPhone, barre de gestes d'Android) ajoutées en haut de la barre du haut et en bas de la navigation et de la fiche.
 - **Barre du haut** : 72 px + marge haute. **Navigation du bas** : 76 px + marge basse (décision 45 ; § 9.2, § 9.3).
 - **Zone du pouce** : les commandes de jeu et les boutons principaux sont dans le tiers bas de l'écran. Rien d'essentiel dans les 72 px du haut, sauf la sortie du mode test.
 - **Cibles** : au moins 44 × 44 px de zone touchable, même si le dessin est plus petit ; au moins 8 px entre deux cibles.
-- **Plans** (du dessous au dessus) : contenu 0 ; barres 20 ; annonce 30 ; voile 40 ; fiche 41 ; dialogue 60 ; bannière du mode test 70 ; **écran « Tourne ton téléphone » 80** (décision 51, § 5.5 : au-dessus de tout, écran d'ouverture compris).
-- **L'écran d'ouverture** (§ 7.7) n'a pas de plan : il est au-dessus parce que les bandeaux n'entrent dans la page qu'après sa disparition (lot 106). Un écran enfant (§ 7.6) est au plan du contenu : les bandeaux sont retirés tant qu'il est ouvert.
+- **Plans** (du dessous au dessus) : contenu 0 ; **écran d'ouverture 1** (`--plan-accueil`, retouche du 6 décembre, lot 109) ; barres 20 ; annonce 30 ; voile 40 ; fiche 41 ; dialogue 60 ; bannière du mode test 70 ; **écran « Tourne ton téléphone » 80** (décision 51, § 5.5 : au-dessus de tout, écran d'ouverture compris).
+- **L'écran d'ouverture** (§ 7.7) est au plan `--plan-accueil` (1) : au-dessus des écrans des onglets (plan 0), qui, positionnés et placés après lui dans la page, le recouvraient sans ce plan (constaté le 6 décembre dans Chrome et sur l'iPhone de l'auteur) ; sous les bandeaux, qui n'entrent dans la page qu'après sa disparition (lot 106). Un écran enfant (§ 7.6) est au plan du contenu : les bandeaux sont retirés tant qu'il est ouvert.
 
 ### 5.5 Grands écrans (décision 50, 6 décembre)
 
@@ -374,7 +376,7 @@ Tablettes, grands téléphones et téléphones pliants ont une vraie mise en pag
 
 **La colonne**
 
-- La colonne de l'appli prend toute la largeur de l'écran, **jusqu'à `--largeur-colonne-max` (768 px)**. Au-delà, elle reste centrée, sans message.
+- La colonne de l'appli prend toute la largeur de l'écran. **En portrait, sans plafond** : toute la largeur de la fenêtre, quelle qu'elle soit (retour d'essai du 6 décembre : sur la Galaxy Tab S9 FE en portrait, environ 800 px, le plafond laissait une marge d'environ 16 px de chaque côté). **En paysage, jusqu'à `--largeur-colonne-max` (768 px)** ; au-delà, elle reste centrée, sans message. Le plafond et la matière de part et d'autre ne se voient donc qu'en paysage. Une fenêtre d'ordinateur plus haute que large est aussi pleine largeur.
 - **De part et d'autre de la colonne, la matière continue** : la paillasse claire (§ 9.19), ou `--paillasse` quand la carte est affichée ; jamais `--fond` uni (décision 18). La colonne porte une ombre douce sur ses deux bords, `--ombre-colonne` : `0 0 24px rgba(20,30,50,.12)`.
 - Tout reste dans la colonne : bandeaux, fiche, écran enfant, dialogue, annonce, bannière du mode test. Seul le voile (§ 3.1) couvre tout l'écran, avec l'écran « Tourne ton téléphone » (ci-dessous).
 - Exception inchangée : l'espace Admin (§ 13.2).
@@ -1111,7 +1113,7 @@ Les boutons sont actifs dès l'ouverture. Un toucher ailleurs saute à l'état f
 | 105 | Variables des § 3 à § 6, composants du § 9 (boutons en relief, scotch, étoiles, matière, médaillon, tampon, objets) |
 | 106 | Mouvement de la fiche (§ 7.2), ressorts (§ 6.3), changements d'écran et bouton Retour (§ 7.6), séquences passables (§ 6.7), mouvement réduit (§ 6.6), plans (§ 5.4), barre du haut et navigation masquables (§ 9.2, § 9.3), dialogue (§ 9.11), carte d'invitation (§ 9.13), lames et écran vide (§ 9.20, § 9.21), onglets (§ 10 bis) |
 | 108 | 60 images par seconde (§ 6.4), coût des filtres de bruit (§ 15, point 10), vibration |
-| 109 | Grands écrans (§ 5.5) : colonne jusqu'à 768 px, matière et ombre de part et d'autre, mises en page compacte et large, écran « Tourne ton téléphone » (décision 51, plan 80 du § 5.4) ; reprise des lots 103, 105 et 106 (§ 15, point 15) |
+| 109 | Grands écrans (§ 5.5) : colonne pleine largeur en portrait, jusqu'à 768 px en paysage, matière et ombre de part et d'autre, mises en page compacte et large, écran « Tourne ton téléphone » (décision 51, plan 80 du § 5.4) ; reprise des lots 103, 105 et 106 (§ 15, point 15) |
 | 202, 203 | Carte à deux niveaux et défilement (§ 10), échelle de la carte (§ 5.5), fiche de paillasse (§ 10.6), fiche du boss (§ 11), contenu de la fiche dans la colonne de lecture (§ 5.5) |
 | 204 à 206 | Cadre de jeu et zone de jeu (§ 14.1, § 5.5), swipe (§ 7.4), retour (§ 7.5), dessins (§ 3.9), geste mimé de la mécanique (§ 10.6), pause d'une partie quand le téléphone est tourné (§ 5.5) |
 | 207, 208 | Écran de fin et sa boîte en mise en page large (§ 14.2, § 5.5), libellés des raisons du boss (§ 11.3) |
