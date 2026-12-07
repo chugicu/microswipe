@@ -1,5 +1,7 @@
-// Page de vérification du lot 109 (contrôles 9 à 15) : l'appli et le catalogue dans quatre cadres (390, 600, 768 × 1024, 1180 × 820), réduits à l'affichage.
+// Page de vérification du lot 109 (contrôles 9 à 16) : l'appli et le catalogue dans quatre cadres (390, 600, 768 × 1024, 1180 × 820),
+// plus un cinquième de 820 × 1180 pour l'appli seule (contrôle 16, retour d'essai du 6 décembre), réduits à l'affichage.
 const TAILLES = [[390, 844], [600, 960], [768, 1024], [1180, 820]];
+const TAILLE_PORTRAIT_LARGE = [820, 1180];
 const ECHELLE = 0.4;
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 const verifier = (c, m) => { if (!c) throw new Error(m); };
@@ -40,7 +42,8 @@ const CONTROLES = [
   [9, 'colonne', async (f) => {
     const appli = f.d.getElementById('appli');
     const r = rect(appli);
-    const attendue = Math.min(f.l, 768);
+    // En portrait, la colonne n'a pas de plafond (retour d'essai du 6 décembre) ; en paysage, 768 px au plus.
+    const attendue = f.h >= f.l ? f.l : Math.min(f.l, 768);
     verifier(proche(r.width, attendue), `largeur ${r.width} ≠ ${attendue}`);
     verifier(proche(r.left, f.l - r.right), `non centrée (${r.left} / ${f.l - r.right})`);
     const attenduOmbre = f.w.getComputedStyle(f.d.documentElement).getPropertyValue('--ombre-colonne').trim();
@@ -156,6 +159,18 @@ const CONTROLES = [
   }],
 ];
 
+// 16 : en portrait au-delà de 768 px, la colonne et ses deux bandeaux prennent toute la largeur du cadre.
+async function controle16(f) {
+  const appli = f.d.getElementById('appli');
+  verifier(proche(rect(appli).width, f.l), `colonne ${rect(appli).width} ≠ ${f.l}`);
+  // Les bandeaux n'entrent dans la page qu'après l'écran d'ouverture.
+  await attendre(() => f.d.querySelector('.barre-haut') && f.d.querySelector('.navigation'), 5000);
+  for (const selecteur of ['.barre-haut', '.navigation']) {
+    const largeur = rect(f.d.querySelector(selecteur)).width;
+    verifier(proche(largeur, f.l), `${selecteur} ${largeur} ≠ ${f.l}`);
+  }
+}
+
 async function sousPage(page, taille, fn) {
   // Taille réelle : les contrôles des lots 105 et 106 mesurent des points à l'écran, ce que la réduction fausserait.
   const f = await charger(page, taille, 1);
@@ -191,6 +206,15 @@ document.getElementById('lancer').addEventListener('click', async () => {
     }
     // Le cadre reste visible pour le regard de l'auteur jusqu'à la fin de la liste ; les pages du contrôle 15 attendent qu'il soit parti.
     gardes.push(f.cadre.closest('figure'));
+  }
+  {
+    const li = document.createElement('li');
+    resultats.append(li);
+    try {
+      const f = await charger('grands-ecrans-appli.html', TAILLE_PORTRAIT_LARGE);
+      await controle16(f);
+      noter(li, true, `16. colonne en portrait à ${TAILLE_PORTRAIT_LARGE[0]} × ${TAILLE_PORTRAIT_LARGE[1]} : réussi`);
+    } catch (e) { noter(li, false, `16. colonne en portrait à ${TAILLE_PORTRAIT_LARGE[0]} × ${TAILLE_PORTRAIT_LARGE[1]} : échoué (${e.message})`); }
   }
   document.getElementById('cadres').replaceChildren();
   for (const [page, taille] of [['design.html', [390, 844]], ['design.html', [1180, 820]], ['navigation.html', [390, 844]], ['navigation.html', [1180, 820]]]) {
