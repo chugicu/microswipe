@@ -119,14 +119,25 @@ export function creerCarte(conteneur, dependances = {}) {
     }
   }
 
-  function aller(rang, { avecFondu = false } = {}) {
+  // La caméra part la première : la mise à jour des boutons (inert, aria, tabIndex de tous les points) coûte plusieurs images sur téléphone
+  // et retardait le départ de la transition. Elle suit deux images plus tard, quand la transition tourne déjà sur le compositeur.
+  let vueEnAttente = 0;
+  function appliquerLaVueApres() {
+    const jeton = ++vueEnAttente;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (jeton === vueEnAttente) appliquerLaVue();
+    }));
+  }
+
+  function aller(rang, { avecFondu = false, differe = false } = {}) {
     const monde = modele.mondes[rang - 1];
     if (!monde) return;
     mondeAffiche = monde.monde;
     decalage = 0;
     racine.dataset.glisse = 'non';
-    appliquerLaVue();
     appliquerLaCamera();
+    if (differe) appliquerLaVueApres();
+    else { vueEnAttente += 1; appliquerLaVue(); }
     if (avecFondu) fondu();
   }
 
@@ -233,7 +244,7 @@ export function creerCarte(conteneur, dependances = {}) {
       }
       if (vue === 'zoom') {
         const cible = mondeApresGlissement(rangAffiche(), dy, nombreDeMondes(), reglages.glissementChangementMonde);
-        aller(cible);
+        aller(cible, { differe: true });
       } else {
         const { minimum, maximum } = bornesDeLaPile(dimensions, nombreDeMondes(), reglages);
         defilement = Math.min(maximum, Math.max(minimum, defilement));
@@ -257,7 +268,7 @@ export function creerCarte(conteneur, dependances = {}) {
     },
     changerDeMonde(delta) {
       const cible = Math.min(nombreDeMondes(), Math.max(1, rangAffiche() + delta));
-      if (cible !== rangAffiche()) aller(cible);
+      if (cible !== rangAffiche()) aller(cible, { differe: true });
     },
     activerPoint(bouton) {
       const mode = bouton.dataset.toucher;
