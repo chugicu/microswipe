@@ -222,10 +222,28 @@
   box-shadow: var(--colonie-boss-halo);
 }
 
-/* Monde maîtrisé et boss réussi : or, même taille et même forme */
+/* Monde maîtrisé et boss réussi : or franc (jetons d'étoile en or), même taille et même forme, avec un éclat qui scintille.
+   Retouche demandée par l'auteur : le jeton --colonie-or de la spec ne se distinguait pas assez du jaune des colonies. */
 .colonie.colonie-or {
-  background: var(--colonie-or);
-  box-shadow: var(--colonie-or-halo);
+  position: relative;
+  background: radial-gradient(circle at 35% 30%, var(--etoile-or-haut) 0%, var(--etoile-or-milieu) 32%, var(--etoile-or-bas) 68%, var(--or-3) 100%);
+  box-shadow: 0 0 0 2px var(--or-3), 0 0 0 5px var(--etoile-or-milieu), 0 0 12px 6px var(--etoile-or-haut), 0 3px 4px var(--encre-ombre);
+}
+
+.colonie.colonie-or::after {
+  content: "";
+  position: absolute;
+  top: 8%;
+  left: 58%;
+  width: 11px;
+  height: 11px;
+  background: var(--surface);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  opacity: 0;
+  transform: scale(0);
+  animation: eclat 2600ms var(--courbe-standard) infinite;
+  animation-delay: calc(var(--x, 0) * 9ms);
+  pointer-events: none;
 }
 
 .colonie-boss svg {
@@ -324,6 +342,20 @@
 
 .onde + .onde {
   animation-delay: var(--decalage-ondes);
+}
+
+@keyframes eclat {
+  0%,
+  45%,
+  100% {
+    transform: scale(0) rotate(0deg);
+    opacity: 0;
+  }
+
+  18% {
+    transform: scale(1) rotate(45deg);
+    opacity: 1;
+  }
 }
 
 @keyframes onde {
@@ -548,6 +580,13 @@
   .carte-objet,
   .carte-resumes {
     transition-duration: var(--duree-courte);
+  }
+
+  /* Éclat des colonies en or : fixe */
+  .colonie.colonie-or::after {
+    animation: none;
+    opacity: 1;
+    transform: scale(1);
   }
 
   .carte[data-vue="pile"] .carte-resumes {
