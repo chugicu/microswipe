@@ -26,10 +26,6 @@
   will-change: transform;
 }
 
-/* Pendant un glissement la carte suit le doigt, sans transition. */
-.carte[data-glisse="oui"] .carte-plateau {
-  transition: none;
-}
 
 .carte-monde {
   position: absolute;
@@ -477,9 +473,6 @@
   transition: transform var(--duree-camera) var(--courbe-standard), opacity var(--duree-moyenne) var(--courbe-standard);
 }
 
-.carte[data-glisse="oui"] .carte-resumes {
-  transition: none;
-}
 
 .carte-resume {
   position: absolute;

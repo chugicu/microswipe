@@ -134,7 +134,6 @@ export function creerCarte(conteneur, dependances = {}) {
     if (!monde) return;
     mondeAffiche = monde.monde;
     decalage = 0;
-    racine.dataset.glisse = 'non';
     appliquerLaCamera();
     if (differe) appliquerLaVueApres();
     else { vueEnAttente += 1; appliquerLaVue(); }
@@ -216,10 +215,9 @@ export function creerCarte(conteneur, dependances = {}) {
       if (!scene) return;
       const courant = new DOMMatrix(getComputedStyle(scene.plateau).transform);
       const cible = vue === 'zoom' ? cameraZoomee(dimensions, rangAffiche(), 0, nombreDeMondes(), reglages) : cameraPile(dimensions, defilement, nombreDeMondes(), reglages);
-      // Transition coupée en ligne, avant tout : pas de recalcul de style de la scène entière à la première image du geste.
+      // Transition coupée en ligne, sans attribut sur la racine : un attribut changé sur la racine fait recalculer le style de toute la scène (≈ 140 ms sur iPhone, vu sur vidéo), au début et à la fin du geste.
       scene.plateau.style.transition = 'none';
       scene.resumes.style.transition = 'none';
-      racine.dataset.glisse = 'oui';
       if (vue === 'zoom') decalage = courant.f - cible.y;
       else defilement = courant.f;
       controle.depart = decalage;
@@ -237,7 +235,6 @@ export function creerCarte(conteneur, dependances = {}) {
     },
     finirGlissement(dy) {
       controle.dernier = 0;
-      racine.dataset.glisse = 'non';
       if (scene) {
         scene.plateau.style.transition = '';
         scene.resumes.style.transition = '';
