@@ -31,6 +31,17 @@
   transition: none;
 }
 
+/* Sur téléphone, le doigt doit seul occuper le processeur : les ondes et l'éclat sont figés, et le flou des couvercles (coûteux à chaque image) est coupé le temps du geste. */
+.carte[data-glisse="oui"] .onde,
+.carte[data-glisse="oui"] .colonie.colonie-or::after {
+  animation-play-state: paused;
+}
+
+.carte[data-glisse="oui"] .carte-couvercle {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
 .carte-monde {
   position: absolute;
   top: var(--haut);
