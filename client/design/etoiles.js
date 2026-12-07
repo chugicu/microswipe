@@ -52,6 +52,8 @@ export function creerEtoile({ pleine = false, taille = 24, sombre = false } = {}
   return svg;
 }
 
+const ORDRE_DES_RANGS = [0, 2, 1];
+
 const VARIANTES = {
   fiche: { tailles: [50, 66, 58], relevee: 14 },
   fin: { tailles: [64, 84, 74], relevee: 16 },
@@ -73,7 +75,8 @@ export function creerTrio({ nombre = 0, pourcentages, variante = 'fiche', libell
     if (variante === 'fiche' && Array.isArray(pourcentages)) {
       const legende = document.createElement('span');
       legende.className = 'trio-pourcentage chiffres';
-      legende.textContent = String(pourcentages[i] ?? '');
+      // Les pourcentages sont rangés par rang d'étoile (1re, 2e, 3e) ; à l'écran : 1re à gauche, 3e au milieu, 2e à droite.
+      legende.textContent = String(pourcentages[ORDRE_DES_RANGS[i]] ?? '');
       if (i === 1) legende.style.transform = `translateY(-${relevee}px)`;
       colonne.append(legende);
     }

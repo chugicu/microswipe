@@ -113,7 +113,7 @@ for (const variante of ['fiche', 'fin']) {
   el('p', '', `Trio « ${variante} », de 0 à 3 étoiles`);
   const r = rangee();
   for (let n = 0; n <= 3; n += 1) {
-    r.append(creerTrio({ nombre: n, variante, pourcentages: ['60 %', '100 %', '80 %'], libelle: `${n} étoiles sur 3` }));
+    r.append(creerTrio({ nombre: n, variante, pourcentages: ['60 %', '80 %', '100 %'], libelle: `${n} étoiles sur 3` }));
   }
 }
 el('p', '', 'Rangée sombre, de 0 à 3 étoiles');
