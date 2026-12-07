@@ -65,6 +65,7 @@ export function creerCarte(conteneur, dependances = {}) {
   let dimensions = { largeur: 0, hauteur: 0 };
   let desabonnerLaSource = () => {};
   let echelleZoom = 1;
+  let premierDessin = true; // la caméra posée au dessin ne bouge pas : rien à figer
 
   const nombreDeMondes = () => modele.mondes.length;
   const rangAffiche = () => {
@@ -80,8 +81,26 @@ export function creerCarte(conteneur, dependances = {}) {
 
   // --- Caméra ---
 
+  // Ondes du niveau courant et éclats dorés : figés tant que la caméra bouge (et un instant après), pour laisser le téléphone à la seule caméra.
+  // Pas d'attribut sur la racine : il ferait recalculer le style de toute la scène. Seules les animations CSS en boucle sont touchées.
+  let animationsFigees = [];
+  let minuteurDeReprise = 0;
+  function figerPendantLaCamera() {
+    if (animationsFigees.length === 0) {
+      animationsFigees = racine.getAnimations({ subtree: true })
+        .filter((animation) => animation instanceof CSSAnimation && animation.playState === 'running');
+      animationsFigees.forEach((animation) => animation.pause());
+    }
+    clearTimeout(minuteurDeReprise);
+    minuteurDeReprise = setTimeout(() => {
+      animationsFigees.forEach((animation) => animation.play());
+      animationsFigees = [];
+    }, reglages.dureeCamera + 80);
+  }
+
   function appliquerLaCamera() {
     if (!scene) return;
+    if (scene.plateau.isConnected && !premierDessin) figerPendantLaCamera();
     const n = nombreDeMondes();
     const camera = vue === 'zoom' ? cameraZoomee(dimensions, rangAffiche(), decalage, n, reglages) : cameraPile(dimensions, defilement, n, reglages);
     scene.plateau.style.transform = `translate(${camera.x}px, ${camera.y}px) scale(${camera.echelle})`;
@@ -186,7 +205,9 @@ export function creerCarte(conteneur, dependances = {}) {
     // Aucune animation au redessin : la transition est coupée le temps de poser la caméra.
     if (scene) scene.plateau.style.transition = 'none';
     appliquerLaVue();
+    premierDessin = true;
     appliquerLaCamera();
+    premierDessin = false;
     if (scene) {
       void scene.plateau.offsetWidth;
       scene.plateau.style.transition = '';
