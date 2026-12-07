@@ -14,6 +14,9 @@ import { annoncer } from '../../client/design/annonce.js';
 import { creerLame } from '../../client/design/lame.js';
 import { creerCarteInvitation } from '../../client/design/invitation.js';
 import { creerEcranVide } from '../../client/design/ecran-vide.js';
+import { creerMedaillon } from '../../client/design/medaillon.js';
+import { creerTampon } from '../../client/design/tampon.js';
+import { gesteMimeDe } from '../../client/fiche/gestes-mimes.js';
 import { demarrerOrientation, evenements as evenementsOrientation } from '../../client/coquille/orientation.js';
 
 installerMatieres();
@@ -226,6 +229,37 @@ for (const etat of ETATS_DE_PASTILLE) {
 
 section('Annonce (lot 202)');
 bouton('bouton-secondaire', 'Annoncer « Niveau réussi · 2 étoiles »', rangee()).addEventListener('click', () => annoncer('Niveau réussi · 2 étoiles'));
+
+// --- Lot 203 : médaillon, tampon, paillasse sombre et focus, geste mimé ---
+section('Médaillon (lot 203)');
+const zoneMedaillons = el('div', 'zone paillasse-claire');
+const medaillons = [];
+for (const milieu of ['sang', 'bcp']) {
+  const r = rangee(zoneMedaillons);
+  for (const [cas, aspect] of [['colonie', 'lisse'], ['colonie', 'muqueuse'], ['colonie', 'rugueuse'], ['jamais-joue'], ['revelation'], ['boss-ouvert'], ['boss-verrouille']]) {
+    const m = creerMedaillon({ cas, milieu, aspect });
+    r.append(m.element);
+    medaillons.push(m);
+  }
+}
+bouton('bouton-secondaire', 'Rejouer l’apparition', zoneMedaillons).addEventListener('click', () => medaillons.forEach((m) => m.jouerApparition()));
+
+section('Tampon (lot 203)');
+const zoneTampon = el('div', 'zone paillasse-claire');
+zoneTampon.append(creerTampon());
+
+section('Paillasse sombre et focus (lot 203)');
+const zoneSombre = el('div', 'zone paillasse-sombre');
+bouton('bouton-boss', 'Jouer', zoneSombre);
+const bi = bouton('bouton-icone sur-encre', '', zoneSombre); bi.setAttribute('aria-label', 'Fermer'); bi.style.color = 'var(--creme)'; bi.append(creerIcone('fermer', 18));
+el('p', '', 'Au clavier (Tab) : anneau orange de 3 px, décalé de 3 px.', zoneSombre);
+
+section('Geste mimé (lot 203)');
+const zoneGeste = el('div', 'zone paillasse-claire');
+const swipe = gesteMimeDe('swipe')();
+zoneGeste.append(swipe.element);
+let gesteEnCours = swipe.lancer();
+bouton('bouton-secondaire', 'Relancer le geste', zoneGeste).addEventListener('click', () => { gesteEnCours.arreter(); gesteEnCours = swipe.lancer(); });
 
 section('Icônes');
 const icones = rangee(el('div', 'zone paillasse-claire'));

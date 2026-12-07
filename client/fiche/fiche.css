@@ -1,0 +1,406 @@
+/* Fiches de niveau et de boss (lot 203 § 6.7). Seulement des var(--…) de jetons.css ; seules transform et opacity s'animent. */
+
+.fiche-contenu {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin: calc(var(--esp-5) * -1) calc(var(--esp-5) * -1) calc((var(--esp-6) + env(safe-area-inset-bottom)) * -1);
+  padding-bottom: calc(var(--esp-6) + env(safe-area-inset-bottom));
+}
+
+.fiche-bandeau {
+  position: relative;
+  overflow: hidden;
+  height: var(--hauteur-bandeau-fiche);
+  border-radius: var(--rayon-4) var(--rayon-4) 0 0;
+}
+
+.fiche-reflet,
+.fiche-assombri,
+.fiche-lueur {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.fiche-reflet {
+  background: var(--bandeau-reflet);
+}
+
+.fiche-assombri {
+  background: var(--bandeau-boss-assombri);
+}
+
+.fiche-lueur {
+  background: var(--bandeau-boss-lueur);
+}
+
+.fiche-poignee {
+  position: absolute;
+  top: var(--esp-2);
+  left: 50%;
+  width: var(--poignee-largeur);
+  height: var(--poignee-hauteur);
+  border-radius: var(--rayon-pastille);
+  background: var(--poignee);
+  translate: -50% 0;
+}
+
+.fiche-scotch {
+  position: absolute;
+  top: var(--esp-4);
+  left: var(--esp-4);
+}
+
+.fiche-fermer {
+  position: absolute;
+  top: var(--esp-3);
+  right: var(--esp-3);
+}
+
+.fiche-contenu-boss .fiche-fermer {
+  color: var(--creme);
+}
+
+/* Tout ce qui est sous le bandeau est dans la colonne de lecture. */
+.fiche-colonne {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+  padding: 0 var(--esp-5);
+}
+
+.fiche-zone-medaillon {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  margin-top: calc(var(--taille-medaillon) / -2);
+}
+
+/* À mi-hauteur de la moitié du médaillon qui déborde sous le bandeau. */
+.fiche-zone-medaillon .tampon {
+  position: absolute;
+  top: calc(var(--taille-medaillon) * 0.75);
+  left: calc(50% + var(--taille-medaillon) / 2 + var(--esp-4));
+  translate: 0 -50%;
+}
+
+.fiche-titre {
+  margin: 0;
+  color: var(--texte);
+  font: var(--texte-titre-fiche);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.fiche-contenu-boss .fiche-titre {
+  color: var(--surface);
+}
+
+.fiche-mention {
+  margin: 0;
+  font: var(--texte-mention);
+  text-align: center;
+}
+
+.fiche-mention-simplifiee {
+  color: var(--orange-texte);
+}
+
+.fiche-mention-revelation {
+  color: var(--texte-2);
+}
+
+.fiche-trio {
+  display: flex;
+  justify-content: center;
+}
+
+.fiche-regle {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--esp-3);
+  padding: var(--esp-5) var(--esp-4) var(--esp-4);
+  border-radius: var(--rayon-regle);
+  background: var(--regle-fond);
+  box-shadow: var(--regle-filet), var(--regle-ombre);
+}
+
+.fiche-etiquette-mecanique {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  padding: 5px 12px;
+  border-radius: var(--rayon-pastille);
+  background: var(--encre);
+  color: var(--creme);
+  font: var(--texte-etiquette-mecanique);
+  translate: -50% -50%;
+}
+
+.fiche-consigne {
+  margin: 0;
+  color: var(--texte);
+  font: var(--texte-consigne);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.fiche-reperes {
+  margin: 0;
+  color: var(--texte-2);
+  font: var(--texte-reperes);
+  text-align: center;
+}
+
+.fiche-jouer {
+  margin-top: calc(var(--esp-5) - var(--esp-4));
+}
+
+.fiche-lien {
+  align-self: center;
+}
+
+/* ---------- Geste mimé du Swipe (§ 6.8) : décoratif ; seuls transform et opacity bougent ---------- */
+
+.geste-mime {
+  position: relative;
+  width: var(--geste-largeur);
+  height: var(--geste-hauteur);
+  pointer-events: none;
+}
+
+.geste-cible {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+}
+
+.geste-cible-non {
+  left: 0;
+}
+
+.geste-cible-oui {
+  right: 0;
+}
+
+.geste-cible-eteinte,
+.geste-cible-allumee {
+  display: block;
+  padding: 4px 10px;
+  border-radius: var(--rayon-pastille);
+  font: var(--texte-legende);
+  font-weight: 700;
+}
+
+.geste-cible-eteinte {
+  background: var(--geste-cible-eteinte);
+  color: var(--texte-2);
+}
+
+.geste-cible-allumee {
+  position: absolute;
+  inset: 0;
+  background: var(--encre);
+  color: var(--creme);
+  opacity: 0;
+}
+
+.geste-carte {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--geste-carte-largeur);
+  height: var(--geste-carte-hauteur);
+  margin: calc(var(--geste-carte-hauteur) / -2) 0 0 calc(var(--geste-carte-largeur) / -2);
+  border-radius: var(--rayon-1);
+  background: var(--surface);
+  box-shadow: var(--ombre-1);
+}
+
+/* ---------- Fiche du boss (design system § 11) ---------- */
+
+.fiche-surtitre {
+  margin: 0;
+  color: var(--orange-sur-encre);
+  font: var(--texte-surtitre-boss);
+  letter-spacing: var(--espacement-surtitre-boss);
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.boss-enjeu {
+  display: flex;
+  justify-content: center;
+}
+
+.boss-enjeu-colonne {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 var(--esp-4);
+  text-align: center;
+}
+
+.boss-enjeu-colonne + .boss-enjeu-colonne {
+  border-left: 1px solid var(--filet-enjeu);
+}
+
+.boss-chiffre {
+  color: var(--surface);
+  font: var(--texte-chiffre-boss);
+}
+
+.boss-chiffre-accent {
+  color: var(--orange-sur-encre);
+}
+
+.boss-legende {
+  color: var(--gris-sur-encre);
+  font: var(--texte-legende-boss);
+}
+
+.boss-score {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+}
+
+.barre-score {
+  position: relative;
+  overflow: hidden;
+  height: var(--hauteur-barre-score);
+  border-radius: var(--rayon-pastille);
+  background: var(--barre-score-fond);
+}
+
+.barre-score-plein {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--barre-score-plein);
+  transform-origin: left center;
+}
+
+.barre-score-seuil {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: var(--barre-score-seuil);
+  background: var(--surface);
+  translate: -50% 0;
+}
+
+.conditions-cadre {
+  padding: var(--esp-4);
+  border-radius: var(--rayon-3);
+  background: var(--conditions-fond);
+}
+
+.conditions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.condition {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--esp-3);
+}
+
+.condition-pastille {
+  box-sizing: border-box;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--taille-pastille-condition);
+  height: var(--taille-pastille-condition);
+  border: 2px solid var(--condition-vide);
+  border-radius: 50%;
+  color: var(--surface);
+}
+
+.condition[data-remplie="oui"] .condition-pastille {
+  border-color: var(--condition-remplie);
+  background: var(--condition-remplie);
+}
+
+.condition-corps {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-1) var(--esp-2);
+  min-width: 0;
+  color: var(--surface);
+  font: var(--texte-condition);
+}
+
+.condition-texte {
+  flex-basis: 100%;
+}
+
+.condition-etoiles {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  gap: var(--esp-1);
+}
+
+.condition-etoiles-une {
+  flex-basis: auto;
+}
+
+.condition-etoiles-une + .condition-texte {
+  flex: 1;
+}
+
+.boss-phrase {
+  margin: 0;
+  color: var(--gris-sur-encre);
+  font: var(--texte-condition);
+  text-align: center;
+}
+
+/* ---------- Objet du monde, complément, texte réservé aux lecteurs d'écran ---------- */
+
+.fiche-objet {
+  position: absolute;
+  right: 0;
+  bottom: var(--esp-6);
+  z-index: 0;
+  display: block;
+  pointer-events: none;
+  transform: translateX(50%) rotate(-8deg) scale(0.7);
+}
+
+.fiche-objet[hidden] {
+  display: none;
+}
+
+.fiche-cache {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Demande de l'auteur (7 décembre) : pas de flou derrière les fiches de niveau et de boss ; l'assombrissement (--voile) reste. */
+.fiche-voile {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}

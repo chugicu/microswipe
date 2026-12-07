@@ -15,6 +15,9 @@ export const ICONES = Object.freeze({
   'tous-les-mondes': '<ellipse cx="12" cy="6.5" rx="7.5" ry="2.7"/><path d="M4.5 11.6c0 1.5 3.4 2.7 7.5 2.7s7.5-1.2 7.5-2.7M4.5 16.7c0 1.5 3.4 2.7 7.5 2.7s7.5-1.2 7.5-2.7"/>',
   bouclier: '<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/>',
   loupe: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',
+  fermer: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+  cadenas: '<rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8.5 10.5V7.8a3.5 3.5 0 0 1 7 0v2.7"/><path d="M12 14.5v2.2"/>',
+  coche: '<path d="M5.5 12.5l4.2 4.2L18.5 7.8"/>',
 });
 
 const NS = 'http://www.w3.org/2000/svg';

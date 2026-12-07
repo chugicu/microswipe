@@ -78,7 +78,7 @@ test('14. balisageDesMatieres', () => {
   const b = balisageDesMatieres();
   assert.match(b, /aria-hidden="true"/);
   assert.match(b, /width="0" height="0"/);
-  assert.deepEqual(FILTRES_DE_MATIERE.map((f) => f.id), ['matiere-marbrure', 'matiere-grain-fin', 'matiere-grain-gelose']);
+  assert.deepEqual(FILTRES_DE_MATIERE.map((f) => f.id), ['matiere-marbrure', 'matiere-grain-fin', 'matiere-grain-gelose', 'matiere-grain-sombre']);
   for (const id of FILTRES_DE_MATIERE.map((f) => f.id)) assert.ok(b.includes(`id="${id}"`), id);
   for (const v of [
     'baseFrequency=".012 .02" numOctaves="3" seed="11"', '0 0 0 0 .27  0 0 0 0 .44  0 0 0 0 .62  0 0 0 .16 -.02',
@@ -86,7 +86,7 @@ test('14. balisageDesMatieres', () => {
     'baseFrequency=".9" numOctaves="2" seed="3" result="b"', '0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1.1 0 0 0 -.5',
     '0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -1.1 0 0 0 .46', 'color-interpolation-filters="sRGB"', 'operator="in"',
   ]) assert.ok(b.includes(v), v);
-  assert.equal((b.match(/<feTurbulence/g) ?? []).length, 3);
+  assert.equal((b.match(/<feTurbulence/g) ?? []).length, 4); // quatre filtres depuis le lot 203
   assert.equal((b.match(/<svg/g) ?? []).length, 1);
 });
 

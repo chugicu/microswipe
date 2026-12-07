@@ -3,10 +3,15 @@ import { memoriserLeFocus, pieger } from './piege-focus.js';
 import { animerRessort, lireDuree, lireJeton, lireNombre, mouvementReduit } from './mouvement.js';
 import { decisionAuRelachement, peutTirerLaFiche } from './regles-fiche.js';
 import { pileDeRetour } from './retour.js';
+import { continuitePossible, trajetDeContinuite } from './regles-continuite.js';
 
 let ficheOuverte = null; // { fermerDUnCoup }
 
-export function ouvrirFiche({ libelle, contenu, sombre = false, surFermeture } = {}) {
+const rectDe = (e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, largeur: r.width, hauteur: r.height }; };
+const fenetre = () => ({ largeur: window.innerWidth, hauteur: window.innerHeight });
+
+// Continuité colonie → médaillon (lot 203 § 6.6) : `continuite` = { depuis, vers(), sinon() } ; `sinon` est appelée quand la fiche monte sans continuité (hors mouvement réduit).
+export function ouvrirFiche({ libelle, contenu, sombre = false, surFermeture, continuite } = {}) {
   if (typeof libelle !== 'string' || libelle.trim() === '') {
     const e = new Error('fiche_mal_formee');
     e.code = 'fiche_mal_formee';
@@ -44,9 +49,68 @@ export function ouvrirFiche({ libelle, contenu, sombre = false, surFermeture } =
     for (const a of [...element.getAnimations(), ...voile.getAnimations()]) a.cancel();
   };
 
+  // --- Continuité : le fantôme est une copie de la colonie, posé au-dessus de la fiche ---
+  const depuis = continuite?.depuis ?? null;
+  let centre = null;
+  let fantome = null;
+  let animationDuFantome = null;
+  let fonduDuBord = [];
+
+  function nettoyerLaContinuite() {
+    if (animationDuFantome) animationDuFantome.cancel();
+    animationDuFantome = null;
+    fonduDuBord.forEach((a) => a.cancel());
+    fonduDuBord = [];
+    if (fantome) fantome.remove();
+    fantome = null;
+    if (centre) centre.style.opacity = '';
+    if (depuis) depuis.style.opacity = '';
+  }
+
+  // Pose un fantôme neuf dont le centre est celui de `rect` ; rend sa taille naturelle pour calculer les échelles.
+  function poserLeFantome(rect) {
+    if (fantome) fantome.remove();
+    fantome = document.createElement('div');
+    fantome.className = 'fiche-fantome';
+    fantome.setAttribute('aria-hidden', 'true');
+    fantome.inert = true;
+    const copie = depuis.cloneNode(true);
+    copie.removeAttribute('id');
+    copie.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
+    // Seule la forme de la colonie voyage : ni étiquette, ni étoiles, ni score, ni ondes.
+    copie.querySelectorAll('.point-etiquette, .point-etoiles, .point-pastille, .onde').forEach((n) => n.remove());
+    copie.style.setProperty('--densite', '1');
+    copie.style.transform = 'none';
+    copie.style.opacity = '';
+    fantome.append(copie);
+    document.body.append(fantome);
+    const naturelle = { largeur: copie.offsetWidth || rect.largeur, hauteur: copie.offsetHeight || rect.hauteur };
+    fantome.style.setProperty('--fantome-largeur', `${naturelle.largeur}px`);
+    fantome.style.setProperty('--fantome-hauteur', `${naturelle.hauteur}px`);
+    fantome.style.setProperty('--fantome-x', `${rect.x + rect.largeur / 2 - naturelle.largeur / 2}px`);
+    fantome.style.setProperty('--fantome-y', `${rect.y + rect.hauteur / 2 - naturelle.hauteur / 2}px`);
+    return { naturelle, echelle: rect.largeur / naturelle.largeur };
+  }
+
+  // Lance le trajet du fantôme de `rect` vers `cible` ; rend l'animation.
+  function lancerLeFantome(rect, cible, duree, courbe) {
+    const { echelle } = poserLeFantome(rect);
+    const trajet = trajetDeContinuite(rect, cible);
+    const arrivee = `translate(${trajet.dx}px, ${trajet.dy}px) scale(${echelle * trajet.echelle})`;
+    return fantome.animate(
+      [{ transform: `scale(${echelle})` }, { transform: arrivee }],
+      { duration: duree, easing: courbe, fill: 'forwards' },
+    );
+  }
+
+  function terminerLOuverture() {
+    if (animationDuFantome) animationDuFantome.finish();
+  }
+
   function retirer() {
     if (retiree) return;
     retiree = true;
+    nettoyerLaContinuite();
     document.removeEventListener('keydown', surTouche);
     voile.remove();
     element.remove();
@@ -64,7 +128,22 @@ export function ouvrirFiche({ libelle, contenu, sombre = false, surFermeture } =
     document.removeEventListener('keydown', surTouche);
     const depart = position;
     const opaciteDepart = Number(getComputedStyle(voile).opacity);
+    // Continuité : le départ est mesuré avant d'arrêter les animations (le fantôme, ou le médaillon là où il est, glissement compris).
+    let retour = null;
+    if (centre && depuis && depuis.isConnected && !mouvementReduit()) {
+      const cible = rectDe(depuis);
+      if (continuitePossible(cible, fenetre())) retour = { depart: rectDe(fantome ?? centre), cible };
+    }
     arreterLesAnimations();
+    if (animationDuFantome) { animationDuFantome.cancel(); animationDuFantome = null; }
+    fonduDuBord.forEach((a) => a.cancel());
+    fonduDuBord = [];
+    if (!retour && fantome) {
+      // Pas de trajet de retour : le fantôme d'une ouverture encore en route disparaît, le médaillon reste tel quel.
+      fantome.remove();
+      fantome = null;
+      if (centre) centre.style.opacity = '';
+    }
     let images;
     let imagesVoile;
     let options;
@@ -80,7 +159,14 @@ export function ouvrirFiche({ libelle, contenu, sombre = false, surFermeture } =
     }
     const a = element.animate(images, options);
     voile.animate(imagesVoile, options);
-    a.finished.then(retirer, retirer);
+    if (retour) {
+      const afantome = lancerLeFantome(retour.depart, retour.cible, lireDuree('--duree-moyenne'), lireJeton('--courbe-entree'));
+      depuis.style.opacity = '0';
+      centre.style.opacity = '0';
+      Promise.all([a.finished, afantome.finished]).then(retirer, retirer);
+    } else {
+      a.finished.then(retirer, retirer);
+    }
   }
 
   function surTouche(evenement) {
@@ -117,6 +203,7 @@ export function ouvrirFiche({ libelle, contenu, sombre = false, surFermeture } =
       if (!peutTirerLaFiche({ surPoignee: geste.surPoignee, defilementEnHaut: geste.defilementEnHaut, versLeBas: y > geste.y0 })) return;
       geste.tire = true;
       geste.origine = geste.y0;
+      terminerLOuverture(); // le médaillon reprend sa place : il suit la fiche tirée
       arreterLesAnimations();
     }
     if (e.cancelable) e.preventDefault();
@@ -152,6 +239,16 @@ export function ouvrirFiche({ libelle, contenu, sombre = false, surFermeture } =
   element.addEventListener('touchcancel', relacher);
 
   document.body.append(voile, element);
+  // Continuité : l'arrivée est mesurée la fiche à sa place, avant que la montée ne la déplace.
+  if (continuite && typeof continuite.vers === 'function') {
+    const trouve = continuite.vers();
+    centre = trouve && trouve.isConnected ? trouve : null;
+  }
+  let arriveeDuFantome = null;
+  if (centre && depuis && depuis.isConnected && !mouvementReduit()) {
+    const rectDepuis = rectDe(depuis);
+    if (continuitePossible(rectDepuis, fenetre())) arriveeDuFantome = { rectDepuis, rectCentre: rectDe(centre) };
+  }
   // Montée de toute la hauteur ; voile en fondu.
   if (mouvementReduit()) {
     const duree = lireDuree('--duree-courte');
@@ -160,6 +257,23 @@ export function ouvrirFiche({ libelle, contenu, sombre = false, surFermeture } =
   } else {
     element.animate([{ transform: 'translateY(100%)' }, { transform: 'translateY(0)' }], { duration: lireDuree('--duree-longue'), easing: lireJeton('--courbe-sortie') });
     voile.animate([{ opacity: 0 }, { opacity: 1 }], { duration: lireDuree('--duree-moyenne'), easing: lireJeton('--courbe-sortie') });
+  }
+  if (arriveeDuFantome) {
+    animationDuFantome = lancerLeFantome(arriveeDuFantome.rectDepuis, arriveeDuFantome.rectCentre, lireDuree('--duree-longue'), lireJeton('--courbe-sortie'));
+    depuis.style.opacity = '0';
+    centre.style.opacity = '0';
+    const arrivee = animationDuFantome;
+    arrivee.onfinish = () => {
+      centre.style.opacity = '';
+      if (fantome) fantome.remove();
+      fantome = null;
+      animationDuFantome = null;
+    };
+    // Le bord et l'intérieur du médaillon apparaissent en fondu pendant le trajet.
+    fonduDuBord = [...centre.parentElement.children].filter((c) => c !== centre)
+      .map((c) => c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: lireDuree('--duree-moyenne'), easing: lireJeton('--courbe-sortie') }));
+  } else if (continuite && !mouvementReduit() && typeof continuite.sinon === 'function') {
+    continuite.sinon();
   }
   element.focus();
   ficheOuverte = { element, fermerDUnCoup: () => { if (!ferme) { ferme = true; retirerDuRetour(); } arreterLesAnimations(); retirer(); } };

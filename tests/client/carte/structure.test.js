@@ -22,7 +22,7 @@ test('14. structure', () => {
   assert.ok(index.indexOf('href="client/carte/carte.css"') > index.indexOf('href="client/navigation/navigation.css"') && index.includes('client/carte/carte.css'));
   const demarrage = lire('client/demarrage.js');
   assert.match(demarrage, /DEMARRAGES_BRANCHES = \[installerMatieres, demarrerOrientation,/);
-  assert.ok(demarrage.indexOf('demarrerIndexEnCours,') < demarrage.indexOf('demarrerCarte]'));
+  assert.ok(demarrage.indexOf('demarrerIndexEnCours,') < demarrage.indexOf('demarrerCarte,'));
   // seul index-en-cours.js appelle indexerPaquet (hors du moteur)
   for (const f of fichiersDe('client').filter((x) => x.endsWith('.js') && !x.startsWith('client/jeu/moteur/'))) {
     const appelle = /\bindexerPaquet\(/.test(sans(f));

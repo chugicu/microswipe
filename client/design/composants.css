@@ -602,3 +602,133 @@ body {
   filter: var(--objet-ombre);
   pointer-events: none;
 }
+
+/* ---------- Paillasse sombre : grain et anneau de focus (lot 203 § 6.11, décision 2) ---------- */
+
+.paillasse-sombre::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  filter: url(#matiere-grain-sombre);
+}
+
+/* Seul le clavier montre l'anneau : orange, 3 px, décalé de 3 px, sur tout élément de la fiche sombre. */
+.paillasse-sombre :focus-visible {
+  outline: var(--anneau-focus-sombre) solid var(--focus-sombre);
+  outline-offset: var(--decalage-focus-sombre);
+}
+
+/* ---------- Médaillon (lot 203 § 6.4, design system § 9.15) ---------- */
+
+.medaillon {
+  position: relative;
+  flex: none;
+  width: var(--taille-medaillon);
+  height: var(--taille-medaillon);
+  border-radius: 50%;
+  box-shadow: var(--medaillon-ombre);
+}
+
+.medaillon-fond {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--medaillon-bord);
+  box-shadow: var(--medaillon-filet);
+}
+
+.medaillon-boss-ouvert .medaillon-fond {
+  background: var(--medaillon-bord-or);
+}
+
+.medaillon-boss-verrouille .medaillon-fond {
+  background: var(--medaillon-bord-acier);
+}
+
+.medaillon .medaillon-interieur {
+  position: absolute;
+  inset: var(--medaillon-retrait);
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+.medaillon-interieur-boss {
+  background: var(--paillasse-sombre);
+}
+
+.medaillon .medaillon-centre {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+}
+
+.medaillon .colonie,
+.medaillon .verrou {
+  width: var(--taille-colonie-medaillon);
+  height: var(--taille-colonie-medaillon);
+}
+
+.medaillon-icone {
+  width: var(--taille-icone-medaillon);
+  height: var(--taille-icone-medaillon);
+  display: grid;
+  place-items: center;
+}
+
+.medaillon-loupe {
+  color: var(--surface);
+}
+
+.medaillon-bouclier {
+  color: var(--or-2);
+}
+
+.medaillon-cadenas {
+  color: var(--gris-sur-encre);
+}
+
+/* ---------- Tampon « Version simplifiée » (lot 203 § 6.5, design system § 9.17) : posé, jamais animé ---------- */
+
+.tampon {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--esp-2);
+  border: var(--tampon-filet) solid var(--orange-texte);
+  border-radius: var(--rayon-1);
+  background: var(--orange-clair);
+  box-shadow: inset 0 0 0 var(--tampon-ecart-filets) var(--orange-clair), inset 0 0 0 calc(var(--tampon-ecart-filets) + var(--tampon-filet)) var(--orange-texte);
+  color: var(--orange-texte);
+  font: var(--texte-tampon);
+  font-variant: small-caps;
+  letter-spacing: var(--espacement-tampon);
+  text-align: center;
+  transform: rotate(var(--angle-tampon));
+}
+
+/* ---------- Fantôme de la continuité colonie → médaillon (lot 203 § 6.6) : décoratif, ne reçoit rien ---------- */
+
+.fiche-fantome {
+  position: fixed;
+  left: var(--fantome-x);
+  top: var(--fantome-y);
+  width: var(--fantome-largeur);
+  height: var(--fantome-hauteur);
+  z-index: calc(var(--plan-fiche) + 1);
+  margin: 0;
+  pointer-events: none;
+  transform-origin: center;
+}
+
+.fiche-fantome > * {
+  position: absolute;
+  left: 0;
+  top: 0;
+  margin: 0;
+  pointer-events: none;
+}

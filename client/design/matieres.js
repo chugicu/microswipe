@@ -13,6 +13,10 @@ export const FILTRES_DE_MATIERE = Object.freeze([
     attributs: ' color-interpolation-filters="sRGB"',
     interne: '<feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3" result="b"/><feColorMatrix in="b" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1.1 0 0 0 -.5" result="clair"/><feColorMatrix in="b" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -1.1 0 0 0 .46" result="fonce"/><feMerge result="grain"><feMergeNode in="clair"/><feMergeNode in="fonce"/></feMerge><feComposite in="grain" in2="SourceGraphic" operator="in"/>',
   }),
+  Object.freeze({
+    id: 'matiere-grain-sombre',
+    interne: '<feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7"/><feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .06 0"/>',
+  }),
 ]);
 
 export function balisageDesMatieres() {

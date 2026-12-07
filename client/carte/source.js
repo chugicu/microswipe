@@ -42,3 +42,8 @@ export function definirActionDuNiveau(fn) {
 export function actionDuNiveau() {
   return action;
 }
+
+// État complet de la source en cours (lot 203 § 6.9) : la fiche le lit ici, sans passer par la carte. null s'il n'y a pas de source ou pas de paquet.
+export function lireLaSource() {
+  return source ? source.lire() : null;
+}
