@@ -25,7 +25,7 @@ const OBJETS = [
       + `<path d="M12.7 110v44a9.3 9.3 0 0 0 18.6 0v-44z" ${plein('objet-liquide')} opacity="0.85"/>`
       + `<path d="M16 30v118" ${trait('objet-reflet', 2)}/>`,
     poseZoom: { x: 2, y: 150, rotation: 18 },
-    posePile: { rotation: 76, echelle: 0.56 },
+    posePile: { x: -20, y: 185, rotation: 76, echelle: 1.25 },
   },
   {
     nom: 'anse',
@@ -36,7 +36,7 @@ const OBJETS = [
       + `<path d="M20 118V22" ${trait('objet-metal', 2.2)}/>`
       + `<circle cx="20" cy="14" r="8" ${trait('objet-metal', 2.2)}/>`,
     poseZoom: { x: 6, y: 72, rotation: 20 },
-    posePile: { rotation: 70, echelle: 0.56 },
+    posePile: { x: 25, y: 190, rotation: -64, echelle: 1.2 },
   },
   {
     nom: 'lame',
@@ -48,7 +48,7 @@ const OBJETS = [
       + `<rect x="62" y="14" width="34" height="32" ${bord('objet-reflet', 'objet-verre-bord', 0.8)} opacity="0.4"/>`
       + `<path d="M8 12h50" ${trait('objet-reflet', 1.5)}/>`,
     poseZoom: { x: -76, y: 212, rotation: -12 },
-    posePile: { rotation: 8, echelle: 0.62 },
+    posePile: { x: -15, y: 172, rotation: 8, echelle: 1.3 },
   },
   {
     nom: 'stylo',
@@ -61,7 +61,7 @@ const OBJETS = [
       + `<rect x="150" y="1" width="30" height="4" rx="2" ${plein('objet-clair')}/>`
       + `<path d="M30 8h110" ${trait('objet-reflet-doux', 2)}/>`,
     poseZoom: { x: -120, y: 206, rotation: -28 },
-    posePile: { rotation: -14, echelle: 0.58 },
+    posePile: { x: 20, y: 192, rotation: -22, echelle: 1.2 },
   },
   // --- Les onze nouveaux (à valider par l'auteur) ---
   {
@@ -78,7 +78,7 @@ const OBJETS = [
       + `<path d="M38 108h34M38 120h22" ${trait('objet-trait', 2)}/>`
       + `<path d="M16 54V140" ${trait('objet-reflet', 2.4)}/>`,
     poseZoom: { x: -40, y: 90, rotation: 14 },
-    posePile: { rotation: -10, echelle: 0.6 },
+    posePile: { x: -25, y: 195, rotation: -9, echelle: 1.1 },
   },
   {
     nom: 'cassette',
@@ -95,7 +95,7 @@ const OBJETS = [
       + `<path d="M20 18h40" ${trait('objet-trait', 2)}/>`
       + `<path d="M12 20V142" ${trait('objet-reflet', 2)}/>`,
     poseZoom: { x: -24, y: 140, rotation: -16 },
-    posePile: { rotation: 12, echelle: 0.58 },
+    posePile: { x: 30, y: 196, rotation: 18, echelle: 1.1 },
   },
   {
     nom: 'pipette',
@@ -108,7 +108,7 @@ const OBJETS = [
       + `<path d="M17 60V140" ${trait('objet-reflet', 2)}/>`
       + `<path d="M13 100h6" ${trait('objet-trait', 1.2)}/>`,
     poseZoom: { x: -6, y: 70, rotation: 22 },
-    posePile: { rotation: 64, echelle: 0.56 },
+    posePile: { x: -10, y: 184, rotation: -70, echelle: 1.2 },
   },
   {
     nom: 'disques',
@@ -124,7 +124,7 @@ const OBJETS = [
       + `<circle cx="27" cy="120" r="4" ${plein('bleu')}/>`
       + `<path d="M10 120h8M36 120h8M27 103v8M27 129v8" ${trait('objet-trait', 2)}/>`,
     poseZoom: { x: -20, y: 180, rotation: -10 },
-    posePile: { rotation: -8, echelle: 0.6 },
+    posePile: { x: 28, y: 198, rotation: 14, echelle: 1.15 },
   },
   {
     nom: 'pince',
@@ -137,7 +137,7 @@ const OBJETS = [
       + `<path d="M23.5 30C26.5 66 28 100 30 132" ${trait('objet-reflet-doux', 1.4)}/>`
       + `<path d="M5 170L9 186M35 170L31 186" ${trait('objet-fonce', 2.4)}/>`,
     poseZoom: { x: -8, y: 100, rotation: -18 },
-    posePile: { rotation: 70, echelle: 0.56 },
+    posePile: { x: -22, y: 188, rotation: 58, echelle: 1.2 },
   },
   {
     nom: 'gants',
@@ -145,7 +145,7 @@ const OBJETS = [
     hauteur: 150,
     trace: `<g>${GANT}</g><g transform="translate(136 0) scale(-1 1)">${GANT}</g>`,
     poseZoom: { x: -55, y: 120, rotation: 12 },
-    posePile: { rotation: -6, echelle: 0.55 },
+    posePile: { x: 0, y: 192, rotation: -7, echelle: 1.1 },
   },
   {
     nom: 'ecouvillon',
@@ -158,7 +158,7 @@ const OBJETS = [
       + `<path d="M11 164q4 3 8 0M11 172q4 3 8 0M12 180q3 2.5 6 0" ${trait('objet-clair', 1.2)}/>`
       + `<path d="M12 40V150" ${trait('objet-reflet', 1.2)}/>`,
     poseZoom: { x: -4, y: 60, rotation: 26 },
-    posePile: { rotation: 68, echelle: 0.58 },
+    posePile: { x: 18, y: 184, rotation: -58, echelle: 1.2 },
   },
   {
     nom: 'hemoculture',
@@ -172,7 +172,7 @@ const OBJETS = [
       + `<path d="M20 106h36M20 116h24" ${trait('objet-trait', 2)}/>`
       + `<path d="M12 70V140" ${trait('objet-reflet', 2)}/>`,
     poseZoom: { x: -28, y: 190, rotation: -14 },
-    posePile: { rotation: 10, echelle: 0.58 },
+    posePile: { x: -28, y: 196, rotation: 12, echelle: 1.15 },
   },
   {
     nom: 'lunettes',
@@ -185,7 +185,7 @@ const OBJETS = [
       + `<path d="M32 28q8-8 20-8" ${trait('objet-reflet', 2.4)}/>`
       + `<path d="M114 28q8-8 20-8" ${trait('objet-reflet', 2.4)}/>`,
     poseZoom: { x: -110, y: 230, rotation: -20 },
-    posePile: { rotation: -12, echelle: 0.58 },
+    posePile: { x: 12, y: 178, rotation: 7, echelle: 1.0 },
   },
   {
     nom: 'papier',
@@ -197,7 +197,7 @@ const OBJETS = [
       + `<path d="M28 118c20-14 60-10 62 6s-30 22-52 14" ${trait('orange', 2.4)}/>`
       + `<path d="M30 148h58l-6-5m6 5l-6 5" ${trait('orange', 2.4)}/>`,
     poseZoom: { x: -50, y: 70, rotation: 10 },
-    posePile: { rotation: 6, echelle: 0.6 },
+    posePile: { x: 24, y: 198, rotation: -12, echelle: 1.05 },
   },
   {
     nom: 'tasse',
@@ -212,7 +212,7 @@ const OBJETS = [
       + `<path d="M34 54V86C34 100 40 108 48 113" ${trait('objet-reflet', 3)}/>`
       + `<path d="M58 22c-5-6 5-9 0-16M78 22c-5-6 5-9 0-16" ${trait('objet-reflet', 2.2)}/>`,
     poseZoom: { x: -65, y: 200, rotation: 0 },
-    posePile: { rotation: 0, echelle: 0.6 },
+    posePile: { x: -20, y: 190, rotation: 8, echelle: 1.1 },
   },
 ];
 

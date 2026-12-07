@@ -210,7 +210,7 @@ function caseDObjet(parent, nom, rotation = 0, echelle = 1) {
 }
 const objetsAPlat = rangeeDObjets();
 for (const o of OBJETS_DE_PAILLASSE) caseDObjet(objetsAPlat, o.nom);
-for (const [titre, pose] of [['Pose de la vue zoomée', (o) => [o.poseZoom.rotation, 1]], ['Pose de la pile', (o) => [o.posePile.rotation, o.posePile.echelle]]]) {
+for (const [titre, pose] of [['Pose de la vue zoomée', (o) => [o.poseZoom.rotation, 1]], ['Pose de la pile', (o) => [o.posePile.rotation, o.posePile.echelle * 0.6]]]) {
   el('p', '', titre);
   const ligne = rangeeDObjets();
   for (const o of OBJETS_DE_PAILLASSE) caseDObjet(ligne, o.nom, ...pose(o));

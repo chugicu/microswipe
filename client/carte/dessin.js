@@ -236,9 +236,11 @@ export function construireLaScene({ modele, reglages, disposition, centreDuMonde
     const posePile = objetParNom(monde.objet).posePile;
     const objetDeLaPile = element('div', 'carte-objet-pile', resumes);
     objetDeLaPile.style.setProperty('--centre', `${centre * disposition.echelle}px`);
-    objetDeLaPile.style.setProperty('--gauche', `${disposition.xResume + disposition.resume / 2}px`);
+    // Pose en unités de la pile : décalage depuis le centre du résumé, échelle relative à celle des boîtes.
+    objetDeLaPile.style.setProperty('--gauche', `${disposition.xResume + disposition.resume / 2 + posePile.x * disposition.echelle}px`);
+    objetDeLaPile.style.setProperty('--decalage', `${posePile.y * disposition.echelle}px`);
     objetDeLaPile.style.setProperty('--rotation', `${posePile.rotation}deg`);
-    objetDeLaPile.style.setProperty('--echelle', String(posePile.echelle));
+    objetDeLaPile.style.setProperty('--echelle', String(posePile.echelle * disposition.echelle));
     objetDeLaPile.append(creerObjet(monde.objet));
 
     mondes.set(monde.monde, { racine, boite, boutons, resume, objetDeLaPile, objetDeLaScene });

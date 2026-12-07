@@ -28,9 +28,12 @@ test('8. modèle : mondes', () => {
   assert.equal(m.mondes[2].scotch, 'Monde 3 · maîtrisé');
   assert.equal(m.mondes[1].couvercle, "Réussis le boss du monde 1 pour l'ouvrir.");
   assert.equal(m.mondes[0].couvercle, null);
-  assert.deepEqual({ ...m.mondes[0].pastille }, { etat: 'en-cours', texte: '★ 7 · en cours' });
+  assert.deepEqual({ ...m.mondes[0].pastille }, { etat: 'en-cours', texte: '★ 7 / 6 · en cours' }); // 2 niveaux : 6 étoiles possibles (fixture, 7 est volontairement hors norme)
+  assert.equal(modeleDeLaCarte({ etat, index, etoilesVisibles: false }).mondes[0].pastille.texte, '★ 7 · en cours');
+  assert.equal(modeleDeLaCarte({ etat, index, apparence: 'test' }).mondes[0].pastille.texte, 'Ouvert');
   assert.deepEqual({ ...m.mondes[1].pastille }, { etat: 'ferme', texte: 'Fermé' });
-  assert.deepEqual({ ...m.mondes[2].pastille }, { etat: 'maitrise', texte: '★ Maîtrisé' });
+  assert.deepEqual({ ...m.mondes[2].pastille }, { etat: 'maitrise', texte: '★ 0 / 3 · Maîtrisé' });
+  assert.equal(modeleDeLaCarte({ etat, index, etoilesVisibles: false }).mondes[2].pastille.texte, '★ Maîtrisé');
   assert.equal(m.mondes[0].libelle, 'Monde 1 · Monde fictif 1, en cours, 7 étoiles');
   assert.equal(m.mondes[1].libelle, 'Monde 2 · Monde fictif 2, fermé');
   assert.equal(m.mondes[2].libelle, 'Monde 3 · Monde fictif 4, maîtrisé');
@@ -120,7 +123,8 @@ test('11. textes et tables', () => {
   assert.deepEqual({ ...TEXTES_DE_LA_CARTE }, {
     tousLesMondes: 'Tous les mondes', monde: 'Monde {n}', mondeEtNom: 'Monde {n} · {nom}', mondeMaitrise: 'Monde {n} · maîtrisé', suffixeInvisible: ' · invisible',
     couvercle: "Réussis le boss du monde {n} pour l'ouvrir.", couvercleSansNumero: "Réussis le boss du monde précédent pour l'ouvrir.",
-    pastilleMaitrise: '★ Maîtrisé', pastilleEnCours: '★ {etoiles} · en cours', pastilleOuvert: 'Ouvert', pastilleFerme: 'Fermé',
+    pastilleMaitrise: '★ Maîtrisé', pastilleEnCours: '★ {etoiles} · en cours', pastilleOuvert: 'Ouvert',
+    pastilleMaitriseTotal: '★ {etoiles} / {total} · Maîtrisé', pastilleEnCoursTotal: '★ {etoiles} / {total} · en cours', pastilleOuvertTotal: '★ {etoiles} / {total} · Ouvert', pastilleFerme: 'Fermé',
     niveauVerrouilleAnnonce: 'Réussis le niveau précédent', jouer: 'Jouer', etoilesDuBoss: '★ {etoiles} / {requises}', scoreDuBoss: '{pourcentage} %',
     niveau: 'Niveau {k}', boss: 'Boss', etatReussi: 'réussi', etatOuvert: 'ouvert', etatVerrouille: 'verrouillé', etatMondeMaitrise: 'maîtrisé',
     etatMondeEnCours: 'en cours, {etoiles}', etatMondeOuvert: 'ouvert', etatMondeFerme: 'fermé',

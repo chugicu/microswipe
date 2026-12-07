@@ -424,7 +424,7 @@
 /* Pile : dans la colonne des résumés, 112 px sous le centre du résumé de son monde. */
 .carte-objet-pile {
   position: absolute;
-  top: calc(var(--centre) + 112px);
+  top: calc(var(--centre) + var(--decalage));
   left: var(--gauche);
   transform: translate(-50%, -50%) rotate(var(--rotation)) scale(var(--echelle));
   pointer-events: none;
@@ -440,7 +440,12 @@
   height: 0;
   opacity: 0;
   pointer-events: none;
-  transition: opacity var(--duree-moyenne) var(--courbe-standard);
+  /* Les résumés suivent la caméra à la même vitesse que les boîtes et n'apparaissent qu'à l'arrivée. */
+  transition: transform var(--duree-camera) var(--courbe-standard), opacity var(--duree-moyenne) var(--courbe-standard);
+}
+
+.carte[data-glisse="oui"] .carte-resumes {
+  transition: none;
 }
 
 .carte-resume {
@@ -523,6 +528,7 @@
 .carte[data-vue="pile"] .carte-resumes {
   opacity: 1;
   pointer-events: auto;
+  transition-delay: 0s, calc(var(--duree-camera) - var(--duree-moyenne));
 }
 
 /* ---------- Mouvement réduit (design system § 6.6) : pas d'ondes (anneau fixe), la caméra change d'un coup ---------- */
@@ -541,5 +547,9 @@
   .carte-objet,
   .carte-resumes {
     transition-duration: var(--duree-courte);
+  }
+
+  .carte[data-vue="pile"] .carte-resumes {
+    transition-delay: 0s;
   }
 }

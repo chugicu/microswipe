@@ -16,6 +16,10 @@ export const TEXTES_DE_LA_CARTE = Object.freeze({
   pastilleMaitrise: '★ Maîtrisé',
   pastilleEnCours: '★ {etoiles} · en cours',
   pastilleOuvert: 'Ouvert',
+  // Avec le total d'étoiles du monde (3 par niveau), quand la source montre les étoiles.
+  pastilleMaitriseTotal: '★ {etoiles} / {total} · Maîtrisé',
+  pastilleEnCoursTotal: '★ {etoiles} / {total} · en cours',
+  pastilleOuvertTotal: '★ {etoiles} / {total} · Ouvert',
   pastilleFerme: 'Fermé',
   niveauVerrouilleAnnonce: 'Réussis le niveau précédent',
   jouer: 'Jouer',
@@ -104,7 +108,7 @@ function libelleDuMonde(numero, nom, etatDuMonde) {
   return `${base}, ${etatDuMonde}`;
 }
 
-function modeleDuMonde({ monde, rang, index, etat, test, anomalies }) {
+function modeleDuMonde({ monde, rang, index, etat, test, anomalies, etoilesVisibles }) {
   const ligne = index?.mondes?.find((l) => texte(l.ID) === texte(monde.monde)) ?? null;
   const nom = ligne ? texte(ligne.Nom) : '';
   const cleDuMilieu = ligne ? texte(ligne.Milieu) : '';
@@ -122,17 +126,20 @@ function modeleDuMonde({ monde, rang, index, etat, test, anomalies }) {
     && (monde.niveaux.some((n) => n.niveau === etat.niveauCourant) || monde.boss?.niveau === etat.niveauCourant);
   let pastille;
   let etatDuMonde;
+  const etoilesMax = 3 * monde.niveaux.length;
+  const total = etoilesVisibles && !test;
+  const avecTotal = (cle, sans) => (total ? remplir(TEXTES_DE_LA_CARTE[cle], { etoiles: monde.etoiles, total: etoilesMax }) : sans);
   if (test) {
     pastille = { etat: 'ouvert', texte: TEXTES_DE_LA_CARTE.pastilleOuvert };
     etatDuMonde = TEXTES_DE_LA_CARTE.etatMondeOuvert;
   } else if (maitrise) {
-    pastille = { etat: 'maitrise', texte: TEXTES_DE_LA_CARTE.pastilleMaitrise };
+    pastille = { etat: 'maitrise', texte: avecTotal('pastilleMaitriseTotal', TEXTES_DE_LA_CARTE.pastilleMaitrise) };
     etatDuMonde = TEXTES_DE_LA_CARTE.etatMondeMaitrise;
   } else if (contientLeCourant) {
-    pastille = { etat: 'en-cours', texte: remplir(TEXTES_DE_LA_CARTE.pastilleEnCours, { etoiles: monde.etoiles }) };
+    pastille = { etat: 'en-cours', texte: avecTotal('pastilleEnCoursTotal', remplir(TEXTES_DE_LA_CARTE.pastilleEnCours, { etoiles: monde.etoiles })) };
     etatDuMonde = remplir(TEXTES_DE_LA_CARTE.etatMondeEnCours, { etoiles: nombreDEtoiles(monde.etoiles) });
   } else if (ouvert) {
-    pastille = { etat: 'ouvert', texte: TEXTES_DE_LA_CARTE.pastilleOuvert };
+    pastille = { etat: 'ouvert', texte: avecTotal('pastilleOuvertTotal', TEXTES_DE_LA_CARTE.pastilleOuvert) };
     etatDuMonde = TEXTES_DE_LA_CARTE.etatMondeOuvert;
   } else {
     pastille = { etat: 'ferme', texte: TEXTES_DE_LA_CARTE.pastilleFerme };
@@ -244,7 +251,7 @@ function modeleDuMonde({ monde, rang, index, etat, test, anomalies }) {
 export function modeleDeLaCarte({ etat, index, apparence = 'normale', etoilesVisibles = true } = {}) {
   const test = apparence === 'test';
   const anomalies = [];
-  const mondes = etat && Array.isArray(etat.mondes) ? etat.mondes.map((monde, i) => modeleDuMonde({ monde, rang: i + 1, index, etat, test, anomalies })) : [];
+  const mondes = etat && Array.isArray(etat.mondes) ? etat.mondes.map((monde, i) => modeleDuMonde({ monde, rang: i + 1, index, etat, test, anomalies, etoilesVisibles: etoilesVisibles === true })) : [];
   let mondeAOuvrir = null;
   if (mondes.length > 0) {
     const sources = etat.mondes;

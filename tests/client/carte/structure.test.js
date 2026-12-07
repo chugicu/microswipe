@@ -53,7 +53,7 @@ test('15. objets de paillasse', () => {
   const tailles = { tube: [44, 176], anse: [40, 200], lame: [176, 60], stylo: [190, 24] };
   for (const [nom, [l, h]] of Object.entries(tailles)) assert.deepEqual([objetParNom(nom).largeur, objetParNom(nom).hauteur], [l, h]);
   assert.deepEqual({ ...objetParNom('tube').poseZoom }, { x: 2, y: 150, rotation: 18 });
-  assert.deepEqual({ ...objetParNom('stylo').posePile }, { rotation: -14, echelle: 0.58 });
+  assert.deepEqual({ ...objetParNom('stylo').posePile }, { x: 20, y: 192, rotation: -22, echelle: 1.2 });
   const t = objetParNom('tube').trace;
   for (const morceau of ['x="9" y="2" width="26" height="22" rx="4"', 'M12 24v130a10 10 0 0 0 20 0V24z', 'M12.7 110v44a9.3 9.3 0 0 0 18.6 0v-44z', 'M16 30v118', 'var(--bleu)', 'var(--objet-liquide)']) assert.ok(t.includes(morceau), morceau);
   assert.ok(objetParNom('lame').trace.includes('M130 20q6-3 12 0t12 0M130 30q8-3 16 0t10 0'));
