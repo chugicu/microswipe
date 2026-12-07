@@ -52,8 +52,9 @@ if (params.has('cadre')) {
     document.getElementById('cadres').append(fig);
     await new Promise((r) => { cadre.addEventListener('load', r, { once: true }); cadre.src = `carte.html?cadre=${etat}${reduit ? '&reduit=1' : ''}`; });
     for (let i = 0; i < 100 && !cadre.contentWindow.controles; i += 1) await pause(50);
-    await pause(300);
+    fig.scrollIntoView({ block: 'center' }); await pause(300);
     const w = cadre.contentWindow;
+    cadreCourant = { d: w.document };
     return { cadre, fig, w, d: w.document, l, h, c: w.controles, carte: w.document.querySelector('.carte') };
   }
 
@@ -70,7 +71,12 @@ if (params.has('cadre')) {
   async function toucher(f, x, y) { pointeur(f, 'pointerdown', 1, x, y); pointeur(f, 'pointerup', 1, x, y); await pause(60); }
   const centre = (e) => { const r = rect(e); return [r.left + r.width / 2, r.top + r.height / 2]; };
   const mondeId = (f) => f.c.carte.mondeAffiche();
-  const calme = () => pause(900);
+  // Attend la fin des transitions du dernier cadre chargé : dans un cadre réduit, le navigateur peut démarrer une transition avec du retard.
+  let cadreCourant = null;
+  const calme = async () => {
+    await pause(900);
+    for (let i = 0; i < 200 && cadreCourant && cadreCourant.d.querySelector('.carte')?.getAnimations({ subtree: true }).some((a) => Number.isFinite(a.effect.getComputedTiming().iterations)); i += 1) await pause(50);
+  };
   const reduireLeCadre = (f, l, h) => { f.cadre.style.width = `${l}px`; f.cadre.style.height = `${h}px`; };
   // Un point de la carte sans rien dessus (la paillasse).
   function pointVide(f) {
@@ -158,10 +164,10 @@ if (params.has('cadre')) {
       await toucher(f, px, py);
       await glisser(f, 30); await calme();
       verifier(f.c.journal.basculements === avant + 1, 'point ou glissement : aucune bascule');
-      f.c.evenementsDesBarres.dispatchEvent(new f.w.CustomEvent('barres-change', { detail: { visibles: true } })); await pause(500);
+      f.c.evenementsDesBarres.dispatchEvent(new f.w.CustomEvent('barres-change', { detail: { visibles: true } })); await calme();
       const bas = f.d.querySelector('.carte-bas');
       verifier(proche(ty(bas), -76, 1.5), `bouton monté de ${ty(bas)}`);
-      f.c.evenementsDesBarres.dispatchEvent(new f.w.CustomEvent('barres-change', { detail: { visibles: false } })); await pause(500);
+      f.c.evenementsDesBarres.dispatchEvent(new f.w.CustomEvent('barres-change', { detail: { visibles: false } })); await calme();
     }],
     [21, 'toucher un point', async (f) => {
       const mondes = f.c.carte.modele().mondes;
@@ -255,8 +261,13 @@ if (params.has('cadre')) {
       for (const feuille of f.d.styleSheets) for (const r of feuille.cssRules) if (r.conditionText && r.conditionText.includes('prefers-reduced-motion') && [...r.cssRules].some((x) => x.selectorText === '.onde')) regle = r;
       verifier(regle && [...regle.cssRules].find((x) => x.selectorText === '.onde').style.display === 'none', 'feuille : plus d\'ondes');
       f.d.querySelector('.bouton-tous-les-mondes').click(); await pause(60);
-      const anims = f.d.querySelector('.carte').getAnimations({ subtree: true });
-      verifier(anims.length > 0 && anims.every((a) => a.effect.getTiming().duration <= 120), 'zoom : fondu de 120 ms au plus');
+      // La page n'émule que matchMedia : les règles CSS de la feuille ne s'appliquent pas dans le cadre. On vérifie donc la feuille (plateau sans transition, fondus de --duree-courte) et, dans le cadre, le fondu de 120 ms posé par le script sur le plateau.
+      const dansLeBloc = (sel) => [...regle.cssRules].find((x) => x.selectorText === sel);
+      verifier(dansLeBloc('.carte-plateau,\n  .carte-bas') || dansLeBloc('.carte-plateau, .carte-bas'), 'feuille : plateau sans transition');
+      const fondus = [...regle.cssRules].find((x) => x.style?.transitionDuration && /duree-courte/.test(x.style.transitionDuration));
+      verifier(fondus, 'feuille : fondus de --duree-courte');
+      const plateau = f.d.querySelector('.carte-plateau').getAnimations().filter((a) => a.transitionProperty === undefined || a.transitionProperty === null || a.constructor.name !== 'CSSTransition');
+      verifier(plateau.length > 0 && plateau.every((a) => a.effect.getTiming().duration <= 120), `plateau : fondu de 120 ms au plus (${plateau.map((a) => a.effect.getTiming().duration).join(', ')})`);
       await calme();
       return ligne('25 · mouvement réduit', true);
     } catch (e) { return ligne(`25 · mouvement réduit : ${e.message}`, false); } finally { f.fig.remove(); }
@@ -267,10 +278,10 @@ if (params.has('cadre')) {
     try {
       const id = mondeId(f);
       for (const [l, h] of [[844, 390], [768, 1024]]) {
-        reduireLeCadre(f, l, h); await pause(500);
+        reduireLeCadre(f, l, h); await calme();
         verifier(mondeId(f) === id, `monde gardé à ${l} × ${h}`);
         const r = rect(f.d.querySelector(`.carte-boite[data-monde="${id}"]`));
-        verifier(proche(r.left + r.width / 2, f.d.querySelector('.carte').clientWidth / 2, 2), `centré à ${l} × ${h} (${Math.round(r.left + r.width / 2)} pour ${f.d.querySelector('.carte').clientWidth / 2}, boîte ${Math.round(r.width)})`);
+        verifier(proche(r.left + r.width / 2, rect(f.d.querySelector('.carte')).left + f.d.querySelector('.carte').clientWidth / 2, 2), `centré à ${l} × ${h} (${Math.round(r.left + r.width / 2)} pour ${Math.round(rect(f.d.querySelector('.carte')).left + f.d.querySelector('.carte').clientWidth / 2)})`);
         verifier(f.d.documentElement.scrollWidth <= f.d.documentElement.clientWidth, 'barre de défilement horizontale');
       }
       return ligne('26 · redimensionnement', true);
@@ -287,6 +298,7 @@ if (params.has('cadre')) {
       const f = await charger(etat, taille, { reduit });
       for (const [numero, titre, essai] of CONTROLES) {
         total += 1;
+        f.fig.scrollIntoView({ block: 'center' }); await pause(150); // hors de l'écran, le navigateur ne rend pas le cadre : ses transitions ne démarrent pas
         try { await essai(f); ok += ligne(`${numero} · ${titre} · ${taille.join(' × ')}`, true) ? 1 : 0; } catch (e) { ligne(`${numero} · ${titre} · ${taille.join(' × ')} : ${e.message}`, false); }
       }
     }
