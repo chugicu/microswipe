@@ -32,7 +32,13 @@
 }
 
 .fiche-lueur {
+  inset: 0 25%;
   background: var(--bandeau-boss-lueur);
+}
+
+/* Boîte homogène : le dégradé de la gélose éclaircissait le côté gauche, loin du médaillon. */
+.fiche-bandeau.gelose {
+  background: var(--gelose-milieu);
 }
 
 .fiche-poignee {

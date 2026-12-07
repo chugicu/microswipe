@@ -539,3 +539,10 @@ Cache M9 : nom attendu `microbio-coquille-v<version>`, déduit et non lu (voir D
 - Lot 202 : codé, non committé ; voir « Points à vérifier ».
 - Lot 108 : fait et publié. Reste : trancher les conséquences (« Points vérifiés ») ; mesurer M2 sur un téléphone Android  ; retirer la page et la ligne de Profil à la recette (lot 319).
 - `main` n'avance qu'avec l'accord de l'auteur.
+
+### Lot 203 — retouches après essai sur téléphone
+- Voile (flou) retiré de la fiche ; commit `ea3a12d` poussé sur `dev`, `origin/main` avancé au même commit à la demande de l'auteur.
+- Continuité colonie → médaillon ralentie : montée de la fiche et fantôme à `--duree-camera` (700 ms) à l'ouverture ; fermeture inchangée (240 ms). Contrôle 16 du navigateur attend 700 ms.
+- Bandeau de la fiche : fond uni `--gelose-milieu` (plus de dégradé plus clair à gauche) ; la lueur du boss est limitée au centre.
+- À traiter : saccade de la caméra entre mondes (lot 202), non mesurable hors téléphone ; piste : filtres (flou, grain SVG) dans le plateau mis à l'échelle.
+- Saccade de la caméra : essai (retrait des filtres pendant le mouvement) abandonné, l'effet visuel déplaisait ; code retiré. Reste à traiter (lot 202), piste : alléger ou figer les filtres du plateau sans les faire disparaître.

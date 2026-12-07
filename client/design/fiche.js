@@ -255,11 +255,11 @@ export function ouvrirFiche({ libelle, contenu, sombre = false, surFermeture, co
     element.animate([{ opacity: 0 }, { opacity: 1 }], { duration: duree, easing: 'linear' });
     voile.animate([{ opacity: 0 }, { opacity: 1 }], { duration: duree, easing: 'linear' });
   } else {
-    element.animate([{ transform: 'translateY(100%)' }, { transform: 'translateY(0)' }], { duration: lireDuree('--duree-longue'), easing: lireJeton('--courbe-sortie') });
+    element.animate([{ transform: 'translateY(100%)' }, { transform: 'translateY(0)' }], { duration: lireDuree(arriveeDuFantome ? '--duree-camera' : '--duree-longue'), easing: lireJeton('--courbe-sortie') });
     voile.animate([{ opacity: 0 }, { opacity: 1 }], { duration: lireDuree('--duree-moyenne'), easing: lireJeton('--courbe-sortie') });
   }
   if (arriveeDuFantome) {
-    animationDuFantome = lancerLeFantome(arriveeDuFantome.rectDepuis, arriveeDuFantome.rectCentre, lireDuree('--duree-longue'), lireJeton('--courbe-sortie'));
+    animationDuFantome = lancerLeFantome(arriveeDuFantome.rectDepuis, arriveeDuFantome.rectCentre, lireDuree('--duree-camera'), lireJeton('--courbe-sortie'));
     depuis.style.opacity = '0';
     centre.style.opacity = '0';
     const arrivee = animationDuFantome;

@@ -63,7 +63,7 @@ export async function controler({ charger, noter, TAILLES, etat, reduit, pause: 
     await attendre(() => f.d.querySelector('.fiche-fantome'));
     const fantome = f.d.querySelector('.fiche-fantome');
     const anim = fantome.getAnimations().find((a) => a.effect.getKeyframes().some((k) => k.transform && k.transform !== 'none'));
-    if (!anim || Math.round(anim.effect.getTiming().duration) !== 400) throw new Error('animation de transform de 400 ms absente');
+    if (!anim || Math.round(anim.effect.getTiming().duration) !== 700) throw new Error('animation de transform de 700 ms absente');
     if (getComputedStyle(bouton()).opacity !== '0') throw new Error('colonie non masquée');
     await attendre(() => !f.d.querySelector('.fiche-fantome'));
     const centre = f.d.querySelector('.medaillon-centre');
