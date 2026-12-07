@@ -12,6 +12,7 @@ export function installerLesGestes(surface, controle) {
   let toucherPossible = false;
   let pincement = null;
   let derniereMolette = -Infinity;
+  const SILENCE_DE_MOLETTE = 180; // ms sans molette entre deux gestes
 
   const hors = (cible) => cible.closest && cible.closest('.bouton-tous-les-mondes');
 
@@ -123,9 +124,11 @@ export function installerLesGestes(surface, controle) {
       controle.defiler(-e.deltaY);
       return;
     }
+    // Un geste (même avec l'inertie du pavé tactile) change d'un seul monde : on attend un silence avant d'accepter un nouveau geste.
     const maintenant = performance.now();
-    if (maintenant - derniereMolette < reglages.dureeCamera || e.deltaY === 0) return;
+    const silence = maintenant - derniereMolette;
     derniereMolette = maintenant;
+    if (e.deltaY === 0 || silence < SILENCE_DE_MOLETTE) return;
     controle.changerDeMonde(e.deltaY > 0 ? -1 : 1); // un cran vers le bas : monde précédent (dessous)
   }, { passive: false });
 

@@ -168,6 +168,8 @@ function dessinerLaBoite({ monde, parent, reglages }) {
   poserMilieu(gelose, monde.milieu);
   dessinerLaStrie(boite, monde.strie);
   const points = element('div', 'carte-points', boite);
+  // Beaucoup de niveaux : colonies, étiquettes et étoiles rétrécissent pour rester lisibles.
+  nombre(points, '--densite', densiteDuMonde(monde.points.length));
   const boutons = new Map();
   for (const point of monde.points) {
     boutons.set(point.niveau, dessinerUnPoint({ point, monde, parent: points, tailleCible: tailleDeCible(point.type === 'boss' ? 'boss' : 'niveau', reglages.echelleZoom, reglages) }));
@@ -184,6 +186,11 @@ function dessinerLaBoite({ monde, parent, reglages }) {
   boite.append(scotch);
   if (!monde.ouvert) dessinerLeCouvercle(boite, monde);
   return { boite, boutons };
+}
+
+// 1 jusqu'à 7 points, puis de moins en moins, au plus 0,62 pour douze niveaux et le boss.
+export function densiteDuMonde(nombreDePoints) {
+  return Math.min(1, Math.max(0.62, 1 - (nombreDePoints - 7) * 0.065));
 }
 
 function positionnerLObjet(objet, { x, y, rotation }) {

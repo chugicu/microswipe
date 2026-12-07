@@ -171,6 +171,7 @@
 
 .point-corps {
   position: relative;
+  transform: scale(var(--densite, 1));
   display: grid;
   place-items: center;
   width: var(--taille-colonie);

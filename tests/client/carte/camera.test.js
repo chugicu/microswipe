@@ -60,3 +60,12 @@ test('12 bis. cameraZoomee, pile, monde le plus proche', () => {
   assert.equal(mondeLePlusProche(p.y + centreDuMonde(1, 12, R) * p.echelle, p, 12, R), 1);
   assert.equal(mondeLePlusProche(p.y + centreDuMonde(5, 12, R) * p.echelle + 3, p, 12, R), 5);
 });
+
+test('densité des points : 1 jusqu\'à 7 points, 0,62 au plus bas pour douze niveaux et le boss', async () => {
+  const { densiteDuMonde } = await import('../../../client/carte/dessin.js');
+  assert.equal(densiteDuMonde(3), 1);
+  assert.equal(densiteDuMonde(7), 1);
+  assert.ok(densiteDuMonde(10) < 1 && densiteDuMonde(10) > densiteDuMonde(13));
+  assert.equal(densiteDuMonde(13), 0.62);
+  assert.equal(densiteDuMonde(40), 0.62);
+});
