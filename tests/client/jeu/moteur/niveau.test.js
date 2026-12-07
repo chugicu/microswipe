@@ -51,6 +51,19 @@ test('18. preparerNiveau sur chaque niveau du paquet de test', () => {
   assert.equal(preparerNiveau(indexerPaquet(simplifie), 'NIV-0006').simplifie, true);
 });
 
+test('18 bis. une question simplifiée mais écartée ne fait pas annoncer le niveau comme simplifié', () => {
+  const paquet = paquetDeTest();
+  // Q-000004 est écartée dans NIV-0001 (valeur_sans_correspondance) : on la déclare simplifiée.
+  paquet.questions.find((q) => q.ID === 'Q-000004')['Simplifiée'] = 'oui';
+  const niveau = preparerNiveau(indexerPaquet(paquet), 'NIV-0001');
+  assert.deepEqual(niveau.ecartees, [{ question: 'Q-000004', motif: 'valeur_sans_correspondance' }]);
+  assert.deepEqual(niveau.questions.map((q) => q.id), ['Q-000001', 'Q-000002', 'Q-000003']);
+  assert.equal(niveau.simplifie, false);
+  // Contre-épreuve : une question simplifiée et jouable, elle, l'annonce.
+  paquet.questions.find((q) => q.ID === 'Q-000003')['Simplifiée'] = 'oui';
+  assert.equal(preparerNiveau(indexerPaquet(paquet), 'NIV-0001').simplifie, true);
+});
+
 test('19. niveau partiellement validé : NIV-0001 jouable avec 3 questions sur 5 prévues', () => {
   const niveau = preparerNiveau(index, 'NIV-0001');
   assert.equal(niveau.jouable, true);

@@ -57,6 +57,18 @@ test('24. tirerSansRemise', () => {
   assert.deepEqual(elements, ['a', 'b', 'c', 'd', 'e']);
   assert.throws(() => tirerSansRemise(elements, 0, () => 0), avecCode('tirage_impossible'));
   assert.throws(() => tirerSansRemise(elements, 6, () => 0), avecCode('tirage_impossible'));
+  // Nombre non entier passé directement.
+  for (const nombre of [2.5, NaN, Infinity, '2', null, undefined]) {
+    assert.throws(() => tirerSansRemise(elements, nombre, () => 0), avecCode('tirage_impossible'), String(nombre));
+  }
+  // Tirage hors de [0, 1) : jamais une position hors du tableau.
+  for (const tire of [1, 1.5, -0.1, NaN, Infinity, undefined, null, '0.5']) {
+    assert.throws(() => tirerSansRemise(elements, 3, () => tire), avecCode('tirage_impossible'), String(tire));
+  }
+  // Un tirage invalide au milieu de la série est aussi refusé.
+  assert.throws(() => tirerSansRemise(elements, 3, suiteFixe([0.2, 1, 0.3])), avecCode('tirage_impossible'));
+  assert.deepEqual(tirerSansRemise(elements, 1, () => 0.9999999999999999).length, 1);
+  assert.deepEqual(elements, ['a', 'b', 'c', 'd', 'e']);
 });
 
 test('25. optionsDuNiveau', () => {
@@ -93,6 +105,28 @@ test('26. creerPartie sur NIV-0001', () => {
   assert.deepEqual(JSON.parse(JSON.stringify(etat)), etat);
   assert.equal(questionCourante(etat).id, 'Q-000001');
   assert.equal(estTerminee(etat), false);
+  // L'état contient une copie des questions préparées, pas les mêmes objets que le niveau préparé.
+  assert.notEqual(etat.questions, niveau.questions);
+  etat.questions.forEach((q, i) => {
+    assert.notEqual(q, niveau.questions[i]);
+    assert.notEqual(q.attendu, niveau.questions[i].attendu);
+    assert.notEqual(q.faits, niveau.questions[i].faits);
+  });
+  const avant = structuredClone(niveau.questions);
+  etat.questions[0].attendu.push('Réponse ajoutée');
+  etat.questions[0].faits[0].champ = 'Autre champ';
+  assert.deepEqual(niveau.questions, avant);
+});
+
+test('26 bis. avec tirage : l’état contient aussi des copies', () => {
+  const niveau = preparerNiveau(index, 'NIV-0004');
+  const avant = structuredClone(niveau.questions);
+  const etat = creerPartie(niveau, options({ tirage: { nombre: 3, aleatoire: () => 0 } }));
+  for (const q of etat.questions) {
+    assert.ok(!niveau.questions.includes(q));
+    q.attendu.push('Réponse ajoutée');
+  }
+  assert.deepEqual(niveau.questions, avant);
 });
 
 test('27. creerPartie : niveau non jouable, options invalides', () => {
@@ -180,6 +214,13 @@ test('30. étoiles avec les seuils du paquet de test', () => {
   assert.equal(calculerEtoiles(0.99, seuils), 2);
   assert.equal(calculerEtoiles(1, seuils), 3);
   for (const score of [0, 0.5, 1]) assert.equal(calculerEtoiles(score, null), 0);
+  // Erreurs d'arrondi de JavaScript : sans TOLERANCE_SCORE, ces scores manqueraient leur seuil.
+  assert.equal(0.57 * 100, 56.99999999999999);
+  assert.equal(calculerEtoiles(0.57, [57, 80, 100]), 1);
+  assert.equal(calculerEtoiles(0.29, [29, 80, 100]), 1);
+  assert.equal(calculerEtoiles(0.58, [58, 80, 100]), 1);
+  // Et la tolérance reste minuscule : un point de moins ne passe pas.
+  assert.equal(calculerEtoiles(0.56, [57, 80, 100]), 0);
 });
 
 test('31. trois résultats de 1/3 : la tolérance ne fait pas franchir 34', () => {
@@ -207,6 +248,12 @@ test('31. trois résultats de 1/3 : la tolérance ne fait pas franchir 34', () =
 test('32. estReussie', () => {
   assert.equal(estReussie(0.9, 90), true);
   assert.equal(estReussie(0.89, 90), false);
+  // Erreurs d'arrondi : 0.29 × 100 vaut 28.999999999999996, 0.57 × 100 vaut 56.99999999999999.
+  assert.equal(0.29 * 100, 28.999999999999996);
+  assert.equal(estReussie(0.29, 29), true);
+  assert.equal(estReussie(0.58, 58), true);
+  assert.equal(estReussie(0.57, 57), true);
+  assert.equal(estReussie(0.28, 29), false);
 });
 
 test('33. repondre : partie terminée, temps invalide', () => {

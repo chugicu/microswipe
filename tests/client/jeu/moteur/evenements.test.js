@@ -82,22 +82,79 @@ test('40. promesse jamais résolue : retour immédiat ; promesse rejetée : aucu
   }
 });
 
-test('41. l’événement reçu est gelé', (t) => {
-  enCapturantConsole(t);
+test('41. chaque abonné reçoit sa propre copie, gelée en profondeur ; l’événement émis n’est pas touché', (t) => {
+  const ecrites = enCapturantConsole(t);
   const emetteur = creerEmetteur();
-  const recus = [];
-  emetteur.abonnerAuxFinsDePartie((e) => {
-    assert.ok(Object.isFrozen(e));
-    assert.ok(Object.isFrozen(e.resultats));
-    e.score = 0; // module strict : l'affectation lève, l'émetteur l'attrape.
-  });
-  emetteur.abonnerAuxFinsDePartie((e) => recus.push(e));
+  // Les vérifications se font APRÈS l'émission : l'émetteur attrape toute erreur d'un abonné,
+  // une assertion faite dans l'abonné serait avalée. L'abonné note seulement ce qu'il observe.
+  const observations = [];
+  const abonne = (e) => {
+    observations.push({
+      recu: e,
+      resultats: e.resultats,
+      premier: e.resultats[0],
+      geleSuperficiel: Object.isFrozen(e),
+      geleListe: Object.isFrozen(e.resultats),
+      geleElement: Object.isFrozen(e.resultats[0]),
+      // Reflect.set rend false, sans lever d'erreur, sur un objet gelé.
+      ecritureRacine: Reflect.set(e, 'score', 0),
+      ecritureAjout: Reflect.set(e, 'ajoute', true),
+      ecritureElement: Reflect.set(e.resultats[0], 'resultat', 0),
+      ecritureAjoutListe: Reflect.set(e.resultats, 'longueur', 9),
+    });
+  };
+  emetteur.abonnerAuxFinsDePartie(abonne);
+  emetteur.abonnerAuxFinsDePartie(abonne);
   const evenement = { partie: 'p4k2m9x7qa', score: 1, resultats: [{ question: 'Q-000001', resultat: 1 }] };
   emetteur.emettreFinDePartie(evenement);
-  assert.equal(recus[0].score, 1);
-  assert.deepEqual(recus[0].resultats, [{ question: 'Q-000001', resultat: 1 }]);
+
+  assert.equal(ecrites.length, 0, 'aucun abonné ne doit lever');
+  assert.equal(observations.length, 2);
+  for (const o of observations) {
+    assert.equal(o.geleSuperficiel, true);
+    assert.equal(o.geleListe, true);
+    assert.equal(o.geleElement, true);
+    assert.equal(o.ecritureRacine, false);
+    assert.equal(o.ecritureAjout, false);
+    assert.equal(o.ecritureElement, false);
+    assert.equal(o.ecritureAjoutListe, false);
+    assert.equal(o.recu.score, 1);
+    assert.deepEqual(o.recu.resultats, [{ question: 'Q-000001', resultat: 1 }]);
+    // Une copie, pas l'objet émis, ni aucune de ses parties.
+    assert.notEqual(o.recu, evenement);
+    assert.notEqual(o.resultats, evenement.resultats);
+    assert.notEqual(o.premier, evenement.resultats[0]);
+  }
+  // Chaque abonné a sa propre copie, à tous les niveaux.
+  const [un, deux] = observations;
+  assert.notEqual(un.recu, deux.recu);
+  assert.notEqual(un.resultats, deux.resultats);
+  assert.notEqual(un.premier, deux.premier);
+  // L'événement émis reste intact et modifiable.
   assert.equal(evenement.score, 1);
+  assert.equal(evenement.resultats[0].resultat, 1);
   assert.equal(Object.isFrozen(evenement), false);
+  assert.equal(Object.isFrozen(evenement.resultats), false);
+  assert.equal(Object.isFrozen(evenement.resultats[0]), false);
+});
+
+test('41 bis. même garantie pour l’événement de réponse', (t) => {
+  enCapturantConsole(t);
+  const emetteur = creerEmetteur();
+  const observations = [];
+  emetteur.abonnerAuxReponses((e) => observations.push({ recu: e, gele: Object.isFrozen(e), ecriture: Reflect.set(e, 'resultat', 0) }));
+  emetteur.abonnerAuxReponses((e) => observations.push({ recu: e, gele: Object.isFrozen(e), ecriture: Reflect.set(e, 'resultat', 0) }));
+  const evenement = { question: 'Q-000001', resultat: 1 };
+  emetteur.emettreReponse(evenement);
+  assert.equal(observations.length, 2);
+  for (const o of observations) {
+    assert.equal(o.gele, true);
+    assert.equal(o.ecriture, false);
+    assert.equal(o.recu.resultat, 1);
+    assert.notEqual(o.recu, evenement);
+  }
+  assert.notEqual(observations[0].recu, observations[1].recu);
+  assert.equal(evenement.resultat, 1);
 });
 
 test('42. appliquerReponse : réponse, puis fin à la dernière question', () => {
