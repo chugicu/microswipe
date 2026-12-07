@@ -42,8 +42,16 @@ export function normaliser(valeur) {
 // Les tableaux de jetons du § 6.1 de docs/specs/lot-105.md, dans l'ordre : [[nom, valeur], …]. Une ligne « a à b » donne plusieurs valeurs.
 export function jetonsDeLaSpec() {
   const spec = lire('docs/specs/lot-105.md');
-  const debut = spec.indexOf('### 6.1 Jetons');
-  const fin = spec.indexOf('**Règles pour tout le code du client**');
+  return lireTableauDeJetons(spec, spec.indexOf('### 6.1 Jetons'), spec.indexOf('**Règles pour tout le code du client**'));
+}
+
+// Tableau « Ajoutés par le lot 202 » du § 6.1 de docs/specs/lot-202.md (même forme que celui du lot 105 ; le test 1 du lot 105 le lit à la suite des siens).
+export function jetonsDuLot202() {
+  const spec = lire('docs/specs/lot-202.md');
+  return lireTableauDeJetons(spec, spec.indexOf('### 6.1 Jetons'), spec.indexOf('**Palette des objets**'));
+}
+
+function lireTableauDeJetons(spec, debut, fin) {
   const jetons = [];
   for (const ligne of spec.slice(debut, fin).split('\n')) {
     if (!ligne.startsWith('| `--')) continue;

@@ -8,6 +8,9 @@ import { creerTrio, creerRangeeDEtoiles } from '../../client/design/etoiles.js';
 import { pileDeRetour } from '../../client/design/retour.js';
 import { jouerSequence } from '../../client/design/sequence.js';
 import { ICONES, creerIcone } from '../../client/design/icones.js';
+import { OBJETS_DE_PAILLASSE, creerObjet } from '../../client/design/objets.js';
+import { ETATS_DE_PASTILLE, creerPastilleDEtat } from '../../client/design/pastille-etat.js';
+import { annoncer } from '../../client/design/annonce.js';
 import { creerLame } from '../../client/design/lame.js';
 import { creerCarteInvitation } from '../../client/design/invitation.js';
 import { creerEcranVide } from '../../client/design/ecran-vide.js';
@@ -185,6 +188,44 @@ evenementsOrientation.addEventListener('orientation-change', () => {});
 const orientation = rangee();
 bouton('bouton-secondaire', 'Afficher l’écran (téléphone en paysage)', orientation).addEventListener('click', () => { mesureOrientation = { largeurEcran: 390, hauteurEcran: 844, typeOrientation: 'landscape-primary' }; signalOrientation(); });
 bouton('bouton-secondaire', 'Cacher l’écran', orientation).addEventListener('click', () => { mesureOrientation = { largeurEcran: 390, hauteurEcran: 844, typeOrientation: 'portrait-primary' }; signalOrientation(); });
+
+section('Objets de paillasse (lot 202)');
+el('p', '', 'À plat, puis dans la pose de la vue zoomée, puis dans celle de la pile. Les onze nouveaux attendent la validation de l’auteur.');
+// Mise en page propre au catalogue : chaque objet dans sa case, sans chevauchement.
+function rangeeDObjets() {
+  const r = rangee(el('div', 'zone paillasse-claire'));
+  Object.assign(r.style, { display: 'flex', flexWrap: 'wrap', gap: '24px', alignItems: 'flex-end', padding: '16px' });
+  return r;
+}
+function caseDObjet(parent, nom, rotation = 0, echelle = 1) {
+  const c = el('div', '', undefined, parent);
+  Object.assign(c.style, { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' });
+  const objet = creerObjet(nom);
+  const taille = Math.max(Number(objet.getAttribute('width')), Number(objet.getAttribute('height'))) * echelle;
+  const cadre = el('div', '', undefined, c);
+  Object.assign(cadre.style, { width: `${taille * 1.3}px`, height: `${taille * 1.3}px`, display: 'flex', alignItems: 'center', justifyContent: 'center' });
+  objet.style.transform = `rotate(${rotation}deg) scale(${echelle})`;
+  cadre.append(objet);
+  el('span', '', nom, c);
+}
+const objetsAPlat = rangeeDObjets();
+for (const o of OBJETS_DE_PAILLASSE) caseDObjet(objetsAPlat, o.nom);
+for (const [titre, pose] of [['Pose de la vue zoomée', (o) => [o.poseZoom.rotation, 1]], ['Pose de la pile', (o) => [o.posePile.rotation, o.posePile.echelle]]]) {
+  el('p', '', titre);
+  const ligne = rangeeDObjets();
+  for (const o of OBJETS_DE_PAILLASSE) caseDObjet(ligne, o.nom, ...pose(o));
+}
+
+section('Pastille d’état (lot 202)');
+const pastilles = rangee(el('div', 'zone paillasse-claire'));
+for (const etat of ETATS_DE_PASTILLE) {
+  const p = el('div', 'pastille', undefined, pastilles);
+  p.append(creerPastilleDEtat({ etat, texte: etat === 'maitrise' ? '✓' : etat === 'ferme' ? '' : '3' }));
+  el('span', '', etat, p);
+}
+
+section('Annonce (lot 202)');
+bouton('bouton-secondaire', 'Annoncer « Niveau réussi · 2 étoiles »', rangee()).addEventListener('click', () => annoncer('Niveau réussi · 2 étoiles'));
 
 section('Icônes');
 const icones = rangee(el('div', 'zone paillasse-claire'));

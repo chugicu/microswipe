@@ -12,6 +12,9 @@ export const ICONES = Object.freeze({
   chevron: '<path d="M9 6l6 6-6 6"/>',
   fleche: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   'telephone-tourne': '<rect x="8" y="3" width="8" height="15" rx="1.8"/><path d="M10.8 15.5h2.4"/><path d="M4.5 15a8.5 8.5 0 0 1 1-8"/><path d="M3.6 8.6l1.9-1.6 1.6 1.9"/><path d="M19.5 9a8.5 8.5 0 0 1-1 8"/><path d="M20.4 15.4l-1.9 1.6-1.6-1.9"/>',
+  'tous-les-mondes': '<ellipse cx="12" cy="6.5" rx="7.5" ry="2.7"/><path d="M4.5 11.6c0 1.5 3.4 2.7 7.5 2.7s7.5-1.2 7.5-2.7M4.5 16.7c0 1.5 3.4 2.7 7.5 2.7s7.5-1.2 7.5-2.7"/>',
+  bouclier: '<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/>',
+  loupe: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',
 });
 
 const NS = 'http://www.w3.org/2000/svg';

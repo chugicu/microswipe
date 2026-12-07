@@ -1,0 +1,545 @@
+/* La carte (lot 202 § 6.8 ; design system § 10) : seulement des var(--…) de jetons.css ; seules transform et opacity s'animent.
+   La scène est dessinée à l'échelle 1 de la toile (390 unités de large) puis mise à l'échelle par la caméra ; les jetons « scène » sont en px = unités de scène. */
+
+.carte {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  overflow: clip; /* aucun défilement, même sous un focus : la caméra seule déplace la scène */
+  background: var(--paillasse);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------- Plateau : seule sa transformation bouge ---------- */
+
+.carte-plateau {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--scene-largeur);
+  height: var(--hauteur-scene);
+  transform-origin: 0 0;
+  transition: transform var(--duree-camera) var(--courbe-standard);
+  will-change: transform;
+}
+
+/* Pendant un glissement la carte suit le doigt, sans transition. */
+.carte[data-glisse="oui"] .carte-plateau {
+  transition: none;
+}
+
+.carte-monde {
+  position: absolute;
+  top: var(--haut);
+  left: 0;
+  width: var(--scene-largeur);
+  height: var(--scene-boite);
+}
+
+.carte-pointille {
+  position: absolute;
+  top: var(--haut);
+  left: calc(var(--scene-gauche-boite) + var(--scene-boite) / 2 - 1.5px);
+  width: 0;
+  height: 34px;
+  border-left: 3px dotted var(--pointille-pile);
+  pointer-events: none;
+}
+
+/* ---------- Boîte ---------- */
+
+.carte-boite {
+  position: absolute;
+  top: 0;
+  left: var(--scene-gauche-boite);
+  width: var(--scene-boite);
+  height: var(--scene-boite);
+}
+
+.boite-ombre,
+.boite-bord,
+.carte-boite .boite-gelose,
+.boite-reflet {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.boite-ombre {
+  background: var(--boite-ombre);
+  filter: blur(var(--boite-ombre-flou));
+  transform: translateY(var(--boite-ombre-flou));
+}
+
+.boite-bord {
+  background: var(--boite-bord);
+  box-shadow: var(--boite-bord-filet);
+}
+
+.carte-boite .boite-gelose {
+  inset: var(--scene-retrait-gelose);
+  box-shadow: var(--gelose-relief);
+}
+
+.boite-reflet {
+  background: var(--reflet-couvercle);
+}
+
+.goutte {
+  position: absolute;
+  top: calc(var(--y) * 1px - var(--d) * 0.5px);
+  left: calc(var(--x) * 1px - var(--d) * 0.5px);
+  width: calc(var(--d) * 1px);
+  height: calc(var(--d) * 1px);
+  border-radius: 50%;
+  background: var(--goutte);
+  box-shadow: var(--goutte-ombre);
+  pointer-events: none;
+}
+
+.boite-scotch {
+  position: absolute;
+  top: 22px;
+  left: -4px;
+  pointer-events: none;
+}
+
+/* ---------- Strie ---------- */
+
+.carte-strie {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.strie-a-venir {
+  fill: none;
+  stroke: var(--strie-a-venir);
+  stroke-width: var(--epaisseur-strie-a-venir);
+  stroke-linecap: round;
+  stroke-dasharray: 0 10;
+}
+
+.strie-tracee {
+  fill: none;
+  stroke: var(--strie);
+  stroke-width: var(--epaisseur-strie);
+  stroke-linecap: round;
+  filter: var(--ombre-strie);
+}
+
+/* ---------- Points ---------- */
+
+.carte-points {
+  position: absolute;
+  inset: 0;
+}
+
+.carte-point {
+  position: absolute;
+  top: calc(var(--y) * 1px - var(--cible) / 2);
+  left: calc(var(--x) * 1px - var(--cible) / 2);
+  display: grid;
+  place-items: center;
+  width: var(--cible);
+  height: var(--cible);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.carte-point:focus-visible,
+.carte-resume:focus-visible,
+.carte-bas .bouton-tous-les-mondes:focus-visible {
+  outline: var(--anneau-focus) solid var(--bleu);
+  outline-offset: var(--decalage-focus);
+}
+
+.carte-point[data-toucher="aucun"] {
+  cursor: default;
+}
+
+.point-corps {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--taille-colonie);
+  height: var(--taille-colonie);
+  pointer-events: none;
+}
+
+/* Colonies (design system § 10.3) */
+
+.colonie {
+  border-radius: 50%;
+}
+
+.colonie-lisse {
+  background: var(--colonie-lisse);
+  box-shadow: var(--colonie-lisse-halo);
+}
+
+.colonie-muqueuse {
+  width: var(--taille-colonie-muqueuse);
+  height: var(--taille-colonie-muqueuse);
+  background: var(--colonie-muqueuse);
+  box-shadow: var(--colonie-muqueuse-halo);
+}
+
+.colonie-muqueuse::before {
+  content: "";
+  position: absolute;
+  top: 16%;
+  left: 20%;
+  width: 32%;
+  height: 20%;
+  border-radius: 50%;
+  background: var(--colonie-muqueuse-reflet);
+  transform: rotate(-30deg);
+}
+
+.colonie-rugueuse {
+  border-radius: var(--colonie-rugueuse-forme);
+  background: var(--colonie-rugueuse);
+  box-shadow: var(--colonie-rugueuse-halo);
+}
+
+.colonie-boss {
+  width: var(--taille-colonie-boss);
+  height: var(--taille-colonie-boss);
+  background: var(--colonie-boss);
+  box-shadow: var(--colonie-boss-halo);
+}
+
+/* Monde maîtrisé et boss réussi : or, même taille et même forme */
+.colonie.colonie-or {
+  background: var(--colonie-or);
+  box-shadow: var(--colonie-or-halo);
+}
+
+.colonie-boss svg {
+  color: var(--surface);
+}
+
+.point-etoiles {
+  position: absolute;
+  top: calc(100% + 7px);
+  left: 50%;
+  translate: -50% 0;
+}
+
+.point-pastille {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 50%;
+  padding: 2px 6px;
+  border-radius: var(--rayon-pastille);
+  background: var(--pastille);
+  color: var(--surface);
+  font: var(--texte-legende);
+  font-weight: 700;
+  white-space: nowrap;
+  translate: -50% 0;
+}
+
+.point-etiquette {
+  position: absolute;
+  bottom: calc(100% + 3px);
+  left: 50%;
+  translate: -50% 0;
+}
+
+.point-etiquette .scotch {
+  font: var(--texte-ruban-petit);
+}
+
+.point-jouer {
+  position: absolute;
+  bottom: calc(100% + 3px);
+  left: 50%;
+  padding: 5px 11px;
+  border-radius: var(--rayon-pastille);
+  background: var(--orange);
+  color: var(--texte-sur-orange);
+  box-shadow: var(--etiquette-jouer-ombre);
+  font: var(--texte-legende);
+  font-weight: 700;
+  white-space: nowrap;
+  translate: -50% 0;
+}
+
+/* Niveau ouvert : anneau et cœur ; niveau courant : deux ondes en plus (design system § 10.4) */
+
+.point-anneau {
+  box-sizing: border-box;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  padding: 0;
+  border: var(--anneau-niveau) solid var(--orange);
+  border-radius: 50%;
+  box-shadow: var(--anneau-niveau-halo);
+}
+
+.point-anneau-test {
+  border-color: var(--bleu);
+}
+
+.point-coeur {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--coeur-niveau);
+  box-shadow: var(--coeur-niveau-ombre);
+}
+
+/* Autour d'un boss, l'anneau entoure la colonie et il n'y a pas de cœur. */
+.colonie-boss .point-anneau {
+  inset: calc(var(--anneau-niveau) * -2);
+}
+
+.colonie-boss .point-coeur {
+  display: none;
+}
+
+.onde {
+  position: absolute;
+  inset: 0;
+  border: var(--onde) solid var(--orange);
+  border-radius: 50%;
+  opacity: 0;
+  animation: onde var(--duree-ondes) ease-out infinite;
+}
+
+.onde + .onde {
+  animation-delay: var(--decalage-ondes);
+}
+
+@keyframes onde {
+  from {
+    transform: scale(1);
+    opacity: 1;
+  }
+
+  to {
+    transform: scale(var(--echelle-ondes));
+    opacity: 0;
+  }
+}
+
+/* Verrous : cercles pointillés */
+
+.verrou {
+  box-sizing: border-box;
+  border: 2px dashed var(--verrou-trait);
+  border-radius: 50%;
+  background: var(--verrou-fond);
+}
+
+.verrou svg {
+  color: var(--surface);
+}
+
+.verrou-grand {
+  width: var(--taille-colonie-muqueuse);
+  height: var(--taille-colonie-muqueuse);
+}
+
+.verrou-boss {
+  width: var(--taille-colonie-boss);
+  height: var(--taille-colonie-boss);
+  box-shadow: var(--verrou-boss-halo);
+}
+
+/* ---------- Couvercle d'un monde fermé (design system § 10.2) ---------- */
+
+.carte-couvercle {
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  background: var(--couvercle);
+  box-shadow: var(--couvercle-relief);
+  -webkit-backdrop-filter: blur(var(--flou-couvercle));
+  backdrop-filter: blur(var(--flou-couvercle));
+}
+
+.couvercle-reflet {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--reflet-couvercle);
+  pointer-events: none;
+}
+
+.couvercle-ruban {
+  position: absolute;
+  top: 130px;
+  left: -14px;
+  width: 342px;
+  height: 30px;
+  background: var(--scelle);
+  clip-path: var(--decoupe-scotch);
+  filter: drop-shadow(var(--ombre-1));
+  transform: rotate(22deg);
+}
+
+.couvercle-message {
+  position: absolute;
+  top: 172px;
+  left: 32px;
+  width: 250px;
+  text-align: center;
+}
+
+.couvercle-message .scotch-enveloppe {
+  display: block;
+}
+
+.couvercle-message .scotch {
+  display: block;
+  white-space: normal;
+}
+
+/* ---------- Objets de paillasse ---------- */
+
+/* Vue zoomée : sous la boîte, qui le cache à moitié ; le bord de l'écran fait le reste. */
+.carte-objet {
+  position: absolute;
+  top: calc(var(--y) * 1px);
+  left: calc(var(--x) * 1px);
+  transform: rotate(var(--rotation));
+  pointer-events: none;
+}
+
+/* Pile : dans la colonne des résumés, 112 px sous le centre du résumé de son monde. */
+.carte-objet-pile {
+  position: absolute;
+  top: calc(var(--centre) + 112px);
+  left: var(--gauche);
+  transform: translate(-50%, -50%) rotate(var(--rotation)) scale(var(--echelle));
+  pointer-events: none;
+}
+
+/* ---------- Résumés de la pile (hors de la transformation du plateau) ---------- */
+
+.carte-resumes {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duree-moyenne) var(--courbe-standard);
+}
+
+.carte-resume {
+  position: absolute;
+  top: var(--centre);
+  left: var(--gauche);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  width: var(--largeur);
+  padding: 20px 10px 11px;
+  border: 0;
+  border-radius: var(--rayon-2);
+  background: var(--resume-fond);
+  box-shadow: var(--resume-ombre);
+  color: var(--texte);
+  cursor: pointer;
+  text-align: center;
+  transform: translateY(-50%);
+}
+
+.resume-scotch {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% -50%;
+}
+
+.resume-nom {
+  font: var(--texte-nom-monde);
+  text-wrap: balance;
+}
+
+/* ---------- Bouton « Tous les mondes » : vue zoomée seulement ---------- */
+
+.carte-bas {
+  position: absolute;
+  right: 0;
+  bottom: calc(var(--esp-6) + env(safe-area-inset-bottom));
+  left: 0;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  transition: transform var(--duree-moyenne) var(--courbe-sortie), opacity var(--duree-moyenne) var(--courbe-standard);
+}
+
+.carte-bas > * {
+  pointer-events: auto;
+}
+
+/* Quand la navigation apparaît, le bouton monte d'autant. */
+.carte-bas[data-barres="visibles"] {
+  transform: translateY(calc(var(--hauteur-navigation) * -1));
+}
+
+.carte-bas .bouton-tous-les-mondes svg {
+  width: var(--taille-icone-tous-les-mondes);
+  height: var(--taille-icone-tous-les-mondes);
+}
+
+/* ---------- Fondus entre la vue zoomée et la pile (design system § 10.1) ---------- */
+
+.etiquette-zoom,
+.carte-objet {
+  transition: opacity var(--duree-moyenne) var(--courbe-standard);
+}
+
+.carte[data-vue="pile"] .etiquette-zoom,
+.carte[data-vue="pile"] .carte-objet,
+.carte[data-vue="pile"] .carte-bas {
+  opacity: 0;
+}
+
+.carte[data-vue="pile"] .carte-bas {
+  pointer-events: none;
+}
+
+.carte[data-vue="pile"] .carte-resumes {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* ---------- Mouvement réduit (design system § 6.6) : pas d'ondes (anneau fixe), la caméra change d'un coup ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .onde {
+    display: none;
+  }
+
+  .carte-plateau,
+  .carte-bas {
+    transition: none;
+  }
+
+  .etiquette-zoom,
+  .carte-objet,
+  .carte-resumes {
+    transition-duration: var(--duree-courte);
+  }
+}

@@ -548,3 +548,57 @@ body {
     width: min(100%, var(--largeur-fiche-max));
   }
 }
+
+/* ---------- Pastille d'état d'un monde (lot 202 § 6.11, § 9.6) ---------- */
+
+.pastille-etat {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: var(--rayon-pastille);
+  font: var(--texte-legende);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pastille-etat-maitrise {
+  background: var(--etat-maitrise-fond);
+  color: var(--etat-maitrise-texte);
+}
+
+.pastille-etat-en-cours,
+.pastille-etat-ouvert {
+  background: var(--encre);
+  color: var(--creme);
+}
+
+.pastille-etat-ferme {
+  background: var(--etat-ferme-fond);
+  color: var(--texte-2);
+}
+
+/* ---------- Annonce (lot 202 § 6.11, § 9.9) : en haut de la colonne, ne reçoit pas le toucher ---------- */
+
+.annonce {
+  position: fixed;
+  top: calc(var(--decalage-bandeau-test) + env(safe-area-inset-top) + var(--hauteur-barre-haut) + var(--esp-3));
+  left: 50%;
+  z-index: var(--plan-annonce);
+  padding: 11px 18px;
+  border-radius: var(--rayon-pastille);
+  background: var(--texte);
+  color: var(--surface);
+  box-shadow: var(--ombre-4);
+  font: var(--texte-annonce);
+  white-space: nowrap;
+  pointer-events: none;
+  translate: -50% 0;
+}
+
+/* ---------- Objets de paillasse (lot 202 § 6.9) : ombre fixe, décoratifs ---------- */
+
+.objet-de-paillasse {
+  display: block;
+  overflow: visible;
+  filter: var(--objet-ombre);
+  pointer-events: none;
+}

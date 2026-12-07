@@ -3,12 +3,14 @@ import { demarrerInstallation } from './coquille/installation.js';
 import { demarrerMiseAJour } from './coquille/mise-a-jour.js';
 import { annoncerAppliPrete } from './coquille/accueil.js';
 import { demarrerContenu } from './contenu/demarrage.js';
+import { demarrerIndexEnCours } from './contenu/index-en-cours.js';
+import { demarrerCarte } from './carte/carte.js';
 import { installerMatieres } from './design/matieres.js';
 import { demarrerOrientation } from './coquille/orientation.js';
 import { afficherLaNavigation } from './navigation/demarrage.js';
 
-// Chaque lot suivant ajoute ici son propre démarrage (lot 105 : installerMatieres, en tête ; lot 109 : demarrerOrientation ; lot 107 : demarrerContenu), sans l'attendre.
-const DEMARRAGES_BRANCHES = [installerMatieres, demarrerOrientation, demarrerContenu];
+// Chaque lot suivant ajoute ici son propre démarrage (lot 105 : installerMatieres, en tête ; lot 109 : demarrerOrientation ; lot 107 : demarrerContenu ; lot 202 : demarrerIndexEnCours puis demarrerCarte), sans l'attendre.
+const DEMARRAGES_BRANCHES = [installerMatieres, demarrerOrientation, demarrerContenu, demarrerIndexEnCours, demarrerCarte];
 
 // Une erreur d'un démarrage est écrite et n'empêche ni les autres ni l'affichage.
 function lancer(demarrage) {

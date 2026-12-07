@@ -1,9 +1,6 @@
-// Écran par défaut de la carte (spec du lot 106 § 6.11) : la paillasse seule, dont un toucher bascule les bandeaux ; remplacé par le lot 202.
-import { basculerBarres } from '../navigation/barres.js';
+// Écran par défaut de la carte : délègue à creerCarte (lot 202), qui remplace la paillasse seule du lot 106.
+import { creerCarte } from '../carte/carte.js';
 
 export function ecranCarte(conteneur) {
-  // Un glissement ne produit pas de click : il ne bascule pas les bandeaux.
-  conteneur.addEventListener('click', (evenement) => {
-    if (evenement.target === conteneur) basculerBarres();
-  });
+  return creerCarte(conteneur);
 }

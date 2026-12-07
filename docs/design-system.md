@@ -12,6 +12,8 @@ Phase 0, lot 3 (conversation C, 16 et 17 novembre 2026, Opus 5.5). Complète le 
 
 **Amendé le 6 décembre 2026 (lot 109, retour d'essai)** : après essai de l'auteur sur sa Galaxy Tab S9 FE et son iPhone, pendant le codage du lot 109 : **en portrait, la colonne n'a pas de plafond** et prend toute la largeur de la fenêtre ; le plafond de 768 px ne vaut qu'en paysage (décision 50, § 5.4, § 5.5, tableau « Ce que les lots en tirent ») ; **l'écran d'ouverture a un plan**, `--plan-accueil` = 1 (§ 5.4).
 
+**Mise à jour du 7 décembre 2026** (spec 202, Opus 5.5 ; index des lots, point 99) : décisions de l'auteur sur la carte (décisions 52 à 55, § 0 ter) : **strie organique** (§ 10.3), **carte « tout ouverte »** jusqu'au lot 208 (§ 10.2), **« Monde N » = rang affiché** (§ 10.2), **quinze objets de paillasse** choisis par la colonne `Ordre` du monde (§ 9.18, qui remplace la liste de sept). Alignés sur la spec 202 : angle du scotch de la boîte (§ 3.11), taille de la pastille d'état (§ 9.6), longueur de l'annonce (§ 9.9), libellés de la carte (§ 10.4), carte du mode test (§ 12.3). § 15 (points 10, 17 et 18), tableau « Ce que les lots en tirent » et § 16 mis à jour.
+
 **Ce que ce document fixe** : couleurs, typographie, espacements, rayons, ombres, durées et courbes d'animation, composants, et les écrans du mode test, du boss verrouillé et de l'espace Admin. Tout écran de l'appli prend ses valeurs ici. Une valeur visuelle absente de ce document ne s'invente pas dans un lot : Claude s'arrête et demande.
 
 **Pas de code ici.** Les noms de variables (`--bleu`…) sont des noms à reprendre tels quels au lot 105 ; leur écriture en CSS relève de ce lot.
@@ -56,7 +58,7 @@ Les autres choix de ce document (durées, courbes, espacements, polices héberg�
 | 21 | Rythme | Animations de célébration **ralenties** : 2 à 2,5 s au total, toujours passables d'un toucher (§ 6.1). |
 | 22 | Règle du jeu | Un bloc encadré, avec le nom de la mécanique en étiquette à cheval sur son bord, le geste mimé (Swipe : une carte entre « Non » et « Oui ») et la consigne centrée (§ 10.6). Consigne type d'un Swipe : « La bactérie X possède-t-elle une résistance naturelle pour l'antibiotique Y ? » |
 | 23 | Tampon « Version simplifiée » | Posé de travers, **sans animation**. |
-| 24 | Objets de paillasse | **Un objet par monde**, toujours le même, posé à côté de sa boîte sur la carte, et repris sur la fiche et l'écran de fin de ce monde. La liste s'allonge quand les mondes s'ajoutent (§ 9.18). |
+| 24 | Objets de paillasse | **Un objet par monde**, toujours le même, posé à côté de sa boîte sur la carte, et repris sur la fiche et l'écran de fin de ce monde. La liste s'allonge quand les mondes s'ajoutent (§ 9.18). **Précisée le 7 décembre (décision 55)** : quinze objets, l'objet d'un monde étant choisi par sa colonne `Ordre`. |
 | 25 | Monde fermé | Un **ruban de scotch** scelle le couvercle, avec un scotch écrit à la main : « Réussis le boss du monde N pour l'ouvrir. » (§ 10.2). |
 | 26 | Étiquette de la mécanique | **Remplace la décision 8** : l'étiquette (scotch écrit à la main) apparaît **sur la carte, dans la vue zoomée seulement, une fois le niveau joué au moins une fois** ; sur la fiche, le nom de la mécanique est toujours visible. |
 | 27 | « À réviser » | Un **scotch gris-bleu**, à la place de l'étiquette de la mécanique (jamais en plus). |
@@ -69,9 +71,9 @@ Les autres choix de ce document (durées, courbes, espacements, polices héberg�
 | 34 | Monde maîtrisé | **Rejouable**, niveau par niveau, comme tout niveau réussi. |
 | 35 | Bandeau de la fiche | Suit la couleur de la gélose du monde (clé `Milieu`). |
 
-## 0 ter. Décisions de l'auteur (24 novembre, 3 et 6 décembre 2026)
+## 0 ter. Décisions de l'auteur (24 novembre, 3, 6 et 7 décembre 2026)
 
-Le 24 novembre, avec la spec 105 (écarts du point 79 de l'index) ; le 3 décembre, avec la spec 106, sur les planches F et G de la toile (« Lot 106 : onglets hors carte et habillage du dialogue ») ; le 6 décembre, en tranchant la largeur sur les grands écrans, puis avec la spec 109. Elles remplacent, là où elles le contredisent, ce qui avait été écrit les 16 et 17 novembre.
+Le 24 novembre, avec la spec 105 (écarts du point 79 de l'index) ; le 3 décembre, avec la spec 106, sur les planches F et G de la toile (« Lot 106 : onglets hors carte et habillage du dialogue ») ; le 6 décembre, en tranchant la largeur sur les grands écrans, puis avec la spec 109 ; le 7 décembre, avec la spec 202 (carte). Elles remplacent, là où elles le contredisent, ce qui avait été écrit les 16 et 17 novembre.
 
 | # | Sujet | Décision |
 |---|---|---|
@@ -91,6 +93,12 @@ Le 24 novembre, avec la spec 105 (écarts du point 79 de l'index) ; le 3 décemb
 | 49 | Retour des boutons plats (3 déc.) | **Transition CSS de 80 ms**, pas de ressort : les ressorts restent pour ce qui suit le doigt (§ 6.3, § 7.1). |
 | 50 | Grands écrans (6 déc.) | **Une vraie mise en page dès le lancement** pour les tablettes, les grands téléphones et les téléphones pliants : la colonne suit la largeur de l'écran **jusqu'à 768 px en paysage** ; **en portrait, elle prend toute la largeur de la fenêtre, sans plafond** (retour d'essai du 6 décembre, Galaxy Tab S9 FE) ; deux mises en page, **compacte** (colonne de moins de 600 px) et **large** (600 px et plus) ; la carte suit la largeur ; la tablette se joue **dans les deux orientations**, le téléphone en portrait (§ 5.5). Remplace la colonne fixe de 480 px du § 5.4. Les valeurs chiffrées du § 5.5 sont des choix de Claude, annoncés à l'auteur. |
 | 51 | Écran « Tourne ton téléphone » (6 déc., spec 109) | Texte **« Tourne ton téléphone pour jouer. »** confirmé ; icône `telephone-tourne` (un téléphone debout entre deux flèches de rotation, tracé dans `lot-109.md` § 6.7), aux mesures de l'écran vide (§ 9.21) ; **plan 80**, au-dessus de tout, **écran d'ouverture compris**. Un téléphone se reconnaît au **plus petit côté de l'écran de l'appareil** (sous 600 px), pas à la fenêtre. Les reprises des lots 103, 105 et 106 forment le **lot 109**, inséré après le 108 (le 106 étant déjà codé). Vérification sur la **Galaxy Tab S** de l'auteur. |
+| 52 | Strie (7 déc., spec 202) | **Organique** : une courbe souple, sans angle, qui monte en allers-retours ; les passes ondulent et penchent un peu, les virages ont chacun leur rayon. **Quatre gabarits fixes** (1 à 4 passes selon le nombre de niveaux du monde), colonies **à pas égal** le long de la strie, **boss au bout** ; **gabarit retourné (miroir gauche-droite) un monde sur deux** : deux boîtes voisines n'ont jamais la même strie (§ 10.3). Deux propositions plus géométriques (un serpentin à angles, puis à demi-cercles) ont été refusées : « moins rectiligne, moins régulier, mais tout en gardant les courbes ». |
+| 53 | Carte avant le lot 208 (7 déc., spec 202) | **« Tout ouverte »** : tous les mondes et tous les niveaux jouables ouverts, sans étoiles ni total, pour qu'on puisse essayer la fiche (lot 203) et le jeu (lot 204) sur n'importe quel niveau. Remplacée par la progression au lot 208. Une page de vérification du lot 202 montre **tous** les états de la carte à partir d'états fictifs (§ 10.2). |
+| 54 | « Monde N » (7 déc., spec 202) | N = **rang de la boîte parmi celles que voit l'interne**, sans trou. Quand un monde invisible apparaît, les numéros des mondes suivants changent (§ 10.2). |
+| 55 | Objets de paillasse (7 déc., spec 202) | **Quinze objets**, un par monde, choisis pour rappeler son thème. Les quatre de la toile gardent leur place ; les lunettes, le papier griffonné et la trace de tasse ferment la liste. Le lot 202 les dessine tous ; **l'auteur valide les onze nouveaux sur le catalogue avant le commit**. Remplace la liste de sept du § 9.18. |
+
+Choix de Claude annoncés à l'auteur avec la spec 202 : l'objet d'un monde se choisit par sa colonne `Ordre`, et non par son rang, pour qu'un monde garde son objet quand un autre devient visible (§ 9.18) ; le scotch de la boîte est posé à −4° (−9° dans la toile ; § 3.11) ; la pastille d'état est écrite à 12 px (11,5 px dans la toile ; § 9.6).
 
 ---
 
@@ -273,7 +281,7 @@ La famille qui donne son identité aux boutons, aux bandeaux et à la fiche du b
 | `--scotch` | `#FAF4DD` à 96 %, texte `#3A2E14` | Étiquette des boîtes, de la mécanique, scotch qui scelle un monde, « Niveau suivant débloqué » | 12,0:1 |
 | `--scotch-revision` | `#CED8E4` à 97 %, texte `#2E3A4B` | Étiquette « à réviser » | 8,0:1 |
 
-Bords irréguliers (découpe en polygone), ombre `--ombre-1`, texte en Caveat, posé légèrement de travers (−4° à +3°).
+Bords irréguliers (découpe en polygone), ombre `--ombre-1`, texte en Caveat, posé légèrement de travers (−4° à +3°). La toile pose le scotch de la boîte à −9° : la spec 202 le ramène à −4°, dans ces bornes (7 décembre).
 
 ### 3.12 Pastilles d'état de la pile
 
@@ -663,7 +671,7 @@ Ajouter une mécanique = ajouter une ligne à cette table (et au client) ; « Je
 
 ### 9.6 Pastille d'état
 
-Rayon pastille, 11,5 px, 700, sur une ligne, couleurs du § 3.12. Textes : « ★ Maîtrisé », « ★ 7 · en cours », « Ouvert », « Fermé ».
+Rayon pastille, `--texte-legende` (12 px, taille minimale de l'appli ; la toile écrit 11,5 px, relevé par la spec 202), 700, sur une ligne, couleurs du § 3.12. Textes : « ★ Maîtrisé », « ★ 7 · en cours », « Ouvert », « Fermé ». Composant `creerPastilleDEtat` (lot 202).
 
 ### 9.7 Mentions de la fiche
 
@@ -684,6 +692,8 @@ Hauteur 704 px (au plus 88 % de l'écran ; au-delà, le contenu défile) ; rayon
 ### 9.9 Annonce
 
 Pastille `--texte` (fond) et texte blanc 14 600, rayon pastille, `--ombre-4`, centrée en haut de l'écran (sous la marge de sécurité, la barre du haut étant masquée). Une ligne, au plus 32 caractères. Lue par les lecteurs d'écran. Sert aussi de bulle quand on touche un niveau verrouillé : « Réussis le niveau précédent ».
+
+« Au plus 32 caractères » est une **règle de rédaction** des lots qui appellent l'annonce, pas un contrôle : un texte plus long s'affiche quand même, sur une ligne (composant `annoncer`, lot 202). « Boss réussi · le monde 12 s'ouvre » en fait 33 : à régler au lot 208 ou 212 (§ 15, point 17).
 
 ### 9.10 Indicateur de chargement
 
@@ -763,12 +773,32 @@ En haut à droite de la fiche, sous le bandeau ; tourné de 8° ; double filet `
 
 ### 9.18 Objets de paillasse
 
-- **Un objet par monde**, toujours le même (décision 24). Liste, dans l'ordre des mondes du chemin : tube à essai, anse d'ensemencement, lame de microscope, stylo, puis lunettes de protection, papier griffonné, trace de tasse de café… **La liste s'allonge d'une ligne quand un monde s'ajoute** ; tant qu'elle est plus courte que les mondes, elle reprend au début.
-- Dessinés en vectoriel, à plat avec un modelé léger et une ombre douce ; couleurs prises dans la palette de l'interface ; **jamais un contenu lisible** (le papier griffonné porte des traits et au plus « à revoir ! »).
+- **Un objet par monde**, toujours le même (décision 24), parmi **quinze** (décision 55, 7 décembre), choisis pour rappeler le thème du monde. **L'objet d'un monde se choisit par sa colonne `Ordre`**, pas par son rang : objet n° ((`Ordre` − 1) modulo 15) + 1 du tableau ci-dessous ; si `Ordre` est illisible, le rang de la boîte le remplace. Un monde garde donc son objet quand un autre devient visible ; au-delà de quinze mondes, la liste reprend au début.
+
+| # | Objet | Tracé |
+|---|---|---|
+| 1 | Tube à essai | toile |
+| 2 | Anse d'ensemencement | toile |
+| 3 | Lame de microscope | toile |
+| 4 | Stylo | toile |
+| 5 | Sachet d'anaérobiose | nouveau |
+| 6 | Cassette de test rapide | nouveau |
+| 7 | Pipette Pasteur | nouveau |
+| 8 | Cartouche de disques d'antibiotiques | nouveau |
+| 9 | Pince brucelles | nouveau |
+| 10 | Paire de gants | nouveau |
+| 11 | Écouvillon | nouveau |
+| 12 | Flacon d'hémoculture | nouveau |
+| 13 | Lunettes de protection | nouveau |
+| 14 | Papier griffonné | nouveau |
+| 15 | Trace de tasse de café | nouveau |
+
+- **Tracés et poses** : `lot-202.md` § 6.9. Les quatre de la toile y sont recopiés, leurs couleurs remplacées par des jetons ; les onze nouveaux sont dessinés par Claude Code au lot 202 et **validés par l'auteur sur le catalogue avant le commit**.
+- Dessinés en vectoriel, à plat avec un modelé léger et une ombre douce, en quelques formes simples (une dizaine au plus), à des proportions comparables à celles de la toile ; couleurs prises dans la palette de l'interface, jamais écrites en dur ; **jamais un contenu lisible** (le papier griffonné porte des traits et au plus « à revoir ! »).
 - **Placement** :
   - vue zoomée : à côté de la boîte, à moitié caché par elle et à moitié sorti de l'écran, **du côté opposé aux résumés de la pile** (à gauche) ;
   - pile : dans la colonne des résumés, entre deux résumés, sous celui de son monde (décision 33) ;
-  - fiche et écran de fin : l'objet du monde, à moitié sorti du bord, sans toucher un texte.
+  - fiche et écran de fin : l'objet du monde, à moitié sorti du bord, sans toucher un texte (lots 203 et 207, par le composant `creerObjet` du lot 202).
 - Décoratifs : ignorés des lecteurs d'écran, jamais touchables.
 
 ### 9.19 Matière (paillasse, gélose)
@@ -833,14 +863,17 @@ En attendant le lot qui le remplit (Modes, Collection) : au centre de la zone de
 ### 10.2 Boîtes et monde fermé
 
 - Une boîte par monde **visible**, construite depuis la liste des mondes du paquet, dans l'ordre du chemin (aucun monde écrit dans le code) ; le premier monde est en bas, la pile monte ; boîtes reliées par un pointillé vertical.
+- **Numéro** (décision 54) : « Monde N » est le **rang de la boîte parmi les mondes visibles**, sans trou (la boîte du bas est le monde 1). Il sert au scotch de la boîte, au résumé de la pile, au titre de la barre du haut et au message du couvercle. Quand un monde invisible apparaît, les numéros des mondes suivants changent.
 - Chaque boîte : ombre portée floue, bord en plastique, gélose du milieu (§ 3.8) avec son grain, reflet du couvercle, quelques gouttes de condensation, scotch « Monde N · nom » en haut à gauche (vue zoomée).
 - **Monde fermé** : couvercle translucide posé sur la boîte, **scellé par un long ruban de scotch** en travers, qui déborde ; sur le ruban, un morceau de scotch écrit à la main, sur deux lignes : « Réussis le boss du monde précédent pour l'ouvrir. » (avec le numéro : « … du monde 2 … »). Aucune jauge d'étoiles. Quand le monde s'ouvre, le couvercle part avec son scotch.
+- **Avant le lot 208** (décision 53) : la carte est « tout ouverte » : aucun couvercle, tous les niveaux jouables ouverts, sans étoiles ni total d'étoiles. Le lot 208 branche la progression à la place. Une page de vérification du lot 202 montre tous les états des § 10.2 à § 10.4 (monde fermé et maîtrisé compris) à partir d'états fictifs.
 
 ### 10.3 Les colonies
 
-- Aspect (lisse, muqueuse, rugueuse) selon le **rang du niveau dans son monde**, sans lien avec la mécanique ; boss plus grand.
+- Aspect (lisse, muqueuse, rugueuse, puis de nouveau lisse…) selon le **rang du niveau dans son monde**, sans lien avec la mécanique ; boss plus grand.
 - Monde maîtrisé : toutes ses colonies en `--or`.
-- Points : 48 px de zone touchable (58 px pour le boss), répartis le long d'une seule strie ; le boss est au bout. Le tracé exact pour 1 à 12 niveaux est fixé par la spec 202.
+- Points : 48 px de zone touchable (58 px pour le boss), répartis **à pas égal** le long d'une seule strie ; le premier niveau au début, **le boss au bout**.
+- **Strie** (décision 52) : une courbe souple, sans angle, qui monte du bas de la gélose vers le haut en allers-retours ; les passes ondulent et penchent un peu, les virages ont chacun leur rayon. Le nombre de passes suit le nombre de niveaux du monde, boss non compté : 1 passe pour 1 ou 2 niveaux, 2 pour 3 à 5, 3 pour 6 à 8, 4 pour 9 à 12. Un gabarit fixe par nombre de passes ; **le gabarit est retourné (miroir gauche-droite) une boîte sur deux** (la 2e, la 4e…), si bien que deux boîtes voisines n'ont jamais la même strie. Points de passage, tracé et positions des colonies pour 1 à 12 niveaux : `lot-202.md` § 6.4. Toutes les colonies restent à distance du bord de la gélose, et deux colonies voisines à plus de 48 px l'une de l'autre sur un téléphone de 390 px. Plus de 12 niveaux dans un monde : la carte dessine les 12 premiers et signale l'anomalie.
 
 ### 10.4 États d'un point (vue zoomée)
 
@@ -857,7 +890,7 @@ En attendant le lot qui le remplit (Modes, Collection) : au centre de la zone de
 | Boss `reussi` | Colonie de boss en `--or`, bouclier doré, meilleur score en % | — |
 | Monde maîtrisé | Colonies en `--or` ; scotch de la boîte « Monde N · maîtrisé » | Scotch de la mécanique |
 
-Libellés pour les lecteurs d'écran : « Niveau 4 : <titre>, réussi, 2 étoiles », « Niveau 5, verrouillé », « Boss : <titre>, réussi, 92 % ».
+Libellés pour les lecteurs d'écran : « Niveau 4 : <titre>, réussi, 2 étoiles », « Niveau 5, verrouillé », « Boss : <titre>, réussi, 92 % ». Règles exactes (pas de titre pour un niveau verrouillé, pluriel des étoiles, libellé d'un monde) : `lot-202.md` § 6.5 ; textes nouveaux, à confirmer par l'auteur (§ 15, point 18).
 
 **Monde maîtrisé** (décision 6) : boss réussi **et** chaque niveau jouable du monde à 3 étoiles. Calculé par le lot 208 (champ `maitrise` de l'état de la carte, spec amendée le 17 novembre), sans rien stocker ; un niveau non jouable ne compte pas. **Il reste rejouable** : ses niveaux s'ouvrent et se rejouent comme tout niveau réussi (décision 34).
 
@@ -964,6 +997,7 @@ Les deux messages d'échec s'affichent dans un encadré d'erreur sur l'écran Ad
 - Tous les mondes ouverts : aucun couvercle. Un monde invisible garde sa boîte, son étiquette porte « · invisible » à la fin.
 - Points ouverts : anneau `--bleu` fixe, sans ondes ni étiquette « Jouer » (il n'y a pas de niveau courant). Points non jouables : cercle pointillé. Aucune étoile, aucune pastille ; pas de total d'étoiles dans la barre du haut.
 - Aucune animation de réussite après une partie de test.
+- Cette apparence est dessinée par le lot 202 quand la source de la carte la demande ; le lot 213 n'a qu'à fournir sa source.
 
 ### 12.4 Fiche en mode test
 
@@ -1093,7 +1127,7 @@ Les boutons sont actifs dès l'ouverture. Un toucher ailleurs saute à l'état f
 8. ~~**Onglets Modes, Collection, Profil**~~ : maquettés le 3 décembre (planche F, § 10 bis). **Écran d'ouverture, connexion, espace Admin** : pas encore maquettés.
 9. **Textes des outils du mode test** autres que les deux confirmés : spec 315. **Texte hors ligne de l'espace Admin** : spec 501. **Icône de l'entrée Admin** : lot 501 ; or le lot 213 affiche l'entrée avant lui : à demander à l'auteur dans la spec 213.
 14. **Anneau de focus sur la paillasse sombre** : `--bleu` y est peu visible (environ 2,6:1 sur `--encre`) ; la toile y met `#8FB0FF`. À trancher avec la fiche du boss (lot 203).
-10. **Filtres de bruit** (grain, marbrure) : rendu et fluidité à vérifier sur iPhone et Android au lot 108 ; si le coût est trop élevé, une image de bruit précalculée, hébergée dans le dépôt, les remplace.
+10. **Filtres de bruit** (grain, marbrure) : rendu et fluidité à vérifier sur iPhone et Android au lot 108 ; si le coût est trop élevé, une image de bruit précalculée, hébergée dans le dépôt, les remplace. La carte du lot 202 y ajoute jusqu'à douze géloses à grain et des couvercles à flou de fond (fixe) : à mesurer sur téléphone et tablette (critère 6 du lot 202).
 11. **Sons** : sans lot. **Indice de certitude** (P3) : réservé, sans lot.
 12. ~~**Briefing § 6 à aligner**~~ **Fait le 17 novembre** (le briefing § 6 résume ces décisions et renvoie ici) : fond clair à matière, encre et crème, scotch, objets de paillasse, carte à deux niveaux (pile et zoom), bandeaux masqués, étiquette de la mécanique sur la carte après la 1re partie, fiche de paillasse, monde maîtrisé défini et rejouable, vert et rouge permis pour le retour juste / faux.
 13. **Finitions** (alignements, rythmes, tailles) : sur l'appli réelle, lot par lot, à partir de ce que l'auteur voit sur son téléphone. La toile n'est plus retouchée pour des détails.
@@ -1104,6 +1138,8 @@ Les boutons sont actifs dès l'ouverture. Un toucher ailleurs saute à l'état f
 
     ~~**Proposé** : un lot **109 « Grands écrans »**, juste après le 106 (ou, si le 106 n'est pas encore codé, ces reprises dans le 106 lui-même), à inscrire dans l'index avec l'accord de l'auteur.~~ **Décidé le 6 décembre** (décision 51) : le lot 106 étant déjà codé (comme tous les lots jusqu'au 108), ces reprises forment le **lot 109 « Grands écrans »** (`lot-109.md`), inséré après le 108 et inscrit dans l'index ; specs 103, 105 et 106 amendées le même jour. Jetons ajoutés en plus : `--largeur-lame-large` (440 px) et `--plan-orientation` (80). Les lots 202, 203, 204 et 207 appliquent directement le § 5.5 (contrats de l'index). La vérification sur tablette se fait sur la **Galaxy Tab S** de l'auteur, après publication du lot 109, puis à la recette (lot 319) ; le lot 108, déjà fait, n'est pas repris.
 16. ~~**Texte « Tourne ton téléphone pour jouer. »** (§ 5.5) : à confirmer par l'auteur.~~ **Confirmé par l'auteur le 6 décembre** (décision 51), avec l'icône `telephone-tourne` et le plan 80.
+17. **Annonce de plus de 32 caractères** (§ 9.9) : « Boss réussi · le monde 12 s'ouvre » en fait 33. À régler au lot 208 ou 212 : un texte plus court, ou la règle des 32 caractères relâchée.
+18. **Textes nouveaux de la spec 202**, à confirmer par l'auteur au critère 3 du lot 202 : libellés des niveaux, du boss et des mondes pour les lecteurs d'écran (§ 10.4 ; `lot-202.md` § 6.5).
 
 ### Ce que les lots en tirent
 
@@ -1114,19 +1150,21 @@ Les boutons sont actifs dès l'ouverture. Un toucher ailleurs saute à l'état f
 | 106 | Mouvement de la fiche (§ 7.2), ressorts (§ 6.3), changements d'écran et bouton Retour (§ 7.6), séquences passables (§ 6.7), mouvement réduit (§ 6.6), plans (§ 5.4), barre du haut et navigation masquables (§ 9.2, § 9.3), dialogue (§ 9.11), carte d'invitation (§ 9.13), lames et écran vide (§ 9.20, § 9.21), onglets (§ 10 bis) |
 | 108 | 60 images par seconde (§ 6.4), coût des filtres de bruit (§ 15, point 10), vibration |
 | 109 | Grands écrans (§ 5.5) : colonne pleine largeur en portrait, jusqu'à 768 px en paysage, matière et ombre de part et d'autre, mises en page compacte et large, écran « Tourne ton téléphone » (décision 51, plan 80 du § 5.4) ; reprise des lots 103, 105 et 106 (§ 15, point 15) |
-| 202, 203 | Carte à deux niveaux et défilement (§ 10), échelle de la carte (§ 5.5), fiche de paillasse (§ 10.6), fiche du boss (§ 11), contenu de la fiche dans la colonne de lecture (§ 5.5) |
+| 202 | Carte à deux niveaux et défilement (§ 10.1 à § 10.5), strie (§ 10.3, décision 52), numéro des mondes et carte « tout ouverte » (§ 10.2, décisions 53 et 54), échelle de la carte (§ 5.5), objets de paillasse (§ 9.18, décision 55), pastille d'état (§ 9.6), annonce (§ 9.9), apparence du mode test (§ 12.3) |
+| 203 | Fiche de paillasse (§ 10.6), fiche du boss (§ 11), médaillon (§ 9.15), objet du monde (§ 9.18), contenu de la fiche dans la colonne de lecture (§ 5.5) |
 | 204 à 206 | Cadre de jeu et zone de jeu (§ 14.1, § 5.5), swipe (§ 7.4), retour (§ 7.5), dessins (§ 3.9), geste mimé de la mécanique (§ 10.6), pause d'une partie quand le téléphone est tourné (§ 5.5) |
-| 207, 208 | Écran de fin et sa boîte en mise en page large (§ 14.2, § 5.5), libellés des raisons du boss (§ 11.3) |
+| 207, 208 | Écran de fin et sa boîte en mise en page large (§ 14.2, § 5.5), libellés des raisons du boss (§ 11.3) ; au lot 208, la carte branchée sur la progression à la place de la carte « tout ouverte » (§ 10.2, décision 53) et la longueur de l'annonce (§ 15, point 17) |
 | 211, 212 | Révélation, animations de la carte (§ 7.3), monde maîtrisé (§ 10.4) |
 | 213, 315 | Mode test (§ 12) |
 | 319 | Vérification sur tablette (§ 5.5) |
 | 403, 501, 505, 506 | Espace Admin (§ 13) |
+| 410 | « À réviser » et voile de contamination sur la carte (§ 10.4, § 7.3) |
 
 ---
 
 ## 16. Valeurs prises dans la toile
 
-Le design system ne les chiffrait pas ; les lots 105 et 106 les ont reprises de la toile, avec l'accord de l'auteur. Elles sont dans `jetons.css` (tableau du `lot-105.md` § 6.1, où elles sont marquées « (toile) »), et font foi comme le reste de ce document.
+Le design system ne les chiffrait pas ; les lots 105, 106 et 202 les ont reprises de la toile, avec l'accord de l'auteur. Elles sont dans `jetons.css` (tableau du `lot-105.md` § 6.1, et du `lot-202.md` § 6.1 pour la carte, où elles sont marquées « (toile) »), et font foi comme le reste de ce document.
 
 | Élément | Valeur | Lot |
 |---|---|---|
@@ -1143,3 +1181,4 @@ Le design system ne les chiffrait pas ; les lots 105 et 106 les ont reprises de 
 | Lames de microscope | § 9.20 (planche F) | 106 |
 | Étiquette encre | ombre `0 3px 8px rgba(10,16,28,.25)` | 106 |
 | Dialogue | scotch du titre : 17 px au-dessus du bord, −3°, Caveat 24 px ; padding haut 40 px ; montée de 12 px (planche G2) | 106 |
+| Carte | boîtes (bord, ombre, reflet du couvercle, gouttes), couvercle et ruban, colonies et leurs aspects, pastille d'étoiles, étiquette « Jouer », résumés de la pile, tracés des quatre objets de la toile et des icônes `tous-les-mondes`, `bouclier`, `loupe` : `lot-202.md` § 6.1, § 6.8 à § 6.10. Écarts à la toile : scotch de la boîte à −4° (toile : −9°), pastille d'état à 12 px (toile : 11,5 px) | 202 |
