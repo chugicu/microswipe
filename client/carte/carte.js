@@ -148,9 +148,13 @@ export function creerCarte(conteneur, dependances = {}) {
     }));
   }
 
-  function aller(rang, { avecFondu = false, differe = false } = {}) {
+  function aller(rang, { avecFondu = false, differe = false, sortie = false } = {}) {
     const monde = modele.mondes[rang - 1];
     if (!monde) return;
+    // Après un geste du doigt la carte part déjà vite : la courbe de sortie (vive puis douce) prolonge le geste au lieu de repartir de zéro (mouvement « en deux temps »).
+    const courbe = sortie ? 'var(--courbe-sortie)' : '';
+    scene.plateau.style.transitionTimingFunction = courbe;
+    scene.resumes.style.transitionTimingFunction = courbe;
     mondeAffiche = monde.monde;
     decalage = 0;
     appliquerLaCamera();
@@ -262,7 +266,7 @@ export function creerCarte(conteneur, dependances = {}) {
       }
       if (vue === 'zoom') {
         const cible = mondeApresGlissement(rangAffiche(), dy, nombreDeMondes(), reglages.glissementChangementMonde);
-        aller(cible, { differe: true });
+        aller(cible, { differe: true, sortie: true });
       } else {
         const { minimum, maximum } = bornesDeLaPile(dimensions, nombreDeMondes(), reglages);
         defilement = Math.min(maximum, Math.max(minimum, defilement));

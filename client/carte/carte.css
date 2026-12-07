@@ -33,6 +33,8 @@
   left: 0;
   width: var(--scene-largeur);
   height: var(--scene-boite);
+  /* Une couche par monde, boîte et objet : dessinée une fois, déplacée sans être redessinée (essai T sur iPhone). */
+  will-change: transform;
 }
 
 .carte-pointille {
@@ -48,6 +50,7 @@
 /* ---------- Boîte ---------- */
 
 .carte-boite {
+  will-change: transform;
   position: absolute;
   top: 0;
   left: var(--scene-gauche-boite);
@@ -450,6 +453,7 @@
 
 /* Vue zoomée : sous la boîte, qui le cache à moitié ; le bord de l'écran fait le reste. */
 .carte-objet {
+  will-change: transform;
   position: absolute;
   top: calc(var(--y) * 1px);
   left: calc(var(--x) * 1px);
@@ -459,6 +463,7 @@
 
 /* Pile : dans la colonne des résumés, 112 px sous le centre du résumé de son monde. */
 .carte-objet-pile {
+  will-change: transform;
   position: absolute;
   top: calc(var(--centre) + var(--decalage));
   left: var(--gauche);

@@ -46,9 +46,17 @@ if (params.has('cadre')) {
       + `<feMerge result="m"><feMergeNode in="clair"/><feMergeNode in="fonce"/></feMerge>${variante.flou ? `<feGaussianBlur in="m" stdDeviation="${variante.flou}"/>` : ''}</filter><rect width="256" height="256" filter="url(#f)"/></svg>`;
     return `.carte .gelose::before { background: url("data:image/svg+xml,${encodeURIComponent(svg)}") 0 0 / 256px 256px !important; }`;
   })();
+  // ?avec=… : ajoute des couches composées (une texture par monde ou par objet) pour alléger le déplacement de la caméra.
+  const AJOUTS = {
+    mondes: '.carte-monde { will-change: transform; }',
+    plateau: '.carte-plateau { will-change: auto !important; }',
+    objets: '.carte-objet, .carte-objet-pile { will-change: transform; }',
+    boites: '.carte-boite { will-change: transform; }',
+  };
+  const avec = (params.get('avec') || '').split(',').filter(Boolean).map((nom) => AJOUTS[nom]).filter(Boolean).join('\n');
   const sans = (params.get('sans') || '').split(',').filter(Boolean);
   const feuille = document.createElement('style');
-  feuille.textContent = grainEssai + '\n' + sans.flatMap((nom) => (nom === 'tout' ? Object.values(FAMILLES) : FAMILLES[nom] ? [FAMILLES[nom]] : [])).join('\n');
+  feuille.textContent = grainEssai + '\n' + avec + '\n' + sans.flatMap((nom) => (nom === 'tout' ? Object.values(FAMILLES) : FAMILLES[nom] ? [FAMILLES[nom]] : [])).join('\n');
   document.head.append(feuille);
   const { installerMatieres } = await import('../../client/design/matieres.js');
   const { creerCarte } = await import('../../client/carte/carte.js');
