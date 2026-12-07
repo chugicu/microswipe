@@ -27,9 +27,28 @@ if (params.has('cadre')) {
     gelose: '.boite-reflet, .boite-bord, .goutte, .boite-scotch { display: none !important; }',
     raster: '.carte-plateau { will-change: auto !important; }',
   };
+  // Variantes du grain de la gélose (?grain=1|4|5|6|7) : contraste réduit et grain adouci par un léger flou.
+  const VARIANTES_DE_GRAIN = {
+    1: { frequence: '.9', force: 0.7, flou: 0 },
+    4: { frequence: '.9', force: 0.55, flou: 0 },
+    5: { frequence: '.9', force: 0.7, flou: 0.45 },
+    6: { frequence: '.9', force: 0.55, flou: 0.45 },
+    7: { frequence: '.9', force: 0.85, flou: 0.6 },
+  };
+  const variante = VARIANTES_DE_GRAIN[params.get('grain')];
+  const grainEssai = (() => {
+    if (!variante) return '';
+    const f = variante.force;
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"><filter id="f" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">'
+      + `<feTurbulence type="fractalNoise" baseFrequency="${variante.frequence}" numOctaves="2" seed="3" stitchTiles="stitch" result="b"/>`
+      + `<feColorMatrix in="b" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  ${1.1 * f} 0 0 0 ${-0.5 * f}" result="clair"/>`
+      + `<feColorMatrix in="b" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  ${-1.1 * f} 0 0 0 ${0.46 * f}" result="fonce"/>`
+      + `<feMerge result="m"><feMergeNode in="clair"/><feMergeNode in="fonce"/></feMerge>${variante.flou ? `<feGaussianBlur in="m" stdDeviation="${variante.flou}"/>` : ''}</filter><rect width="256" height="256" filter="url(#f)"/></svg>`;
+    return `.carte .gelose::before { background: url("data:image/svg+xml,${encodeURIComponent(svg)}") 0 0 / 256px 256px !important; }`;
+  })();
   const sans = (params.get('sans') || '').split(',').filter(Boolean);
   const feuille = document.createElement('style');
-  feuille.textContent = sans.flatMap((nom) => (nom === 'tout' ? Object.values(FAMILLES) : FAMILLES[nom] ? [FAMILLES[nom]] : [])).join('\n');
+  feuille.textContent = grainEssai + '\n' + sans.flatMap((nom) => (nom === 'tout' ? Object.values(FAMILLES) : FAMILLES[nom] ? [FAMILLES[nom]] : [])).join('\n');
   document.head.append(feuille);
   const { installerMatieres } = await import('../../client/design/matieres.js');
   const { creerCarte } = await import('../../client/carte/carte.js');
