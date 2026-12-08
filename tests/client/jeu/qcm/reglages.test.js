@@ -17,7 +17,7 @@ const R = (qcm, reste = {}) => JSON.stringify({ v: 1, ...reste, qcm });
 
 test('3. lireReglagesDuQcm : cas lisibles', () => {
   for (const [choix, attendu] of [[2, 2], [5, 5], ['3', 3], [' 4 ', 4]]) {
-    assert.deepEqual({ ...lireReglagesDuQcm(R({ choix })) }, { lisible: true, choix: attendu }, String(choix));
+    assert.deepEqual({ ...lireReglagesDuQcm(R({ choix })) }, { lisible: true, choix: attendu, aspect: 'cases' }, String(choix));
   }
   assert.equal(lireReglagesDuQcm(R({ choix: 3, autre: 'x' })).lisible, true, 'clé inconnue ignorée');
   assert.equal(lireReglagesDuQcm(R({ choix: 3 }, { swipe: { directions: [] }, correspondances: {} })).lisible, true, 'blocs voisins');

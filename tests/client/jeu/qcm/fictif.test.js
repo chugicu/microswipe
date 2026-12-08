@@ -19,7 +19,7 @@ const QUATRE = [['NIV-0003', REGLAGES_QCM_3, 4, undefined], ['NIV-0004', REGLAGE
 test('11. quatre niveaux avec un bloc qcm lisible, tables et bloc swipe conservés', () => {
   for (const [id, reglages, choix, origine] of QUATRE) {
     assert.equal(LIGNES_NIVEAUX.find((n) => n.ID === id)['Réglages'], reglages, id);
-    assert.deepEqual({ ...lireReglagesDuQcm(reglages) }, { lisible: true, choix }, id);
+    assert.deepEqual({ ...lireReglagesDuQcm(reglages) }, { lisible: true, choix, aspect: 'cases' }, id);
     assert.deepEqual(JSON.parse(reglages).correspondances, origine ? JSON.parse(origine).correspondances : undefined, id);
   }
   assert.deepEqual(JSON.parse(REGLAGES_QCM_4).swipe, JSON.parse(REGLAGES_SWIPE_4).swipe);

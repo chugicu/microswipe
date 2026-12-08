@@ -5,6 +5,7 @@ import { creerIcone } from '../../design/icones.js';
 import { lireDuree, lireLongueur, lireNombre, mouvementReduit } from '../../design/mouvement.js';
 import { texte } from '../moteur/lecture.js';
 import { TEXTES_DU_JEU } from '../ecran/regles-ecran.js';
+import { balisageDeLaCarte } from './dessins-cartes.js';
 import { etatsApresCorrection, lireReglagesDuQcm, saisieDuQcm, TEXTES_DU_QCM, tirerLesChoix } from './regles-qcm.js';
 
 const TAILLE_ICONE_CHOIX = 16;
@@ -18,12 +19,13 @@ function noeud(nom, classe, parent) {
 
 export function creerVueQcm(contexte) {
   const { question, ligne, niveau, zone, aleatoire, surReponse } = contexte;
-  const nombreDeChoix = lireReglagesDuQcm(niveau['Réglages']).choix;
+  const { choix: nombreDeChoix, aspect } = lireReglagesDuQcm(niveau['Réglages']);
+  const cartes = aspect === 'cartes';
   const choix = tirerLesChoix({ question, choix: nombreDeChoix, aleatoire });
   const enonceTexte = texte(ligne['Énoncé']);
   const reduit = () => mouvementReduit();
 
-  const element = noeud('div', 'vue-de-jeu vue-qcm');
+  const element = noeud('div', `vue-de-jeu vue-qcm${cartes ? ' qcm-aspect-cartes' : ''}`);
   const colonne = noeud('div', 'colonne-de-lecture qcm-colonne', element);
 
   // Énoncé : repris par l'écran (région lue à chaque nouvelle question) ; défile dans son cadre s'il reste trop long.
@@ -34,14 +36,16 @@ export function creerVueQcm(contexte) {
   const defilement = noeud('div', 'qcm-enonce-defilement', cadre);
   noeud('p', 'qcm-enonce-texte', defilement).textContent = enonceTexte;
 
-  const groupe = noeud('div', 'qcm-choix', colonne);
+  const groupe = noeud('div', cartes ? 'qcm-choix qcm-cartes' : 'qcm-choix', colonne);
+  groupe.dataset.nombre = String(nombreDeChoix);
   groupe.setAttribute('role', 'group');
   groupe.setAttribute('aria-label', TEXTES_DU_QCM.groupeChoix);
-  const boutons = choix.map((c) => {
-    const bouton = noeud('button', 'bouton-secondaire choix-qcm', groupe);
+  const boutons = choix.map((c, rang) => {
+    const bouton = noeud('button', cartes ? 'choix-qcm choix-carte' : 'bouton-secondaire choix-qcm', groupe);
     bouton.type = 'button';
     const place = noeud('span', 'choix-qcm-icone', bouton);
     place.setAttribute('aria-hidden', 'true');
+    if (cartes) noeud('span', 'choix-carte-dessin', bouton).innerHTML = balisageDeLaCarte(rang);
     noeud('span', 'choix-qcm-texte', bouton).textContent = c.texte;
     const marque = noeud('span', 'choix-qcm-marque', bouton);
     return { bouton, place, marque };

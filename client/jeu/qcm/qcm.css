@@ -168,3 +168,100 @@
   background: var(--geste-doigt);
   opacity: 0;
 }
+
+/* ---------- Aspect « cartes » : 3 à 5 cartes cliquables avec un dessin neutre, sans geste ---------- */
+
+/* Grille de six colonnes : 3 cartes sur une ligne ; 4 cartes en 2 + 2 ; 5 cartes en 2 + 3. */
+.qcm-cartes {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: var(--ecart-choix-qcm);
+}
+
+.qcm-cartes .choix-carte {
+  grid-column: span 2;
+}
+
+.qcm-cartes[data-nombre="4"] .choix-carte,
+.qcm-cartes[data-nombre="5"] .choix-carte:nth-child(-n + 2) {
+  grid-column: span 3;
+}
+
+.choix-carte {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--esp-2);
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 0;
+  padding: var(--esp-3);
+  aspect-ratio: 4 / 3;
+  border: 0;
+  border-radius: var(--rayon-3);
+  background: linear-gradient(var(--encre-haut), var(--encre));
+  box-shadow: var(--ombre-carte-swipe), inset 0 1px 0 var(--reflet-relief);
+  color: var(--creme);
+  font: var(--texte-bouton-2);
+  text-align: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform var(--duree-contact) var(--courbe-standard);
+}
+
+.choix-carte:focus-visible {
+  outline: var(--anneau-focus) solid var(--bleu);
+  outline-offset: var(--decalage-focus);
+}
+
+.choix-carte:not(:disabled):active {
+  transform: scale(var(--echelle-appui));
+}
+
+.qcm-appui-annule .choix-carte:active {
+  transform: none;
+}
+
+.choix-carte-dessin {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  width: 50%;
+  max-width: var(--taille-dessin);
+}
+
+.choix-carte-dessin svg {
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+}
+
+.choix-carte .choix-qcm-texte {
+  flex: 0 0 auto;
+  text-align: center;
+  font: var(--texte-corps);
+  font-weight: 700;
+}
+
+/* L'icône de correction passe dans le coin de la carte. */
+.choix-carte .choix-qcm-icone {
+  position: absolute;
+  top: var(--esp-2);
+  right: var(--esp-2);
+}
+
+.choix-carte.choix-juste {
+  background: var(--juste-clair);
+  box-shadow: inset 0 0 0 2px var(--bord-choix-juste);
+  color: var(--juste-clair-texte);
+}
+
+.choix-carte.choix-faux {
+  background: var(--faux-clair);
+  box-shadow: inset 0 0 0 2px var(--bord-choix-faux);
+  color: var(--faux-clair-texte);
+}

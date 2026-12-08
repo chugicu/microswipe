@@ -11,7 +11,7 @@ const TABLES = {
 const d = (sens, reponse, libelle = reponse.charAt(0).toUpperCase() + reponse.slice(1)) => ({ sens, reponse, libelle });
 const reglages = (swipe) => JSON.stringify({ v: 1, correspondances: TABLES, swipe });
 
-const reglagesQcm = (choix) => JSON.stringify({ v: 1, qcm: { choix } });
+const reglagesQcm = (choix, aspect) => JSON.stringify({ v: 1, qcm: aspect ? { choix, aspect } : { choix } });
 const niveau = (paquet, id) => paquet.niveaux.find((n) => n.ID === id);
 const question = (paquet, id) => paquet.questions.find((q) => q.ID === id);
 
@@ -54,6 +54,18 @@ export const ETATS_DU_JEU = {
     monde: 'MON-01',
     retoucher(p) {
       niveau(p, 'NIV-0003')['Réglages'] = reglagesQcm(5);
+      for (const id of ['Q-000008', 'Q-000009', 'Q-000010']) question(p, id).Leurres = 'Leurre 1;Leurre 2;Leurre 3;Leurre 4';
+    },
+  },
+  // Aspect « cartes » (extension du lot 205).
+  cartes3: { libelle: 'Cartes 3', niveau: 'NIV-0010', monde: 'MON-04', retoucher(p) { niveau(p, 'NIV-0010')['Réglages'] = reglagesQcm(3, 'cartes'); } },
+  cartes4: { libelle: 'Cartes 4', niveau: 'NIV-0003', monde: 'MON-01', retoucher(p) { niveau(p, 'NIV-0003')['Réglages'] = reglagesQcm(4, 'cartes'); } },
+  cartes5: {
+    libelle: 'Cartes 5',
+    niveau: 'NIV-0003',
+    monde: 'MON-01',
+    retoucher(p) {
+      niveau(p, 'NIV-0003')['Réglages'] = reglagesQcm(5, 'cartes');
       for (const id of ['Q-000008', 'Q-000009', 'Q-000010']) question(p, id).Leurres = 'Leurre 1;Leurre 2;Leurre 3;Leurre 4';
     },
   },

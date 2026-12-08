@@ -682,7 +682,7 @@ export async function controler({ charger, noter, TAILLES, reduit }) {
     verifier(!ecranDeJeu(f), 'écran de jeu ouvert');
   });
 
-  await controle('22. QCM : mise en page', ['qcm4', 'qcm5', 'qcm2', 'enonceLong', 'choixLongs'], TAILLES, async (f, etat) => {
+  await controle('22. QCM : mise en page', ['qcm4', 'qcm5', 'qcm2', 'enonceLong', 'choixLongs', 'cartes3', 'cartes4', 'cartes5'], TAILLES, async (f, etat) => {
     await lancerLaPartie(f);
     const z = zone(f).getBoundingClientRect();
     for (const e of zone(f).querySelectorAll('*')) {

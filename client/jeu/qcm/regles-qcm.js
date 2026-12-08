@@ -7,6 +7,9 @@ import { creerErreurDeJeu, lireEntier, texte } from '../moteur/lecture.js';
 export const CHOIX_QCM_MIN = REPONSES_PROPOSEES_MIN;
 export const CHOIX_QCM_MAX = 5;
 
+// Aspect des choix (clé `aspect` du bloc `qcm`) : « cases » (texte seul, défaut) ou « cartes » (cartes cliquables avec un dessin neutre, sans geste).
+export const ASPECTS_DU_QCM = Object.freeze(['cases', 'cartes']);
+
 // Colonnes qu'une question QCM montre (lot 316 : à inscrire dans `Champs validés`).
 export const COLONNES_MONTREES_DU_QCM = Object.freeze(['Questions:Énoncé', 'Questions:Réponse propre', 'Questions:Leurres']);
 
@@ -27,11 +30,16 @@ export function lireReglagesDuQcm(texteReglages) {
     return ILLISIBLE;
   }
   if (!estObjetSimple(valeur) || valeur.v !== 1 || !estObjetSimple(valeur.qcm)) return ILLISIBLE;
-  const { choix: brutChoix } = valeur.qcm;
+  const { choix: brutChoix, aspect: brutAspect } = valeur.qcm;
+  let aspect = 'cases';
+  if (brutAspect !== undefined) {
+    if (typeof brutAspect !== 'string' || !ASPECTS_DU_QCM.includes(texte(brutAspect))) return ILLISIBLE;
+    aspect = texte(brutAspect);
+  }
   if (typeof brutChoix !== 'number' && typeof brutChoix !== 'string') return ILLISIBLE;
   const choix = lireEntier(texte(brutChoix));
   if (choix === null || choix < CHOIX_QCM_MIN || choix > CHOIX_QCM_MAX) return ILLISIBLE;
-  return Object.freeze({ lisible: true, choix });
+  return Object.freeze({ lisible: true, choix, aspect });
 }
 
 // Les leurres de la question, sans vide ni doublon (le premier est gardé), dans l'ordre.
