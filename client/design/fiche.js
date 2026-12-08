@@ -5,6 +5,8 @@ import { decisionAuRelachement, peutTirerLaFiche } from './regles-fiche.js';
 import { pileDeRetour } from './retour.js';
 import { continuitePossible, trajetDeContinuite } from './regles-continuite.js';
 
+const ATTENTE_DU_RETOUR = 300; // ms : au plus, l'attente du retour d'historique avant de retirer la fiche quand même
+
 let ficheOuverte = null; // { fermerDUnCoup }
 
 const rectDe = (e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, largeur: r.width, hauteur: r.height }; };
@@ -277,5 +279,23 @@ export function ouvrirFiche({ libelle, contenu, sombre = false, surFermeture, co
   }
   element.focus();
   ficheOuverte = { element, fermerDUnCoup: () => { if (!ferme) { ferme = true; retirerDuRetour(); } arreterLesAnimations(); retirer(); } };
-  return { element, corps, fermer };
+  // Retrait d'un coup, sans descente (« Jouer » : le jeu prend la place sans laisser voir ce qu'il y a dessous). La fiche reste en place, inerte, le temps que le cran d'historique soit rendu (un nouvel écran qui empile avant ce retour le perdrait) ; puis elle est retirée et `surFermeture` rend la main.
+  function retirerSurLeChamp() {
+    if (ferme) return;
+    ferme = true;
+    retirerDuRetour();
+    document.removeEventListener('keydown', surTouche);
+    element.inert = true;
+    let fait = false;
+    const retirerMaintenant = () => {
+      if (fait) return;
+      fait = true;
+      window.removeEventListener('popstate', retirerMaintenant);
+      arreterLesAnimations();
+      retirer();
+    };
+    window.addEventListener('popstate', retirerMaintenant);
+    setTimeout(retirerMaintenant, ATTENTE_DU_RETOUR);
+  }
+  return { element, corps, fermer, retirerSurLeChamp };
 }

@@ -133,7 +133,8 @@ export function retirerEntree(id) {
   if (racine) majNavigation();
 }
 
-export function ouvrirEcranEnfant({ libelle, contenu, surRetour } = {}) {
+// `sansEntree` : l'écran est là d'un coup, sans montée ni fondu (quand il prend la place d'une fiche retirée, pour ne rien laisser voir derrière).
+export function ouvrirEcranEnfant({ libelle, contenu, surRetour, sansEntree = false } = {}) {
   if (enfant) enfant.fermerDUnCoup();
   const rendreLeFocus = memoriserLeFocus();
   const element = document.createElement('section');
@@ -182,7 +183,9 @@ export function ouvrirEcranEnfant({ libelle, contenu, surRetour } = {}) {
   retirerLesBarres();
   for (const { element: e } of ecrans.values()) e.inert = true;
   (racine ?? document.body).append(element);
-  if (mouvementReduit()) {
+  if (sansEntree) {
+    // rien à animer
+  } else if (mouvementReduit()) {
     element.animate([{ opacity: 0 }, { opacity: 1 }], { duration: lireDuree('--duree-courte'), easing: 'linear' });
   } else {
     element.animate(

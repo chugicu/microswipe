@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Essai sur téléphone : parties jouables (lot 204)</title>
+  <style>
+    body { margin: 0; padding: 16px; font: 17px/1.4 system-ui, sans-serif; background: #f2f4f8; color: #1b2430; }
+    h1 { font-size: 20px; margin: 0 0 4px; }
+    p { margin: 4px 0 14px; color: #55606f; }
+    h2 { font-size: 16px; margin: 18px 0 6px; }
+    .liens { display: flex; flex-wrap: wrap; gap: 8px; }
+    a { display: inline-block; padding: 12px 16px; border-radius: 12px; background: #fff; color: #1b4f9c; text-decoration: none; font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+    small { display: block; font-weight: 400; color: #55606f; }
+  </style>
+</head>
+<body>
+  <h1>Parties jouables</h1>
+  <p>Touche un lien : la partie s'ouvre directement, en plein écran. Retour du navigateur pour revenir ici.</p>
+  <div id="liste"></div>
+  <script type="module">
+    const ETATS = [['deux', 'Deux directions'], ['quatre', 'Quatre directions'], ['cinq', 'Cinq directions'], ['colonnes', 'Colonnes du fait'], ['long', 'Énoncé long'], ['libelles', 'Libellés longs']];
+    for (const [apparence, titre] of [['clair', 'Apparence claire (carte encre, boutons en relief)'], ['sombre', 'Apparence sombre (verre sur paillasse sombre)']]) {
+      const h = document.createElement('h2');
+      h.textContent = titre;
+      const liens = document.createElement('div');
+      liens.className = 'liens';
+      for (const [etat, nom] of ETATS) {
+        const a = document.createElement('a');
+        a.href = `jeu.html?cadre=${etat}&auto=1&apparence=${apparence}`;
+        a.textContent = nom;
+        liens.append(a);
+      }
+      document.getElementById('liste').append(h, liens);
+    }
+  </script>
+</body>
+</html>

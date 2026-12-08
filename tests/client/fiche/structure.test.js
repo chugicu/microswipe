@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { balisageDesMatieres, FILTRES_DE_MATIERE } from '../../../client/design/matieres.js';
 import { ICONES } from '../../../client/design/icones.js';
-import { contraste, fichiersDe, jetonsDuCss, jetonsDuLot203, lire, normaliser, retirerCommentairesCss, retirerCommentairesJs } from '../design/aides-css.js';
+import { contraste, fichiersDe, jetonsDuCss, jetonsDuLot203, jetonsDuLot204, lire, normaliser, retirerCommentairesCss, retirerCommentairesJs } from '../design/aides-css.js';
 
 const css = jetonsDuCss();
 const valeur = (nom) => css.find(([n]) => n === nom)[1];
@@ -11,7 +11,9 @@ const valeur = (nom) => css.find(([n]) => n === nom)[1];
 test('1. jetons du lot 203 : à la fin de jetons.css, dans l’ordre du tableau', () => {
   const attendu = jetonsDuLot203();
   assert.ok(attendu.length >= 60);
-  assert.deepEqual(css.slice(-attendu.length).map(([n]) => n), attendu.map(([n]) => n));
+  // Le lot 204 ajoute ses jetons après ceux du lot 203 : les nôtres sont juste avant les siens.
+  const suivants = jetonsDuLot204().length;
+  assert.deepEqual(css.slice(-attendu.length - suivants, -suivants).map(([n]) => n), attendu.map(([n]) => n));
   for (const [nom, v] of attendu) assert.equal(normaliser(valeur(nom)), normaliser(v), nom);
 });
 
@@ -73,7 +75,8 @@ test('14. structure du lot', () => {
   assert.ok(index.indexOf('href="client/fiche/fiche.css"') > index.indexOf('href="client/carte/carte.css"') && index.includes('client/fiche/fiche.css'));
   const demarrage = lire('client/demarrage.js');
   assert.match(demarrage, /DEMARRAGES_BRANCHES = \[installerMatieres, demarrerOrientation,/);
-  assert.match(demarrage, /demarrerCarte, demarrerFiche\]/);
+  // Le lot 204 ajoute demarrerJeu à la suite de demarrerFiche.
+  assert.match(demarrage, /demarrerCarte, demarrerFiche(, demarrerJeu)?\]/);
   // Seule retouche de source.js : lireLaSource ; les exports du lot 202 sont tous là.
   const source = lire('client/carte/source.js');
   for (const nom of ['evenements', 'definirSourceDeLaCarte', 'sourceDeLaCarte', 'sourceProvisoire', 'definirActionDuNiveau', 'actionDuNiveau', 'lireLaSource']) {

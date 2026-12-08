@@ -1,0 +1,305 @@
+/* Swipe (lot-204.md § 6.9 ; design system § 7.4, § 3.9) : grille de 3 × 3, boutons de direction, carte et dessin. Seulement des var(--…). */
+
+/* Téléphone (décision de l'auteur, 7 décembre : variante B) : les directions du haut et des côtés sont au-dessus de la carte, celles du bas en dessous ; la carte garde toute la largeur.
+   Lignes : 1 haut-gauche et haut-droite ; 2 gauche, haut, droite ; 3 la carte ; 4 bas-gauche, bas, bas-droite.
+   Une ligne sans bouton ne prend pas de place : les écarts sont portés par les boutons. */
+.swipe-grille {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr auto;
+  align-items: center;
+  justify-items: center;
+  height: 100%;
+  padding: var(--esp-3);
+}
+
+.sens-haut-gauche { grid-area: 1 / 1; justify-self: start; margin: 0 0 var(--esp-2); }
+.sens-haut-droite { grid-area: 1 / 3; justify-self: end; margin: 0 0 var(--esp-2); }
+.sens-gauche { grid-area: 2 / 1; justify-self: start; margin: 0 0 var(--esp-2); }
+.sens-haut { grid-area: 2 / 2; margin: 0 0 var(--esp-2); }
+.sens-droite { grid-area: 2 / 3; justify-self: end; margin: 0 0 var(--esp-2); }
+.sens-bas-gauche { grid-area: 4 / 1; justify-self: start; margin: var(--esp-2) 0 0; }
+.sens-bas { grid-area: 4 / 2; margin: var(--esp-2) 0 0; }
+.sens-bas-droite { grid-area: 4 / 3; justify-self: end; margin: var(--esp-2) 0 0; }
+
+.swipe-centre {
+  grid-area: 3 / 1 / 4 / 4;
+  align-self: stretch;
+  justify-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* À 5 directions (décision de l'auteur, 7 décembre) : un bouton flotte au milieu à droite, devant la carte ; les quatre autres, deux au-dessus et deux en dessous, aux bords gauche et droit (emplacements : regles-swipe.js). */
+.vue-swipe[data-directions="5"] .direction[data-emplacement="flottante"] { grid-area: 3 / 1 / 4 / 4; justify-self: end; align-self: center; margin: 0; }
+.vue-swipe[data-directions="5"] .direction[data-emplacement="haut-gauche"] { grid-area: 2 / 1; justify-self: start; margin: 0 0 var(--esp-2); }
+.vue-swipe[data-directions="5"] .direction[data-emplacement="haut-droite"] { grid-area: 2 / 3; justify-self: end; margin: 0 0 var(--esp-2); }
+.vue-swipe[data-directions="5"] .direction[data-emplacement="bas-gauche"] { grid-area: 4 / 1; justify-self: start; margin: var(--esp-2) 0 0; }
+.vue-swipe[data-directions="5"] .direction[data-emplacement="bas-droite"] { grid-area: 4 / 3; justify-self: end; margin: var(--esp-2) 0 0; }
+
+/* Grand écran : grille de 3 × 3 de la spec, chaque direction dans la case de son sens autour de la carte. */
+@media (min-width: 600px) {
+  .swipe-grille {
+    grid-template-columns: auto 1fr auto;
+    grid-template-rows: auto 1fr auto;
+  }
+
+  .sens-haut-gauche { grid-area: 1 / 1; justify-self: center; margin: 0 var(--esp-2) var(--esp-2) 0; }
+  .sens-haut { grid-area: 1 / 2; margin: 0 0 var(--esp-2); }
+  .sens-haut-droite { grid-area: 1 / 3; justify-self: center; margin: 0 0 var(--esp-2) var(--esp-2); }
+  .sens-gauche { grid-area: 2 / 1; justify-self: center; margin: 0 var(--esp-2) 0 0; }
+  .sens-droite { grid-area: 2 / 3; justify-self: center; margin: 0 0 0 var(--esp-2); }
+  .sens-bas-gauche { grid-area: 3 / 1; justify-self: center; margin: var(--esp-2) var(--esp-2) 0 0; }
+  .sens-bas { grid-area: 3 / 2; margin: var(--esp-2) 0 0; }
+  .sens-bas-droite { grid-area: 3 / 3; justify-self: center; margin: var(--esp-2) 0 0 var(--esp-2); }
+  .swipe-centre { grid-area: 2 / 2; }
+  .vue-swipe[data-directions="5"] .direction.sens-haut-gauche { grid-area: 1 / 1; justify-self: center; align-self: center; margin: 0 var(--esp-2) var(--esp-2) 0; }
+  .vue-swipe[data-directions="5"] .direction.sens-haut { grid-area: 1 / 2; justify-self: center; align-self: center; margin: 0 0 var(--esp-2); }
+  .vue-swipe[data-directions="5"] .direction.sens-haut-droite { grid-area: 1 / 3; justify-self: center; align-self: center; margin: 0 0 var(--esp-2) var(--esp-2); }
+  .vue-swipe[data-directions="5"] .direction.sens-gauche { grid-area: 2 / 1; justify-self: center; align-self: center; margin: 0 var(--esp-2) 0 0; }
+  .vue-swipe[data-directions="5"] .direction.sens-droite { grid-area: 2 / 3; justify-self: center; align-self: center; margin: 0 0 0 var(--esp-2); }
+  .vue-swipe[data-directions="5"] .direction.sens-bas-gauche { grid-area: 3 / 1; justify-self: center; align-self: center; margin: var(--esp-2) var(--esp-2) 0 0; }
+  .vue-swipe[data-directions="5"] .direction.sens-bas { grid-area: 3 / 2; justify-self: center; align-self: center; margin: var(--esp-2) 0 0; }
+  .vue-swipe[data-directions="5"] .direction.sens-bas-droite { grid-area: 3 / 3; justify-self: center; align-self: center; margin: var(--esp-2) 0 0 var(--esp-2); }
+}
+
+/* ---------- Boutons de direction ---------- */
+
+/* En relief, comme le bouton principal (design system § 9.1) : ::before est la face, ::after la tranche et l'ombre, qui restent en place à l'appui. */
+.direction {
+  --relief-haut: var(--encre-haut);
+  --relief-bas: var(--direction-fond);
+  --relief-tranche: var(--encre-ombre);
+  position: relative;
+  z-index: 1; /* devant la carte quel que soit l'ordre dans la grille : elle passe derrière les étiquettes, jamais devant */
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--esp-1);
+  box-sizing: border-box;
+  min-height: var(--hauteur-direction);
+  max-width: var(--largeur-direction-max);
+  padding: var(--esp-2) var(--esp-3);
+  border: 0;
+  border-radius: var(--rayon-relief);
+  background: transparent;
+  color: var(--direction-texte);
+  font: var(--texte-bouton-2);
+  text-align: center;
+  overflow-wrap: break-word;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: transform var(--duree-contact) var(--courbe-standard);
+}
+
+.direction::before,
+.direction::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.direction::before {
+  z-index: -1;
+  background: linear-gradient(var(--relief-haut), var(--relief-bas));
+  box-shadow: inset 0 1px 0 var(--reflet-relief);
+}
+
+.direction::after {
+  z-index: -2;
+  background: var(--relief-tranche);
+  box-shadow: var(--ombre-relief);
+  transform: translateY(var(--tranche-relief));
+  transition: transform var(--duree-contact) var(--courbe-standard);
+}
+
+.direction:not(:disabled):active {
+  transform: translateY(var(--descente-relief));
+}
+
+.direction:not(:disabled):active::after {
+  transform: translateY(calc(var(--tranche-relief) - var(--descente-relief)));
+}
+
+.direction:focus-visible {
+  outline: var(--anneau-focus) solid var(--bleu);
+  outline-offset: var(--decalage-focus);
+}
+
+.direction-libelle {
+  min-width: 0;
+}
+
+/* Calque allumé : seules son opacité et son échelle changent. */
+.direction-allumee {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: inherit;
+  border-radius: inherit;
+  background: var(--direction-allumee-fond);
+  color: var(--direction-allumee-texte);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.direction-marque {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.direction-icone {
+  flex: none;
+}
+
+.direction-juste {
+  --relief-haut: var(--juste-clair);
+  --relief-bas: var(--juste-clair);
+  --relief-tranche: var(--juste);
+  color: var(--juste-clair-texte);
+}
+
+.direction-faux {
+  --relief-haut: var(--faux-clair);
+  --relief-bas: var(--faux-clair);
+  --relief-tranche: var(--faux);
+  color: var(--faux-clair-texte);
+}
+
+.vue-swipe[data-place="suivante"] .direction {
+  opacity: 0;
+}
+
+/* ---------- Carte ---------- */
+
+.carte-swipe {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--esp-4);
+  width: var(--largeur-carte-calculee, var(--largeur-carte-swipe));
+  max-width: 100%;
+  aspect-ratio: var(--rapport-carte-swipe);
+  padding: var(--esp-5);
+  overflow: hidden;
+  border-radius: var(--rayon-3);
+  background: linear-gradient(var(--encre-haut), var(--encre));
+  box-shadow: var(--ombre-carte-swipe), inset 0 1px 0 var(--reflet-relief);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+  will-change: transform;
+}
+
+.swipe-tenue .carte-swipe {
+  cursor: grabbing;
+}
+
+.vue-swipe[data-place="suivante"] .swipe-centre {
+  transform: scale(var(--echelle-carte-suivante));
+}
+
+/* Calque de grain, décoratif. */
+.carte-swipe-grain {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  filter: url(#matiere-grain-sombre);
+  pointer-events: none;
+}
+
+/* Le texte ne rétrécit jamais : c'est le dessin qui cède la place ; s'il ne suffit pas, la carte passe en .carte-longue. */
+.carte-swipe-texte {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+}
+
+.carte-swipe-ligne {
+  margin: 0;
+  font: var(--texte-question);
+  color: var(--creme);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.carte-longue .carte-swipe-ligne {
+  font: var(--texte-corps);
+}
+
+.carte-longue .dessin-bacterie {
+  flex: 0 1 auto;
+}
+
+/* Le dessin garde sa taille tant que la carte n'est pas longue : un débordement fait passer la carte en .carte-longue, où il peut rétrécir. */
+.dessin-bacterie {
+  flex: none;
+  width: var(--taille-dessin);
+  max-width: 100%;
+  min-height: 0;
+  aspect-ratio: 1;
+}
+
+.dessin-bacterie svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- Apparence sombre (alternative, décision de l'auteur du 7 décembre : « proposition 3 », verre sur paillasse sombre) ---------- */
+
+.apparence-sombre .carte-swipe {
+  background: var(--verre-fond);
+  -webkit-backdrop-filter: blur(var(--verre-flou));
+  backdrop-filter: blur(var(--verre-flou));
+  box-shadow: var(--ombre-carte-swipe), var(--verre-reflet);
+}
+
+.apparence-sombre .direction::after {
+  display: none;
+}
+
+.apparence-sombre .direction::before {
+  background: var(--verre-fond);
+  -webkit-backdrop-filter: blur(var(--verre-flou));
+  backdrop-filter: blur(var(--verre-flou));
+  box-shadow: var(--verre-reflet);
+}
+
+.apparence-sombre .direction-juste::before,
+.apparence-sombre .direction-faux::before {
+  background: linear-gradient(var(--relief-haut), var(--relief-bas));
+}
+
+.apparence-sombre .direction:not(:disabled):active {
+  transform: scale(var(--echelle-appui));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .direction,
+  .direction::after {
+    transition: none;
+  }
+}

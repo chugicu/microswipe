@@ -18,6 +18,9 @@ import { creerMedaillon } from '../../client/design/medaillon.js';
 import { creerTampon } from '../../client/design/tampon.js';
 import { gesteMimeDe } from '../../client/fiche/gestes-mimes.js';
 import { demarrerOrientation, evenements as evenementsOrientation } from '../../client/coquille/orientation.js';
+import { creerVueSwipe } from '../../client/jeu/swipe/vue-swipe.js';
+import { TEXTES_DU_JEU } from '../../client/jeu/ecran/regles-ecran.js';
+import { creerIcone as iconeDuJeu } from '../../client/design/icones.js';
 
 installerMatieres();
 
@@ -260,6 +263,89 @@ const swipe = gesteMimeDe('swipe')();
 zoneGeste.append(swipe.element);
 let gesteEnCours = swipe.lancer();
 bouton('bouton-secondaire', 'Relancer le geste', zoneGeste).addEventListener('click', () => { gesteEnCours.arreter(); gesteEnCours = swipe.lancer(); });
+
+// --- Lot 204 : carte de swipe, boutons de direction, correction ---
+// Une vue de swipe réelle dans une boîte de la taille d'un plateau de téléphone, sur des réglages fictifs.
+const reglagesFictifs = (directions, dessin) => JSON.stringify({ v: 1, correspondances: {}, swipe: { directions, dessin: dessin ? 'oui' : 'non' } });
+const dir = (sens, reponse, libelle = reponse) => ({ sens, reponse, libelle });
+function vueDuCatalogue(parent, { enonce, directions, dessin }) {
+  const boite = el('div', 'zone paillasse-claire boite-swipe', undefined, parent);
+  Object.assign(boite.style, { position: 'relative', width: '358px', height: '460px', overflow: 'hidden' });
+  const vue = creerVueSwipe({
+    question: { id: 'Q-000001', mecanique: 'swipe', forme: 'normale', faits: [], attendu: [directions[0].reponse], leurres: [] },
+    ligne: { 'Énoncé': enonce },
+    niveau: { 'Réglages': reglagesFictifs(directions, dessin) },
+    index: { faitsParCle: new Map() },
+    zone: boite,
+    aleatoire: Math.random,
+    surReponse: () => {},
+  });
+  vue.element.dataset.place = 'active';
+  Object.assign(vue.element.style, { position: 'absolute', inset: '0' });
+  boite.append(vue.element);
+  return vue;
+}
+const DEUX = [dir('gauche', 'Réponse 1'), dir('droite', 'Réponse 2')];
+
+section('Carte de swipe (lot 204)');
+el('p', '', 'Avec et sans dessin, texte court et long. Le bouton tire une nouvelle couleur de dessin.');
+const cartes = rangee();
+Object.assign(cartes.style, { display: 'flex', flexWrap: 'wrap', gap: '16px' });
+const avecDessin = [];
+const nouvelleCarteDessinee = () => vueDuCatalogue(cartes, { enonce: 'Énoncé fictif court', directions: DEUX, dessin: true });
+avecDessin.push(nouvelleCarteDessinee());
+vueDuCatalogue(cartes, { enonce: 'Énoncé fictif court', directions: DEUX, dessin: false });
+vueDuCatalogue(cartes, { enonce: `Énoncé fictif long. ${'Texte de remplissage fictif. '.repeat(10)}`, directions: DEUX, dessin: false });
+bouton('bouton-secondaire', 'Nouvelle couleur', rangee()).addEventListener('click', () => {
+  const ancienne = avecDessin.pop();
+  const boite = ancienne.element.parentElement;
+  ancienne.detruire();
+  const nouvelle = nouvelleCarteDessinee();
+  boite.replaceWith(nouvelle.element.parentElement);
+  avecDessin.push(nouvelle);
+});
+
+section('Boutons de direction (lot 204)');
+el('p', '', 'Éteint, allumé à 0,6 et à 1, juste, faux, libellé long.');
+const directionsAffichees = rangee();
+Object.assign(directionsAffichees.style, { display: 'flex', flexWrap: 'wrap', gap: '16px' });
+const vueBoutons = vueDuCatalogue(directionsAffichees, {
+  enonce: 'Énoncé fictif',
+  directions: [dir('haut', 'oui'), dir('gauche', 'Réponse 1'), dir('droite', 'Réponse 2'), dir('bas', 'non'), dir('bas-droite', 'Réponse 3', 'Libellé fictif très long')],
+  dessin: false,
+});
+const calque = (sens) => vueBoutons.element.querySelector(`.direction[data-sens="${sens}"] .direction-allumee`);
+// Allumage figé pour le regard : opacité et échelle comme au fil du geste (§ 6.5).
+Object.assign(calque('gauche').style, { opacity: '0.6', transform: 'scale(1.012)' });
+Object.assign(calque('droite').style, { opacity: '1', transform: 'scale(1.02)' });
+// Juste et faux : une vraie réponse fausse (bouton droit), puis la carte remise en place pour qu'on la voie.
+const vueCorrigee = vueDuCatalogue(directionsAffichees, { enonce: 'Énoncé fictif', directions: DEUX, dessin: false });
+vueCorrigee.activer().then(() => {
+  vueCorrigee.element.querySelector('.direction[data-sens="droite"]').click();
+  setTimeout(() => { vueCorrigee.montrerCorrection({ juste: false }); vueCorrigee.annulerGeste(); }, 600);
+});
+
+section('Correction (lot 204)');
+const zoneCorrection = el('div', 'zone paillasse-claire');
+const juste = el('div', 'bandeau-correction bandeau-juste', undefined, zoneCorrection);
+juste.append(iconeDuJeu('coche', 24));
+el('span', 'bandeau-correction-texte', TEXTES_DU_JEU.juste, juste);
+const panneauCatalogue = el('div', 'panneau-correction paillasse-claire', undefined, zoneCorrection);
+panneauCatalogue.style.position = 'relative';
+const colonnePanneau = el('div', 'colonne-de-lecture panneau-correction-contenu', undefined, panneauCatalogue);
+const faux = el('div', 'bandeau-correction bandeau-faux', undefined, colonnePanneau);
+faux.append(iconeDuJeu('fermer', 24));
+el('span', 'bandeau-correction-texte', TEXTES_DU_JEU.faux, faux);
+const bonne = el('p', 'panneau-bonne-reponse', TEXTES_DU_JEU.bonneReponse.split('{libelle}')[0], colonnePanneau);
+el('strong', '', 'Réponse 1', bonne);
+el('p', 'panneau-continuer', TEXTES_DU_JEU.touchePourContinuer, colonnePanneau);
+bouton('bouton-secondaire', 'Ouvrir le dialogue de sortie', rangee()).addEventListener('click', () => ouvrirDialogue({
+  titre: TEXTES_DU_JEU.dialogueTitre,
+  texte: TEXTES_DU_JEU.dialogueTexte,
+  action: { libelle: TEXTES_DU_JEU.dialogueQuitter, surAppui: () => {} },
+  secondaire: { libelle: TEXTES_DU_JEU.dialogueRester, surAppui: () => {} },
+  irreversible: true,
+}));
 
 section('Icônes');
 const icones = rangee(el('div', 'zone paillasse-claire'));

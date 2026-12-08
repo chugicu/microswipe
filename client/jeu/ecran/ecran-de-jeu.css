@@ -1,0 +1,221 @@
+/* Écran de jeu commun (lot-204.md § 6.8 ; design system § 14.1, § 7.5) : barre de la partie, consigne, plateau, bandeau et panneau de correction. Seulement des var(--…). */
+
+.ecran-de-jeu {
+  overflow: hidden;
+}
+
+/* Toute la hauteur de l'écran enfant, marges de sécurité comprises : la paillasse couvre tout, le contenu reste dans les marges. */
+.ecran-jeu {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  padding:
+    calc(var(--decalage-bandeau-test) + env(safe-area-inset-top))
+    env(safe-area-inset-right)
+    env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+  box-sizing: border-box;
+}
+
+.ecran-jeu-zone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+/* ---------- Barre de la partie ---------- */
+
+.barre-de-partie {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-3);
+  flex: none;
+  height: var(--hauteur-barre-de-partie);
+  padding: 0 var(--esp-4);
+}
+
+.barre-de-partie-quitter {
+  flex: none;
+}
+
+.progression-partie {
+  position: relative;
+  flex: 1;
+  height: var(--hauteur-progression-partie);
+  border-radius: var(--rayon-pastille);
+  background: var(--progression-partie-fond);
+  overflow: hidden;
+}
+
+/* Remplie par une mise à l'échelle horizontale, jamais par sa largeur. */
+.progression-partie-plein {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--progression-partie-plein);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--duree-moyenne) var(--courbe-sortie);
+}
+
+.compteur-partie {
+  flex: none;
+  font: var(--texte-progression-partie);
+  color: var(--texte-2);
+}
+
+/* ---------- Apparence sombre (paillasse sombre : classe .paillasse-sombre à la place de .paillasse-claire) ---------- */
+
+.ecran-jeu.apparence-sombre .compteur-partie,
+.ecran-jeu.apparence-sombre .consigne-jeu {
+  color: var(--gris-sur-encre);
+}
+
+.ecran-jeu.apparence-sombre .progression-partie {
+  background: var(--progression-partie-fond-sombre);
+}
+
+/* ---------- Consigne ---------- */
+
+.consigne-jeu {
+  flex: none;
+  margin: var(--esp-2) var(--esp-5);
+  font: var(--texte-consigne-jeu);
+  color: var(--texte-2);
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* ---------- Plateau ---------- */
+
+.plateau-de-jeu {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.plateau-de-jeu > .vue-de-jeu {
+  position: absolute;
+  inset: 0;
+}
+
+.vue-de-jeu[data-place="suivante"] {
+  pointer-events: none;
+}
+
+/* Texte de la carte active, lu par les lecteurs d'écran à chaque nouvelle carte. */
+.carte-lue {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Réserve du bandeau et bandeaux ---------- */
+
+.reserve-bandeau {
+  position: relative;
+  flex: none;
+  height: var(--hauteur-bandeau-correction);
+  margin: 0 var(--esp-4) var(--esp-4);
+}
+
+.complement-question {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+
+.bandeau-correction {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+  box-sizing: border-box;
+  height: var(--hauteur-bandeau-correction);
+  padding: 0 var(--esp-4);
+  border-radius: var(--rayon-3);
+  color: var(--surface);
+  font: var(--texte-bandeau-correction);
+}
+
+.reserve-bandeau > .bandeau-correction {
+  position: absolute;
+  inset: 0;
+}
+
+.bandeau-correction-icone {
+  flex: none;
+  width: var(--taille-icone-correction);
+  height: var(--taille-icone-correction);
+}
+
+.bandeau-complement {
+  margin-left: auto;
+}
+
+.bandeau-juste {
+  background: var(--juste);
+}
+
+.bandeau-faux {
+  background: var(--faux);
+}
+
+/* ---------- Panneau d'une réponse fausse ---------- */
+
+.panneau-correction {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  box-sizing: border-box;
+  padding: var(--esp-4) var(--esp-4) calc(var(--esp-4) + env(safe-area-inset-bottom));
+  border-radius: var(--rayon-4) var(--rayon-4) 0 0;
+  box-shadow: var(--ombre-3), var(--reflet-fiche);
+}
+
+.panneau-correction[hidden] {
+  display: none;
+}
+
+.panneau-correction-contenu {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+}
+
+.panneau-bonne-reponse {
+  margin: 0;
+  font: var(--texte-corps);
+  color: var(--texte);
+}
+
+.panneau-bonne-reponse strong {
+  font-weight: 700;
+}
+
+.panneau-correction {
+  cursor: pointer;
+}
+
+.panneau-correction:focus {
+  outline: none;
+}
+
+.panneau-continuer {
+  margin: 0;
+  font: var(--texte-legende);
+  color: var(--texte-2);
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progression-partie-plein {
+    transition: none;
+  }
+}

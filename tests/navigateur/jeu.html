@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vérification de l'écran de jeu (lot 204)</title>
+  <link rel="stylesheet" href="../../client/design/polices.css">
+  <link rel="stylesheet" href="../../client/design/jetons.css">
+  <link rel="stylesheet" href="../../client/design/composants.css">
+  <link rel="stylesheet" href="../../client/coquille/coquille.css">
+  <link rel="stylesheet" href="../../client/navigation/navigation.css">
+  <link rel="stylesheet" href="../../client/carte/carte.css">
+  <link rel="stylesheet" href="../../client/fiche/fiche.css">
+  <link rel="stylesheet" href="../../client/jeu/ecran/ecran-de-jeu.css">
+  <link rel="stylesheet" href="../../client/jeu/swipe/swipe.css">
+  <style>
+    body.controle { margin: 0; padding: 8px; font: 13px/1.4 system-ui; background: #ddd; overflow: auto; }
+    body.controle #appli { display: none; }
+    body.cadre .commandes, body.cadre #resultats, body.cadre #cadres { display: none; }
+    #cadres { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
+    figure { margin: 0; }
+    figcaption { font-weight: 700; }
+    .vitrine { overflow: hidden; background: #fff; }
+    iframe { border: 0; transform-origin: 0 0; background: #fff; }
+    #resultats { list-style: none; padding: 0; }
+    #resultats li.ok::before { content: "● "; color: green; }
+    #resultats li.ko::before { content: "● "; color: red; }
+  </style>
+</head>
+<body>
+  <div class="commandes">
+    <p>
+      <label>État de départ <select id="etat"></select></label>
+      <label><input type="checkbox" id="reduit"> mouvement réduit</label>
+      <button id="lancer" type="button">Lancer</button>
+      <button id="voir" type="button">Voir l'état (cinq cadres)</button>
+      <strong id="resume"></strong>
+    </p>
+  </div>
+  <ul id="resultats"></ul>
+  <div id="cadres"></div>
+  <div id="appli"></div>
+  <script type="module" src="jeu.js"></script>
+</body>
+</html>

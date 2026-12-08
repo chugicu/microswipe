@@ -13,13 +13,15 @@ let courante = null; // { fermer, apres: [] }
 let demarree = false;
 
 // Ferme la fiche ouverte (continuité comprise) ; `puis` s'exécute quand elle est retirée.
-export function fermerLaFiche(puis) {
+// Avec `immediat`, la fiche est retirée d'un coup, sans descente : le jeu qui suit prend la place sans laisser voir la carte.
+export function fermerLaFiche(puis, { immediat = false } = {}) {
   if (!courante) {
     if (puis) puis();
     return;
   }
   if (puis) courante.apres.push(puis);
-  courante.fermer();
+  if (immediat) courante.retirerSurLeChamp();
+  else courante.fermer();
 }
 
 let lancement = ({ niveau, monde, type }) => {
@@ -94,6 +96,7 @@ export function ouvrirFicheDuPoint({ niveau, monde, type, element } = {}) {
     },
   });
   etat.fermer = fiche.fermer;
+  etat.retirerSurLeChamp = fiche.retirerSurLeChamp;
   courante = etat;
   // Le geste mimé démarre quand la fiche a fini de monter ; en mouvement réduit il reste immobile.
   if (dessin.geste && !mouvementReduit()) {
