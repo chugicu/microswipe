@@ -15,11 +15,12 @@ export function verifierSansErreur(verifier, contexte) {
   }
 }
 
-export function definirMecanique(nom, { verifier, creerVue } = {}) {
-  if (typeof nom !== 'string' || nom === '' || typeof verifier !== 'function' || typeof creerVue !== 'function') {
+// `enchainement` (lot-205.md § 6.6) : « pile » (cartes empilées, sans temps de lecture) ou « fondu » (question remplacée en fondu après le temps de lecture) ; absent = « pile ».
+export function definirMecanique(nom, { verifier, creerVue, enchainement = 'pile' } = {}) {
+  if (typeof nom !== 'string' || nom === '' || typeof verifier !== 'function' || typeof creerVue !== 'function' || !['pile', 'fondu'].includes(enchainement)) {
     throw creerErreurDeJeu('mecanique_mal_formee');
   }
-  registre.set(nom, Object.freeze({ verifier, creerVue }));
+  registre.set(nom, Object.freeze({ verifier, creerVue, enchainement }));
 }
 
 export function mecaniqueDe(nom) {

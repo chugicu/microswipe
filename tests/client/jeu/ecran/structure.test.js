@@ -2,16 +2,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { fichiersDe, jetonsDuCss, jetonsDuLot203, jetonsDuLot204, lire, normaliser, retirerCommentairesJs, RACINE } from '../../design/aides-css.js';
+import { fichiersDe, jetonsDuCss, jetonsDuLot203, jetonsDuLot204, jetonsDuLot205, lire, normaliser, retirerCommentairesJs, RACINE } from '../../design/aides-css.js';
 
 test('1. jetons du lot 204 : à la fin de jetons.css, après ceux du lot 203, dans l’ordre du tableau', () => {
   const attendu = jetonsDuLot204();
   assert.equal(attendu.length, 37);
   const css = jetonsDuCss();
-  const fin = css.slice(-attendu.length);
+  const suivants = jetonsDuLot205().length; // le lot 205 ajoute ses jetons après ceux du lot 204
+  const fin = css.slice(-attendu.length - suivants, -suivants);
   assert.deepEqual(fin.map(([n]) => n), attendu.map(([n]) => n));
   for (let i = 0; i < attendu.length; i += 1) assert.equal(normaliser(fin[i][1]), normaliser(attendu[i][1]), attendu[i][0]);
-  const avant = css.slice(-attendu.length - jetonsDuLot203().length, -attendu.length).map(([n]) => n);
+  const avant = css.slice(-attendu.length - suivants - jetonsDuLot203().length, -attendu.length - suivants).map(([n]) => n);
   assert.deepEqual(avant, jetonsDuLot203().map(([n]) => n), 'ceux du lot 203 juste avant');
 });
 

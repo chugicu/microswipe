@@ -20,6 +20,8 @@ import { gesteMimeDe } from '../../client/fiche/gestes-mimes.js';
 import { demarrerOrientation, evenements as evenementsOrientation } from '../../client/coquille/orientation.js';
 import { creerVueSwipe } from '../../client/jeu/swipe/vue-swipe.js';
 import { TEXTES_DU_JEU } from '../../client/jeu/ecran/regles-ecran.js';
+import { creerVueQcm } from '../../client/jeu/qcm/vue-qcm.js';
+import '../../client/jeu/qcm/qcm.js';
 import { creerIcone as iconeDuJeu } from '../../client/design/icones.js';
 
 installerMatieres();
@@ -342,6 +344,51 @@ bouton('bouton-secondaire', 'Ouvrir le dialogue de sortie', rangee()).addEventLi
   secondaire: { libelle: TEXTES_DU_JEU.dialogueRester, surAppui: () => {} },
   irreversible: true,
 }));
+
+// --- Lot 205 : choix de QCM et geste mimé du QCM (aucun contenu médical) ---
+section('Choix de QCM (lot 205)');
+function qcmDuCatalogue({ enonce, choix, etat, hauteur = 440, longs = false }) {
+  const boite = el('div', 'zone paillasse-claire plateau-de-jeu', undefined, undefined);
+  boite.style.height = `${hauteur}px`;
+  const leurres = Array.from({ length: choix - 1 }, (_, i) => (longs ? `Leurre fictif ${i + 1} très long pour essayer les choix sur plusieurs lignes dans le catalogue` : `Leurre ${i + 1}`));
+  const vue = creerVueQcm({
+    question: { id: 'Q-CATALOGUE', attendu: ['Réponse propre A'], leurres },
+    ligne: { 'Énoncé': enonce },
+    niveau: { 'Réglages': JSON.stringify({ v: 1, qcm: { choix } }) },
+    zone: boite,
+    aleatoire: () => 0,
+    surReponse() {},
+  });
+  boite.append(vue.element);
+  vue.activer();
+  const boutonsDuCatalogue = [...vue.element.querySelectorAll('.choix-qcm')];
+  if (etat === 'juste' || etat === 'faux') {
+    const rang = boutonsDuCatalogue.findIndex((b) => b.textContent.startsWith('Réponse propre') === (etat === 'juste'));
+    boutonsDuCatalogue[rang].click();
+    vue.montrerCorrection({ juste: etat === 'juste', correction: {} });
+  }
+  return boite;
+}
+const COURT = 'Énoncé fictif court';
+const LONG = 'Énoncé fictif très long pour essayer le défilement du cadre. '.repeat(12);
+for (const [titre, options] of [
+  ['Repos, quatre choix', { enonce: COURT, choix: 4 }],
+  ['Juste', { enonce: COURT, choix: 4, etat: 'juste' }],
+  ['Faux', { enonce: COURT, choix: 4, etat: 'faux' }],
+  ['Deux choix', { enonce: COURT, choix: 2 }],
+  ['Cinq choix, énoncé long', { enonce: LONG, choix: 5 }],
+  ['Choix longs', { enonce: COURT, choix: 3, longs: true }],
+]) {
+  el('h3', '', titre);
+  qcmDuCatalogue(options);
+}
+
+section('Geste mimé du QCM (lot 205)');
+const zoneGesteQcm = el('div', 'zone paillasse-claire');
+const gesteQcm = gesteMimeDe('qcm')();
+zoneGesteQcm.append(gesteQcm.element);
+let gesteQcmEnCours = gesteQcm.lancer();
+bouton('bouton-secondaire', 'Relancer le geste', zoneGesteQcm).addEventListener('click', () => { gesteQcmEnCours.arreter(); gesteQcmEnCours = gesteQcm.lancer(); });
 
 section('Icônes');
 const icones = rangee(el('div', 'zone paillasse-claire'));

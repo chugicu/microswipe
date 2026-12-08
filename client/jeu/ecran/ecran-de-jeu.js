@@ -11,7 +11,7 @@ import { POURCENT } from '../moteur/constantes.js';
 import { creerErreurDeJeu, texte } from '../moteur/lecture.js';
 import { mecaniqueDe } from './mecaniques.js';
 import {
-  CORRECTIONS, formater, libelleDeLEcran, progressionDeLaPartie, suiteApresCorrection, TEXTES_DU_JEU,
+  attendLaLecture, CORRECTIONS, formater, libelleDeLEcran, progressionDeLaPartie, suiteApresCorrection, TEXTES_DU_JEU, transitionEntre,
 } from './regles-ecran.js';
 
 // Les événements de l'écran et les champs de leur `detail` (§ 6.10) ; chaque `detail` porte `modeTest`.
@@ -172,6 +172,7 @@ export function ouvrirEcranDeJeu({ deroule, index, contexte = {}, modeTest = fal
   const chrono = creerChrono(() => performance.now());
   let active = null; // vue de la question courante
   let suivante = null; // vue construite dessous
+  let sortante = null; // vue qui sort en fondu (lot 205)
   let bandeau = null; // { element, minuterie, animation }
   let attenteDeFin = false; // dernière question fausse : le bandeau reste jusqu'à un appui ou --duree-bandeau-faux
   let dialogue = null;
@@ -183,9 +184,10 @@ export function ouvrirEcranDeJeu({ deroule, index, contexte = {}, modeTest = fal
   const detailDe = (champs) => ({ ...champs, modeTest });
 
   function fermerToutesLesVues() {
-    for (const vue of [active, suivante]) if (vue) vue.detruire();
+    for (const vue of [active, suivante, sortante]) if (vue) vue.detruire();
     active = null;
     suivante = null;
+    sortante = null;
   }
 
   function emettreFermee(raison) {
@@ -236,9 +238,14 @@ export function ouvrirEcranDeJeu({ deroule, index, contexte = {}, modeTest = fal
     return etat.questions[etat.reponses.length + 1] ?? null;
   }
 
+  // Enchaînement de la mécanique d'une question (lot 205) : « pile » ou « fondu ».
+  const enchainementDe = (question) => (question ? mecaniqueDe(question.mecanique).enchainement : null);
+
   function construireSuivante() {
     const question = questionApres();
     if (!question || suivante) return;
+    // Rien n'est préparé dessous quand la suite se fait en fondu.
+    if (transitionEntre(enchainementDe(deroule.questionCourante()), enchainementDe(question)) !== 'pile') return;
     suivante = creerVuePour(question);
     plateau.prepend(suivante.element);
   }
@@ -301,6 +308,40 @@ export function ouvrirEcranDeJeu({ deroule, index, contexte = {}, modeTest = fal
       plateau.append(active.element);
     }
     mettreEnJeu(active, question, focus);
+  }
+
+  // Passage en fondu (lot-205.md § 6.6) : la vue courante sort, puis la suivante est construite et entre.
+  function avancerEnFondu() {
+    const question = deroule.questionCourante();
+    const focus = indexDuFocus(active);
+    const partante = active;
+    active = null;
+    sortante = partante;
+    const r = reduit();
+    const duree = r ? lireDuree('--duree-courte') : lireDuree('--duree-moyenne');
+    const deplacement = lireLongueur('--deplacement-question');
+    const sortie = partante.element.animate(
+      r ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 1, transform: 'translateX(0)' }, { opacity: 0, transform: `translateX(${-deplacement}px)` }],
+      { duration: duree, easing: r ? 'linear' : lireJeton('--courbe-entree'), fill: 'forwards' },
+    );
+    sortie.finished.catch(() => {}).then(() => {
+      if (ferme) return;
+      partante.detruire();
+      sortante = null;
+      if (!question) return;
+      active = creerVuePour(question);
+      active.element.dataset.place = 'active';
+      plateau.append(active.element);
+      const entree = active.element.animate(
+        r ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: `translateX(${deplacement}px)` }, { opacity: 1, transform: 'translateX(0)' }],
+        { duration: duree, easing: r ? 'linear' : lireJeton('--courbe-sortie') },
+      );
+      const vue = active;
+      entree.finished.catch(() => {}).then(() => {
+        if (ferme || active !== vue) return;
+        mettreEnJeu(vue, question, focus);
+      });
+    });
   }
 
   // --- Bandeau « Juste » ---
@@ -436,15 +477,30 @@ export function ouvrirEcranDeJeu({ deroule, index, contexte = {}, modeTest = fal
     emettre('correction', detailDe({ question: question.id, juste }));
     const derniere = deroule.questionCourante() === null;
     const suite = suiteApresCorrection({ juste, derniere });
+    const enchainement = enchainementDe(question);
+    const lecture = attendLaLecture(enchainement) ? lireDuree('--duree-lecture-correction') : 0;
+    const transition = transitionEntre(enchainement, enchainementDe(deroule.questionCourante()));
+    // Temps de lecture de la correction sur les choix, puis la suite ; seuls Quitter et Retour agissent pendant ce temps.
+    const apresLaLecture = (fn) => {
+      if (lecture === 0) {
+        fn();
+        return;
+      }
+      const minuterie = setTimeout(() => {
+        if (!ferme) fn();
+      }, lecture);
+      ecouteurs.push(() => clearTimeout(minuterie));
+    };
     const complement = appelerSansErreur(complementDeCorrection, { question, ligne, correction: resultat.correction, juste, index });
     const libelleAttendu = vue.libelleDeLAttendu ? vue.libelleDeLAttendu() : '';
     if (suite === 'enchainer') {
       if (juste) montrerBandeauJuste(complement);
       else montrerBandeauFaux(libelleAttendu, complement);
-      avancer();
+      if (transition === 'fondu') apresLaLecture(avancerEnFondu);
+      else avancer();
     } else if (suite === 'finir') {
       montrerBandeauJuste(complement);
-      setTimeout(() => finir(resultat.fin), lireDuree('--duree-moyenne'));
+      setTimeout(() => finir(resultat.fin), lecture + lireDuree('--duree-moyenne'));
     } else {
       montrerBandeauFaux(libelleAttendu, complement);
       attendreLaFin(resultat.fin);

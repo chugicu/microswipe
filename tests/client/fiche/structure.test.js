@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { balisageDesMatieres, FILTRES_DE_MATIERE } from '../../../client/design/matieres.js';
 import { ICONES } from '../../../client/design/icones.js';
-import { contraste, fichiersDe, jetonsDuCss, jetonsDuLot203, jetonsDuLot204, lire, normaliser, retirerCommentairesCss, retirerCommentairesJs } from '../design/aides-css.js';
+import { contraste, fichiersDe, jetonsDuCss, jetonsDuLot203, jetonsDuLot204, jetonsDuLot205, lire, normaliser, retirerCommentairesCss, retirerCommentairesJs } from '../design/aides-css.js';
 
 const css = jetonsDuCss();
 const valeur = (nom) => css.find(([n]) => n === nom)[1];
@@ -12,7 +12,7 @@ test('1. jetons du lot 203 : à la fin de jetons.css, dans l’ordre du tableau'
   const attendu = jetonsDuLot203();
   assert.ok(attendu.length >= 60);
   // Le lot 204 ajoute ses jetons après ceux du lot 203 : les nôtres sont juste avant les siens.
-  const suivants = jetonsDuLot204().length;
+  const suivants = jetonsDuLot204().length + jetonsDuLot205().length; // lots 204 et 205
   assert.deepEqual(css.slice(-attendu.length - suivants, -suivants).map(([n]) => n), attendu.map(([n]) => n));
   for (const [nom, v] of attendu) assert.equal(normaliser(valeur(nom)), normaliser(v), nom);
 });

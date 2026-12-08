@@ -3,7 +3,7 @@
 // Les lignes complètes du jeu fictif (lot-102.md § 6.2 à § 6.10), écrites une seule fois comme dans le fichier Contenu.
 // Toutes les valeurs sont des textes, nombres compris. Les paquets sont assemblés dans paquets-fictifs.js.
 
-export const VERSION_CONTENU = 2;
+export const VERSION_CONTENU = 3;
 export const GENERE_LE = '2027-01-01T00:00:00.000Z';
 
 const MODIFIE_LE = '2027-01-01T00:00:00.000Z';
@@ -44,7 +44,6 @@ const TABLE_C = { 'Autres_faits_fictifs:Colonne C': { 'Valeur C1': 'Réponse 3',
 export const REGLAGES_A = JSON.stringify({ v: 1, correspondances: { ...TABLE_A, ...TABLE_B } });
 export const REGLAGES_C = JSON.stringify({ v: 1, correspondances: { ...TABLE_C } });
 export const REGLAGES_AC = JSON.stringify({ v: 1, correspondances: { ...TABLE_A, ...TABLE_B, ...TABLE_C } });
-const REGLAGES_VIDES = '';
 
 // Clés `swipe` des niveaux de mécanique swipe (lot-204.md § 6.11) : les correspondances d'origine, plus les directions du swipe.
 // Libellé = réponse, première lettre en capitale. Données fictives, sans aucun sens médical.
@@ -65,6 +64,17 @@ export const REGLAGES_SWIPE_9 = avecSwipe({ ...TABLE_A, ...TABLE_B, ...TABLE_C }
   directions: [direction('gauche', 'Réponse 1'), direction('droite', 'Réponse 2'), direction('haut', 'Réponse 3'), direction('bas', 'Réponse 4')],
   dessin: 'oui',
 });
+
+// Clés `qcm` des niveaux de mécanique qcm (lot-205.md § 6.8) : nombre de choix affichés ; les niveaux mixtes gardent leurs tables et leur bloc `swipe`.
+const avecQcm = (reste, choix) => JSON.stringify({ v: 1, ...reste, qcm: { choix } });
+
+export const REGLAGES_QCM_3 = avecQcm({}, 4);
+export const REGLAGES_QCM_4 = avecQcm(JSON.parse(REGLAGES_SWIPE_4), 3);
+export const REGLAGES_QCM_10 = avecQcm({}, 3);
+export const REGLAGES_QCM_11 = avecQcm({
+  correspondances: { ...TABLE_C },
+  swipe: { directions: [direction('gauche', 'Réponse 3'), direction('droite', 'Réponse 4')] },
+}, 2);
 
 // Construit une ligne dont les clés suivent l'en-tête ; une colonne oubliée ou en trop est une erreur d'écriture du jeu.
 function construireLigne(enTete, valeurs) {
@@ -119,15 +129,15 @@ export const LIGNES_MONDES = MONDES.map(([id, ordre, visible, milieu, etoiles, s
 const NIVEAUX = [
   ['NIV-0001', 'MON-01', '1', 'normal', 'swipe', REGLAGES_SWIPE_1],
   ['NIV-0002', 'MON-01', '2', 'normal', 'swipe', REGLAGES_SWIPE_2],
-  ['NIV-0003', 'MON-01', '3', 'normal', 'qcm', REGLAGES_VIDES],
-  ['NIV-0004', 'MON-01', '4', 'boss', 'swipe', REGLAGES_SWIPE_4],
+  ['NIV-0003', 'MON-01', '3', 'normal', 'qcm', REGLAGES_QCM_3],
+  ['NIV-0004', 'MON-01', '4', 'boss', 'swipe', REGLAGES_QCM_4],
   ['NIV-0005', 'MON-02', '1', 'normal', 'tri', REGLAGES_A],
   ['NIV-0006', 'MON-02', '2', 'normal', 'swipe', REGLAGES_SWIPE_6],
   ['NIV-0007', 'MON-02', '3', 'boss', 'tri', REGLAGES_AC],
   ['NIV-0008', 'MON-03', '1', 'normal', 'swipe', REGLAGES_SWIPE_8],
   ['NIV-0009', 'MON-03', '2', 'boss', 'swipe', REGLAGES_SWIPE_9],
-  ['NIV-0010', 'MON-04', '1', 'normal', 'qcm', REGLAGES_VIDES],
-  ['NIV-0011', 'MON-04', '2', 'boss', 'qcm', REGLAGES_C],
+  ['NIV-0010', 'MON-04', '1', 'normal', 'qcm', REGLAGES_QCM_10],
+  ['NIV-0011', 'MON-04', '2', 'boss', 'qcm', REGLAGES_QCM_11],
 ];
 
 export const LIGNES_NIVEAUX = NIVEAUX.map(([id, monde, ordre, type, mecanique, reglages]) => construireLigne(EN_TETES.Niveaux, {

@@ -85,6 +85,19 @@ export function suiteApresCorrection({ juste, derniere }) {
   return 'enchainer';
 }
 
+// Enchaînement entre deux questions (lot-205.md § 6.6) : « pile » seulement entre deux mécaniques à pile ; sinon « fondu ». Sans question suivante, celui de l'actuelle.
+export const ENCHAINEMENTS = Object.freeze(['pile', 'fondu']);
+
+export function transitionEntre(actuel, suivant) {
+  if (suivant === null || suivant === undefined) return actuel;
+  return actuel === 'pile' && suivant === 'pile' ? 'pile' : 'fondu';
+}
+
+// Le fondu laisse le temps de lire la correction sur les choix avant la suite.
+export function attendLaLecture(enchainement) {
+  return enchainement === 'fondu';
+}
+
 // Options de correction de l'écran : seule la correction immédiate existe dans ce lot (le lot 404 ajoute « a-la-fin »).
 export const CORRECTIONS = Object.freeze(['immediate']);
 

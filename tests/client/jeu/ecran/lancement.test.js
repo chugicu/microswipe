@@ -49,7 +49,7 @@ test('12. sans source : la fiche se ferme, rien d’autre', () => {
 
 test('12. mécanique sans écran : « Le jeu arrive bientôt »', () => {
   const { journal, deps } = doublures();
-  creerLancement(deps).lancer({ niveau: 'NIV-0003', monde: 'MON-01', type: 'normal' });
+  creerLancement(deps).lancer({ niveau: 'NIV-0005', monde: 'MON-02', type: 'normal' }); // lot 205 : le QCM a son écran, seul le Tri n'en a pas
   assert.deepEqual(journal.annonces, [TEXTES_DE_LA_FICHE.jeuBientot]);
   assert.equal(journal.ecrans.length, 0);
 });

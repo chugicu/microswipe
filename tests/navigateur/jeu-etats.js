@@ -11,6 +11,7 @@ const TABLES = {
 const d = (sens, reponse, libelle = reponse.charAt(0).toUpperCase() + reponse.slice(1)) => ({ sens, reponse, libelle });
 const reglages = (swipe) => JSON.stringify({ v: 1, correspondances: TABLES, swipe });
 
+const reglagesQcm = (choix) => JSON.stringify({ v: 1, qcm: { choix } });
 const niveau = (paquet, id) => paquet.niveaux.find((n) => n.ID === id);
 const question = (paquet, id) => paquet.questions.find((q) => q.ID === id);
 
@@ -42,7 +43,42 @@ export const ETATS_DU_JEU = {
       niveau(p, 'NIV-0002')['Réglages'] = reglages({ directions: [d('gauche', 'non'), d('bas-gauche', 'Réponse 1'), d('bas-droite', 'Réponse 2')] });
     },
   },
-  qcm: { libelle: 'QCM', niveau: 'NIV-0003', monde: 'MON-01', retoucher() {} },
+  // Lot 205 : le QCM a son écran ; seul un niveau de Tri garde « Le jeu arrive bientôt ».
+  tri: { libelle: 'Tri', niveau: 'NIV-0005', monde: 'MON-02', retoucher() {} },
+  qcm4: { libelle: 'QCM 4 choix', niveau: 'NIV-0003', monde: 'MON-01', retoucher() {} },
+  boss: { libelle: 'Boss mixte', niveau: 'NIV-0004', monde: 'MON-01', retoucher() {} },
+  qcm2: { libelle: 'QCM 2 choix', niveau: 'NIV-0011', monde: 'MON-04', retoucher() {} },
+  qcm5: {
+    libelle: 'QCM 5 choix',
+    niveau: 'NIV-0003',
+    monde: 'MON-01',
+    retoucher(p) {
+      niveau(p, 'NIV-0003')['Réglages'] = reglagesQcm(5);
+      for (const id of ['Q-000008', 'Q-000009', 'Q-000010']) question(p, id).Leurres = 'Leurre 1;Leurre 2;Leurre 3;Leurre 4';
+    },
+  },
+  enonceVide: { libelle: 'Énoncé vide', niveau: 'NIV-0003', monde: 'MON-01', retoucher(p) { question(p, 'Q-000009')['Énoncé'] = ''; } },
+  leurresInsuffisants: { libelle: 'Leurres insuffisants', niveau: 'NIV-0003', monde: 'MON-01', retoucher(p) { question(p, 'Q-000010').Leurres = 'Leurre 1;Leurre 2'; } },
+  sansCle: { libelle: 'Sans clé QCM', niveau: 'NIV-0010', monde: 'MON-04', retoucher(p) { niveau(p, 'NIV-0010')['Réglages'] = ''; } },
+  enonceLong: {
+    libelle: 'Énoncé long',
+    niveau: 'NIV-0003',
+    monde: 'MON-01',
+    retoucher(p) {
+      niveau(p, 'NIV-0003')['Réglages'] = reglagesQcm(5);
+      for (const id of ['Q-000008', 'Q-000009', 'Q-000010']) question(p, id).Leurres = 'Leurre 1;Leurre 2;Leurre 3;Leurre 4';
+      question(p, 'Q-000008')['Énoncé'] = 'Énoncé fictif très long pour essayer le défilement du cadre. '.repeat(10).slice(0, 600).trim();
+    },
+  },
+  choixLongs: {
+    libelle: 'Choix longs',
+    niveau: 'NIV-0003',
+    monde: 'MON-01',
+    retoucher(p) {
+      const long = (n) => `Leurre fictif ${n} très long pour essayer les choix sur plusieurs lignes. `.repeat(2).slice(0, 90).trim();
+      for (const id of ['Q-000008', 'Q-000009', 'Q-000010']) question(p, id).Leurres = [1, 2, 3].map(long).join(';');
+    },
+  },
   long: {
     libelle: 'Énoncé long',
     niveau: 'NIV-0001',

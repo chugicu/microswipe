@@ -12,6 +12,11 @@ if (params.has('cadre')) {
     window.matchMedia = (q) => (q.includes('prefers-reduced-motion') ? { matches: true, media: q, addEventListener() {}, removeEventListener() {} } : natif(q));
   }
   const cle = params.get('cadre');
+  if (params.get('hasard') === 'fixe') {
+    // Hasard fixe (captures reproductibles) : générateur à graine fixe à la place de Math.random.
+    let graine = 20271208;
+    Math.random = () => { graine = (graine * 1664525 + 1013904223) % 4294967296; return graine / 4294967296; };
+  }
   const { installerMatieres } = await import('../../client/design/matieres.js');
   const { afficherLaNavigation } = await import('../../client/navigation/demarrage.js');
   const { demarrerOrientation, evenements: evenementsOrientation } = await import('../../client/coquille/orientation.js');
@@ -131,7 +136,7 @@ if (params.has('cadre')) {
   select.value = 'deux';
   const pageDeControles = import('./jeu-controles.js');
 
-  async function charger(etat, [l, h], { reduit = false } = {}) {
+  async function charger(etat, [l, h], { reduit = false, hasard = document.getElementById('hasard').checked } = {}) {
     const fig = document.createElement('figure');
     fig.innerHTML = `<figcaption>${etat} ${l} × ${h}${reduit ? ' (réduit)' : ''}</figcaption><div class="vitrine"><iframe></iframe></div>`;
     const cadre = fig.querySelector('iframe');
@@ -139,7 +144,7 @@ if (params.has('cadre')) {
     const vitrine = fig.querySelector('.vitrine');
     vitrine.style.width = `${l * ECHELLE}px`; vitrine.style.height = `${h * ECHELLE}px`;
     document.getElementById('cadres').append(fig);
-    await new Promise((r) => { cadre.addEventListener('load', r, { once: true }); cadre.src = `jeu.html?cadre=${etat}${reduit ? '&reduit=1' : ''}`; });
+    await new Promise((r) => { cadre.addEventListener('load', r, { once: true }); cadre.src = `jeu.html?cadre=${etat}${reduit ? '&reduit=1' : ''}${hasard ? '&hasard=fixe' : ''}`; });
     for (let i = 0; i < 100 && !cadre.contentWindow.controles; i += 1) await pause(50);
     fig.scrollIntoView({ block: 'center' });
     await pause(300);

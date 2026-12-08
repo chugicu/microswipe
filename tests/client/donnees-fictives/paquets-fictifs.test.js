@@ -309,7 +309,7 @@ test('17. Réglages des niveaux et valeurs fermées', () => {
     }
   }
   assert.deepEqual(admin.mondes.map((monde) => monde.Milieu), ['sang', 'bcp', 'chocolat', 'neutre']);
-  assert.ok(admin.niveaux.some((niveau) => niveau.Réglages === ''), 'au moins un niveau sans table');
+  assert.ok(admin.niveaux.some((niveau) => niveau.Réglages === '' || !('correspondances' in JSON.parse(niveau.Réglages))), 'au moins un niveau sans table');
 });
 
 // Réponses attendues du § 6.13, par niveau normal.

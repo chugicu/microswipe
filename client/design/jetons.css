@@ -400,4 +400,18 @@
   --verre-fond: rgba(255, 255, 255, 0.1);
   --verre-flou: 14px;
   --verre-reflet: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+  /* Lot 205 : QCM (lot-205.md § 6.1). */
+  --hauteur-choix-qcm: 52px;
+  --ecart-choix-qcm: var(--esp-2);
+  --bord-choix-juste: var(--juste);
+  --bord-choix-faux: var(--faux);
+  --opacite-choix-ecarte: 0.5;
+  --duree-lecture-correction: 700ms;
+  --deplacement-question: 24px;
+  --geste-qcm-barre-largeur: 120px;
+  --geste-qcm-barre-hauteur: 14px;
+  --geste-qcm-ecart: 6px;
+  --geste-doigt-taille: 20px;
+  --geste-doigt: var(--encre);
+  --geste-doigt-opacite: 0.35;
 }
