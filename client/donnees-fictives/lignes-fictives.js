@@ -3,7 +3,7 @@
 // Les lignes complètes du jeu fictif (lot-102.md § 6.2 à § 6.10), écrites une seule fois comme dans le fichier Contenu.
 // Toutes les valeurs sont des textes, nombres compris. Les paquets sont assemblés dans paquets-fictifs.js.
 
-export const VERSION_CONTENU = 8;
+export const VERSION_CONTENU = 9;
 export const GENERE_LE = '2027-01-01T00:00:00.000Z';
 
 const MODIFIE_LE = '2027-01-01T00:00:00.000Z';
@@ -70,10 +70,10 @@ const avecQcu = (reste, choix, aspect) => JSON.stringify({ v: 1, ...reste, qcu: 
 // Bloc `qcm` (une ou plusieurs bonnes réponses) ajouté aux Réglages d'un niveau qui porte aussi des questions QCU.
 const avecQcm = (reglages, choix, aspect) => JSON.stringify({ ...(typeof reglages === 'string' ? JSON.parse(reglages) : reglages), qcm: aspect ? { choix, aspect } : { choix } });
 
-// NIV-0003 montre l'aspect « cartes » (extension du lot 205) ; NIV-0004 (boss, QCU) montre les boîtes de Petri, NIV-0010 (QCM) les ardoises (défaut), NIV-0011 (boss, QCM) les cartes.
+// NIV-0003 montre l'aspect « cartes » (extension du lot 205) ; NIV-0004 (boss, QCU) montre les boîtes de Petri, NIV-0010 (QCM) les boîtes de Petri, NIV-0011 (boss, QCM) les cartes.
 export const REGLAGES_QCU_3 = avecQcu({}, 4, 'cartes');
 export const REGLAGES_QCU_4 = avecQcu(JSON.parse(REGLAGES_SWIPE_4), 3, 'petri');
-export const REGLAGES_QCM_10 = avecQcm({ v: 1 }, 4);
+export const REGLAGES_QCM_10 = avecQcm({ v: 1 }, 4, 'petri');
 export const REGLAGES_QCU_11 = avecQcm(avecQcu({
   correspondances: { ...TABLE_C },
   swipe: { directions: [direction('gauche', 'Réponse 3'), direction('droite', 'Réponse 4')] },

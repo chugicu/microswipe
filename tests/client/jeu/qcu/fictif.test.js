@@ -27,16 +27,16 @@ test('11. trois niveaux avec un bloc qcu lisible, tables et bloc swipe conservé
   assert.deepEqual(JSON.parse(REGLAGES_QCU_4).swipe, JSON.parse(REGLAGES_SWIPE_4).swipe);
   assert.equal(lireReglagesDuSwipe(REGLAGES_QCU_11).lisible, true);
   assert.ok(REGLAGES_AC);
-  assert.deepEqual({ ...lireReglagesDuQcm(REGLAGES_QCM_10) }, { lisible: true, choix: 4, aspect: 'ardoises' }, 'NIV-0010 est un niveau QCM');
+  assert.deepEqual({ ...lireReglagesDuQcm(REGLAGES_QCM_10) }, { lisible: true, choix: 4, aspect: 'petri' }, 'NIV-0010 est un niveau QCM');
 });
 
 for (const [nom, fabrique] of [['internes', paquetInternesFictif], ['admin', paquetAdminFictif]]) {
   test(`11. version 4 et jeu complet sur le paquet « ${nom} »`, () => {
-    assert.equal(VERSION_CONTENU, 8);
-    assert.equal(REGLAGES_FICTIFS['contenu.version'], '8');
+    assert.equal(VERSION_CONTENU, 9);
+    assert.equal(REGLAGES_FICTIFS['contenu.version'], '9');
     const paquet = gelerEnProfondeur(fabrique());
-    assert.equal(paquet.versionContenu, 8);
-    assert.equal(paquet.reglages['contenu.version'], '8');
+    assert.equal(paquet.versionContenu, 9);
+    assert.equal(paquet.reglages['contenu.version'], '9');
     const index = indexerPaquet(paquet);
     const registre = registreDesMecaniques();
     for (const ligne of index.niveaux) {
