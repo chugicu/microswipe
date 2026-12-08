@@ -38,8 +38,8 @@ test('13. six niveaux de swipe : bloc lisible, correspondances d’origine', () 
   for (const ligne of LIGNES_NIVEAUX.filter((n) => n['Mécanique'] !== 'swipe')) {
     assert.ok([REGLAGES_A, REGLAGES_C, REGLAGES_AC, REGLAGES_QCM_3, REGLAGES_QCM_10, REGLAGES_QCM_11].includes(ligne['Réglages']), ligne.ID); // lot 205 : les niveaux qcm portent leur clé
   }
-  assert.equal(VERSION_CONTENU, 3);
-  assert.equal(REGLAGES_FICTIFS['contenu.version'], '3');
+  assert.equal(VERSION_CONTENU, 4);
+  assert.equal(REGLAGES_FICTIFS['contenu.version'], '4');
 });
 
 const SANS_ECRAN = {
@@ -49,8 +49,8 @@ const SANS_ECRAN = {
 for (const [nom, fabrique] of [['internes', paquetInternesFictif], ['admin', paquetAdminFictif]]) {
   test(`13. preparerNiveauPourLeJeu sur le paquet fictif « ${nom} »`, () => {
     const paquet = gelerEnProfondeur(fabrique());
-    assert.equal(paquet.versionContenu, 3);
-    assert.equal(paquet.reglages['contenu.version'], '3');
+    assert.equal(paquet.versionContenu, 4);
+    assert.equal(paquet.reglages['contenu.version'], '4');
     const index = indexerPaquet(paquet);
     const registre = registreDesMecaniques();
     for (const ligne of index.niveaux) {

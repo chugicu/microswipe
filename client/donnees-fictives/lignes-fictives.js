@@ -3,7 +3,7 @@
 // Les lignes complètes du jeu fictif (lot-102.md § 6.2 à § 6.10), écrites une seule fois comme dans le fichier Contenu.
 // Toutes les valeurs sont des textes, nombres compris. Les paquets sont assemblés dans paquets-fictifs.js.
 
-export const VERSION_CONTENU = 3;
+export const VERSION_CONTENU = 4;
 export const GENERE_LE = '2027-01-01T00:00:00.000Z';
 
 const MODIFIE_LE = '2027-01-01T00:00:00.000Z';
@@ -66,9 +66,10 @@ export const REGLAGES_SWIPE_9 = avecSwipe({ ...TABLE_A, ...TABLE_B, ...TABLE_C }
 });
 
 // Clés `qcm` des niveaux de mécanique qcm (lot-205.md § 6.8) : nombre de choix affichés ; les niveaux mixtes gardent leurs tables et leur bloc `swipe`.
-const avecQcm = (reste, choix) => JSON.stringify({ v: 1, ...reste, qcm: { choix } });
+const avecQcm = (reste, choix, aspect) => JSON.stringify({ v: 1, ...reste, qcm: aspect ? { choix, aspect } : { choix } });
 
-export const REGLAGES_QCM_3 = avecQcm({}, 4);
+// NIV-0003 montre l'aspect « cartes » (extension du lot 205) ; les trois autres niveaux gardent les cases.
+export const REGLAGES_QCM_3 = avecQcm({}, 4, 'cartes');
 export const REGLAGES_QCM_4 = avecQcm(JSON.parse(REGLAGES_SWIPE_4), 3);
 export const REGLAGES_QCM_10 = avecQcm({}, 3);
 export const REGLAGES_QCM_11 = avecQcm({
