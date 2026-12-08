@@ -88,7 +88,7 @@ test('11. règles de l’écran', () => {
   assert.equal(doitConfirmerLaSortie(etat(3, 3)), false);
   assert.equal(suiteApresCorrection({ juste: true, derniere: false }), 'enchainer');
   assert.equal(suiteApresCorrection({ juste: true, derniere: true }), 'finir');
-  assert.equal(suiteApresCorrection({ juste: false, derniere: false }), 'attendre');
+  assert.equal(suiteApresCorrection({ juste: false, derniere: false }), 'enchainer');
   assert.equal(suiteApresCorrection({ juste: false, derniere: true }), 'attendre');
   assert.deepEqual(progressionDeLaPartie({ rang: 1, total: 3 }), { texte: '1 / 3', libelle: 'Question 1 sur 3', part: 0 });
   assert.equal(progressionDeLaPartie({ rang: 3, total: 3 }).part, 2 / 3);

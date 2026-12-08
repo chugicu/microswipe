@@ -330,15 +330,11 @@ const zoneCorrection = el('div', 'zone paillasse-claire');
 const juste = el('div', 'bandeau-correction bandeau-juste', undefined, zoneCorrection);
 juste.append(iconeDuJeu('coche', 24));
 el('span', 'bandeau-correction-texte', TEXTES_DU_JEU.juste, juste);
-const panneauCatalogue = el('div', 'panneau-correction paillasse-claire', undefined, zoneCorrection);
-panneauCatalogue.style.position = 'relative';
-const colonnePanneau = el('div', 'colonne-de-lecture panneau-correction-contenu', undefined, panneauCatalogue);
-const faux = el('div', 'bandeau-correction bandeau-faux', undefined, colonnePanneau);
+const faux = el('div', 'bandeau-correction bandeau-faux', undefined, zoneCorrection);
 faux.append(iconeDuJeu('fermer', 24));
 el('span', 'bandeau-correction-texte', TEXTES_DU_JEU.faux, faux);
-const bonne = el('p', 'panneau-bonne-reponse', TEXTES_DU_JEU.bonneReponse.split('{libelle}')[0], colonnePanneau);
-el('strong', '', 'Réponse 1', bonne);
-el('p', 'panneau-continuer', TEXTES_DU_JEU.touchePourContinuer, colonnePanneau);
+const detail = el('span', 'bandeau-detail', TEXTES_DU_JEU.bonneReponse.split('{libelle}')[0], faux);
+el('strong', '', 'Réponse 1', detail);
 bouton('bouton-secondaire', 'Ouvrir le dialogue de sortie', rangee()).addEventListener('click', () => ouvrirDialogue({
   titre: TEXTES_DU_JEU.dialogueTitre,
   texte: TEXTES_DU_JEU.dialogueTexte,

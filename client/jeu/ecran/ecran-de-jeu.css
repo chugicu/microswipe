@@ -1,4 +1,4 @@
-/* Écran de jeu commun (lot-204.md § 6.8 ; design system § 14.1, § 7.5) : barre de la partie, consigne, plateau, bandeau et panneau de correction. Seulement des var(--…). */
+/* Écran de jeu commun (lot-204.md § 6.8 ; design system § 14.1, § 7.5) : barre de la partie, consigne, plateau, bandeau de correction. Seulement des var(--…). */
 
 .ecran-de-jeu {
   overflow: hidden;
@@ -27,9 +27,7 @@
    Sans cela, dès qu'aucune carte n'attendait dessous (3e question d'un niveau de 3), Safari les recalculait à chaque image du geste : 12 images par seconde, 120 ms par image (mesure sur iPhone du 8 décembre). */
 .ecran-jeu.paillasse-claire::before,
 .ecran-jeu.paillasse-claire::after,
-.ecran-jeu.paillasse-sombre::before,
-.panneau-correction.paillasse-claire::before,
-.panneau-correction.paillasse-claire::after {
+.ecran-jeu.paillasse-sombre::before {
   will-change: transform;
 }
 
@@ -173,6 +171,23 @@
   margin-left: auto;
 }
 
+/* Bonne réponse du bandeau « Faux » : à droite, sur une ou deux lignes (la réserve garde la hauteur d'un bandeau). */
+.bandeau-detail {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-left: var(--esp-2);
+  text-align: right;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.bandeau-detail strong {
+  font-weight: 800;
+}
+
 .bandeau-juste {
   background: var(--juste);
 }
@@ -182,53 +197,6 @@
 }
 
 /* ---------- Panneau d'une réponse fausse ---------- */
-
-.panneau-correction {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 1;
-  box-sizing: border-box;
-  padding: var(--esp-4) var(--esp-4) calc(var(--esp-4) + env(safe-area-inset-bottom));
-  border-radius: var(--rayon-4) var(--rayon-4) 0 0;
-  box-shadow: var(--ombre-3), var(--reflet-fiche);
-}
-
-.panneau-correction[hidden] {
-  display: none;
-}
-
-.panneau-correction-contenu {
-  display: flex;
-  flex-direction: column;
-  gap: var(--esp-4);
-}
-
-.panneau-bonne-reponse {
-  margin: 0;
-  font: var(--texte-corps);
-  color: var(--texte);
-}
-
-.panneau-bonne-reponse strong {
-  font-weight: 700;
-}
-
-.panneau-correction {
-  cursor: pointer;
-}
-
-.panneau-correction:focus {
-  outline: none;
-}
-
-.panneau-continuer {
-  margin: 0;
-  font: var(--texte-legende);
-  color: var(--texte-2);
-  text-align: center;
-}
 
 @media (prefers-reduced-motion: reduce) {
   .progression-partie-plein {

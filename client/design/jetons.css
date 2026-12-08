@@ -393,6 +393,7 @@
   --texte-bandeau-correction: 700 1rem/1.2 var(--police-texte);
   --taille-icone-correction: 22px;
   --duree-bandeau-juste: 1200ms;
+  --duree-bandeau-faux: 5000ms;
   --amplitude-secousse: 6px;
   --allers-retours-secousse: 3;
   --progression-partie-fond-sombre: rgba(255, 255, 255, 0.14);

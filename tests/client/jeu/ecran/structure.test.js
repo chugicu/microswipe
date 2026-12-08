@@ -6,7 +6,7 @@ import { fichiersDe, jetonsDuCss, jetonsDuLot203, jetonsDuLot204, lire, normalis
 
 test('1. jetons du lot 204 : à la fin de jetons.css, après ceux du lot 203, dans l’ordre du tableau', () => {
   const attendu = jetonsDuLot204();
-  assert.equal(attendu.length, 36);
+  assert.equal(attendu.length, 37);
   const css = jetonsDuCss();
   const fin = css.slice(-attendu.length);
   assert.deepEqual(fin.map(([n]) => n), attendu.map(([n]) => n));

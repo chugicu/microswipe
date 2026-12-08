@@ -1,4 +1,4 @@
-// Écran de jeu commun à toutes les mécaniques (lot-204.md § 6.8 et § 6.10) : barre de la partie, consigne, plateau, bandeau et panneau de correction, sortie, pause et temps.
+// Écran de jeu commun à toutes les mécaniques (lot-204.md § 6.8 et § 6.10) : barre de la partie, consigne, plateau, bandeau de correction (Juste ou Faux), sortie, pause et temps.
 // L'écran ne fait avancer la partie que par son déroulé ; il ne montre ni étoiles ni score (lot 207).
 
 import { annoncer } from '../../design/annonce.js';
@@ -167,18 +167,13 @@ export function ouvrirEcranDeJeu({ deroule, index, contexte = {}, modeTest = fal
   const reserve = noeud('div', 'reserve-bandeau', zone);
   const complementSous = noeud('div', 'complement-question', reserve);
 
-  const panneau = noeud('div', 'panneau-correction paillasse-claire', zone);
-  panneau.hidden = true;
-  panneau.tabIndex = -1;
-  panneau.setAttribute('role', 'status');
-
   // --- État ---
 
   const chrono = creerChrono(() => performance.now());
   let active = null; // vue de la question courante
   let suivante = null; // vue construite dessous
   let bandeau = null; // { element, minuterie, animation }
-  let panneauOuvert = false;
+  let attenteDeFin = false; // dernière question fausse : le bandeau reste jusqu'à un appui ou --duree-bandeau-faux
   let dialogue = null;
   let ferme = false;
   let fermeeEmise = false;
@@ -338,10 +333,18 @@ export function ouvrirEcranDeJeu({ deroule, index, contexte = {}, modeTest = fal
     sortie.finished.then(() => b.element.remove(), () => b.element.remove());
   }
 
-  function montrerBandeauJuste(complement) {
+  // Le bandeau de correction (Juste ou Faux) prend la réserve du bas, sans rien bloquer : la carte suivante est déjà jouable. Il part tout seul après `duree`, ou dès que la réponse suivante est donnée.
+  function montrerBandeau({ classe, icone: nomIcone, libelle, detail, complement, duree }) {
     retirerBandeau(true);
-    const { element, icone } = creerBandeau('bandeau-juste', 'coche', TEXTES_DU_JEU.juste, reserve);
+    const { element, icone } = creerBandeau(classe, nomIcone, libelle, reserve);
     element.setAttribute('role', 'status');
+    if (detail) {
+      const bonne = noeud('span', 'bandeau-detail', element);
+      const [avant, apres] = TEXTES_DU_JEU.bonneReponse.split('{libelle}');
+      bonne.append(document.createTextNode(avant));
+      noeud('strong', null, bonne).textContent = detail;
+      if (apres) bonne.append(document.createTextNode(apres));
+    }
     if (complement) {
       complement.classList.add('bandeau-complement');
       element.append(complement);
@@ -354,62 +357,39 @@ export function ouvrirEcranDeJeu({ deroule, index, contexte = {}, modeTest = fal
       icone.animate([{ transform: 'scale(0.6)' }, { transform: 'scale(1.15)', offset: 0.6 }, { transform: 'scale(1)' }], { duration: lireDuree('--duree-moyenne'), easing: lireJeton('--courbe-rebond') });
     }
     const entree = reduit() ? lireDuree('--duree-courte') : lireDuree('--duree-moyenne');
-    bandeau = { element, minuterie: setTimeout(() => retirerBandeau(false), entree + lireDuree('--duree-bandeau-juste')) };
+    bandeau = { element, minuterie: setTimeout(() => retirerBandeau(false), entree + duree) };
   }
 
-  // --- Panneau d'une réponse fausse ---
+  const montrerBandeauJuste = (complement) => montrerBandeau({ classe: 'bandeau-juste', icone: 'coche', libelle: TEXTES_DU_JEU.juste, complement, duree: lireDuree('--duree-bandeau-juste') });
+  const montrerBandeauFaux = (libelle, complement) => montrerBandeau({ classe: 'bandeau-faux', icone: 'fermer', libelle: TEXTES_DU_JEU.faux, detail: libelle, complement, duree: lireDuree('--duree-bandeau-faux') });
 
-  function ouvrirPanneau({ libelle, complement, puis }) {
-    panneauOuvert = true;
-    panneau.replaceChildren();
-    const colonne = noeud('div', 'colonne-de-lecture panneau-correction-contenu', panneau);
-    creerBandeau('bandeau-faux', 'fermer', TEXTES_DU_JEU.faux, colonne);
-    const bonne = noeud('p', 'panneau-bonne-reponse', colonne);
-    const [avant, apres] = TEXTES_DU_JEU.bonneReponse.split('{libelle}');
-    bonne.append(document.createTextNode(avant));
-    noeud('strong', null, bonne).textContent = libelle;
-    if (apres) bonne.append(document.createTextNode(apres));
-    if (complement) colonne.append(complement);
-    const sousQuestion = complementSous.firstChild ? complementSous.firstChild : null;
-    if (sousQuestion) colonne.append(sousQuestion);
-    noeud('p', 'panneau-continuer', colonne).textContent = TEXTES_DU_JEU.touchePourContinuer;
-    plateau.inert = true;
-    panneau.hidden = false;
-    // Le panneau est tout de suite à sa place définitive : seul un fondu l'introduit (pas de translation, que le focus ou la mise en page auraient pu décaler).
-    panneau.animate([{ opacity: 0 }, { opacity: 1 }], { duration: lireDuree('--duree-courte'), easing: 'linear' });
-    panneau.focus({ preventScroll: true });
+  // Dernière question fausse : plus de carte à jouer, le bandeau reste lisible ; un appui n'importe où (sauf Quitter), une touche ou --duree-bandeau-faux finissent la partie.
+  function attendreLaFin(fin) {
+    attenteDeFin = true;
     const ouvertA = performance.now();
-    const fermerLePanneau = () => {
-      if (!panneauOuvert || ferme) return;
-      panneauOuvert = false;
+    let minuterie = null;
+    function terminer() {
+      if (!attenteDeFin || ferme) return;
+      attenteDeFin = false;
       retirerLesEcouteurs();
-      const sortie = panneau.animate([{ opacity: 1 }, { opacity: 0 }], { duration: lireDuree('--duree-courte'), easing: 'linear', fill: 'forwards' });
-      const fini = () => {
-        if (ferme) return;
-        sortie.cancel();
-        panneau.hidden = true;
-        panneau.replaceChildren();
-        plateau.inert = false;
-        puis();
-      };
-      sortie.finished.then(fini, fini);
-    };
-    // Un appui n'importe où reprend le jeu, sauf sur Quitter ; le geste qui a fait venir le panneau (double appui) est ignoré pendant --duree-courte.
+      finir(fin);
+    }
     const surAppui = (evenement) => {
       if (evenement.target.closest?.('.barre-de-partie-quitter')) return;
-      if (performance.now() - ouvertA < lireDuree('--duree-courte')) return;
-      fermerLePanneau();
+      if (performance.now() - ouvertA < lireDuree('--duree-courte')) return; // le geste qui a amené le bandeau ne le ferme pas
+      terminer();
     };
     const surTouche = (evenement) => {
       if (evenement.key === 'Escape' || evenement.key === 'Tab' || evenement.metaKey || evenement.ctrlKey || evenement.altKey) return;
       if (dialogue || evenement.target.closest?.('.barre-de-partie-quitter')) return;
-      evenement.preventDefault();
       surAppui({ target: document.body });
     };
     function retirerLesEcouteurs() {
+      clearTimeout(minuterie);
       zone.removeEventListener('pointerup', surAppui);
       document.removeEventListener('keydown', surTouche);
     }
+    minuterie = setTimeout(terminer, lireDuree('--duree-bandeau-faux'));
     zone.addEventListener('pointerup', surAppui);
     document.addEventListener('keydown', surTouche);
     ecouteurs.push(retirerLesEcouteurs);
@@ -449,6 +429,7 @@ export function ouvrirEcranDeJeu({ deroule, index, contexte = {}, modeTest = fal
       return;
     }
     chrono.arreter();
+    retirerBandeau(true); // rien de la correction précédente ne reste une fois la réponse suivante donnée
     emettre('reponse-appliquee', detailDe({ etat: geler(JSON.parse(JSON.stringify(resultat.etat))) }));
     const juste = resultat.correction.resultat === 1;
     vue.montrerCorrection({ juste, correction: resultat.correction });
@@ -456,23 +437,17 @@ export function ouvrirEcranDeJeu({ deroule, index, contexte = {}, modeTest = fal
     const derniere = deroule.questionCourante() === null;
     const suite = suiteApresCorrection({ juste, derniere });
     const complement = appelerSansErreur(complementDeCorrection, { question, ligne, correction: resultat.correction, juste, index });
+    const libelleAttendu = vue.libelleDeLAttendu ? vue.libelleDeLAttendu() : '';
     if (suite === 'enchainer') {
-      montrerBandeauJuste(complement);
+      if (juste) montrerBandeauJuste(complement);
+      else montrerBandeauFaux(libelleAttendu, complement);
       avancer();
     } else if (suite === 'finir') {
       montrerBandeauJuste(complement);
       setTimeout(() => finir(resultat.fin), lireDuree('--duree-moyenne'));
     } else {
-      retirerBandeau(true);
-      ouvrirPanneau({
-        libelle: vue.libelleDeLAttendu ? vue.libelleDeLAttendu() : '',
-        complement,
-        puis: () => {
-          vue.effacerCorrection();
-          if (derniere) finir(resultat.fin);
-          else avancer();
-        },
-      });
+      montrerBandeauFaux(libelleAttendu, complement);
+      attendreLaFin(resultat.fin);
     }
   }
 
@@ -487,9 +462,9 @@ export function ouvrirEcranDeJeu({ deroule, index, contexte = {}, modeTest = fal
     liberer();
   }
 
-  // Un geste en cours revient à sa place ; une carte déjà partie (panneau, fin) n'est pas touchée.
+  // Un geste en cours revient à sa place ; une carte déjà partie (bandeau, fin) n'est pas touchée.
   function annulerLeGeste() {
-    if (active && !panneauOuvert && !finEnCours) active.annulerGeste();
+    if (active && !attenteDeFin && !finEnCours) active.annulerGeste();
   }
 
   function demanderLaSortie() {

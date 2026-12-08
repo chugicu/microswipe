@@ -18,7 +18,6 @@ export const TEXTES_DU_JEU = Object.freeze({
   bonneReponse: 'La bonne réponse : {libelle}',
   bonneReponseMarque: 'bonne réponse',
   taReponseMarque: 'ta réponse',
-  touchePourContinuer: 'Touche l\'écran pour continuer',
   dialogueTitre: 'Quitter la partie ?',
   dialogueTexte: 'Cette partie ne sera pas comptée.',
   dialogueQuitter: 'Quitter',
@@ -82,8 +81,8 @@ export function doitConfirmerLaSortie(etat) {
 }
 
 export function suiteApresCorrection({ juste, derniere }) {
-  if (!juste) return 'attendre';
-  return derniere ? 'finir' : 'enchainer';
+  if (derniere) return juste ? 'finir' : 'attendre';
+  return 'enchainer';
 }
 
 // Options de correction de l'écran : seule la correction immédiate existe dans ce lot (le lot 404 ajoute « a-la-fin »).

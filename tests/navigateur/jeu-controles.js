@@ -31,10 +31,10 @@ const rotationDe = (element) => { const m = matrice(element); return (Math.atan2
 // La carte active est jouable : en place, aucune animation de montée en cours.
 const jouable = (f) => {
   const v = vueActive(f);
-  return v && !v.inert && v.querySelector('.swipe-centre').getAnimations().length === 0 && !f.d.querySelector('.panneau-correction:not([hidden])');
+  return v && !v.inert && v.querySelector('.swipe-centre').getAnimations().length === 0;
 };
 
-// Un appui n'importe où dans l'écran de jeu : reprend le jeu quand le panneau « Faux » est ouvert (hors des --duree-courte qui suivent son apparition).
+// Un appui n'importe où dans l'écran de jeu : finit la partie quand le bandeau « Faux » de la dernière question attend (hors des --duree-courte qui suivent son apparition).
 async function toucher(f, cible = zone(f)) {
   await pause(220);
   cible.dispatchEvent(new f.w.PointerEvent('pointerup', { pointerId: 9, bubbles: true, cancelable: true, isPrimary: true, pointerType: 'touch', button: 0 }));
@@ -112,11 +112,9 @@ export async function controler({ charger, noter, TAILLES, reduit }) {
       const anims = c.getAnimations();
       verifier(anims.length === 1 && anims[0].effect.getTiming().duration === 120, 'départ en fondu de 120 ms');
       verifier(anims[0].effect.getKeyframes().every((k) => !k.transform), 'départ sans déplacement');
-      await attendre(() => f.d.querySelector('.panneau-correction:not([hidden])'), 2000, 'panneau');
-      const p = f.d.querySelector('.panneau-correction');
-      verifier(p.getAnimations().every((a) => a.effect.getKeyframes().every((k) => !k.transform)), 'panneau sans translation');
-      verifier(f.d.querySelector('.direction-faux').getAnimations().length === 0, 'pas de secousse');
-      await toucher(f);
+      await attendre(() => f.d.querySelector('.bandeau-faux'), 2000, 'bandeau Faux');
+      const p = f.d.querySelector('.bandeau-faux');
+      verifier(p.getAnimations().every((a) => a.effect.getKeyframes().every((k) => !k.transform)), 'bandeau Faux sans translation');
       await attendre(() => jouable(f), 2000, 'carte suivante');
       bouton(f, 'gauche').click(); // juste
       await attendre(() => f.d.querySelector('.bandeau-juste'), 2000, 'bandeau');
@@ -284,32 +282,56 @@ export async function controler({ charger, noter, TAILLES, reduit }) {
     const largeur = zone(f).getBoundingClientRect().width;
     await glisser(f, -largeur * 0.4, 0, { duree: 60, pas: 3 });
     await attendre(() => f.c.journal.reponses.length === 2, 1500, 'second geste');
-    verifier(!f.d.querySelector('.bandeau-juste') || f.d.querySelector('.panneau-correction:not([hidden])') === null, 'bandeau');
+    verifier(!f.d.querySelector('.bandeau-juste') || f.d.querySelector('.bandeau-faux') === null, 'bandeau');
   });
 
   await controle('24. faux', ['deux'], TAILLES, async (f) => {
     await lancerLaPartie(f);
+    // 1. Fausse, pas la dernière : un bandeau compact, rien ne bloque, la carte suivante est jouable tout de suite.
+    const t0 = performance.now();
+    await repondreDroit(f, 'droite');
+    await attendre(() => f.d.querySelector('.bandeau-faux'), 1500, 'bandeau Faux');
+    const b = f.d.querySelector('.bandeau-faux');
+    verifier(b.querySelector('.bandeau-correction-texte')?.textContent === 'Faux', 'texte « Faux »');
+    verifier(b.querySelector('.bandeau-detail')?.textContent === 'La bonne réponse : Réponse 1', b.querySelector('.bandeau-detail')?.textContent);
+    verifier(b.getAttribute('role') === 'status' && b.querySelector('button') === null, 'role status, aucun bouton');
+    await attendre(() => jouable(f), 1500, 'carte suivante');
+    verifier(performance.now() - t0 <= 600, `carte suivante active après ${Math.round(performance.now() - t0)} ms`);
+    verifier(!f.d.querySelector('.plateau-de-jeu').inert && !vueActive(f).inert, 'plateau bloqué');
+    verifier(carte(f).textContent.includes('Énoncé fictif 2'), 'question suivante');
+    const bas = Math.max(...boutons(f).map((x) => x.getBoundingClientRect().bottom));
+    verifier(b.getBoundingClientRect().top >= bas - 1, 'le bandeau recouvre un bouton');
+    verifier(f.d.querySelector('.panneau-correction') === null, 'plus de panneau');
+    verifier(boutons(f).every((x) => !x.classList.contains('direction-faux') && !x.classList.contains('direction-juste')), 'état juste/faux sur la carte suivante');
+    // 2. Sans réponse, le bandeau part tout seul après 5 s (une seule taille, pour ne pas allonger le contrôle).
+    if (f.l === 390) {
+      await pause(5000);
+      await attendre(() => !f.d.querySelector('.bandeau-faux'), 1500, 'bandeau parti seul');
+      await repondreDroit(f, 'gauche'); // Q2 juste
+      await attendre(() => f.d.querySelector('.bandeau-juste'), 1500, 'bandeau Juste');
+    } else {
+      // 3. Répondre à la suivante retire le bandeau d'un coup, sans trace.
+      await repondreDroit(f, 'gauche'); // Q2 juste
+      await attendre(() => f.d.querySelector('.bandeau-juste'), 1500, 'bandeau Juste');
+      verifier(!f.d.querySelector('.bandeau-faux'), 'le bandeau Faux persiste après la réponse suivante');
+    }
+    verifier(f.d.querySelectorAll('.reserve-bandeau > .bandeau-correction').length === 1, 'plus d’un bandeau');
+    // 4. Dernière question fausse : le bandeau reste, le dessin n'est pas modifié, un appui finit la partie.
+    await attendre(() => jouable(f), 1500, 'dernière carte');
     const dessin = carte(f).querySelector('.dessin-bacterie');
     const fills = () => [...dessin.querySelectorAll('ellipse, circle')].map((e) => f.w.getComputedStyle(e).fill).join('|');
     const avant = [dessin.outerHTML, fills(), dessin.className];
-    await repondreDroit(f, 'droite');
-    await attendre(() => f.d.querySelector('.panneau-correction:not([hidden])'), 1500, 'panneau');
-    const p = f.d.querySelector('.panneau-correction');
-    verifier(p.querySelector('.bandeau-faux')?.textContent === 'Faux', 'bandeau « Faux »');
-    verifier(p.querySelector('.panneau-bonne-reponse').textContent === 'La bonne réponse : Réponse 1', p.querySelector('.panneau-bonne-reponse').textContent);
-    verifier(bouton(f, 'droite').classList.contains('direction-faux') && bouton(f, 'gauche').classList.contains('direction-juste'), 'états des boutons');
+    await repondreDroit(f, 'gauche'); // Q3 attend la droite
+    await attendre(() => f.d.querySelector('.bandeau-faux'), 1500, 'bandeau Faux final');
+    verifier(f.d.querySelector('.bandeau-detail')?.textContent === 'La bonne réponse : Réponse 2', f.d.querySelector('.bandeau-detail')?.textContent);
+    verifier(bouton(f, 'gauche').classList.contains('direction-faux') && bouton(f, 'droite').classList.contains('direction-juste'), 'états des boutons');
     verifier(dessin.outerHTML === avant[0] && fills() === avant[1] && dessin.className === avant[2], 'dessin modifié');
-    verifier(f.d.querySelector('.plateau-de-jeu').inert, 'plateau actif');
-    verifier(f.d.activeElement === p, 'focus');
-    verifier(p.querySelector('button') === null, 'aucun bouton dans le panneau');
-    verifier(p.querySelector('.panneau-continuer')?.textContent === 'Touche l\'écran pour continuer', 'légende');
-    verifier(p.getAnimations().every((a) => a.effect.getKeyframes().every((k) => !k.transform)), 'panneau sans translation (il apparaît à sa place)');
-    verifier(proche(p.getBoundingClientRect().bottom, zone(f).getBoundingClientRect().bottom, 1), 'panneau au bas de la zone dès la première image');
+    const finsAvant = f.c.journal.fins.length;
     await toucher(f, f.d.querySelector('.barre-de-partie-quitter'));
-    verifier(!p.hidden && f.d.querySelector('.dialogue') === null, 'un appui sur Quitter ne reprend pas le jeu');
+    verifier(Boolean(ecranDeJeu(f)) && f.d.querySelector('.dialogue') === null && f.c.journal.fins.length === 0, `un appui sur Quitter ne finit pas la partie (écran ${Boolean(ecranDeJeu(f))}, dialogue ${Boolean(f.d.querySelector('.dialogue'))}, fins ${f.c.journal.fins.length}, avant ${finsAvant})`);
     await toucher(f);
-    await attendre(() => p.hidden && jouable(f), 1500, 'suite');
-    verifier(carte(f).textContent.includes('Énoncé fictif 2'), 'question suivante');
+    await attendre(() => !ecranDeJeu(f), 2000, 'fin de partie');
+    verifier(f.c.journal.fins.length === 1, 'fin émise');
   });
 
   await controle('25. sortie', ['deux'], UNE, async (f) => {
@@ -405,7 +427,7 @@ export async function controler({ charger, noter, TAILLES, reduit }) {
     await lancerLaPartie(f);
     const z = zone(f).getBoundingClientRect();
     for (const e of zone(f).querySelectorAll('*')) {
-      if (e.closest('.panneau-correction, .carte-lue, .direction-marque, .vue-de-jeu[data-place="suivante"]')) continue;
+      if (e.closest('.carte-lue, .direction-marque, .vue-de-jeu[data-place="suivante"]')) continue;
       const r = e.getBoundingClientRect();
       if (r.width === 0) continue;
       verifier(r.left >= z.left - 1 && r.right <= z.right + 1, `${e.className} déborde (${Math.round(r.left)}–${Math.round(r.right)})`);
@@ -439,9 +461,9 @@ export async function controler({ charger, noter, TAILLES, reduit }) {
     await repondreDroit(f, 'gauche');
     await attendre(() => jouable(f), 1500, 'carte 2');
     await repondreDroit(f, 'droite');
-    await attendre(() => f.d.querySelector('.panneau-correction:not([hidden])'), 1500, 'panneau');
+    await attendre(() => f.d.querySelector('.bandeau-faux'), 1500, 'bandeau Faux');
     const rangs = evenements(f, 'question-affichee').map((e) => e.detail.rang);
-    verifier(rangs.join() === '1,2', `rangs ${rangs}`);
+    verifier(rangs.join() === '1,2,3', `rangs ${rangs}`); // la question suivante est déjà posée : la faute n'arrête plus le jeu
     verifier(evenements(f, 'reponse-appliquee').length === 2 && evenements(f, 'correction').length === 2, 'reponse-appliquee et correction');
     verifier(evenements(f, 'correction').map((e) => e.detail.juste).join() === 'true,false', 'juste / faux');
     verifier(f.c.journal.evenements.every((e) => e.detail.modeTest === false), 'modeTest');
