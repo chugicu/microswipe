@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mesure de fluidité du jeu (lot 204)</title>
+  <style>
+    body { margin: 0; padding: 12px; font: 15px/1.4 system-ui, sans-serif; background: #f2f4f8; color: #1b2430; }
+    button { font: 17px system-ui; padding: 12px 18px; border-radius: 12px; border: 0; background: #1b4f9c; color: #fff; }
+    pre { font: 13px/1.5 ui-monospace, Menlo, monospace; white-space: pre-wrap; background: #fff; padding: 8px; border-radius: 8px; }
+    iframe { position: fixed; inset: 0; width: 100vw; height: 100vh; border: 0; background: #fff; z-index: 10; }
+    #etat { position: fixed; left: 0; right: 0; bottom: 0; z-index: 11; background: rgba(0,0,0,.8); color: #fff; padding: 6px 10px; font: 13px system-ui; }
+  </style>
+</head>
+<body>
+  <h1 style="font-size:19px;margin:0 0 8px">Mesure de fluidité</h1>
+  <p>Pose le téléphone, ne touche plus l'écran pendant la mesure (environ 3 minutes). Les parties se jouent toutes seules ; à la fin, envoie-moi le texte ci-dessous (ou une capture).</p>
+  <button id="go" type="button">Mesurer</button>
+  <pre id="sortie"></pre>
+  <script type="module">
+    const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+    // Chaque configuration charge une partie neuve avec une coupure (voir jeu.js, COUPURES), joue trois questions et mesure un glissement sur chacune.
+    const CONFIGS = [['rien', ''], ['grain-carte', 'grain-carte'], ['grain-paillasse', 'grain-paillasse'], ['ombres', 'ombres'], ['allumee', 'allumee'], ['dessous', 'dessous'], ['carte-appli', 'carte-appli'], ['will-change', 'will-change'], ['rayon', 'rayon'], ['rien (bis)', '']];
+    const sortie = document.getElementById('sortie');
+    const etat = document.createElement('div');
+    etat.id = 'etat';
+    document.body.append(etat);
+    const ligne = (t) => { sortie.textContent += `${t}\n`; };
+
+    async function attendre(cond, delai = 8000) {
+      const t = performance.now();
+      while (!cond()) { if (performance.now() - t > delai) throw new Error('délai'); await pause(50); }
+    }
+
+    // Un glissement de 1,2 s qui reste sous le seuil, un déplacement par image ; rend les durées d'image.
+    async function glisser(w, d) {
+      const carte = d.querySelector('.vue-de-jeu[data-place="active"] .carte-swipe');
+      const r = carte.getBoundingClientRect();
+      const x0 = r.left + r.width / 2;
+      const y0 = r.top + r.height / 2;
+      const ev = (type, x, y) => new w.PointerEvent(type, { pointerId: 3, clientX: x, clientY: y, bubbles: true, cancelable: true, isPrimary: true, pointerType: 'touch', button: 0, buttons: 1 });
+      carte.dispatchEvent(ev('pointerdown', x0, y0));
+      const durees = [];
+      await new Promise((fin) => {
+        const debut = performance.now();
+        let dernier = null;
+        const image = (t) => {
+          if (dernier !== null) durees.push(t - dernier);
+          dernier = t;
+          const k = (performance.now() - debut) / 1200;
+          if (k >= 1) { fin(); return; }
+          carte.dispatchEvent(ev('pointermove', x0 + Math.sin(k * 9) * 60, y0 + Math.cos(k * 7) * 25));
+          w.requestAnimationFrame(image);
+        };
+        w.requestAnimationFrame(image);
+      });
+      carte.dispatchEvent(ev('pointercancel', x0, y0));
+      await pause(600);
+      if (durees.length === 0) return null; // aucune image pendant tout le glissement : la page a gelé plus de 1,2 s
+      durees.sort((a, b) => a - b);
+      const moy = durees.reduce((a, b) => a + b, 0) / durees.length;
+      return { fps: Math.round(1000 / moy), p95: Math.round(durees[Math.floor(durees.length * 0.95)]), max: Math.round(durees[durees.length - 1]) };
+    }
+
+    async function jouer(nom, coupe) {
+      const cadre = document.createElement('iframe');
+      cadre.src = `jeu.html?cadre=deux&auto=1&apparence=clair&coupe=${coupe}`;
+      document.body.append(cadre);
+      const w = cadre.contentWindow;
+      await new Promise((r) => cadre.addEventListener('load', r, { once: true }));
+      const d = () => cadre.contentWindow.document;
+      await attendre(() => d().querySelector('.vue-de-jeu[data-place="active"] .direction'));
+      await pause(1500);
+      const sortieQ = [];
+      for (let q = 1; q <= 3; q += 1) {
+        etat.textContent = `${nom} · question ${q}`;
+        sortieQ.push(await glisser(cadre.contentWindow, d()));
+        if (q < 3) {
+          d().querySelector('.vue-de-jeu[data-place="active"] .direction[data-sens="gauche"]').click();
+          await pause(1900);
+          if (!d().querySelector('.panneau-correction').hidden) {
+            await pause(300);
+            d().querySelector('.ecran-jeu-zone').dispatchEvent(new cadre.contentWindow.PointerEvent('pointerup', { bubbles: true }));
+            await pause(900);
+          }
+        }
+      }
+      cadre.remove();
+      void w;
+      return sortieQ;
+    }
+
+    document.getElementById('go').addEventListener('click', async () => {
+      document.getElementById('go').disabled = true;
+      sortie.textContent = '';
+      ligne(`version ${new Date().toLocaleTimeString()} · config  q1 (i/s p95 max)  q2  q3`);
+      for (const [nom, coupe] of CONFIGS) {
+        try {
+          const r = await jouer(nom, coupe);
+          ligne(`${nom.padEnd(16)} ${r.map((x) => (x ? `${x.fps}/${x.p95}/${x.max}` : 'gel')).join('   ')}`);
+        } catch (e) {
+          ligne(`${nom.padEnd(16)} erreur : ${e.message}`);
+          document.querySelectorAll('iframe').forEach((f) => f.remove());
+        }
+      }
+      etat.textContent = 'Terminé';
+    });
+  </script>
+</body>
+</html>

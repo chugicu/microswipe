@@ -55,6 +55,9 @@ export async function lancerLaPartie(f, { attente = 300 } = {}) {
   await pause(attente);
 }
 
+// Attend la prochaine image du cadre (deux, pour être sûr que la dernière position est posée).
+const image = async (f) => { await new Promise((r) => f.w.requestAnimationFrame(r)); await new Promise((r) => f.w.requestAnimationFrame(r)); };
+
 // Glissement simulé sur la carte : `pas` déplacements régulièrement espacés sur `duree` ms.
 async function glisser(f, dx, dy, { duree = 240, pas = 8, relacher = true } = {}) {
   const c = carte(f);
@@ -177,6 +180,7 @@ export async function controler({ charger, noter, TAILLES, reduit }) {
     const largeur = zone(f).getBoundingClientRect().width;
     const dx = 0.5 * 0.3 * largeur;
     const c = await glisser(f, dx, 0, { relacher: false });
+    await image(f); // la carte et l'allumage sont posés une fois par image
     const calque = bouton(f, 'droite').querySelector('.direction-allumee');
     const opacite = Number(f.w.getComputedStyle(calque).opacity);
     const echelle = matrice(calque).a;

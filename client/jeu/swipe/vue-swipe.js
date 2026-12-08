@@ -147,18 +147,31 @@ export function creerVueSwipe(contexte) {
     allume.style.visibility = opacite > 0 ? 'visible' : 'hidden';
   }
 
+  let allumeCourant = null; // { sens, opacite, echelle } du calque allumé, pour n'écrire dans le DOM que ce qui change
+
   function eteindre() {
+    allumeCourant = null;
     for (const { allume } of boutons.values()) regler(allume, 0, 1);
   }
 
-  function allumer(dx, dy) {
+  // Tout ce que le geste lit dans la page (mesures, jetons) : lu une fois à l'appui, jamais à chaque déplacement (chaque lecture de jeton force un recalcul de style, ce qui saccadait le glissement sur iPhone).
+  function contexteDuGeste() {
     const { largeur, hauteur } = mesures();
-    const a = allumageDuGeste({ dx, dy, largeur, hauteur, directions: directionsVisees(), seuils: lireSeuils() });
-    const allumee = a ? sensReel(a.sens) : null;
-    for (const [sens, { allume }] of boutons) {
-      if (a && allumee === sens) regler(allume, a.opacite, a.echelle);
-      else regler(allume, 0, 1);
+    return { largeur, hauteur, seuils: lireSeuils(), directions: directionsVisees(), rotationMax: lireNombre('--swipe-rotation-max'), reduit: reduit() };
+  }
+
+  function allumer(dx, dy, contexte = contexteDuGeste()) {
+    const { largeur, hauteur, seuils, directions: visees } = contexte;
+    const a = allumageDuGeste({ dx, dy, largeur, hauteur, directions: visees, seuils });
+    const sens = a ? sensReel(a.sens) : null;
+    if (!a) {
+      if (allumeCourant) eteindre();
+      return;
     }
+    if (!allumeCourant || allumeCourant.sens !== sens) eteindre(); // changement de décision : tous les calques repartent éteints
+    if (allumeCourant && allumeCourant.opacite === a.opacite && allumeCourant.echelle === a.echelle) return;
+    regler(boutons.get(sens).allume, a.opacite, a.echelle);
+    allumeCourant = { sens, opacite: a.opacite, echelle: a.echelle };
   }
 
   function arreterMouvement() {
@@ -259,7 +272,7 @@ export function creerVueSwipe(contexte) {
   function surAppui(evenement) {
     if (!actif || tenue || evenement.button !== 0) return;
     arreterMouvement();
-    tenue = { id: evenement.pointerId, x0: evenement.clientX, y0: evenement.clientY, dx: 0, dy: 0, points: [{ t: evenement.timeStamp, x: evenement.clientX, y: evenement.clientY }] };
+    tenue = { id: evenement.pointerId, x0: evenement.clientX, y0: evenement.clientY, dx: 0, dy: 0, contexte: contexteDuGeste(), points: [{ t: evenement.timeStamp, x: evenement.clientX, y: evenement.clientY }] };
     try { carte.setPointerCapture(evenement.pointerId); } catch { /* pointeur déjà relâché */ }
     element.classList.add('swipe-tenue');
   }
@@ -270,15 +283,39 @@ export function creerVueSwipe(contexte) {
     tenue.dy = evenement.clientY - tenue.y0;
     tenue.points.push({ t: evenement.timeStamp, x: evenement.clientX, y: evenement.clientY });
     if (tenue.points.length > 64) tenue.points.splice(0, tenue.points.length - 64);
-    const { largeur } = mesures();
-    const rotation = reduit() ? 0 : rotationDuGeste(tenue.dx, largeur, lireNombre('--swipe-rotation-max'));
-    poser(tenue.dx, tenue.dy, rotation);
-    allumer(tenue.dx, tenue.dy);
+    planifierLImage();
+  }
+
+  // Le doigt envoie plus de déplacements que l'écran n'a d'images : la carte et l'allumage ne sont posés qu'une fois par image.
+  let image = 0;
+
+  function appliquerLeGeste() {
+    if (!tenue) return;
+    const { contexte, dx, dy } = tenue;
+    poser(dx, dy, contexte.reduit ? 0 : rotationDuGeste(dx, contexte.largeur, contexte.rotationMax));
+    allumer(dx, dy, contexte);
+  }
+
+  function planifierLImage() {
+    if (image) return;
+    image = requestAnimationFrame(() => {
+      image = 0;
+      appliquerLeGeste();
+    });
+  }
+
+  // Au relâchement : la dernière position est posée tout de suite si une image était en attente.
+  function acheverLImage() {
+    if (!image) return;
+    cancelAnimationFrame(image);
+    image = 0;
+    appliquerLeGeste();
   }
 
   function surRelachement(evenement) {
     if (!tenue || evenement.pointerId !== tenue.id) return;
-    const { dx, dy, points } = tenue;
+    acheverLImage();
+    const { dx, dy, points, contexte } = tenue;
     tenue = null;
     element.classList.remove('swipe-tenue');
     if (!actif) {
@@ -286,8 +323,8 @@ export function creerVueSwipe(contexte) {
       return;
     }
     const { vx, vy } = vitesseRecente(points);
-    const { largeur, hauteur } = mesures();
-    const sensVisee = directionDuGeste({ dx, dy, vx, vy, largeur, hauteur, directions: directionsVisees(), seuils: lireSeuils() });
+    const { largeur, hauteur, directions: visees, seuils } = contexte;
+    const sensVisee = directionDuGeste({ dx, dy, vx, vy, largeur, hauteur, directions: visees, seuils });
     const sens = sensVisee ? sensReel(sensVisee) : null;
     if (sens) partir(sens, { x: dx, y: dy, vx, vy });
     else revenir({ x: dx, y: dy });
@@ -295,6 +332,7 @@ export function creerVueSwipe(contexte) {
 
   function surAnnulation(evenement) {
     if (!tenue || evenement.pointerId !== tenue.id) return;
+    acheverLImage();
     const { dx, dy } = tenue;
     tenue = null;
     element.classList.remove('swipe-tenue');
@@ -421,6 +459,8 @@ export function creerVueSwipe(contexte) {
     detruite = true;
     actif = false;
     arreterMouvement();
+    if (image) cancelAnimationFrame(image);
+    image = 0;
     if (minuterie) clearTimeout(minuterie);
     for (const a of animations) a.cancel();
     animations.clear();

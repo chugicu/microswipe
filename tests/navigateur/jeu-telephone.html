@@ -17,9 +17,23 @@
 <body>
   <h1>Parties jouables</h1>
   <p>Touche un lien : la partie s'ouvre directement, en plein écran. Retour du navigateur pour revenir ici.</p>
+  <p><a href="jeu-mesure.html">Mesure automatique de fluidité (3 minutes, sans toucher l'écran)</a></p>
   <div id="liste"></div>
   <script type="module">
     const ETATS = [['deux', 'Deux directions'], ['quatre', 'Quatre directions'], ['cinq', 'Cinq directions'], ['colonnes', 'Colonnes du fait'], ['long', 'Énoncé long'], ['libelles', 'Libellés longs']];
+    {
+      const h = document.createElement('h2');
+      h.textContent = 'Diagnostic de fluidité (compteur d\'images et interrupteurs en bas)';
+      const liens = document.createElement('div');
+      liens.className = 'liens';
+      for (const [etat, nom] of ETATS.slice(0, 3)) {
+        const a = document.createElement('a');
+        a.href = `jeu.html?cadre=${etat}&auto=1&apparence=clair&diag=1`;
+        a.textContent = nom;
+        liens.append(a);
+      }
+      document.getElementById('liste').append(h, liens);
+    }
     for (const [apparence, titre] of [['clair', 'Apparence claire (carte encre, boutons en relief)'], ['sombre', 'Apparence sombre (verre sur paillasse sombre)']]) {
       const h = document.createElement('h2');
       h.textContent = titre;

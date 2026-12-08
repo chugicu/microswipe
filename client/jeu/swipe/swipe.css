@@ -138,8 +138,9 @@
   min-width: 0;
 }
 
-/* Calque allumé : seules son opacité et son échelle changent. */
+/* Calque allumé : seules son opacité et son échelle changent, sur son propre calque (will-change) : l'allumer ou l'éteindre ne repeint rien d'autre (voir ecran-de-jeu.css, matières du fond). */
 .direction-allumee {
+  will-change: opacity, transform;
   position: absolute;
   inset: 0;
   display: flex;

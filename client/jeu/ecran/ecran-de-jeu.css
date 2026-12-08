@@ -4,6 +4,12 @@
   overflow: hidden;
 }
 
+/* Sous l'écran de jeu, les écrans du dessous sont inertes mais restent peints : leurs animations sans fin (ondes du niveau courant, éclat des colonies d'or) tournaient pendant toute la partie et alourdissaient chaque image sur iPhone. Elles se figent tant qu'un écran enfant les recouvre. */
+[inert] .onde,
+[inert] .colonie.colonie-or::after {
+  animation-play-state: paused;
+}
+
 /* Toute la hauteur de l'écran enfant, marges de sécurité comprises : la paillasse couvre tout, le contenu reste dans les marges. */
 .ecran-jeu {
   position: absolute;
@@ -15,6 +21,16 @@
     env(safe-area-inset-bottom)
     env(safe-area-inset-left);
   box-sizing: border-box;
+}
+
+/* Les matières du fond (marbrure et grain : filtres SVG plein écran, calculés par le processeur sur iPhone) ont chacune leur propre calque : peintes une fois, elles ne sont jamais repeintes quand un bouton s'allume, qu'un bandeau passe ou qu'un état change.
+   Sans cela, dès qu'aucune carte n'attendait dessous (3e question d'un niveau de 3), Safari les recalculait à chaque image du geste : 12 images par seconde, 120 ms par image (mesure sur iPhone du 8 décembre). */
+.ecran-jeu.paillasse-claire::before,
+.ecran-jeu.paillasse-claire::after,
+.ecran-jeu.paillasse-sombre::before,
+.panneau-correction.paillasse-claire::before,
+.panneau-correction.paillasse-claire::after {
+  will-change: transform;
 }
 
 .ecran-jeu-zone {

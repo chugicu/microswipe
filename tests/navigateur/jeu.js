@@ -56,6 +56,55 @@ if (params.has('cadre')) {
     await new Promise((r) => setTimeout(r, 450));
     document.querySelector('.fiche-jouer')?.click();
   }
+  // Diagnostic de fluidité sur téléphone : ?diag=1 ajoute un compteur d'images par seconde et des interrupteurs qui coupent un à un les suspects de lenteur.
+  if (params.get('diag') === '1' || params.has('coupe')) {
+    const COUPURES = [
+      ['grain-carte', 'grain de la carte', '.carte-swipe-grain{display:none!important}'],
+      ['grain-paillasse', 'grain des paillasses', '.paillasse-claire::after,.paillasse-sombre::before{display:none!important}'],
+      ['ombres', 'ombres', '.carte-swipe,.direction::after,.panneau-correction{box-shadow:none!important}'],
+      ['will-change', 'will-change de la carte', '.carte-swipe{will-change:auto!important}'],
+      ['rayon', 'carte sans découpe arrondie', '.carte-swipe{overflow:visible!important}'],
+      ['allumee', 'calques allumés', '.direction-allumee{display:none!important}'],
+      ['dessous', 'carte du dessous', '.vue-swipe[data-place="suivante"] .carte-swipe{display:none!important}'],
+      ['carte-appli', 'écrans sous le jeu (carte)', '.ecran-onglet,.ecran-page{visibility:hidden!important}'],
+    ];
+    const style = document.createElement('style');
+    document.head.append(style);
+    const actives = new Set((params.get('coupe') ?? '').split(',').filter(Boolean));
+    style.textContent = COUPURES.filter(([c]) => actives.has(c)).map(([, , r]) => r).join('\n');
+    const barre = document.createElement('div');
+    barre.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.82);color:#fff;font:12px/1.3 system-ui;padding:6px 8px;display:flex;flex-wrap:wrap;gap:4px;align-items:center';
+    const fps = document.createElement('b');
+    fps.style.cssText = 'font-size:15px;min-width:92px';
+    barre.append(fps);
+    for (const [cle, nom, css] of COUPURES) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = nom;
+      b.style.cssText = `font:12px system-ui;padding:4px 6px;border-radius:6px;border:1px solid #888;background:${actives.has(cle) ? '#2a7' : '#333'};color:#fff`;
+      b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (actives.has(cle)) actives.delete(cle); else actives.add(cle);
+        b.style.background = actives.has(cle) ? '#2a7' : '#333';
+        style.textContent = COUPURES.filter(([c]) => actives.has(c)).map(([, , r]) => r).join('\n');
+      });
+      barre.append(b);
+    }
+    if (params.get('diag') === '1') document.body.append(barre);
+    let dernier = performance.now();
+    let images = [];
+    const boucle = (t) => {
+      images.push(t - dernier);
+      dernier = t;
+      if (images.length >= 30) {
+        const moy = images.reduce((a, b) => a + b, 0) / images.length;
+        fps.textContent = `${Math.round(1000 / moy)} i/s · max ${Math.round(Math.max(...images))} ms`;
+        images = [];
+      }
+      requestAnimationFrame(boucle);
+    };
+    requestAnimationFrame(boucle);
+  }
   window.controles = {
     journal,
     etat,
