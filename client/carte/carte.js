@@ -5,8 +5,8 @@ import { lireDuree, lireLongueur, lireNombre, mouvementReduit, surMouvementRedui
 import { barresVisibles as barresVisiblesParDefaut, basculerBarres, definirTitreDeLaCarte, definirTotalEtoiles, evenements as evenementsDesBarresParDefaut } from '../navigation/barres.js';
 import { definirEcran } from '../navigation/routeur.js';
 import { actionDuNiveau, definirSourceDeLaCarte, evenements as evenementsDeSource, sourceDeLaCarte, sourceProvisoire } from './source.js';
-import { bornesDeLaPile, cameraPile, cameraZoomee, centreDuMonde, defilementCentreSur, dispositionDeLaPile, echelles, mondeApresGlissement, mondeLePlusProche } from './camera.js';
-import { construireLaScene, construireLeBoutonTousLesMondes } from './dessin.js';
+import { bornesDeLaPile, cameraPile, cameraZoomee, centreDuMonde, defilementCentreSur, defilementDuMonde, dispositionDeLaPile, echelles, hauteurDuDefilement, mondeApresGlissement, mondeLePlusProche, rangDuDefilement } from './camera.js';
+import { construireLaScene, construireLeBoutonTousLesMondes, construireLeDefilement } from './dessin.js';
 import { installerLesGestes } from './gestes.js';
 import { modeleDeLaCarte, TEXTES_DE_LA_CARTE } from './regles-carte.js';
 
@@ -60,12 +60,10 @@ export function creerCarte(conteneur, dependances = {}) {
   let bas = null;
   let vue = 'zoom';
   let mondeAffiche = null; // identifiant du monde centré
-  let decalage = 0;
   let defilement = 0;
   let dimensions = { largeur: 0, hauteur: 0 };
   let desabonnerLaSource = () => {};
   let echelleZoom = 1;
-  let premierDessin = true; // la caméra posée au dessin ne bouge pas : rien à figer
 
   const nombreDeMondes = () => modele.mondes.length;
   const rangAffiche = () => {
@@ -81,36 +79,53 @@ export function creerCarte(conteneur, dependances = {}) {
 
   // --- Caméra ---
 
-  // Ondes du niveau courant et éclats dorés : figés tant que la caméra bouge (et un instant après), pour laisser le téléphone à la seule caméra.
-  // Pas d'attribut sur la racine : il ferait recalculer le style de toute la scène. Seules les animations CSS en boucle sont touchées.
-  let animationsFigees = [];
-  let minuteurDeReprise = 0;
-  function figerPendantLaCamera() {
-    if (animationsFigees.length === 0) {
-      animationsFigees = racine.getAnimations({ subtree: true })
-        .filter((animation) => animation instanceof CSSAnimation && animation.playState === 'running');
-      animationsFigees.forEach((animation) => animation.pause());
-    }
-    clearTimeout(minuteurDeReprise);
-    minuteurDeReprise = setTimeout(() => {
-      animationsFigees.forEach((animation) => animation.play());
-      animationsFigees = [];
-    }, reglages.dureeCamera + 80);
+  // Vue zoomée : le défilement est celui du système (conteneur .carte-defilement, aimanté monde par monde) ; le plateau reste posé sur le monde du haut
+  // et le conteneur défile. Le doigt, l'inertie et l'aimantation sont ceux d'iOS, hors du script : c'est la seule façon d'avoir un mouvement aussi fluide
+  // que le reste du téléphone (essais du 7 décembre, versions 15 à 27). La pile et les passages zoom ↔ pile restent conduits par la caméra (transition CSS).
+  // Au repos, les transitions CSS du plateau et des résumés sont coupées en ligne ; un mouvement de caméra les rallume le temps de la caméra (mouvementCss).
+  // Jamais d'attribut sur la racine pendant un mouvement (recalcul de toute la scène).
+  let defile = null;
+  let natif = false; // le conteneur défile (vue zoomée posée)
+  let pilotee = false;
+  let minuteurDeTransition = 0;
+  let minuteurDeZoom = 0;
+  function piloter(oui) {
+    if (!scene || pilotee === oui) return;
+    pilotee = oui;
+    scene.plateau.style.transition = oui ? 'none' : '';
+    scene.resumes.style.transition = oui ? 'none' : '';
+  }
+  function mouvementCss() {
+    piloter(false);
+    clearTimeout(minuteurDeTransition);
+    minuteurDeTransition = setTimeout(() => piloter(true), reglages.dureeCamera + 80);
+  }
+  function couperLesTransitions() {
+    clearTimeout(minuteurDeTransition);
+    piloter(true);
+  }
+
+  function poserLeDefilement(oui) {
+    natif = oui;
+    if (defile) defile.dataset.defilement = oui ? 'natif' : 'fixe';
   }
 
   function appliquerLaCamera() {
     if (!scene) return;
-    if (scene.plateau.isConnected && !premierDessin) figerPendantLaCamera();
     const n = nombreDeMondes();
-    const camera = vue === 'zoom' ? cameraZoomee(dimensions, rangAffiche(), decalage, n, reglages) : cameraPile(dimensions, defilement, n, reglages);
+    let camera;
+    if (vue === 'pile') camera = cameraPile(dimensions, defilement, n, reglages);
+    else camera = cameraZoomee(dimensions, natif ? n : rangAffiche(), 0, n, reglages);
     scene.plateau.style.transform = `translate(${camera.x}px, ${camera.y}px) scale(${camera.echelle})`;
     scene.resumes.style.transform = `translateY(${vue === 'pile' ? camera.y : 0}px)`;
     return camera;
   }
 
+  let mondeDeLaVue = null;
   function appliquerLaVue() {
     racine.dataset.vue = vue;
     const zoom = vue === 'zoom';
+    mondeDeLaVue = zoom ? mondeAffiche : null;
     if (scene) {
       scene.resumes.inert = zoom;
       for (const [id, m] of scene.mondes) {
@@ -138,8 +153,7 @@ export function creerCarte(conteneur, dependances = {}) {
     }
   }
 
-  // La caméra part la première : la mise à jour des boutons (inert, aria, tabIndex de tous les points) coûte plusieurs images sur téléphone
-  // et retardait le départ de la transition. Elle suit deux images plus tard, quand la transition tourne déjà sur le compositeur.
+  // La mise à jour des boutons (inert, aria, tabIndex de tous les points) coûte plusieurs images sur téléphone : elle suit deux images après le départ du mouvement.
   let vueEnAttente = 0;
   function appliquerLaVueApres() {
     const jeton = ++vueEnAttente;
@@ -148,35 +162,117 @@ export function creerCarte(conteneur, dependances = {}) {
     }));
   }
 
-  function aller(rang, { avecFondu = false, differe = false, sortie = false } = {}) {
-    const monde = modele.mondes[rang - 1];
-    if (!monde) return;
-    // Après un geste du doigt la carte part déjà vite : la courbe de sortie (vive puis douce) prolonge le geste au lieu de repartir de zéro (mouvement « en deux temps »).
-    const courbe = sortie ? 'var(--courbe-sortie)' : '';
-    scene.plateau.style.transitionTimingFunction = courbe;
-    scene.resumes.style.transitionTimingFunction = courbe;
-    mondeAffiche = monde.monde;
-    decalage = 0;
+  // Fin du zoom : la caméra est sur le monde ; dans la même image, le plateau se pose sur le monde du haut et le conteneur défile jusqu'au monde.
+  function passerEnNatif() {
+    clearTimeout(minuteurDeZoom);
+    if (!scene || vue !== 'zoom') return;
+    couperLesTransitions();
+    poserLeDefilement(true);
     appliquerLaCamera();
-    if (differe) appliquerLaVueApres();
-    else { vueEnAttente += 1; appliquerLaVue(); }
-    if (avecFondu) fondu();
+    defile.scrollTop = defilementDuMonde(dimensions, rangAffiche(), nombreDeMondes(), reglages);
+  }
+
+  // Quitter le défilement natif : le plateau reprend en transformation la position que le défilement lui donnait, puis le conteneur revient à 0, dans la même image.
+  function quitterLeNatif() {
+    if (!natif || !scene) return;
+    couperLesTransitions();
+    const base = cameraZoomee(dimensions, nombreDeMondes(), 0, nombreDeMondes(), reglages);
+    const y = base.y - defile.scrollTop;
+    scene.plateau.style.transform = `translate(${base.x}px, ${y}px) scale(${base.echelle})`;
+    poserLeDefilement(false);
+    defile.scrollTop = 0;
+    getComputedStyle(scene.plateau).transform; // point de départ de la transition qui suit
+  }
+
+  // Changer de monde dans la vue zoomée (molette, clavier, focus, glissement à la souris) : défilement doux du conteneur.
+  let defilementProgramme = false;
+  function allerAuMonde(rang) {
+    const monde = modele.mondes[rang - 1];
+    if (!monde || !scene) return;
+    mondeAffiche = monde.monde;
+    if (!natif) {
+      // Zoom encore en cours : la caméra vise le nouveau monde, le défilement natif reprend à l'arrivée.
+      mouvementCss();
+      appliquerLaCamera();
+      appliquerLaVueApres();
+      clearTimeout(minuteurDeZoom);
+      minuteurDeZoom = setTimeout(passerEnNatif, reglages.dureeCamera + 30);
+      return;
+    }
+    defilementProgramme = true;
+    const reduit = mouvementReduit();
+    defile.scrollTo({ top: defilementDuMonde(dimensions, rang, nombreDeMondes(), reglages), behavior: reduit ? 'instant' : 'smooth' });
+    if (reduit) fondu();
+    attendreLArret();
   }
 
   function zoomerSur(rang) {
     if (!modele.mondes[rang - 1]) return;
+    if (vue === 'zoom' && natif) { allerAuMonde(rang); return; }
     vue = 'zoom';
-    aller(rang, { avecFondu: true });
+    mondeAffiche = modele.mondes[rang - 1].monde;
+    mouvementCss();
+    appliquerLaCamera();
+    appliquerLaVue();
+    fondu();
+    clearTimeout(minuteurDeZoom);
+    if (mouvementReduit()) passerEnNatif();
+    else minuteurDeZoom = setTimeout(passerEnNatif, reglages.dureeCamera + 30);
   }
 
   function dezoomer() {
     if (vue === 'pile' || nombreDeMondes() === 0) return;
+    clearTimeout(minuteurDeZoom);
+    arreterLaSouris();
+    quitterLeNatif();
     vue = 'pile';
+    mouvementCss();
     defilement = defilementCentreSur(dimensions, rangAffiche(), nombreDeMondes(), reglages);
     appliquerLaVue();
     appliquerLaCamera();
     fondu();
   }
+
+  // --- Défilement natif : monde affiché ---
+  // Pendant le défilement, seul le monde affiché change ; les boutons et le titre suivent quand tout est arrêté.
+  let minuteurDArret = 0;
+  const ARRET = 150; // ms sans défilement : arrêté (Safari sans « scrollend »)
+
+  function surDefilement() {
+    if (!natif) return;
+    if (!defilementProgramme && !souris) {
+      const monde = modele.mondes[rangDuDefilement(defile.scrollTop, dimensions, nombreDeMondes(), reglages) - 1];
+      if (monde) mondeAffiche = monde.monde;
+    }
+    attendreLArret();
+  }
+
+  function attendreLArret() {
+    clearTimeout(minuteurDArret);
+    minuteurDArret = setTimeout(arret, ARRET);
+  }
+
+  function arret() {
+    clearTimeout(minuteurDArret);
+    if (souris || !natif || vue !== 'zoom') return;
+    defilementProgramme = false;
+    const monde = modele.mondes[rangDuDefilement(defile.scrollTop, dimensions, nombreDeMondes(), reglages) - 1];
+    if (monde) mondeAffiche = monde.monde;
+    if (defile.style.scrollSnapType) defile.style.scrollSnapType = '';
+    if (mondeAffiche !== mondeDeLaVue) appliquerLaVue();
+  }
+
+  // --- Glissement à la souris (vue zoomée) ---
+  // La souris ne fait pas défiler le conteneur : le script le fait suivre, sans aimantation, puis l'amène au monde visé au relâchement.
+  let souris = null;
+  function arreterLaSouris() {
+    if (!souris) return;
+    cancelAnimationFrame(souris.image);
+    souris = null;
+  }
+
+  // --- Pile : une seule écriture par image, quel que soit le nombre d'événements du doigt ---
+  let imageEnAttente = 0;
 
   // --- Dessin ---
 
@@ -187,19 +283,33 @@ export function creerCarte(conteneur, dependances = {}) {
 
   function dessiner() {
     const precedent = mondeAffiche;
+    if (imageEnAttente) { cancelAnimationFrame(imageEnAttente); imageEnAttente = 0; }
+    arreterLaSouris();
+    clearTimeout(minuteurDeZoom);
+    clearTimeout(minuteurDArret);
+    defilementProgramme = false;
     lecture = lireLaSource()?.lire() ?? null;
     modele = lecture ? modeleDeLaCarte({ etat: lecture.etat, index: lecture.index, apparence: lecture.apparence, etoilesVisibles: lecture.etoilesVisibles }) : modeleDeLaCarte({});
     mesurer();
     racine.replaceChildren();
     scene = null;
     bas = null;
+    defile = null;
+    natif = false;
     if (nombreDeMondes() > 0 && dimensions.largeur > 0) {
       const disposition = dispositionDeLaPile(dimensions, reglages);
       scene = construireLaScene({ modele, reglages: { ...reglages, echelleZoom }, disposition, centreDuMonde: centre });
       bas = construireLeBoutonTousLesMondes();
       bas.bouton.addEventListener('click', dezoomer);
       bas.bas.dataset.barres = deps.barresVisibles() ? 'visibles' : 'cachees';
-      racine.append(scene.plateau, scene.resumes, bas.bas);
+      defile = construireLeDefilement({
+        plateau: scene.plateau,
+        hauteur: hauteurDuDefilement(dimensions, nombreDeMondes(), reglages),
+        aimants: modele.mondes.map((m) => defilementDuMonde(dimensions, m.rang, nombreDeMondes(), reglages)),
+      });
+      defile.addEventListener('scroll', surDefilement, { passive: true });
+      defile.addEventListener('scrollend', arret);
+      racine.append(defile, scene.resumes, bas.bas);
     }
     // Le monde affiché est gardé s'il existe encore ; sinon (ou au premier dessin) la carte s'ouvre sur le monde à ouvrir.
     const existe = modele.mondes.some((m) => m.monde === precedent);
@@ -207,15 +317,11 @@ export function creerCarte(conteneur, dependances = {}) {
     if (!existe) vue = 'zoom';
     deps.definirTotalEtoiles(lecture && modele.etoilesVisibles ? lecture.etat.totalEtoiles : null);
     // Aucune animation au redessin : la transition est coupée le temps de poser la caméra.
-    if (scene) scene.plateau.style.transition = 'none';
+    pilotee = false;
+    couperLesTransitions();
     appliquerLaVue();
-    premierDessin = true;
-    appliquerLaCamera();
-    premierDessin = false;
-    if (scene) {
-      void scene.plateau.offsetWidth;
-      scene.plateau.style.transition = '';
-    }
+    if (vue === 'zoom') passerEnNatif();
+    else { poserLeDefilement(false); appliquerLaCamera(); }
   }
 
   function abonnerLaSource() {
@@ -235,49 +341,58 @@ export function creerCarte(conteneur, dependances = {}) {
       const m = scene.mondes.get(mondeAffiche);
       return m ? [...m.boutons.values()].filter((b) => b.dataset.toucher !== 'aucun') : [];
     },
+    // Glissement conduit par le script : la pile au doigt, la vue zoomée à la souris seulement (au doigt, le défilement est natif).
     debuterGlissement() {
-      // Un glissement pendant une transition de caméra la reprend où elle en est.
       if (!scene) return;
+      if (vue === 'zoom') {
+        if (!natif) passerEnNatif();
+        arreterLaSouris();
+        clearTimeout(minuteurDArret);
+        defilementProgramme = false;
+        defile.style.scrollSnapType = 'none';
+        souris = { depart: defile.scrollTop, rang: rangAffiche(), dy: 0, image: 0 };
+        return;
+      }
+      // Un glissement pendant un mouvement de caméra le reprend où il en est.
       const courant = new DOMMatrix(getComputedStyle(scene.plateau).transform);
-      const cible = vue === 'zoom' ? cameraZoomee(dimensions, rangAffiche(), 0, nombreDeMondes(), reglages) : cameraPile(dimensions, defilement, nombreDeMondes(), reglages);
-      // Transition coupée en ligne, sans attribut sur la racine : un attribut changé sur la racine fait recalculer le style de toute la scène (≈ 140 ms sur iPhone, vu sur vidéo), au début et à la fin du geste.
-      scene.plateau.style.transition = 'none';
-      scene.resumes.style.transition = 'none';
-      if (vue === 'zoom') decalage = courant.f - cible.y;
-      else defilement = courant.f;
-      controle.depart = decalage;
+      couperLesTransitions();
+      defilement = courant.f;
       controle.dernier = 0;
       appliquerLaCamera();
     },
     glisser(dy) {
       if (vue === 'zoom') {
-        decalage = dy + controle.depart;
-        appliquerLaCamera();
-      } else {
-        controle.defiler(dy - (controle.dernier ?? 0));
-        controle.dernier = dy;
+        if (!souris) return;
+        souris.dy = dy;
+        if (!souris.image) souris.image = requestAnimationFrame(() => { if (!souris) return; souris.image = 0; defile.scrollTop = souris.depart - souris.dy; });
+        return;
       }
+      defilement += dy - (controle.dernier ?? 0);
+      controle.dernier = dy;
+      if (!imageEnAttente) imageEnAttente = requestAnimationFrame(() => { imageEnAttente = 0; appliquerLaCamera(); });
     },
     finirGlissement(dy) {
-      controle.dernier = 0;
-      if (scene) {
-        scene.plateau.style.transition = '';
-        scene.resumes.style.transition = '';
-      }
       if (vue === 'zoom') {
-        const cible = mondeApresGlissement(rangAffiche(), dy, nombreDeMondes(), reglages.glissementChangementMonde);
-        aller(cible, { differe: true, sortie: true });
-      } else {
-        const { minimum, maximum } = bornesDeLaPile(dimensions, nombreDeMondes(), reglages);
-        defilement = Math.min(maximum, Math.max(minimum, defilement));
-        appliquerLaCamera();
+        if (!souris) return;
+        const cible = mondeApresGlissement(souris.rang, dy, nombreDeMondes(), reglages.glissementChangementMonde);
+        arreterLaSouris();
+        allerAuMonde(cible);
+        return;
       }
+      if (imageEnAttente) { cancelAnimationFrame(imageEnAttente); imageEnAttente = 0; }
+      controle.dernier = 0;
+      mouvementCss();
+      const { minimum, maximum } = bornesDeLaPile(dimensions, nombreDeMondes(), reglages);
+      defilement = Math.min(maximum, Math.max(minimum, defilement));
+      appliquerLaCamera();
     },
     defiler(dy) {
+      mouvementCss();
       defilement += dy;
       appliquerLaCamera();
     },
     reveler(rang) {
+      mouvementCss();
       defilement = defilementCentreSur(dimensions, rang, nombreDeMondes(), reglages);
       appliquerLaCamera();
     },
@@ -290,7 +405,7 @@ export function creerCarte(conteneur, dependances = {}) {
     },
     changerDeMonde(delta) {
       const cible = Math.min(nombreDeMondes(), Math.max(1, rangAffiche() + delta));
-      if (cible !== rangAffiche()) aller(cible, { differe: true });
+      if (cible !== rangAffiche()) allerAuMonde(cible);
     },
     activerPoint(bouton) {
       const mode = bouton.dataset.toucher;

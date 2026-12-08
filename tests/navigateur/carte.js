@@ -79,6 +79,61 @@ if (params.has('cadre')) {
     annoncer: async (t) => { journal.annonces.push(t); const m = await import('../../client/design/annonce.js'); m.annoncer(t); },
   });
   window.controles = { carte, journal, evenementsDesBarres };
+  // ?mesure=1 : chaque image est notée (heure, position de la carte) ; 60 images après le relâchement, le relevé s'affiche en haut de l'écran.
+  // Une image de plus de 20 ms (au lieu de 16,7) est marquée « ! » : c'est une image sautée.
+  if (params.has('mesure')) {
+    const tableau = document.createElement('pre');
+    tableau.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99;margin:0;padding:4px;font:9px/1.15 ui-monospace,monospace;background:rgba(255,255,255,.92);color:#000;pointer-events:none;white-space:pre;max-height:60vh;overflow:hidden';
+    tableau.textContent = 'Mesure : fais un geste.';
+    document.body.append(tableau);
+    const images = [];
+    let compte = 0; // images vues depuis l'ouverture (la liste, elle, est bornée)
+    let relache = null;
+    const lireY = () => {
+      // Position à l'écran : transformation du plateau moins le défilement natif.
+      const m = /translate\(([-\d.e]+)px, ([-\d.e]+)px/.exec(document.querySelector('.carte-plateau')?.style.transform ?? '');
+      return m ? Number(m[2]) - (document.querySelector('.carte-defilement')?.scrollTop ?? 0) : NaN;
+    };
+    const boucle = (t) => {
+      images.push({ t, y: lireY() });
+      compte += 1;
+      if (images.length > 400) images.shift();
+      if (relache && compte - relache.compte >= 60) afficher();
+      requestAnimationFrame(boucle);
+    };
+    requestAnimationFrame(boucle);
+    // Vue zoomée au doigt : Safari annule le pointeur dès que le défilement natif part ; le relâchement est donc lu sur touchend.
+    const surFin = () => { relache = { t: performance.now(), compte }; };
+    // Touchers du geste : écart entre deux touchers (heure du toucher) et retard de livraison à la page, pour voir si l'iPhone date ses touchers.
+    let touchers = [];
+    document.addEventListener('pointerdown', () => { touchers = []; }, true);
+    document.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') touchers.push({ heure: e.timeStamp, recu: performance.now(), y: e.clientY }); }, true);
+    document.addEventListener('pointerup', (e) => { if (e.pointerType === 'mouse') surFin(); }, true);
+    document.addEventListener('touchend', surFin, true);
+    document.addEventListener('touchmove', (e) => { touchers.push({ heure: e.timeStamp, recu: performance.now(), y: e.touches[0]?.clientY ?? 0 }); }, { capture: true, passive: true });
+    function afficher() {
+      const index = images.length - (compte - relache.compte);
+      const debut = Math.max(1, index - 8);
+      const lignes = [];
+      let pire = 0;
+      for (let i = debut; i < index + 60 && i < images.length; i += 1) {
+        const dt = images[i].t - images[i - 1].t;
+        const dy = images[i].y - images[i - 1].y;
+        pire = Math.max(pire, dt);
+        const quand = Math.round(images[i].t - relache.t);
+        lignes.push(`${String(quand).padStart(5)} ${dt.toFixed(1).padStart(5)}${dt > 20 ? '!' : ' '} ${dy.toFixed(1).padStart(6)}`);
+      }
+      const colonnes = 3;
+      const hauteur = Math.ceil(lignes.length / colonnes);
+      const rangees = [];
+      for (let r = 0; r < hauteur; r += 1) rangees.push([0, 1, 2].map((c) => (lignes[c * hauteur + r] ?? '').padEnd(20)).join(' | '));
+      const ecarts = touchers.slice(1).map((x, i) => Math.round(x.heure - touchers[i].heure)).slice(-24).join(' ');
+      const retards = touchers.slice(-24).map((x) => Math.round(x.recu - x.heure)).join(' ');
+      const pas = touchers.slice(1).map((x, i) => Math.round(x.y - touchers[i].y)).slice(-24).join(' ');
+      tableau.textContent = `touchers (ms entre deux) : ${ecarts}\nretard de livraison (ms) : ${retards}\npas du doigt (px) : ${pas}\n` + `ms après relâchement · durée de l'image · déplacement (px)   pire image : ${pire.toFixed(1)} ms\n` + rangees.join('\n');
+      relache = null;
+    }
+  }
 } else {
   document.body.classList.add('controle');
   const TAILLES = [[390, 844], [600, 960], [768, 1024], [1180, 820], [320, 640]];
@@ -107,12 +162,13 @@ if (params.has('cadre')) {
 
   const rect = (e) => e.getBoundingClientRect();
   const attendre = async (cond, delai = 2500) => { const t = performance.now(); while (!cond()) { if (performance.now() - t > delai) throw new Error('délai dépassé'); await pause(30); } };
-  const pointeur = (f, type, id, x, y) => (f.d.elementFromPoint(x, y) ?? f.carte).dispatchEvent(new f.w.PointerEvent(type, { pointerId: id, clientX: x, clientY: y, bubbles: true, cancelable: true, isPrimary: id === 1, pointerType: 'touch' }));
-  async function glisser(f, dy, x = f.l / 2) {
+  const pointeur = (f, type, id, x, y, sorte = 'touch') => (f.d.elementFromPoint(x, y) ?? f.carte).dispatchEvent(new f.w.PointerEvent(type, { pointerId: id, clientX: x, clientY: y, bubbles: true, cancelable: true, isPrimary: id === 1, pointerType: sorte }));
+  // Un doigt simulé ne fait pas défiler le conteneur natif : dans la vue zoomée, le glissement conduit par le script est celui de la souris.
+  async function glisser(f, dy, x = f.l / 2, sorte = 'touch') {
     const y0 = f.h / 2;
-    pointeur(f, 'pointerdown', 1, x, y0);
-    for (let i = 1; i <= 8; i += 1) { pointeur(f, 'pointermove', 1, x, y0 + (dy * i) / 8); await pause(10); }
-    pointeur(f, 'pointerup', 1, x, y0 + dy);
+    pointeur(f, 'pointerdown', 1, x, y0, sorte);
+    for (let i = 1; i <= 8; i += 1) { pointeur(f, 'pointermove', 1, x, y0 + (dy * i) / 8, sorte); await pause(10); }
+    pointeur(f, 'pointerup', 1, x, y0 + dy, sorte);
     await pause(40);
   }
   async function toucher(f, x, y) { pointeur(f, 'pointerdown', 1, x, y); pointeur(f, 'pointerup', 1, x, y); await pause(60); }
@@ -153,19 +209,42 @@ if (params.has('cadre')) {
     }],
     [18, 'glissement', async (f) => {
       const depart = mondeId(f);
+      const modele = f.c.carte.modele();
+      const n = modele.mondes.length;
+      const rangDe = (id) => modele.mondes.find((m) => m.monde === id).rang;
+      const centreDeLaBoite = (id) => { const r = rect(f.d.querySelector(`.carte-boite[data-monde="${id}"]`)); return r.top + r.height / 2; };
       let clics = 0;
       f.d.addEventListener('click', () => { clics += 1; }, true);
-      await glisser(f, 60); await calme();
+      // Défilement natif (le doigt sur iPhone) : conteneur aimanté, un monde par aimant, le monde affiché suit à l'arrêt.
+      const defile = f.d.querySelector('.carte-defilement');
+      verifier(getComputedStyle(defile).overflowY === 'scroll' && getComputedStyle(defile).scrollSnapType.startsWith('y mandatory') && getComputedStyle(defile).touchAction === 'pan-y', 'défilement natif aimanté');
+      verifier(f.d.querySelectorAll('.carte-aimant').length === n, 'un aimant par monde');
+      verifier(proche(centreDeLaBoite(depart), f.h / 2, 1), 'monde centré par le défilement');
+      if (rangDe(depart) < n) {
+        defile.scrollTop -= 0.7 * (defile.scrollHeight - defile.clientHeight) / Math.max(1, n - 1); await calme();
+        const vu = mondeId(f);
+        verifier(rangDe(vu) === rangDe(depart) + 1, 'défilement vers le haut : monde suivant');
+        verifier(proche(centreDeLaBoite(vu), f.h / 2, 1), 'aimanté sur le monde suivant');
+        verifier(f.d.querySelector(`.carte-monde[data-monde="${vu}"]`).dataset.centre === 'oui', 'boutons du monde suivant');
+        f.c.carte.zoomerSur(depart); await calme();
+        verifier(mondeId(f) === depart && proche(centreDeLaBoite(depart), f.h / 2, 1), 'retour au monde de départ');
+      }
+      // Glissement à la souris (conduit par le script).
+      await glisser(f, 60, f.l / 2, 'mouse'); await calme();
       verifier(mondeId(f) === depart, '60 px : même monde');
+      if (rangDe(depart) < n) {
+        await glisser(f, 80, f.l / 2, 'mouse'); await calme();
+        verifier(rangDe(mondeId(f)) === rangDe(depart) + 1, '80 px vers le bas : monde suivant');
+        verifier(proche(centreDeLaBoite(mondeId(f)), f.h / 2, 1), 'souris : aimanté');
+        await glisser(f, -80, f.l / 2, 'mouse'); await calme();
+        verifier(mondeId(f) === depart, '80 px vers le haut : précédent');
+      }
+      // Un doigt simulé ne fait rien dans la vue zoomée (le système défile).
       await glisser(f, 80); await calme();
-      const suivant = mondeId(f);
-      verifier(suivant !== depart, '80 px vers le bas : monde suivant');
-      await glisser(f, -80); await calme();
-      verifier(mondeId(f) === depart, '80 px vers le haut : précédent');
-      const n = f.c.carte.modele().mondes.length;
-      f.c.carte.zoomerSur(f.c.carte.modele().mondes[n - 1].monde); await calme();
+      verifier(mondeId(f) === depart, 'doigt simulé : rien');
+      f.c.carte.zoomerSur(modele.mondes[n - 1].monde); await calme();
       const dernier = mondeId(f);
-      await glisser(f, 80); await calme();
+      await glisser(f, 80, f.l / 2, 'mouse'); await calme();
       verifier(mondeId(f) === dernier, 'au-delà du dernier : retour');
       f.c.carte.zoomerSur(depart); await calme();
       verifier(clics === 0, `${clics} click après un glissement`);

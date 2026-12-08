@@ -1,7 +1,7 @@
 // Test 12 du lot 202 : la caméra, pure.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { bornesDeLaPile, cameraPile, cameraZoomee, centreDuMonde, defilementCentreSur, dispositionDeLaPile, echelles, elastique, mondeApresGlissement, mondeLePlusProche, tailleDeCible } from '../../../client/carte/camera.js';
+import { bornesDeLaPile, cameraPile, cameraZoomee, centreDuMonde, defilementCentreSur, dispositionDeLaPile, echelles, elastique, defilementDuMonde, hauteurDuDefilement, mondeApresGlissement, mondeLePlusProche, rangDuDefilement, tailleDeCible } from '../../../client/carte/camera.js';
 
 const R = {
   boiteZoomPart: 0.92, boiteZoomHauteur: 0.62, boiteZoomMax: 640, boitePilePart: 0.49, boitePileMax: 300, resumePileMax: 320,
@@ -68,4 +68,22 @@ test('densité des points : 1 jusqu\'à 7 points, 0,62 au plus bas pour douze ni
   assert.ok(densiteDuMonde(10) < 1 && densiteDuMonde(10) > densiteDuMonde(13));
   assert.equal(densiteDuMonde(13), 0.62);
   assert.equal(densiteDuMonde(40), 0.62);
+});
+
+test('défilement natif de la vue zoomée : chaque monde centré à sa position, rang retrouvé depuis le défilement', () => {
+  const d = { largeur: 390, hauteur: 844 };
+  const n = 5;
+  const base = cameraZoomee(d, n, 0, n, R);
+  for (let rang = 1; rang <= n; rang += 1) {
+    // Plateau posé sur le monde du haut, conteneur défilé : même position que la caméra zoomée du monde.
+    proche(base.y - defilementDuMonde(d, rang, n, R), cameraZoomee(d, rang, 0, n, R).y, 1e-9);
+    assert.equal(rangDuDefilement(defilementDuMonde(d, rang, n, R), d, n, R), rang);
+  }
+  assert.equal(defilementDuMonde(d, n, n, R), 0);
+  proche(hauteurDuDefilement(d, n, R), defilementDuMonde(d, 1, n, R) + 844, 1e-9);
+  const pas = defilementDuMonde(d, n - 1, n, R);
+  assert.equal(rangDuDefilement(pas * 0.4, d, n, R), n);
+  assert.equal(rangDuDefilement(pas * 0.6, d, n, R), n - 1);
+  assert.equal(rangDuDefilement(-50, d, n, R), n);
+  assert.equal(rangDuDefilement(1e6, d, n, R), 1);
 });

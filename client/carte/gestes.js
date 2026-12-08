@@ -3,6 +3,7 @@
 
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
+// Vue zoomée : au doigt, le défilement est celui du système (carte.js) ; Safari annule alors le pointeur (pointercancel) et rien n'est fait ici.
 // controle : { reglages, vue(), pointsActifs() → [bouton], debuterGlissement(), glisser(dy), finirGlissement(dy),
 //   zoomerSur(rang), dezoomer(), basculer(), activerPoint(bouton), rangLePlusProche(yEcran), changerDeMonde(delta), defiler(dy), reveler(rang), mondeAffiche() }
 export function installerLesGestes(surface, controle) {
@@ -80,8 +81,9 @@ export function installerLesGestes(surface, controle) {
     if (pointeurs.size !== 1) return;
     const dy = p.y - p.y0;
     if (!glissement && Math.hypot(p.x - p.x0, dy) > reglages.seuilGlissement) {
-      glissement = true;
       toucherPossible = false;
+      if (controle.vue() === 'zoom' && e.pointerType !== 'mouse') return; // défilement natif
+      glissement = true;
       try { surface.setPointerCapture(e.pointerId); } catch (erreur) { /* pointeur déjà relâché */ }
       controle.debuterGlissement();
     }
@@ -102,6 +104,20 @@ export function installerLesGestes(surface, controle) {
     if (pointeurs.size === 0) toucherPossible = false;
   }
   surface.addEventListener('pointerup', (e) => relacher(e, false));
+  // Pincement sur iPhone : dans la vue zoomée, Safari garde les deux doigts pour le défilement et annule les pointeurs ; ses événements « gesture » donnent l'échelle.
+  let geste = null;
+  surface.addEventListener('gesturestart', () => { geste = { fait: false }; });
+  surface.addEventListener('gesturechange', (e) => {
+    if (!geste || geste.fait || pincement?.fait) return;
+    if (controle.vue() === 'zoom' && e.scale < 1 - reglages.seuilPincement) {
+      geste.fait = true;
+      controle.dezoomer();
+    } else if (controle.vue() === 'pile' && e.scale > 1 + reglages.seuilPincement) {
+      geste.fait = true;
+      controle.zoomerSur(controle.rangLePlusProche(e.clientY));
+    }
+  });
+  surface.addEventListener('gestureend', () => { geste = null; });
   surface.addEventListener('pointercancel', (e) => relacher(e, true));
 
   // Au pointeur, le toucher est déjà traité : seul le clavier (detail 0) active un bouton par « click ».

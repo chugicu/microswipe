@@ -103,3 +103,21 @@ export function tailleDeCible(type, echelle, reglages) {
   const colonie = boss ? reglages.tailleColonieBoss : reglages.tailleColonie;
   return Math.max(cible / echelle, colonie);
 }
+
+// Défilement natif de la vue zoomée : le plateau reste posé sur le monde du haut (rang n) et le conteneur défile, comme une page.
+// Le monde `rang` est centré quand le conteneur a défilé de `defilementDuMonde` px (0 pour le monde du haut, le plus grand pour le rang 1).
+export function defilementDuMonde(dimensions, rang, nombreDeMondes, reglages) {
+  return (nombreDeMondes - rang) * reglages.scenePasBoite * echelles(dimensions, reglages).zoom;
+}
+
+// Hauteur à faire défiler : du monde du haut au rang 1, plus un écran.
+export function hauteurDuDefilement(dimensions, nombreDeMondes, reglages) {
+  return defilementDuMonde(dimensions, 1, nombreDeMondes, reglages) + dimensions.hauteur;
+}
+
+// Rang du monde le plus proche du centre pour un défilement donné.
+export function rangDuDefilement(position, dimensions, nombreDeMondes, reglages) {
+  const pas = reglages.scenePasBoite * echelles(dimensions, reglages).zoom;
+  if (!(pas > 0)) return nombreDeMondes;
+  return Math.min(nombreDeMondes, Math.max(1, nombreDeMondes - Math.round(position / pas)));
+}

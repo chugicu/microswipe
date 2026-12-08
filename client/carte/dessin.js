@@ -255,6 +255,17 @@ export function construireLaScene({ modele, reglages, disposition, centreDuMonde
   return { plateau, resumes, mondes };
 }
 
+// Conteneur du défilement natif de la vue zoomée : le plateau, la hauteur à défiler et un aimant par monde (position de défilement qui le centre, en px).
+export function construireLeDefilement({ plateau, hauteur, aimants }) {
+  const defile = element('div', 'carte-defilement');
+  defile.dataset.defilement = 'fixe';
+  const contenu = element('div', 'carte-contenu', defile);
+  contenu.style.height = `${hauteur}px`;
+  contenu.append(plateau);
+  for (const haut of aimants) element('div', 'carte-aimant', contenu).style.top = `${haut}px`;
+  return defile;
+}
+
 // Le bouton « Tous les mondes » : vue zoomée seulement, centré en bas de la colonne.
 export function construireLeBoutonTousLesMondes() {
   const bas = element('div', 'carte-bas');
