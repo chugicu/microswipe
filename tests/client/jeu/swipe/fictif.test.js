@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { gelerEnProfondeur } from '../../../../client/contenu/regles.js';
 import {
   LIGNES_NIVEAUX, REGLAGES_A, REGLAGES_AC, REGLAGES_C, REGLAGES_FICTIFS,
-  REGLAGES_QCU_10, REGLAGES_QCU_11, REGLAGES_QCU_3, REGLAGES_QCU_4, REGLAGES_SWIPE_1, REGLAGES_SWIPE_2, REGLAGES_SWIPE_4, REGLAGES_SWIPE_6, REGLAGES_SWIPE_8, REGLAGES_SWIPE_9, VERSION_CONTENU,
+  REGLAGES_QCM_10, REGLAGES_QCU_11, REGLAGES_QCU_3, REGLAGES_QCU_4, REGLAGES_SWIPE_1, REGLAGES_SWIPE_2, REGLAGES_SWIPE_4, REGLAGES_SWIPE_6, REGLAGES_SWIPE_8, REGLAGES_SWIPE_9, VERSION_CONTENU,
 } from '../../../../client/donnees-fictives/lignes-fictives.js';
 import { paquetAdminFictif, paquetInternesFictif } from '../../../../client/donnees-fictives/paquets-fictifs.js';
 import { indexerPaquet } from '../../../../client/jeu/moteur/lecture.js';
@@ -36,21 +36,21 @@ test('13. six niveaux de swipe : bloc lisible, correspondances d’origine', () 
   }
   // Les niveaux qcu et tri gardent leurs réglages d'origine.
   for (const ligne of LIGNES_NIVEAUX.filter((n) => n['Mécanique'] !== 'swipe')) {
-    assert.ok([REGLAGES_A, REGLAGES_C, REGLAGES_AC, REGLAGES_QCU_3, REGLAGES_QCU_10, REGLAGES_QCU_11].includes(ligne['Réglages']), ligne.ID); // lot 205 : les niveaux qcu portent leur clé
+    assert.ok([REGLAGES_A, REGLAGES_C, REGLAGES_AC, REGLAGES_QCU_3, REGLAGES_QCM_10, REGLAGES_QCU_11].includes(ligne['Réglages']), ligne.ID); // lot 205 : les niveaux qcu portent leur clé
   }
-  assert.equal(VERSION_CONTENU, 5);
-  assert.equal(REGLAGES_FICTIFS['contenu.version'], '5');
+  assert.equal(VERSION_CONTENU, 6);
+  assert.equal(REGLAGES_FICTIFS['contenu.version'], '6');
 });
 
 const SANS_ECRAN = {
-  'NIV-0003': ['qcu'], 'NIV-0004': ['qcu'], 'NIV-0010': ['qcu', 'qcm'], 'NIV-0011': ['qcu', 'qcm'], 'NIV-0005': ['tri'], 'NIV-0007': ['tri'],
+  'NIV-0003': ['qcu'], 'NIV-0004': ['qcu'], 'NIV-0010': ['qcm'], 'NIV-0011': ['qcm'], 'NIV-0005': ['tri'], 'NIV-0007': ['tri'],
 };
 
 for (const [nom, fabrique] of [['internes', paquetInternesFictif], ['admin', paquetAdminFictif]]) {
   test(`13. preparerNiveauPourLeJeu sur le paquet fictif « ${nom} »`, () => {
     const paquet = gelerEnProfondeur(fabrique());
-    assert.equal(paquet.versionContenu, 5);
-    assert.equal(paquet.reglages['contenu.version'], '5');
+    assert.equal(paquet.versionContenu, 6);
+    assert.equal(paquet.reglages['contenu.version'], '6');
     const index = indexerPaquet(paquet);
     const registre = registreDesMecaniques();
     for (const ligne of index.niveaux) {

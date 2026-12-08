@@ -320,7 +320,7 @@ const REPONSES_PAR_NIVEAU = {
   'NIV-0005': { 'Q-000011': ['Réponse 1', 'Réponse 1', 'Réponse 2'], 'Q-000012': ['non', 'oui'] },
   'NIV-0006': { 'Q-000013': ['Réponse 3'], 'Q-000014': ['Réponse 4'], 'Q-000015': ['Réponse 3'] },
   'NIV-0008': { 'Q-000016': ['Réponse 2'], 'Q-000017': null },
-  'NIV-0010': { 'Q-000018': ['Réponse propre D'], 'Q-000019': ['Réponse propre E', 'Réponse propre F'] },
+  'NIV-0010': { 'Q-000018': ['Réponse propre D', 'Réponse propre G'], 'Q-000019': ['Réponse propre E', 'Réponse propre F'] },
 };
 
 // Réponse attendue d'une question dans un niveau, d'après lot-201.md § 6.4 ; `null` si la question est écartée.

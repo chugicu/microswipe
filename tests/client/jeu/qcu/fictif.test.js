@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { gelerEnProfondeur } from '../../../../client/contenu/regles.js';
 import {
-  LIGNES_NIVEAUX, REGLAGES_AC, REGLAGES_C, REGLAGES_FICTIFS, REGLAGES_QCU_10, REGLAGES_QCU_11, REGLAGES_QCU_3, REGLAGES_QCU_4, REGLAGES_SWIPE_4, VERSION_CONTENU,
+  LIGNES_NIVEAUX, REGLAGES_AC, REGLAGES_C, REGLAGES_FICTIFS, REGLAGES_QCM_10, REGLAGES_QCU_11, REGLAGES_QCU_3, REGLAGES_QCU_4, REGLAGES_SWIPE_4, VERSION_CONTENU,
 } from '../../../../client/donnees-fictives/lignes-fictives.js';
 import { paquetAdminFictif, paquetInternesFictif } from '../../../../client/donnees-fictives/paquets-fictifs.js';
 import { indexerPaquet } from '../../../../client/jeu/moteur/lecture.js';
@@ -11,13 +11,14 @@ import { registreDesMecaniques } from '../../../../client/jeu/ecran/mecaniques.j
 import { preparerNiveauPourLeJeu } from '../../../../client/jeu/ecran/regles-ecran.js';
 import { lireReglagesDuSwipe } from '../../../../client/jeu/swipe/regles-swipe.js';
 import { lireReglagesDuQcu } from '../../../../client/jeu/qcu/regles-qcu.js';
+import { lireReglagesDuQcm } from '../../../../client/jeu/qcm/regles-qcm.js';
 import '../../../../client/jeu/swipe/swipe.js';
 import '../../../../client/jeu/qcu/qcu.js';
 import '../../../../client/jeu/qcm/qcm.js';
 
-const QUATRE = [['NIV-0003', REGLAGES_QCU_3, 4, undefined, 'cartes'], ['NIV-0004', REGLAGES_QCU_4, 3, REGLAGES_SWIPE_4], ['NIV-0010', REGLAGES_QCU_10, 3, undefined], ['NIV-0011', REGLAGES_QCU_11, 2, REGLAGES_C]];
+const QUATRE = [['NIV-0003', REGLAGES_QCU_3, 4, undefined, 'cartes'], ['NIV-0004', REGLAGES_QCU_4, 3, REGLAGES_SWIPE_4], ['NIV-0011', REGLAGES_QCU_11, 2, REGLAGES_C]];
 
-test('11. quatre niveaux avec un bloc qcu lisible, tables et bloc swipe conservés', () => {
+test('11. trois niveaux avec un bloc qcu lisible, tables et bloc swipe conservés', () => {
   for (const [id, reglages, choix, origine, aspect = 'cases'] of QUATRE) {
     assert.equal(LIGNES_NIVEAUX.find((n) => n.ID === id)['Réglages'], reglages, id);
     assert.deepEqual({ ...lireReglagesDuQcu(reglages) }, { lisible: true, choix, aspect }, id);
@@ -26,15 +27,16 @@ test('11. quatre niveaux avec un bloc qcu lisible, tables et bloc swipe conserv�
   assert.deepEqual(JSON.parse(REGLAGES_QCU_4).swipe, JSON.parse(REGLAGES_SWIPE_4).swipe);
   assert.equal(lireReglagesDuSwipe(REGLAGES_QCU_11).lisible, true);
   assert.ok(REGLAGES_AC);
+  assert.deepEqual({ ...lireReglagesDuQcm(REGLAGES_QCM_10) }, { lisible: true, choix: 4, aspect: 'cases' }, 'NIV-0010 est un niveau QCM');
 });
 
 for (const [nom, fabrique] of [['internes', paquetInternesFictif], ['admin', paquetAdminFictif]]) {
   test(`11. version 4 et jeu complet sur le paquet « ${nom} »`, () => {
-    assert.equal(VERSION_CONTENU, 5);
-    assert.equal(REGLAGES_FICTIFS['contenu.version'], '5');
+    assert.equal(VERSION_CONTENU, 6);
+    assert.equal(REGLAGES_FICTIFS['contenu.version'], '6');
     const paquet = gelerEnProfondeur(fabrique());
-    assert.equal(paquet.versionContenu, 5);
-    assert.equal(paquet.reglages['contenu.version'], '5');
+    assert.equal(paquet.versionContenu, 6);
+    assert.equal(paquet.reglages['contenu.version'], '6');
     const index = indexerPaquet(paquet);
     const registre = registreDesMecaniques();
     for (const ligne of index.niveaux) {

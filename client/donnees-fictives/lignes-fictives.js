@@ -3,7 +3,7 @@
 // Les lignes complètes du jeu fictif (lot-102.md § 6.2 à § 6.10), écrites une seule fois comme dans le fichier Contenu.
 // Toutes les valeurs sont des textes, nombres compris. Les paquets sont assemblés dans paquets-fictifs.js.
 
-export const VERSION_CONTENU = 5;
+export const VERSION_CONTENU = 6;
 export const GENERE_LE = '2027-01-01T00:00:00.000Z';
 
 const MODIFIE_LE = '2027-01-01T00:00:00.000Z';
@@ -68,12 +68,12 @@ export const REGLAGES_SWIPE_9 = avecSwipe({ ...TABLE_A, ...TABLE_B, ...TABLE_C }
 // Clés `qcu` des niveaux de mécanique qcu (lot-205.md § 6.8) : nombre de choix affichés ; les niveaux mixtes gardent leurs tables et leur bloc `swipe`.
 const avecQcu = (reste, choix, aspect) => JSON.stringify({ v: 1, ...reste, qcu: aspect ? { choix, aspect } : { choix } });
 // Bloc `qcm` (une ou plusieurs bonnes réponses) ajouté aux Réglages d'un niveau qui porte aussi des questions QCU.
-const avecQcm = (reglages, choix, aspect) => JSON.stringify({ ...JSON.parse(reglages), qcm: aspect ? { choix, aspect } : { choix } });
+const avecQcm = (reglages, choix, aspect) => JSON.stringify({ ...(typeof reglages === 'string' ? JSON.parse(reglages) : reglages), qcm: aspect ? { choix, aspect } : { choix } });
 
 // NIV-0003 montre l'aspect « cartes » (extension du lot 205) ; les trois autres niveaux gardent les cases.
 export const REGLAGES_QCU_3 = avecQcu({}, 4, 'cartes');
 export const REGLAGES_QCU_4 = avecQcu(JSON.parse(REGLAGES_SWIPE_4), 3);
-export const REGLAGES_QCU_10 = avecQcm(avecQcu({}, 3), 4, 'cartes');
+export const REGLAGES_QCM_10 = avecQcm({ v: 1 }, 4);
 export const REGLAGES_QCU_11 = avecQcm(avecQcu({
   correspondances: { ...TABLE_C },
   swipe: { directions: [direction('gauche', 'Réponse 3'), direction('droite', 'Réponse 4')] },
@@ -139,7 +139,7 @@ const NIVEAUX = [
   ['NIV-0007', 'MON-02', '3', 'boss', 'tri', REGLAGES_AC],
   ['NIV-0008', 'MON-03', '1', 'normal', 'swipe', REGLAGES_SWIPE_8],
   ['NIV-0009', 'MON-03', '2', 'boss', 'swipe', REGLAGES_SWIPE_9],
-  ['NIV-0010', 'MON-04', '1', 'normal', 'qcu', REGLAGES_QCU_10],
+  ['NIV-0010', 'MON-04', '1', 'normal', 'qcm', REGLAGES_QCM_10],
   ['NIV-0011', 'MON-04', '2', 'boss', 'qcu', REGLAGES_QCU_11],
 ];
 
@@ -222,7 +222,7 @@ const QUESTIONS = [
   ['Q-000015', 'MON-02', 'swipe', 'AF-03', 'Colonne C', '', '', 'moyen', '', { simplifiee: 'oui' }],
   ['Q-000016', 'MON-03', 'swipe', 'FF-06', 'Colonne A', '', '', 'moyen', '', {}],
   ['Q-000017', 'MON-03', 'swipe', 'FF-09', 'Colonne A', '', '', 'moyen', '', { etat: 'À corriger' }],
-  ['Q-000018', 'MON-04', 'qcu', 'AF-01', 'Colonne C', 'Réponse propre D', 'Leurre 5;Leurre 6', 'avancé', 'avancé', {}],
+  ['Q-000018', 'MON-04', 'qcm', 'AF-01', 'Colonne C', 'Réponse propre D;Réponse propre G', 'Leurre 5;Leurre 6;Leurre 7', 'avancé', 'avancé', {}],
   ['Q-000019', 'MON-04', 'qcm', 'AF-02', 'Colonne C', 'Réponse propre E;Réponse propre F', 'Leurre 5;Leurre 7;Leurre 8', 'facile', '', {}],
 ];
 
