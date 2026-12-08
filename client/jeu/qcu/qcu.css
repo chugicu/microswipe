@@ -427,3 +427,8 @@
   top: var(--esp-2);
   right: var(--esp-2);
 }
+
+/* Boîtes de Petri : la coche du choix coché disparaît (les colonies et le liseré orange suffisent) ; les icônes de correction restent. */
+.choix-petri.choix-coche:not(.choix-juste):not(.choix-faux) .choix-qcu-icone {
+  display: none;
+}
