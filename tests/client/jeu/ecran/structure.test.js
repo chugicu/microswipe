@@ -51,6 +51,6 @@ test('14. structure : feuilles de style, démarrage, fichiers des lots 201 et 20
     return;
   }
   // Seul écart permis (décision de l'auteur du 8 décembre, spec § 6.7 point 7) : `fermerLaFiche(puis, { immediat })`, option ajoutée à client/fiche/fiche-du-niveau.js pour que « Jouer » mène au jeu sans montrer la carte.
-  const ecarts = sortie.split('\n').map((l) => l.trim()).filter((l) => l !== '' && l !== 'client/fiche/fiche-du-niveau.js');
+  const ecarts = sortie.split('\n').map((l) => l.trim()).filter((l) => l !== '' && l !== 'client/fiche/fiche-du-niveau.js' && !['client/jeu/moteur/constantes.js', 'client/jeu/moteur/reponses.js'].includes(l)); // + forme `ensemble` du QCM (décision de l'auteur)
   assert.deepEqual(ecarts, [], 'client/fiche et client/jeu/moteur inchangés depuis le début du lot 204');
 });

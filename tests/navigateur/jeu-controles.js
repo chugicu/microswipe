@@ -1,4 +1,4 @@
-// Contrôles 17 à 31 du lot 204 et 14 à 26 du lot 205 (QCM) (spec § 8.2), lancés par jeu.js : chaque contrôle note une ligne par cadre (et par état quand il en change).
+// Contrôles 17 à 31 du lot 204 et 14 à 26 du lot 205 (QCU) (spec § 8.2), lancés par jeu.js : chaque contrôle note une ligne par cadre (et par état quand il en change).
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 const proche = (a, b, t = 1) => Math.abs(a - b) <= t;
 async function attendre(cond, delai = 3000, quoi = 'condition') {
@@ -33,34 +33,34 @@ const jouable = (f) => {
   const v = vueActive(f);
   if (!v || v.inert) return false;
   const centre = v.querySelector('.swipe-centre');
-  return centre ? centre.getAnimations().length === 0 : v.getAnimations().length === 0; // QCM : plus d'entrée en fondu
+  return centre ? centre.getAnimations().length === 0 : v.getAnimations().length === 0; // QCU : plus d'entrée en fondu
 };
 
-// --- QCM (lot 205) ---
-const choixQcm = (f) => [...(vueActive(f)?.querySelectorAll('.choix-qcm') ?? [])];
-const texteChoix = (b) => b.querySelector('.choix-qcm-texte').textContent;
+// --- QCU (lot 205) ---
+const choixQcu = (f) => [...(vueActive(f)?.querySelectorAll('.choix-qcu') ?? [])];
+const texteChoix = (b) => b.querySelector('.choix-qcu-texte').textContent;
 const estJuste = (b) => texteChoix(b).startsWith('Réponse propre');
-const enonce = (f) => vueActive(f)?.querySelector('.qcm-enonce-texte')?.textContent;
+const enonce = (f) => vueActive(f)?.querySelector('.qcu-enonce-texte')?.textContent;
 const reponseDe = (f, n) => f.c.journal.reponses[n]?.reponseDonnee;
 const nouvelleVue = async (f, ancienne) => attendre(() => { const v = vueActive(f); return v && v !== ancienne && jouable(f); }, 5000, 'nouvelle question');
 
-// Joue les cartes de swipe (premier bouton) jusqu'à ce que la question courante soit un QCM : l'ordre d'un boss n'est pas fixé.
-const jusquAuQcm = async (f) => {
+// Joue les cartes de swipe (premier bouton) jusqu'à ce que la question courante soit un QCU : l'ordre d'un boss n'est pas fixé.
+const jusquAuQcu = async (f) => {
   await attendre(() => jouable(f), 3000, 'question jouable');
   for (let i = 0; i < 8; i += 1) {
     const vue = vueActive(f);
-    if (vue.classList.contains('vue-qcm')) return;
+    if (vue.classList.contains('vue-qcu')) return;
     await pause(200); // la carte promue devient active juste après la fin de son animation
     const avant = f.c.journal.reponses.length;
     boutons(f)[0].click();
     await attendre(() => f.c.journal.reponses.length > avant, 5000, 'swipe');
     await nouvelleVue(f, vue);
   }
-  throw new Error('aucun QCM dans le niveau');
+  throw new Error('aucun QCU dans le niveau');
 };
-const jouerUnQcm = async (f, { juste = true } = {}) => {
+const jouerUnQcu = async (f, { juste = true } = {}) => {
   const avant = f.c.journal.reponses.length;
-  choixQcm(f).find((b) => estJuste(b) === juste).click();
+  choixQcu(f).find((b) => estJuste(b) === juste).click();
   await attendre(() => f.c.journal.reponses.length > avant, 2000, 'réponse');
 };
 
@@ -111,7 +111,7 @@ const repondreDroit = async (f, sens) => {
 };
 
 export async function controler({ charger, noter, TAILLES, reduit }) {
-  // `?seulement=QCM` : ne lance que les contrôles dont le nom contient ce texte (reprise d'un échec).
+  // `?seulement=QCU` : ne lance que les contrôles dont le nom contient ce texte (reprise d'un échec).
   const filtre = new URLSearchParams(location.search).get('seulement');
   const controle = async (nom, etats, tailles, fn) => {
     if (filtre && !nom.includes(filtre)) return;
@@ -154,16 +154,16 @@ export async function controler({ charger, noter, TAILLES, reduit }) {
       const b = f.d.querySelector('.bandeau-juste');
       verifier(b.getAnimations().every((a) => a.effect.getKeyframes().every((k) => !k.transform)), 'bandeau sans translation');
     });
-    await controle('24. QCM : mouvement réduit', ['qcm4'], UNE, async (f) => {
+    await controle('24. QCU : mouvement réduit', ['qcu4'], UNE, async (f) => {
       await lancerLaPartie(f);
       const t0 = performance.now();
-      const faux = choixQcm(f).find((b) => !estJuste(b));
+      const faux = choixQcu(f).find((b) => !estJuste(b));
       faux.click();
       await pause(30);
       verifier(faux.getAnimations().every((a) => a.effect.getKeyframes().every((k) => !k.transform)), 'secousse en mouvement réduit');
       let fondu = false;
       await attendre(() => {
-        for (const v of f.d.querySelectorAll('.vue-qcm')) {
+        for (const v of f.d.querySelectorAll('.vue-qcu')) {
           for (const a of v.getAnimations()) {
             if (a.effect.getTiming().duration === 120 && a.effect.getKeyframes().every((k) => !k.transform)) fondu = true;
           }
@@ -174,11 +174,11 @@ export async function controler({ charger, noter, TAILLES, reduit }) {
       verifier(dt >= 700 && dt <= 1100, `suite après ${Math.round(dt)} ms`);
       verifier(fondu, 'transition en fondu de 120 ms sans translation');
     });
-    await controle('26. QCM : geste immobile en mouvement réduit', ['qcm4'], UNE, async (f) => {
+    await controle('26. QCU : geste immobile en mouvement réduit', ['qcu4'], UNE, async (f) => {
       f.c.ouvrirLaFiche();
-      await attendre(() => f.d.querySelector('.geste-qcm'), 3000, 'geste');
+      await attendre(() => f.d.querySelector('.geste-qcu'), 3000, 'geste');
       await pause(600);
-      verifier(f.d.querySelector('.geste-qcm').getAnimations({ subtree: true }).length === 0, 'animé en mouvement réduit');
+      verifier(f.d.querySelector('.geste-qcu').getAnimations({ subtree: true }).length === 0, 'animé en mouvement réduit');
     });
     return;
   }
@@ -529,26 +529,26 @@ export async function controler({ charger, noter, TAILLES, reduit }) {
     verifier(evenements(f, 'partie-ouverte').length === 1, 'partie-ouverte');
   });
 
-  // ---------- Lot 205 : QCM (contrôles 14 à 26) ----------
+  // ---------- Lot 205 : QCU (contrôles 14 à 26) ----------
 
-  await controle('14. QCM : lancement', ['qcm4'], TAILLES, async (f) => {
+  await controle('14. QCU : lancement', ['qcu4'], TAILLES, async (f) => {
     await lancerLaPartie(f);
     verifier(compteur(f) === '1 / 3', `compteur ${compteur(f)}`);
     verifier(Boolean(f.d.querySelector('.consigne-jeu')), 'consigne');
     verifier(enonce(f) === 'Énoncé fictif 8', `énoncé ${enonce(f)}`);
     verifier(vueActive(f).querySelector('[aria-label="Réponses proposées"]') !== null, 'groupe « Réponses proposées »');
-    verifier(choixQcm(f).length === 4 && choixQcm(f).filter(estJuste).length === 1, 'quatre choix dont un juste');
+    verifier(choixQcu(f).length === 4 && choixQcu(f).filter(estJuste).length === 1, 'quatre choix dont un juste');
     verifier(!f.d.querySelector('.dessin-bacterie'), 'dessin de bactérie');
   });
 
-  await controle('15. QCM : réponse juste', ['qcm4', 'qcm2', 'qcm5'], UNE, async (f, etat) => {
+  await controle('15. QCU : réponse juste', ['qcu4', 'qcu2', 'qcu5'], UNE, async (f, etat) => {
     await lancerLaPartie(f);
-    const nombre = choixQcm(f).length;
-    verifier(nombre === { qcm4: 4, qcm2: 2, qcm5: 5 }[etat], `${nombre} choix`);
+    const nombre = choixQcu(f).length;
+    verifier(nombre === { qcu4: 4, qcu2: 2, qcu5: 5 }[etat], `${nombre} choix`);
     const t0 = performance.now();
     const avant = f.c.journal.reponses.length;
-    const bonne = choixQcm(f).find(estJuste);
-    const autres = choixQcm(f).filter((b) => b !== bonne);
+    const bonne = choixQcu(f).find(estJuste);
+    const autres = choixQcu(f).filter((b) => b !== bonne);
     const attendue = texteChoix(bonne);
     bonne.click();
     await attendre(() => f.c.journal.reponses.length > avant, 2000, 'réponse');
@@ -574,23 +574,23 @@ export async function controler({ charger, noter, TAILLES, reduit }) {
     verifier(anime, 'entrée en fondu (opacity et transform)');
   });
 
-  await controle('16. QCM : réponse fausse', ['qcm4'], UNE, async (f) => {
+  await controle('16. QCU : réponse fausse', ['qcu4'], UNE, async (f) => {
     await lancerLaPartie(f);
-    const bonne = texteChoix(choixQcm(f).find(estJuste));
-    const faux = choixQcm(f).find((b) => !estJuste(b));
+    const bonne = texteChoix(choixQcu(f).find(estJuste));
+    const faux = choixQcu(f).find((b) => !estJuste(b));
     faux.click();
     await pause(30);
     verifier(faux.classList.contains('choix-faux') && faux.querySelector('svg'), 'choix faux avec croix');
     verifier(faux.getAnimations().length > 0, 'secousse');
-    verifier(choixQcm(f).find(estJuste).classList.contains('choix-juste'), 'bonne réponse en vert');
+    verifier(choixQcu(f).find(estJuste).classList.contains('choix-juste'), 'bonne réponse en vert');
     const b = f.d.querySelector('.bandeau-faux');
     verifier(b?.querySelector('.bandeau-detail')?.textContent === `La bonne réponse : ${bonne}`, `bandeau ${b?.textContent}`);
     await attendre(() => compteur(f) === '2 / 3' && jouable(f), 3000, 'question suivante');
   });
 
-  await controle('17. QCM : une seule réponse', ['qcm4'], UNE, async (f) => {
+  await controle('17. QCU : une seule réponse', ['qcu4'], UNE, async (f) => {
     await lancerLaPartie(f);
-    const [a, b, c] = choixQcm(f);
+    const [a, b, c] = choixQcu(f);
     a.click();
     await pause(20);
     b.click();
@@ -600,22 +600,22 @@ export async function controler({ charger, noter, TAILLES, reduit }) {
     verifier(f.c.journal.reponses.length === 1, `${f.c.journal.reponses.length} réponses`);
   });
 
-  await controle('18. QCM : clavier', ['qcm4'], UNE, async (f) => {
+  await controle('18. QCU : clavier', ['qcu4'], UNE, async (f) => {
     await lancerLaPartie(f);
     const touche = (key) => f.d.body.dispatchEvent(new f.w.KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
     touche('9');
     touche('5');
     await pause(100);
     verifier(f.c.journal.reponses.length === 0, 'un chiffre hors des choix répond');
-    const deuxieme = texteChoix(choixQcm(f)[1]);
+    const deuxieme = texteChoix(choixQcu(f)[1]);
     touche('2');
     await attendre(() => f.c.journal.reponses.length === 1, 1500, 'réponse au clavier');
     verifier(reponseDe(f, 0) === deuxieme, `réponse ${reponseDe(f, 0)} au lieu de ${deuxieme}`);
     const tous = [...zone(f).querySelectorAll('button')];
-    verifier(tous[0].classList.contains('barre-de-partie-quitter') && tous.slice(1).every((x) => x.classList.contains('choix-qcm')), 'ordre du focus : Quitter, puis les choix');
+    verifier(tous[0].classList.contains('barre-de-partie-quitter') && tous.slice(1).every((x) => x.classList.contains('choix-qcu')), 'ordre du focus : Quitter, puis les choix');
   });
 
-  await controle('19. QCM : tirage', ['boss'], [TAILLES[1]], async () => {
+  await controle('19. QCU : tirage', ['boss'], [TAILLES[1]], async () => {
     const lancements = [];
     const places = new Set();
     for (let i = 0; i < 10; i += 1) {
@@ -623,12 +623,12 @@ export async function controler({ charger, noter, TAILLES, reduit }) {
       try {
         f = await charger('boss', TAILLES[1], { reduit, hasard: false });
         await lancerLaPartie(f);
-        await jusquAuQcm(f);
-        const textes = choixQcm(f).map(texteChoix);
+        await jusquAuQcu(f);
+        const textes = choixQcu(f).map(texteChoix);
         verifier(textes.length === 3 && new Set(textes).size === 3, `choix ${textes}`);
         verifier(textes.filter((t) => t.startsWith('Réponse propre')).length === 1, 'réponse propre');
         for (const t of textes.filter((x) => !x.startsWith('Réponse propre'))) verifier(['Leurre 1', 'Leurre 2', 'Leurre 3'].includes(t), `leurre ${t}`);
-        places.add(choixQcm(f).findIndex(estJuste));
+        places.add(choixQcu(f).findIndex(estJuste));
         lancements.push(textes.join('|'));
       } finally {
         f?.supprimer();
@@ -637,14 +637,14 @@ export async function controler({ charger, noter, TAILLES, reduit }) {
     verifier(places.size > 1, `la bonne réponse reste à la même place (${[...places]})`);
   });
 
-  await controle('20. QCM : niveaux mixtes', ['boss'], UNE, async (f) => {
+  await controle('20. QCU : niveaux mixtes', ['boss'], UNE, async (f) => {
     await lancerLaPartie(f);
-    // Avant chaque carte de swipe : une vue dessous si la suivante est aussi un swipe, rien si c'est un QCM (ou la fin).
+    // Avant chaque carte de swipe : une vue dessous si la suivante est aussi un swipe, rien si c'est un QCU (ou la fin).
     const releves = [];
     await attendre(() => jouable(f), 3000, 'question jouable');
     for (let i = 0; i < 8; i += 1) {
       const vue = vueActive(f);
-      if (vue.classList.contains('vue-qcm')) break;
+      if (vue.classList.contains('vue-qcu')) break;
       await pause(200);
       releves.push(Boolean(f.d.querySelector('.vue-de-jeu[data-place="suivante"]')));
       const avant = f.c.journal.reponses.length;
@@ -652,27 +652,27 @@ export async function controler({ charger, noter, TAILLES, reduit }) {
       await attendre(() => f.c.journal.reponses.length > avant, 5000, 'swipe');
       await nouvelleVue(f, vue);
     }
-    verifier(vueActive(f).classList.contains('vue-qcm'), 'le QCM n’est jamais venu');
-    verifier(releves.length >= 1, 'le QCM est venu avant toute carte de swipe : ordre à revoir');
-    verifier(releves[releves.length - 1] === false, 'une vue est préparée avant un QCM');
+    verifier(vueActive(f).classList.contains('vue-qcu'), 'le QCU n’est jamais venu');
+    verifier(releves.length >= 1, 'le QCU est venu avant toute carte de swipe : ordre à revoir');
+    verifier(releves[releves.length - 1] === false, 'une vue est préparée avant un QCU');
     verifier(releves.slice(0, -1).every(Boolean), 'entre deux swipes, la pile n’est pas préparée');
   });
 
-  await controle('20. QCM puis swipe', ['qcm2'], UNE, async (f) => {
+  await controle('20. QCU puis swipe', ['qcu2'], UNE, async (f) => {
     await lancerLaPartie(f);
-    await jouerUnQcm(f);
-    await attendre(() => compteur(f) === '2 / 3' && jouable(f), 3000, 'second QCM');
-    await jouerUnQcm(f, { juste: false });
+    await jouerUnQcu(f);
+    await attendre(() => compteur(f) === '2 / 3' && jouable(f), 3000, 'second QCU');
+    await jouerUnQcu(f, { juste: false });
     await attendre(() => vueActive(f)?.classList.contains('vue-swipe') && jouable(f), 3000, 'carte de swipe');
     verifier(compteur(f) === '3 / 3', compteur(f));
   });
 
-  await controle('21. QCM : questions écartées', ['enonceVide', 'leurresInsuffisants'], UNE, async (f) => {
+  await controle('21. QCU : questions écartées', ['enonceVide', 'leurresInsuffisants'], UNE, async (f) => {
     await lancerLaPartie(f);
     verifier(compteur(f) === '1 / 2', `compteur ${compteur(f)}`);
   });
 
-  await controle('21. QCM : sans clé', ['sansCle'], UNE, async (f) => {
+  await controle('21. QCU : sans clé', ['sansCle'], UNE, async (f) => {
     f.c.ouvrirLaFiche();
     await attendre(() => f.d.querySelector('.fiche-jouer'), 3000, 'fiche');
     await pause(450);
@@ -682,17 +682,17 @@ export async function controler({ charger, noter, TAILLES, reduit }) {
     verifier(!ecranDeJeu(f), 'écran de jeu ouvert');
   });
 
-  await controle('22. QCM : mise en page', ['qcm4', 'qcm5', 'qcm2', 'enonceLong', 'choixLongs', 'cartes3', 'cartes4', 'cartes5'], TAILLES, async (f, etat) => {
+  await controle('22. QCU : mise en page', ['qcu4', 'qcu5', 'qcu2', 'enonceLong', 'choixLongs', 'cartes3', 'cartes4', 'cartes5'], TAILLES, async (f, etat) => {
     await lancerLaPartie(f);
     const z = zone(f).getBoundingClientRect();
     for (const e of zone(f).querySelectorAll('*')) {
-      if (e.closest('.carte-lue, .choix-qcm-marque, .qcm-enonce-grain')) continue;
+      if (e.closest('.carte-lue, .choix-qcu-marque, .qcu-enonce-grain')) continue;
       const r = e.getBoundingClientRect();
       if (r.width === 0) continue;
       verifier(r.left >= z.left - 1 && r.right <= z.right + 1, `${e.className} déborde`);
     }
     const reserve = f.d.querySelector('.reserve-bandeau').getBoundingClientRect();
-    const choix = choixQcm(f);
+    const choix = choixQcu(f);
     const dernier = choix[choix.length - 1].getBoundingClientRect();
     verifier(dernier.bottom <= reserve.top + 1, 'le dernier choix chevauche la réserve du bandeau');
     for (const b of choix) {
@@ -701,11 +701,11 @@ export async function controler({ charger, noter, TAILLES, reduit }) {
       verifier(b.scrollHeight <= b.clientHeight + 1, 'choix coupé');
       if (f.l >= 600) verifier(r.width <= 560 + 0.5, `choix de ${r.width} px`);
     }
-    const cadre = vueActive(f).querySelector('.qcm-enonce').getBoundingClientRect();
+    const cadre = vueActive(f).querySelector('.qcu-enonce').getBoundingClientRect();
     verifier(cadre.height >= 20, `énoncé de ${Math.round(cadre.height)} px`);
     if (etat === 'enonceLong') {
-      const c = vueActive(f).querySelector('.qcm-enonce');
-      const defil = c.querySelector('.qcm-enonce-defilement');
+      const c = vueActive(f).querySelector('.qcu-enonce');
+      const defil = c.querySelector('.qcu-enonce-defilement');
       verifier(f.l >= 600 || c.classList.contains('carte-longue'), 'pas de .carte-longue');
       verifier(f.w.getComputedStyle(defil).overflowY === 'auto', 'l’énoncé ne défile pas dans son cadre');
       const avant = choix.map((b) => Math.round(b.getBoundingClientRect().top));
@@ -716,10 +716,59 @@ export async function controler({ charger, noter, TAILLES, reduit }) {
     if (etat === 'choixLongs') verifier(choix.some((b) => b.getBoundingClientRect().height > 52 + 4), 'aucun choix sur plusieurs lignes');
   });
 
-  await controle('25. QCM : pause et sortie', ['qcm4'], UNE, async (f) => {
+  // QCM (une ou plusieurs bonnes réponses) : Valider inactif tant que rien n'est coché ; tout ou rien ; la consigne ne montre aucun nombre.
+  const jusquAuQcm = async (f) => {
+    await attendre(() => jouable(f), 3000, 'question jouable');
+    for (let i = 0; i < 3; i += 1) {
+      const vue = vueActive(f);
+      if (vue.classList.contains('vue-qcm')) return;
+      await pause(200);
+      await jouerUnQcu(f);
+      await nouvelleVue(f, vue);
+    }
+    throw new Error('aucun QCM dans le niveau');
+  };
+  for (const [etat, nom] of [['qcmCases', 'cases'], ['qcmCartes', 'cartes']]) {
+    await controle(`27. QCM ${nom} : cocher, valider, tout ou rien`, [etat], UNE, async (f) => {
+      await lancerLaPartie(f);
+      await jusquAuQcm(f);
+      const vue = vueActive(f);
+      const valider = vue.querySelector('.qcm-valider');
+      verifier(valider.textContent === 'Valider' && valider.disabled, 'Valider doit être inactif au départ');
+      verifier(vue.querySelector('.qcm-consigne').textContent === 'Plusieurs réponses possibles', 'consigne');
+      verifier(!/\d/.test(vue.querySelector('.qcm-consigne').textContent), 'aucun nombre dans la consigne');
+      const choix = choixQcu(f);
+      choix.find(estJuste).click();
+      verifier(!valider.disabled, 'Valider actif après une case cochée');
+      verifier(choix.filter((b) => b.getAttribute('aria-pressed') === 'true').length === 1, 'une seule case cochée');
+      choix.find(estJuste).click();
+      verifier(valider.disabled, 'Valider inactif quand tout est décoché');
+      choix.filter(estJuste).forEach((b) => b.click());
+      choix.find((b) => !estJuste(b)).click(); // une fausse en plus : la réponse est fausse (tout ou rien)
+      const avant = f.c.journal.reponses.length;
+      valider.click();
+      await attendre(() => f.c.journal.reponses.length > avant, 2000, 'réponse');
+      verifier(f.c.journal.reponses[avant].resultat === 0, 'une réponse avec un intrus doit être fausse');
+      verifier(choix.filter((b) => b.classList.contains('choix-juste')).length === 2, 'les deux bonnes réponses sont montrées');
+      verifier(choix.filter((b) => b.classList.contains('choix-faux')).length === 1, 'la case fausse est marquée');
+    });
+  }
+
+  await controle('27. QCM : réponse juste', ['qcmCases'], UNE, async (f) => {
     await lancerLaPartie(f);
-    const avant = choixQcm(f).map(texteChoix);
-    const b = choixQcm(f)[0];
+    await jusquAuQcm(f);
+    const choix = choixQcu(f);
+    choix.filter(estJuste).forEach((b) => b.click());
+    const avant = f.c.journal.reponses.length;
+    vueActive(f).querySelector('.qcm-valider').click();
+    await attendre(() => f.c.journal.reponses.length > avant, 2000, 'réponse');
+    verifier(f.c.journal.reponses[avant].resultat === 1, 'les deux bonnes réponses cochées : juste');
+  });
+
+  await controle('25. QCU : pause et sortie', ['qcu4'], UNE, async (f) => {
+    await lancerLaPartie(f);
+    const avant = choixQcu(f).map(texteChoix);
+    const b = choixQcu(f)[0];
     b.dispatchEvent(new f.w.PointerEvent('pointerdown', { pointerId: 3, bubbles: true, isPrimary: true, pointerType: 'touch', button: 0 }));
     f.c.emettreOrientation(true);
     b.dispatchEvent(new f.w.PointerEvent('pointerup', { pointerId: 3, bubbles: true, isPrimary: true, pointerType: 'touch', button: 0 }));
@@ -727,25 +776,25 @@ export async function controler({ charger, noter, TAILLES, reduit }) {
     await pause(100);
     verifier(f.c.journal.reponses.length === 0, 'une réponse a été émise pendant la pause');
     f.c.emettreOrientation(false);
-    verifier(choixQcm(f).map(texteChoix).join('|') === avant.join('|'), 'les choix ont changé');
-    await jouerUnQcm(f);
+    verifier(choixQcu(f).map(texteChoix).join('|') === avant.join('|'), 'les choix ont changé');
+    await jouerUnQcu(f);
     f.d.querySelector('.barre-de-partie-quitter').click();
     await attendre(() => f.d.querySelector('.dialogue'), 1500, 'dialogue');
   });
 
-  await controle('26. QCM : geste mimé', ['qcm4'], UNE, async (f) => {
+  await controle('26. QCU : geste mimé', ['qcu4'], UNE, async (f) => {
     f.c.ouvrirLaFiche();
-    await attendre(() => f.d.querySelector('.geste-qcm'), 3000, 'geste');
-    const g = f.d.querySelector('.geste-qcm');
-    verifier(g.querySelectorAll('.geste-qcm-barre').length === 3 && g.querySelector('.geste-qcm-doigt'), 'trois barres et un doigt');
+    await attendre(() => f.d.querySelector('.geste-qcu'), 3000, 'geste');
+    const g = f.d.querySelector('.geste-qcu');
+    verifier(g.querySelectorAll('.geste-qcu-barre').length === 3 && g.querySelector('.geste-qcu-doigt'), 'trois barres et un doigt');
     await pause(1700);
     const animations = g.getAnimations({ subtree: true });
     verifier(reduit ? animations.length === 0 : animations.length > 0, `${animations.length} animations`);
     for (const a of animations) for (const k of a.effect.getKeyframes()) for (const cle of Object.keys(k)) verifier(['offset', 'computedOffset', 'easing', 'composite', 'transform', 'opacity'].includes(cle), `propriété animée ${cle}`);
     await pause(4800);
     verifier(g.getAnimations({ subtree: true }).length === 0, 'geste encore animé après trois cycles');
-    verifier(f.w.getComputedStyle(g.querySelector('.geste-qcm-doigt')).opacity === '0', 'doigt visible à la fin');
-    verifier(f.w.getComputedStyle(g.querySelector('.geste-qcm-barre-allumee')).opacity === '0', 'barre allumée à la fin');
+    verifier(f.w.getComputedStyle(g.querySelector('.geste-qcu-doigt')).opacity === '0', 'doigt visible à la fin');
+    verifier(f.w.getComputedStyle(g.querySelector('.geste-qcu-barre-allumee')).opacity === '0', 'barre allumée à la fin');
   });
 
   await controle('26. geste du swipe inchangé', ['deux'], UNE, async (f) => {

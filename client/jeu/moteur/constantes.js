@@ -5,7 +5,7 @@ export const MODE_CAMPAGNE = 'campagne';
 export const TYPES_JOUABLES = Object.freeze(['normal', 'boss']);
 
 // Une mécanique de la phase 6 ajoute sa ligne ici, dans son propre lot.
-export const FORMES_PAR_MECANIQUE = Object.freeze({ swipe: 'unique', qcm: 'unique', tri: 'multiple' });
+export const FORMES_PAR_MECANIQUE = Object.freeze({ swipe: 'unique', qcu: 'unique', qcm: 'ensemble', tri: 'multiple' });
 
 export const CLES_SEUILS_ETOILES = Object.freeze(['etoiles.seuil_1', 'etoiles.seuil_2', 'etoiles.seuil_3']);
 

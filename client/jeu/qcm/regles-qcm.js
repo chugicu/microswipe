@@ -1,20 +1,21 @@
-// Règles pures du QCM (lot-205.md § 6.2 et § 6.3) : lecture de la clé `qcm` des Réglages, vérification d'une question, tirage des choix, saisie et états de correction.
-// Aucun accès à la page ; le hasard arrive par `aleatoire`.
+// Règles pures du QCM, à une ou plusieurs bonnes réponses (extension du lot 205) : lecture de la clé `qcm` des Réglages, vérification, tirage, saisie et états de correction.
+// Les bonnes réponses sont la liste `;` de `Réponse propre` ; notation tout ou rien. Aucun accès à la page ; le hasard arrive par `aleatoire`.
 
-import { REPONSES_PROPOSEES_MIN } from '../moteur/constantes.js';
 import { creerErreurDeJeu, lireEntier, texte } from '../moteur/lecture.js';
+import { ASPECTS_DU_QCU, CHOIX_QCU_MAX, CHOIX_QCU_MIN, leurresDistincts, melanger } from '../qcu/regles-qcu.js';
 
-export const CHOIX_QCM_MIN = REPONSES_PROPOSEES_MIN;
-export const CHOIX_QCM_MAX = 5;
-
-// Aspect des choix (clé `aspect` du bloc `qcm`) : « cases » (texte seul, défaut) ou « cartes » (cartes cliquables avec un dessin neutre, sans geste).
-export const ASPECTS_DU_QCM = Object.freeze(['cases', 'cartes']);
+export const CHOIX_QCM_MIN = CHOIX_QCU_MIN;
+export const CHOIX_QCM_MAX = CHOIX_QCU_MAX;
+export const ASPECTS_DU_QCM = ASPECTS_DU_QCU;
 
 // Colonnes qu'une question QCM montre (lot 316 : à inscrire dans `Champs validés`).
 export const COLONNES_MONTREES_DU_QCM = Object.freeze(['Questions:Énoncé', 'Questions:Réponse propre', 'Questions:Leurres']);
 
+// Le nombre de bonnes réponses n'est jamais montré : seulement cette phrase.
 export const TEXTES_DU_QCM = Object.freeze({
   groupeChoix: 'Réponses proposées',
+  consigne: 'Plusieurs réponses possibles',
+  valider: 'Valider',
 });
 
 const ILLISIBLE = Object.freeze({ lisible: false });
@@ -42,56 +43,36 @@ export function lireReglagesDuQcm(texteReglages) {
   return Object.freeze({ lisible: true, choix, aspect });
 }
 
-// Les leurres de la question, sans vide ni doublon (le premier est gardé), dans l'ordre.
-export function leurresDistincts(question) {
-  const vus = new Set();
-  const liste = [];
-  for (const leurre of question.leurres ?? []) {
-    const t = texte(leurre);
-    if (t === '' || vus.has(t)) continue;
-    vus.add(t);
-    liste.push(t);
-  }
-  return Object.freeze(liste);
-}
-
-// Motif d'écart, ou null si la question est jouable.
+// Motif d'écart, ou null si la question est jouable : il faut au moins un leurre à côté des bonnes réponses.
 export function verifierQuestionDuQcm({ question, ligne, niveau }) {
   const reglages = lireReglagesDuQcm(niveau?.['Réglages']);
   if (!reglages.lisible) return 'reglages_du_qcm_illisibles';
   if (texte(ligne?.['Énoncé']) === '') return 'enonce_vide';
-  if (leurresDistincts(question).length < reglages.choix - 1) return 'leurres_insuffisants';
+  const bonnes = question.attendu?.length ?? 0;
+  if (bonnes < 1 || bonnes >= reglages.choix) return 'bonnes_reponses_incompatibles';
+  if (leurresDistincts(question).length < reglages.choix - bonnes) return 'leurres_insuffisants';
   return null;
 }
 
-// Fisher-Yates ; `aleatoire` rend un nombre de [0, 1), borné ici à l'indice permis.
-function melanger(liste, aleatoire) {
-  const copie = [...liste];
-  for (let i = copie.length - 1; i >= 1; i -= 1) {
-    const j = Math.min(i, Math.floor(aleatoire() * (i + 1)));
-    [copie[i], copie[j]] = [copie[j], copie[i]];
-  }
-  return copie;
-}
-
+// Toutes les bonnes réponses, plus assez de leurres pour faire `choix` choix, dans un ordre mélangé.
 export function tirerLesChoix({ question, choix, aleatoire }) {
+  const bonnes = question.attendu.length;
   const leurres = leurresDistincts(question);
-  if (leurres.length < choix - 1) {
-    throw creerErreurDeJeu('leurres_insuffisants');
-  }
-  const retenus = melanger(leurres, aleatoire).slice(0, choix - 1).map((t) => Object.freeze({ texte: t, juste: false }));
-  const tous = [...retenus, Object.freeze({ texte: question.attendu[0], juste: true })];
-  return Object.freeze(melanger(tous, aleatoire));
+  if (bonnes < 1 || bonnes >= choix || leurres.length < choix - bonnes) throw creerErreurDeJeu('leurres_insuffisants');
+  const retenus = melanger(leurres, aleatoire).slice(0, choix - bonnes).map((t) => Object.freeze({ texte: t, juste: false }));
+  const justes = question.attendu.map((t) => Object.freeze({ texte: t, juste: true }));
+  return Object.freeze(melanger([...retenus, ...justes], aleatoire));
 }
 
-// Le nombre de réponses proposées est celui des choix affichés (décision 8).
-export function saisieDuQcm({ choisi, nombreDeChoix, temps }) {
-  return { reponse: choisi.texte, temps, reponsesProposees: nombreDeChoix };
+// La réponse est la liste des textes cochés, dans l'ordre affiché ; le nombre de réponses proposées est celui des choix affichés.
+export function saisieDuQcm({ coches, nombreDeChoix, temps }) {
+  return { reponse: coches.map((c) => c.texte), temps, reponsesProposees: nombreDeChoix };
 }
 
-export function etatsApresCorrection({ choix, rangChoisi }) {
+// Une bonne réponse reste « juste » cochée ou non ; un choix coché à tort est « faux » ; les autres sont écartés.
+export function etatsApresCorrection({ choix, rangsCoches }) {
   return choix.map((c, rang) => {
     if (c.juste) return 'juste';
-    return rang === rangChoisi ? 'faux' : 'ecarte';
+    return rangsCoches.includes(rang) ? 'faux' : 'ecarte';
   });
 }

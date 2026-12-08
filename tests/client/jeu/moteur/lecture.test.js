@@ -117,7 +117,7 @@ test('8. indexerPaquet', () => {
   // Fait présent deux fois (paquet « admin ») : tableau de deux lignes. ID en double : la première ligne est gardée.
   const double = paquetDeTest();
   double.faits.Faits_fictifs.push({ ID: 'FF-01', 'Colonne A': 'Valeur A2' });
-  double.questions.push({ ...double.questions[0], 'Mécanique': 'qcm' });
+  double.questions.push({ ...double.questions[0], 'Mécanique': 'qcu' });
   const indexDouble = indexerPaquet(double);
   assert.equal(indexDouble.faitsParCle.get('Faits_fictifs:FF-01').length, 2);
   assert.equal(indexDouble.questionsParId.get('Q-000001')['Mécanique'], 'swipe');

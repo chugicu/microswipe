@@ -64,7 +64,7 @@ test('6. modèle, niveau (état provisoire)', () => {
   assert.deepEqual({ ...m.bouton }, { texte: 'Jouer', variante: 'principal' });
   assert.equal(m.boss, null);
   assert.equal(m.objet, 'tube');
-  assert.equal(modele(provisoire, 'NIV-0003').regle.etiquette, 'QCM');
+  assert.equal(modele(provisoire, 'NIV-0003').regle.etiquette, 'QCU');
 });
 
 test('7. modèle, états du lot 208', () => {

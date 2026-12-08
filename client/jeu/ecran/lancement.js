@@ -13,6 +13,7 @@ import { ouvrirEcranDeJeu } from './ecran-de-jeu.js';
 import { registreDesMecaniques } from './mecaniques.js';
 import { creerDerouleDeLaPartie, preparerNiveauPourLeJeu, TEXTES_DU_JEU } from './regles-ecran.js';
 import '../swipe/swipe.js';
+import '../qcu/qcu.js';
 import '../qcm/qcm.js';
 
 const OCTETS_D_IDENTIFIANT = 9;

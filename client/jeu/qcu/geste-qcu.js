@@ -1,11 +1,11 @@
-// Geste mimé du QCM sur la fiche du niveau (lot-205.md § 6.7) : trois barres empilées, un doigt touche celle du milieu, qui s'allume ; trois cycles, puis immobile.
+// Geste mimé du QCU sur la fiche du niveau (lot-205.md § 6.7) : trois barres empilées, un doigt touche celle du milieu, qui s'allume ; trois cycles, puis immobile.
 // Les positions sont des données de dessin ; les tailles, durées et couleurs viennent des jetons. Aucune couleur de juste ou de faux.
 
 import { definirGesteMime } from '../../fiche/gestes-mimes.js';
 import { lireDuree, lireJeton, lireLongueur, lireNombre, mouvementReduit } from '../../design/mouvement.js';
 
 // [part du cycle, doigt x, doigt y (parts de la zone, centre du doigt), doigt visible (0 ou 1, × opacité maximale), échelle du doigt, barre du milieu allumée].
-export const IMAGES_DU_GESTE_QCM = Object.freeze([
+export const IMAGES_DU_GESTE_QCU = Object.freeze([
   Object.freeze([0, 0.8, 0.95, 0, 1, 0]),
   Object.freeze([0.3, 0.62, 0.5, 1, 1, 0]),
   Object.freeze([0.4, 0.62, 0.5, 1, 0.85, 1]),
@@ -23,32 +23,32 @@ function noeud(classe, parent, nom = 'span') {
 }
 
 // Images clés du doigt (transform, opacity) et de la barre allumée (opacity).
-export function imagesClesDuGesteQcm({ largeur, hauteur, taille, opaciteMax, courbe }) {
-  const doigt = IMAGES_DU_GESTE_QCM.map(([offset, x, y, visible, echelle]) => ({
+export function imagesClesDuGesteQcu({ largeur, hauteur, taille, opaciteMax, courbe }) {
+  const doigt = IMAGES_DU_GESTE_QCU.map(([offset, x, y, visible, echelle]) => ({
     offset,
     transform: `translate(${x * largeur - taille / 2}px, ${y * hauteur - taille / 2}px) scale(${echelle})`,
     opacity: visible * opaciteMax,
     easing: courbe,
   }));
-  const allumee = IMAGES_DU_GESTE_QCM.map((image) => ({ offset: image[0], opacity: image[5], easing: courbe }));
+  const allumee = IMAGES_DU_GESTE_QCU.map((image) => ({ offset: image[0], opacity: image[5], easing: courbe }));
   return { doigt, allumee };
 }
 
-export function fabriqueDuGesteQcm() {
-  const element = noeud('geste-mime geste-qcm', null, 'div');
+export function fabriqueDuGesteQcu() {
+  const element = noeud('geste-mime geste-qcu', null, 'div');
   element.setAttribute('aria-hidden', 'true');
-  const barres = noeud('geste-qcm-barres', element);
+  const barres = noeud('geste-qcu-barres', element);
   let allumee = null;
   for (let i = 0; i < 3; i += 1) {
-    const barre = noeud('geste-qcm-barre', barres);
-    if (i === 1) allumee = noeud('geste-qcm-barre-allumee', barre);
+    const barre = noeud('geste-qcu-barre', barres);
+    if (i === 1) allumee = noeud('geste-qcu-barre-allumee', barre);
   }
-  const doigt = noeud('geste-qcm-doigt', element);
+  const doigt = noeud('geste-qcu-doigt', element);
   return {
     element,
     lancer() {
       if (mouvementReduit()) return { arreter() {} };
-      const images = imagesClesDuGesteQcm({
+      const images = imagesClesDuGesteQcu({
         largeur: lireLongueur('--geste-largeur'),
         hauteur: lireLongueur('--geste-hauteur'),
         taille: lireLongueur('--geste-doigt-taille'),
@@ -64,4 +64,4 @@ export function fabriqueDuGesteQcm() {
   };
 }
 
-definirGesteMime('qcm', fabriqueDuGesteQcm);
+definirGesteMime('qcu', fabriqueDuGesteQcu);

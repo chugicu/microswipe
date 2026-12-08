@@ -3,7 +3,7 @@
 // Les lignes complètes du jeu fictif (lot-102.md § 6.2 à § 6.10), écrites une seule fois comme dans le fichier Contenu.
 // Toutes les valeurs sont des textes, nombres compris. Les paquets sont assemblés dans paquets-fictifs.js.
 
-export const VERSION_CONTENU = 4;
+export const VERSION_CONTENU = 5;
 export const GENERE_LE = '2027-01-01T00:00:00.000Z';
 
 const MODIFIE_LE = '2027-01-01T00:00:00.000Z';
@@ -65,17 +65,19 @@ export const REGLAGES_SWIPE_9 = avecSwipe({ ...TABLE_A, ...TABLE_B, ...TABLE_C }
   dessin: 'oui',
 });
 
-// Clés `qcm` des niveaux de mécanique qcm (lot-205.md § 6.8) : nombre de choix affichés ; les niveaux mixtes gardent leurs tables et leur bloc `swipe`.
-const avecQcm = (reste, choix, aspect) => JSON.stringify({ v: 1, ...reste, qcm: aspect ? { choix, aspect } : { choix } });
+// Clés `qcu` des niveaux de mécanique qcu (lot-205.md § 6.8) : nombre de choix affichés ; les niveaux mixtes gardent leurs tables et leur bloc `swipe`.
+const avecQcu = (reste, choix, aspect) => JSON.stringify({ v: 1, ...reste, qcu: aspect ? { choix, aspect } : { choix } });
+// Bloc `qcm` (une ou plusieurs bonnes réponses) ajouté aux Réglages d'un niveau qui porte aussi des questions QCU.
+const avecQcm = (reglages, choix, aspect) => JSON.stringify({ ...JSON.parse(reglages), qcm: aspect ? { choix, aspect } : { choix } });
 
 // NIV-0003 montre l'aspect « cartes » (extension du lot 205) ; les trois autres niveaux gardent les cases.
-export const REGLAGES_QCM_3 = avecQcm({}, 4, 'cartes');
-export const REGLAGES_QCM_4 = avecQcm(JSON.parse(REGLAGES_SWIPE_4), 3);
-export const REGLAGES_QCM_10 = avecQcm({}, 3);
-export const REGLAGES_QCM_11 = avecQcm({
+export const REGLAGES_QCU_3 = avecQcu({}, 4, 'cartes');
+export const REGLAGES_QCU_4 = avecQcu(JSON.parse(REGLAGES_SWIPE_4), 3);
+export const REGLAGES_QCU_10 = avecQcm(avecQcu({}, 3), 4, 'cartes');
+export const REGLAGES_QCU_11 = avecQcm(avecQcu({
   correspondances: { ...TABLE_C },
   swipe: { directions: [direction('gauche', 'Réponse 3'), direction('droite', 'Réponse 4')] },
-}, 2);
+}, 2), 3);
 
 // Construit une ligne dont les clés suivent l'en-tête ; une colonne oubliée ou en trop est une erreur d'écriture du jeu.
 function construireLigne(enTete, valeurs) {
@@ -130,15 +132,15 @@ export const LIGNES_MONDES = MONDES.map(([id, ordre, visible, milieu, etoiles, s
 const NIVEAUX = [
   ['NIV-0001', 'MON-01', '1', 'normal', 'swipe', REGLAGES_SWIPE_1],
   ['NIV-0002', 'MON-01', '2', 'normal', 'swipe', REGLAGES_SWIPE_2],
-  ['NIV-0003', 'MON-01', '3', 'normal', 'qcm', REGLAGES_QCM_3],
-  ['NIV-0004', 'MON-01', '4', 'boss', 'swipe', REGLAGES_QCM_4],
+  ['NIV-0003', 'MON-01', '3', 'normal', 'qcu', REGLAGES_QCU_3],
+  ['NIV-0004', 'MON-01', '4', 'boss', 'swipe', REGLAGES_QCU_4],
   ['NIV-0005', 'MON-02', '1', 'normal', 'tri', REGLAGES_A],
   ['NIV-0006', 'MON-02', '2', 'normal', 'swipe', REGLAGES_SWIPE_6],
   ['NIV-0007', 'MON-02', '3', 'boss', 'tri', REGLAGES_AC],
   ['NIV-0008', 'MON-03', '1', 'normal', 'swipe', REGLAGES_SWIPE_8],
   ['NIV-0009', 'MON-03', '2', 'boss', 'swipe', REGLAGES_SWIPE_9],
-  ['NIV-0010', 'MON-04', '1', 'normal', 'qcm', REGLAGES_QCM_10],
-  ['NIV-0011', 'MON-04', '2', 'boss', 'qcm', REGLAGES_QCM_11],
+  ['NIV-0010', 'MON-04', '1', 'normal', 'qcu', REGLAGES_QCU_10],
+  ['NIV-0011', 'MON-04', '2', 'boss', 'qcu', REGLAGES_QCU_11],
 ];
 
 export const LIGNES_NIVEAUX = NIVEAUX.map(([id, monde, ordre, type, mecanique, reglages]) => construireLigne(EN_TETES.Niveaux, {
@@ -210,9 +212,9 @@ const QUESTIONS = [
   ['Q-000005', 'MON-01', 'swipe', 'FF-05', 'Colonne B', '', '', 'moyen', '', {}],
   ['Q-000006', 'MON-01', 'swipe', 'FF-07', 'Colonne A', '', '', 'moyen', '', {}],
   ['Q-000007', 'MON-01', 'swipe', 'FF-08', 'Colonne A', '', '', 'moyen', '', { etat: 'À valider' }],
-  ['Q-000008', 'MON-01', 'qcm', 'FF-01', 'Colonne A', 'Réponse propre A', 'Leurre 1;Leurre 2;Leurre 3', 'moyen', '', {}],
-  ['Q-000009', 'MON-01', 'qcm', 'FF-02', 'Colonne A', 'Réponse propre B', 'Leurre 1;Leurre 2;Leurre 4', 'moyen', '', {}],
-  ['Q-000010', 'MON-01', 'qcm', 'FF-06', 'Colonne A', 'Réponse propre C', 'Leurre 2;Leurre 3;Leurre 4', 'moyen', '', {}],
+  ['Q-000008', 'MON-01', 'qcu', 'FF-01', 'Colonne A', 'Réponse propre A', 'Leurre 1;Leurre 2;Leurre 3', 'moyen', '', {}],
+  ['Q-000009', 'MON-01', 'qcu', 'FF-02', 'Colonne A', 'Réponse propre B', 'Leurre 1;Leurre 2;Leurre 4', 'moyen', '', {}],
+  ['Q-000010', 'MON-01', 'qcu', 'FF-06', 'Colonne A', 'Réponse propre C', 'Leurre 2;Leurre 3;Leurre 4', 'moyen', '', {}],
   ['Q-000011', 'MON-02', 'tri', 'FF-01;FF-02;FF-03', 'Colonne A', '', '', 'difficile', 'difficile', {}],
   ['Q-000012', 'MON-02', 'tri', 'FF-04;FF-05', 'Colonne B', '', '', 'difficile', 'difficile', {}],
   ['Q-000013', 'MON-02', 'swipe', 'AF-01', 'Colonne C', '', '', 'moyen', '', {}],
@@ -220,8 +222,8 @@ const QUESTIONS = [
   ['Q-000015', 'MON-02', 'swipe', 'AF-03', 'Colonne C', '', '', 'moyen', '', { simplifiee: 'oui' }],
   ['Q-000016', 'MON-03', 'swipe', 'FF-06', 'Colonne A', '', '', 'moyen', '', {}],
   ['Q-000017', 'MON-03', 'swipe', 'FF-09', 'Colonne A', '', '', 'moyen', '', { etat: 'À corriger' }],
-  ['Q-000018', 'MON-04', 'qcm', 'AF-01', 'Colonne C', 'Réponse propre D', 'Leurre 5;Leurre 6', 'avancé', 'avancé', {}],
-  ['Q-000019', 'MON-04', 'qcm', 'AF-02', 'Colonne C', 'Réponse propre E', 'Leurre 5;Leurre 7', 'facile', '', {}],
+  ['Q-000018', 'MON-04', 'qcu', 'AF-01', 'Colonne C', 'Réponse propre D', 'Leurre 5;Leurre 6', 'avancé', 'avancé', {}],
+  ['Q-000019', 'MON-04', 'qcm', 'AF-02', 'Colonne C', 'Réponse propre E;Réponse propre F', 'Leurre 5;Leurre 7;Leurre 8', 'facile', '', {}],
 ];
 
 export const LIGNES_QUESTIONS = QUESTIONS.map(([id, monde, mecanique, faits, champ, reponsePropre, leurres, palier, plancher, ecarts]) => construireLigne(EN_TETES.Questions, {

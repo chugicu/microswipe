@@ -23,7 +23,7 @@ test('11. continuité : trajet et possibilité', () => {
 
 test('12. geste mimé : registre et images clés du Swipe', () => {
   assert.equal(typeof gesteMimeDe('swipe'), 'function');
-  assert.equal(gesteMimeDe('qcm'), null);
+  assert.equal(gesteMimeDe('qcu'), null);
   assert.equal(gesteMimeDe('inconnue'), null);
   const fabrique = () => ({ element: null, lancer: () => ({ arreter() {} }) });
   definirGesteMime('essai-203', fabrique);

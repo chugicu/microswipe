@@ -1,7 +1,7 @@
 // Test 6 du lot 205 : tirage des choix. Aucun contenu médical.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { tirerLesChoix } from '../../../../client/jeu/qcm/regles-qcm.js';
+import { tirerLesChoix } from '../../../../client/jeu/qcu/regles-qcu.js';
 
 const question = (n) => ({ id: 'Q-X', attendu: ['Réponse propre A'], leurres: Array.from({ length: n }, (_, i) => `Leurre ${i + 1}`) });
 const suite = (valeurs) => { let i = 0; return () => valeurs[i++ % valeurs.length]; };

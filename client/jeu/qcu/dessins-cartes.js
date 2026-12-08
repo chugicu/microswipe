@@ -1,4 +1,4 @@
-// Dessins neutres des cartes du QCM : des formes géométriques sans aucun sens médical, posées par rang d'affichage, jamais par réponse.
+// Dessins neutres des cartes du QCU : des formes géométriques sans aucun sens médical, posées par rang d'affichage, jamais par réponse.
 // Aucun rond ni bâtonnet (règle pédagogique 5, par prudence) ; trait et remplissage en `currentColor`, donc la couleur suit l'état de la carte.
 
 export const FORMES_DES_CARTES = Object.freeze([

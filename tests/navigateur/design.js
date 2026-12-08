@@ -20,8 +20,8 @@ import { gesteMimeDe } from '../../client/fiche/gestes-mimes.js';
 import { demarrerOrientation, evenements as evenementsOrientation } from '../../client/coquille/orientation.js';
 import { creerVueSwipe } from '../../client/jeu/swipe/vue-swipe.js';
 import { TEXTES_DU_JEU } from '../../client/jeu/ecran/regles-ecran.js';
-import { creerVueQcm } from '../../client/jeu/qcm/vue-qcm.js';
-import '../../client/jeu/qcm/qcm.js';
+import { creerVueQcu } from '../../client/jeu/qcu/vue-qcu.js';
+import '../../client/jeu/qcu/qcu.js';
 import { creerIcone as iconeDuJeu } from '../../client/design/icones.js';
 
 installerMatieres();
@@ -345,23 +345,23 @@ bouton('bouton-secondaire', 'Ouvrir le dialogue de sortie', rangee()).addEventLi
   irreversible: true,
 }));
 
-// --- Lot 205 : choix de QCM et geste mimé du QCM (aucun contenu médical) ---
-section('Choix de QCM (lot 205)');
-function qcmDuCatalogue({ enonce, choix, etat, hauteur = 440, longs = false }) {
+// --- Lot 205 : choix de QCU et geste mimé du QCU (aucun contenu médical) ---
+section('Choix de QCU (lot 205)');
+function qcuDuCatalogue({ enonce, choix, etat, hauteur = 440, longs = false }) {
   const boite = el('div', 'zone paillasse-claire plateau-de-jeu', undefined, undefined);
   boite.style.height = `${hauteur}px`;
   const leurres = Array.from({ length: choix - 1 }, (_, i) => (longs ? `Leurre fictif ${i + 1} très long pour essayer les choix sur plusieurs lignes dans le catalogue` : `Leurre ${i + 1}`));
-  const vue = creerVueQcm({
+  const vue = creerVueQcu({
     question: { id: 'Q-CATALOGUE', attendu: ['Réponse propre A'], leurres },
     ligne: { 'Énoncé': enonce },
-    niveau: { 'Réglages': JSON.stringify({ v: 1, qcm: { choix } }) },
+    niveau: { 'Réglages': JSON.stringify({ v: 1, qcu: { choix } }) },
     zone: boite,
     aleatoire: () => 0,
     surReponse() {},
   });
   boite.append(vue.element);
   vue.activer();
-  const boutonsDuCatalogue = [...vue.element.querySelectorAll('.choix-qcm')];
+  const boutonsDuCatalogue = [...vue.element.querySelectorAll('.choix-qcu')];
   if (etat === 'juste' || etat === 'faux') {
     const rang = boutonsDuCatalogue.findIndex((b) => b.textContent.startsWith('Réponse propre') === (etat === 'juste'));
     boutonsDuCatalogue[rang].click();
@@ -380,15 +380,15 @@ for (const [titre, options] of [
   ['Choix longs', { enonce: COURT, choix: 3, longs: true }],
 ]) {
   el('h3', '', titre);
-  qcmDuCatalogue(options);
+  qcuDuCatalogue(options);
 }
 
-section('Geste mimé du QCM (lot 205)');
-const zoneGesteQcm = el('div', 'zone paillasse-claire');
-const gesteQcm = gesteMimeDe('qcm')();
-zoneGesteQcm.append(gesteQcm.element);
-let gesteQcmEnCours = gesteQcm.lancer();
-bouton('bouton-secondaire', 'Relancer le geste', zoneGesteQcm).addEventListener('click', () => { gesteQcmEnCours.arreter(); gesteQcmEnCours = gesteQcm.lancer(); });
+section('Geste mimé du QCU (lot 205)');
+const zoneGesteQcu = el('div', 'zone paillasse-claire');
+const gesteQcu = gesteMimeDe('qcu')();
+zoneGesteQcu.append(gesteQcu.element);
+let gesteQcuEnCours = gesteQcu.lancer();
+bouton('bouton-secondaire', 'Relancer le geste', zoneGesteQcu).addEventListener('click', () => { gesteQcuEnCours.arreter(); gesteQcuEnCours = gesteQcu.lancer(); });
 
 section('Icônes');
 const icones = rangee(el('div', 'zone paillasse-claire'));

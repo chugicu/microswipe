@@ -6,9 +6,9 @@ import { corriger } from '../../../../client/jeu/moteur/reponses.js';
 import { preparerNiveau } from '../../../../client/jeu/moteur/niveau.js';
 import { controlerSaisie } from '../../../../client/jeu/moteur/partie.js';
 import { paquetInternesFictif } from '../../../../client/donnees-fictives/paquets-fictifs.js';
-import { etatsApresCorrection, saisieDuQcm, tirerLesChoix } from '../../../../client/jeu/qcm/regles-qcm.js';
+import { etatsApresCorrection, saisieDuQcu, tirerLesChoix } from '../../../../client/jeu/qcu/regles-qcu.js';
 
-test('7. saisieDuQcm : reponsesProposees = nombre de choix, saisie valide, correction du moteur', () => {
+test('7. saisieDuQcu : reponsesProposees = nombre de choix, saisie valide, correction du moteur', () => {
   const index = indexerPaquet(paquetInternesFictif());
   const question = preparerNiveau(index, 'NIV-0003').questions[0];
   for (const n of [2, 3, 4, 5]) {
@@ -16,11 +16,11 @@ test('7. saisieDuQcm : reponsesProposees = nombre de choix, saisie valide, corre
     assert.equal(choix.length, n);
     const juste = choix.find((c) => c.juste);
     const leurre = choix.find((c) => !c.juste);
-    const s = saisieDuQcm({ choisi: juste, nombreDeChoix: n, temps: 1200 });
+    const s = saisieDuQcu({ choisi: juste, nombreDeChoix: n, temps: 1200 });
     assert.deepEqual(s, { reponse: juste.texte, temps: 1200, reponsesProposees: n });
     assert.doesNotThrow(() => controlerSaisie(s));
     assert.equal(corriger(question, s.reponse).resultat, 1);
-    assert.equal(corriger(question, saisieDuQcm({ choisi: leurre, nombreDeChoix: n, temps: 0 }).reponse).resultat, 0);
+    assert.equal(corriger(question, saisieDuQcu({ choisi: leurre, nombreDeChoix: n, temps: 0 }).reponse).resultat, 0);
   }
 });
 

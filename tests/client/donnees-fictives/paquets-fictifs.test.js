@@ -301,7 +301,7 @@ test('17. Réglages des niveaux et valeurs fermées', () => {
       assert.ok(['oui', 'non'].includes(niveau.Simplifié), `${niveau.ID} : Simplifié`);
     }
     for (const question of paquet.questions) {
-      assert.ok(['swipe', 'qcm', 'tri'].includes(question.Mécanique), `${question.ID} : Mécanique`);
+      assert.ok(['swipe', 'qcu', 'qcm', 'tri'].includes(question.Mécanique), `${question.ID} : Mécanique`);
       assert.ok(['oui', 'non'].includes(question.Simplifiée), `${question.ID} : Simplifiée`);
     }
     for (const monde of paquet.mondes) {
@@ -320,7 +320,7 @@ const REPONSES_PAR_NIVEAU = {
   'NIV-0005': { 'Q-000011': ['Réponse 1', 'Réponse 1', 'Réponse 2'], 'Q-000012': ['non', 'oui'] },
   'NIV-0006': { 'Q-000013': ['Réponse 3'], 'Q-000014': ['Réponse 4'], 'Q-000015': ['Réponse 3'] },
   'NIV-0008': { 'Q-000016': ['Réponse 2'], 'Q-000017': null },
-  'NIV-0010': { 'Q-000018': ['Réponse propre D'], 'Q-000019': ['Réponse propre E'] },
+  'NIV-0010': { 'Q-000018': ['Réponse propre D'], 'Q-000019': ['Réponse propre E', 'Réponse propre F'] },
 };
 
 // Réponse attendue d'une question dans un niveau, d'après lot-201.md § 6.4 ; `null` si la question est écartée.
@@ -329,6 +329,7 @@ function reponseAttendue(question, niveau, paquet) {
   const couples = couplesDeLaQuestion(question);
   const multiple = question.Mécanique === 'tri';
   const propres = lister(question['Réponse propre']);
+  if (question.Mécanique === 'qcm') return propres; // forme « ensemble » : la liste de `Réponse propre`
   if (!multiple && question['Réponse propre'].trim() !== '') return [question['Réponse propre'].trim()];
   if (multiple && propres.length === couples.length && propres.length > 0) return propres;
   if (!multiple && couples.length > 1) return null;

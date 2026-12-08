@@ -1,11 +1,11 @@
-// Vue du QCM (lot-205.md § 6.4) : l'énoncé, 2 à 5 choix empilés sous le pouce, la correction sur les choix.
-// Un toucher sur un choix est la réponse ; seules transform et opacity s'animent ; les valeurs viennent des jetons.
+// Vue du QCM : l'énoncé, 2 à 5 choix à cocher (une ou plusieurs bonnes réponses), un bouton Valider qui envoie la réponse, la correction sur les choix.
+// Les classes de mise en page sont celles du QCU (qcu.css) ; seules transform et opacity s'animent ; les valeurs viennent des jetons.
 
 import { creerIcone } from '../../design/icones.js';
 import { lireDuree, lireLongueur, lireNombre, mouvementReduit } from '../../design/mouvement.js';
 import { texte } from '../moteur/lecture.js';
 import { TEXTES_DU_JEU } from '../ecran/regles-ecran.js';
-import { balisageDeLaCarte } from './dessins-cartes.js';
+import { balisageDeLaCarte } from '../qcu/dessins-cartes.js';
 import { etatsApresCorrection, lireReglagesDuQcm, saisieDuQcm, TEXTES_DU_QCM, tirerLesChoix } from './regles-qcm.js';
 
 const TAILLE_ICONE_CHOIX = 16;
@@ -25,36 +25,45 @@ export function creerVueQcm(contexte) {
   const enonceTexte = texte(ligne['Énoncé']);
   const reduit = () => mouvementReduit();
 
-  const element = noeud('div', `vue-de-jeu vue-qcm${cartes ? ' qcm-aspect-cartes' : ''}`);
-  const colonne = noeud('div', 'colonne-de-lecture qcm-colonne', element);
+  const element = noeud('div', `vue-de-jeu vue-qcu vue-qcm${cartes ? ' qcu-aspect-cartes' : ''}`);
+  const colonne = noeud('div', 'colonne-de-lecture qcu-colonne', element);
 
   // Énoncé : repris par l'écran (région lue à chaque nouvelle question) ; défile dans son cadre s'il reste trop long.
-  const cadre = noeud('div', 'qcm-enonce', colonne);
+  const cadre = noeud('div', 'qcu-enonce', colonne);
   cadre.setAttribute('role', 'group');
   cadre.setAttribute('aria-label', enonceTexte);
-  noeud('span', 'qcm-enonce-grain', cadre).setAttribute('aria-hidden', 'true');
-  const defilement = noeud('div', 'qcm-enonce-defilement', cadre);
-  noeud('p', 'qcm-enonce-texte', defilement).textContent = enonceTexte;
+  noeud('span', 'qcu-enonce-grain', cadre).setAttribute('aria-hidden', 'true');
+  const defilement = noeud('div', 'qcu-enonce-defilement', cadre);
+  noeud('p', 'qcu-enonce-texte', defilement).textContent = enonceTexte;
 
-  const groupe = noeud('div', cartes ? 'qcm-choix qcm-cartes' : 'qcm-choix', colonne);
+  noeud('p', 'qcm-consigne', colonne).textContent = TEXTES_DU_QCM.consigne;
+
+  const groupe = noeud('div', cartes ? 'qcu-choix qcu-cartes' : 'qcu-choix', colonne);
   groupe.dataset.nombre = String(nombreDeChoix);
   groupe.setAttribute('role', 'group');
   groupe.setAttribute('aria-label', TEXTES_DU_QCM.groupeChoix);
   const boutons = choix.map((c, rang) => {
-    const bouton = noeud('button', cartes ? 'choix-qcm choix-carte' : 'bouton-secondaire choix-qcm', groupe);
+    const bouton = noeud('button', cartes ? 'choix-qcu choix-carte' : 'bouton-secondaire choix-qcu', groupe);
     bouton.type = 'button';
-    const place = noeud('span', 'choix-qcm-icone', bouton);
+    bouton.setAttribute('aria-pressed', 'false');
+    const place = noeud('span', 'choix-qcu-icone', bouton);
     place.setAttribute('aria-hidden', 'true');
     if (cartes) noeud('span', 'choix-carte-dessin', bouton).innerHTML = balisageDeLaCarte(rang);
-    noeud('span', 'choix-qcm-texte', bouton).textContent = c.texte;
-    const marque = noeud('span', 'choix-qcm-marque', bouton);
+    noeud('span', 'choix-qcu-texte', bouton).textContent = c.texte;
+    const marque = noeud('span', 'choix-qcu-marque', bouton);
     return { bouton, place, marque };
   });
 
+  const valider = noeud('button', 'bouton-principal qcm-valider', colonne);
+  valider.type = 'button';
+  valider.textContent = TEXTES_DU_QCM.valider;
+  valider.disabled = true;
+
+  const coches = new Set();
   let actif = false;
   let repondu = false;
   let detruite = false;
-  let rangChoisi = null;
+  let rangsValides = null;
   let tenu = false;
   let appuiAnnule = false;
   const animations = new Set();
@@ -71,14 +80,32 @@ export function creerVueQcm(contexte) {
 
   // --- Réponse ---
 
-  function choisir(rang) {
+  function basculer(rang) {
     if (!actif || repondu || detruite) return;
+    const marque = !coches.has(rang);
+    if (marque) coches.add(rang);
+    else coches.delete(rang);
+    boutons[rang].bouton.classList.toggle('choix-coche', marque);
+    boutons[rang].bouton.setAttribute('aria-pressed', String(marque));
+    boutons[rang].place.replaceChildren();
+    if (marque) {
+      const icone = creerIcone('coche', TAILLE_ICONE_CHOIX);
+      icone.setAttribute('aria-hidden', 'true');
+      boutons[rang].place.append(icone);
+    }
+    valider.disabled = coches.size === 0;
+  }
+
+  function envoyer() {
+    if (!actif || repondu || detruite || coches.size === 0) return;
     actif = false;
     repondu = true;
-    rangChoisi = rang;
-    const saisie = saisieDuQcm({ choisi: choix[rang], nombreDeChoix, temps: 0 });
+    rangsValides = [...coches].sort((x, y) => x - y);
+    valider.disabled = true;
+    const saisie = saisieDuQcm({ coches: rangsValides.map((rang) => choix[rang]), nombreDeChoix, temps: 0 });
     surReponse({ reponse: saisie.reponse, reponsesProposees: saisie.reponsesProposees });
   }
+  valider.addEventListener('click', envoyer);
 
   boutons.forEach(({ bouton }, rang) => {
     bouton.addEventListener('pointerdown', () => {
@@ -90,18 +117,18 @@ export function creerVueQcm(contexte) {
         appuiAnnule = false;
         return;
       }
-      choisir(rang);
+      basculer(rang);
     });
   });
   const finDAppui = () => setTimeout(() => {
     tenu = false;
     appuiAnnule = false;
-    element.classList.remove('qcm-appui-annule');
+    element.classList.remove('qcu-appui-annule');
   }, 0);
   document.addEventListener('pointerup', finDAppui);
   document.addEventListener('pointercancel', finDAppui);
 
-  // Chiffres 1 à `choix` : le choix de ce rang (la vue active seulement, jamais dans un dialogue).
+  // Chiffres 1 à `choix` : coche ou décoche le choix de ce rang (la vue active seulement, jamais dans un dialogue).
   const ecran = () => zone.closest('.ecran-enfant') ?? zone;
   function surTouche(evenement) {
     if (!actif || evenement.defaultPrevented || evenement.altKey || evenement.ctrlKey || evenement.metaKey) return;
@@ -111,7 +138,7 @@ export function creerVueQcm(contexte) {
     const cible = evenement.target;
     if (!(cible instanceof Node) || !(ecran().contains(cible) || cible === document.body)) return;
     evenement.preventDefault();
-    choisir(rang);
+    basculer(rang);
   }
   document.addEventListener('keydown', surTouche);
 
@@ -144,11 +171,11 @@ export function creerVueQcm(contexte) {
   function montrerCorrection({ juste, correction }) {
     void juste;
     void correction;
-    if (rangChoisi === null) return;
-    const etats = etatsApresCorrection({ choix, rangChoisi });
+    if (rangsValides === null) return;
+    const etats = etatsApresCorrection({ choix, rangsCoches: rangsValides });
     etats.forEach((etat, rang) => {
       let marque = '';
-      if (rang === rangChoisi) marque = TEXTES_DU_JEU.taReponseMarque;
+      if (rangsValides.includes(rang)) marque = TEXTES_DU_JEU.taReponseMarque;
       else if (etat === 'juste') marque = TEXTES_DU_JEU.bonneReponseMarque;
       etatDuChoix(boutons[rang], etat, marque);
       if (etat === 'ecarte' && !reduit()) {
@@ -156,12 +183,20 @@ export function creerVueQcm(contexte) {
         animations.add(boutons[rang].bouton.animate([{ opacity: 1 }, { opacity: lireNombre('--opacite-choix-ecarte') }], { duration: lireDuree('--duree-courte'), easing: 'linear' }));
       }
     });
-    if (etats[rangChoisi] === 'faux') secouer(boutons[rangChoisi].bouton);
+    rangsValides.forEach((rang) => {
+      if (etats[rang] === 'faux') secouer(boutons[rang].bouton);
+    });
   }
 
   function effacerCorrection() {
-    boutons.forEach((entree) => etatDuChoix(entree, null, ''));
-    rangChoisi = null;
+    boutons.forEach((entree) => {
+      etatDuChoix(entree, null, '');
+      entree.bouton.classList.remove('choix-coche');
+      entree.bouton.setAttribute('aria-pressed', 'false');
+    });
+    coches.clear();
+    rangsValides = null;
+    valider.disabled = true;
   }
 
   // --- Cycle de vie ---
@@ -172,6 +207,7 @@ export function creerVueQcm(contexte) {
     repondu = false;
     groupe.inert = false;
     actif = true;
+    valider.disabled = coches.size === 0;
     ajusterLEnonce();
     return Promise.resolve();
   }
@@ -180,15 +216,16 @@ export function creerVueQcm(contexte) {
   function desactiver() {
     actif = false;
     if (!repondu) groupe.inert = true;
+    valider.disabled = true;
   }
 
   // Un appui tenu (téléphone tourné, page cachée) est annulé : rien n'est émis au relâchement.
   function annulerGeste() {
     if (tenu) {
       appuiAnnule = true;
-      element.classList.add('qcm-appui-annule');
+      element.classList.add('qcu-appui-annule');
     }
-    if (repondu && rangChoisi !== null && !detruite) {
+    if (repondu && rangsValides !== null && !detruite) {
       // Réponse refusée par l'écran : les choix reviennent à leur repos.
       repondu = false;
       effacerCorrection();
@@ -217,6 +254,6 @@ export function creerVueQcm(contexte) {
     effacerCorrection,
     annulerGeste,
     detruire,
-    libelleDeLAttendu: () => question.attendu[0],
+    libelleDeLAttendu: () => question.attendu.join(' ; '),
   };
 }

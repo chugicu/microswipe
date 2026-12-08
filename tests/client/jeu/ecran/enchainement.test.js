@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { definirMecanique, mecaniqueDe } from '../../../../client/jeu/ecran/mecaniques.js';
 import { attendLaLecture, ENCHAINEMENTS, transitionEntre } from '../../../../client/jeu/ecran/regles-ecran.js';
 import '../../../../client/jeu/swipe/swipe.js';
-import '../../../../client/jeu/qcm/qcm.js';
+import '../../../../client/jeu/qcu/qcu.js';
 
 const base = { verifier: () => null, creerVue: () => ({}) };
 
@@ -17,8 +17,8 @@ test('9. definirMecanique : enchainement absent, fondu, valeur inconnue', () => 
   assert.equal(mecaniqueDe('essai-c'), null);
 });
 
-test('9. qcm est en fondu, swipe en pile', () => {
-  assert.equal(mecaniqueDe('qcm').enchainement, 'fondu');
+test('9. qcu est en fondu, swipe en pile', () => {
+  assert.equal(mecaniqueDe('qcu').enchainement, 'fondu');
   assert.equal(mecaniqueDe('swipe').enchainement, 'pile');
 });
 

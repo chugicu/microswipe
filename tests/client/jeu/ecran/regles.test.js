@@ -44,7 +44,7 @@ test('6. preparerNiveauPourLeJeu', () => {
     'NIV-0002': reglagesSwipe(SWIPE_12), // Q-000018 attend « oui » : hors des directions
     'NIV-0005': reglagesSwipe({ directions: [direction('gauche', 'Réponse 3'), direction('droite', 'Réponse 4')] }),
   });
-  // Un niveau avec deux questions qcm et une de swipe, pour les mécaniques sans écran sans doublon.
+  // Un niveau avec deux questions qcu et une de swipe, pour les mécaniques sans écran sans doublon.
   paquet.questions.push({ ...paquet.questions.find((q) => q.ID === 'Q-000006'), ID: 'Q-000020' });
   paquet.composition.push({ ID: 'CMP-000090', Niveau: 'NIV-0008', Question: 'Q-000020', Ordre: '3' });
   paquet.niveaux.find((n) => n.ID === 'NIV-0008')['Réglages'] = reglagesSwipe(SWIPE_12);
@@ -66,7 +66,7 @@ test('6. preparerNiveauPourLeJeu', () => {
   assert.equal(p5.niveauPrepare.jouable, false, 'toutes écartées');
 
   const p8 = preparerNiveauPourLeJeu(index, 'NIV-0008', avecSwipe);
-  assert.deepEqual(p8.mecaniquesSansEcran, ['qcm']);
+  assert.deepEqual(p8.mecaniquesSansEcran, ['qcu']);
   assert.deepEqual(p8.niveauPrepare.questions.map((q) => q.id), ['Q-000001', 'Q-000006', 'Q-000020'], 'questions sans écran gardées');
   const sansRegistre = preparerNiveauPourLeJeu(index, 'NIV-0001', new Map());
   assert.deepEqual(sansRegistre.mecaniquesSansEcran, ['swipe']);

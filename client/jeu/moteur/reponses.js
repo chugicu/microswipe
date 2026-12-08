@@ -55,6 +55,12 @@ export function preparerQuestion(question, reglagesDuNiveau, index) {
       if (resultat.motif) return ecartee(resultat.motif);
       attendu = [resultat.reponse];
     }
+  } else if (forme === 'ensemble') {
+    // Plusieurs bonnes réponses sans ordre, toutes dans `Réponse propre` ; jamais déduites des faits.
+    const propres = lireListe(question['Réponse propre']);
+    if (propres.length === 0) return ecartee('reponse_indeterminee');
+    if (new Set(propres).size !== propres.length) return ecartee('reponse_propre_illisible');
+    attendu = propres;
   } else {
     const propres = lireListe(question['Réponse propre']);
     if (propres.length === 0) {
@@ -95,6 +101,15 @@ export function corriger(questionPreparee, reponse) {
       reponseDonnee: couper(JSON.stringify(donnees)),
       detail,
     };
+  }
+  if (questionPreparee.forme === 'ensemble') {
+    // Tout ou rien : l'ensemble choisi doit être exactement l'ensemble attendu, quel que soit l'ordre.
+    if (!Array.isArray(reponse) || reponse.length === 0 || reponse.some((element) => typeof element !== 'string')) {
+      throw creerErreurDeJeu('reponse_mal_formee');
+    }
+    const donnees = [...new Set(reponse.map(texte))];
+    const juste = donnees.length === questionPreparee.attendu.length && donnees.every((d) => questionPreparee.attendu.includes(d));
+    return { resultat: juste ? 1 : 0, reponseDonnee: couper(JSON.stringify(donnees)), detail: [juste] };
   }
   if (typeof reponse !== 'string') throw creerErreurDeJeu('reponse_mal_formee');
   const donnee = texte(reponse);
