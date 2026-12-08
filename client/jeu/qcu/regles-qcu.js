@@ -7,8 +7,8 @@ import { creerErreurDeJeu, lireEntier, texte } from '../moteur/lecture.js';
 export const CHOIX_QCU_MIN = REPONSES_PROPOSEES_MIN;
 export const CHOIX_QCU_MAX = 5;
 
-// Aspect des choix (clé `aspect` du bloc `qcu`) : « cases » (texte seul, défaut) ou « cartes » (cartes cliquables avec un dessin neutre, sans geste).
-export const ASPECTS_DU_QCU = Object.freeze(['cases', 'cartes']);
+// Aspect des choix (clé `aspect` du bloc `qcu`) : « ardoises » (bande d'encre, défaut), « cartes » (cartes d'encre avec un dessin neutre) ou « petri » (boîtes de Petri).
+export const ASPECTS_DU_QCU = Object.freeze(['ardoises', 'cartes', 'petri']);
 
 // Colonnes qu'une question QCU montre (lot 316 : à inscrire dans `Champs validés`).
 export const COLONNES_MONTREES_DU_QCU = Object.freeze(['Questions:Énoncé', 'Questions:Réponse propre', 'Questions:Leurres']);
@@ -31,7 +31,7 @@ export function lireReglagesDuQcu(texteReglages) {
   }
   if (!estObjetSimple(valeur) || valeur.v !== 1 || !estObjetSimple(valeur.qcu)) return ILLISIBLE;
   const { choix: brutChoix, aspect: brutAspect } = valeur.qcu;
-  let aspect = 'cases';
+  let aspect = 'ardoises';
   if (brutAspect !== undefined) {
     if (typeof brutAspect !== 'string' || !ASPECTS_DU_QCU.includes(texte(brutAspect))) return ILLISIBLE;
     aspect = texte(brutAspect);

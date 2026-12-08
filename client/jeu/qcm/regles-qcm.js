@@ -32,7 +32,7 @@ export function lireReglagesDuQcm(texteReglages) {
   }
   if (!estObjetSimple(valeur) || valeur.v !== 1 || !estObjetSimple(valeur.qcm)) return ILLISIBLE;
   const { choix: brutChoix, aspect: brutAspect } = valeur.qcm;
-  let aspect = 'cases';
+  let aspect = 'ardoises';
   if (brutAspect !== undefined) {
     if (typeof brutAspect !== 'string' || !ASPECTS_DU_QCM.includes(texte(brutAspect))) return ILLISIBLE;
     aspect = texte(brutAspect);

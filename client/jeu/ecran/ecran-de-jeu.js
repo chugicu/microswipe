@@ -312,6 +312,7 @@ export function ouvrirEcranDeJeu({ deroule, index, contexte = {}, modeTest = fal
 
   // Passage en fondu (lot-205.md § 6.6) : la vue courante sort, puis la suivante est construite et entre.
   function avancerEnFondu() {
+    retirerBandeau(false);
     const question = deroule.questionCourante();
     const focus = indexDuFocus(active);
     const partante = active;
@@ -398,14 +399,15 @@ export function ouvrirEcranDeJeu({ deroule, index, contexte = {}, modeTest = fal
       icone.animate([{ transform: 'scale(0.6)' }, { transform: 'scale(1.15)', offset: 0.6 }, { transform: 'scale(1)' }], { duration: lireDuree('--duree-moyenne'), easing: lireJeton('--courbe-rebond') });
     }
     const entree = reduit() ? lireDuree('--duree-courte') : lireDuree('--duree-moyenne');
-    bandeau = { element, minuterie: setTimeout(() => retirerBandeau(false), entree + duree) };
+    // `duree` nulle : le bandeau reste jusqu'à ce que la réponse suivante le retire.
+    bandeau = { element, minuterie: duree === null ? null : setTimeout(() => retirerBandeau(false), entree + duree) };
   }
 
   const montrerBandeauJuste = (complement) => montrerBandeau({ classe: 'bandeau-juste', icone: 'coche', libelle: TEXTES_DU_JEU.juste, complement, duree: lireDuree('--duree-bandeau-juste') });
-  const montrerBandeauFaux = (libelle, complement) => montrerBandeau({ classe: 'bandeau-faux', icone: 'fermer', libelle: TEXTES_DU_JEU.faux, detail: libelle, complement, duree: lireDuree('--duree-bandeau-faux') });
+  const montrerBandeauFaux = (libelle, complement, jusquAuAppui = false) => montrerBandeau({ classe: 'bandeau-faux', icone: 'fermer', libelle: TEXTES_DU_JEU.faux, detail: libelle, complement, duree: jusquAuAppui ? null : lireDuree('--duree-bandeau-faux') });
 
-  // Dernière question fausse : plus de carte à jouer, le bandeau reste lisible ; un appui n'importe où (sauf Quitter), une touche ou --duree-bandeau-faux finissent la partie.
-  function attendreLaFin(fin) {
+  // Attente d'un appui n'importe où (sauf Quitter) ou d'une touche. `verrou` : durée pendant laquelle un appui ne compte pas (le geste qui a amené la correction, puis le temps de lire) ; `delaiMax` : fin d'attente toute seule, absent = jamais.
+  function attendreUnAppui(action, { verrou, delaiMax = null }) {
     attenteDeFin = true;
     const ouvertA = performance.now();
     let minuterie = null;
@@ -413,11 +415,11 @@ export function ouvrirEcranDeJeu({ deroule, index, contexte = {}, modeTest = fal
       if (!attenteDeFin || ferme) return;
       attenteDeFin = false;
       retirerLesEcouteurs();
-      finir(fin);
+      action();
     }
     const surAppui = (evenement) => {
       if (evenement.target.closest?.('.barre-de-partie-quitter')) return;
-      if (performance.now() - ouvertA < lireDuree('--duree-courte')) return; // le geste qui a amené le bandeau ne le ferme pas
+      if (performance.now() - ouvertA < verrou) return;
       terminer();
     };
     const surTouche = (evenement) => {
@@ -430,11 +432,14 @@ export function ouvrirEcranDeJeu({ deroule, index, contexte = {}, modeTest = fal
       zone.removeEventListener('pointerup', surAppui);
       document.removeEventListener('keydown', surTouche);
     }
-    minuterie = setTimeout(terminer, lireDuree('--duree-bandeau-faux'));
+    if (delaiMax !== null) minuterie = setTimeout(terminer, delaiMax);
     zone.addEventListener('pointerup', surAppui);
     document.addEventListener('keydown', surTouche);
     ecouteurs.push(retirerLesEcouteurs);
   }
+
+  // Dernière question fausse : plus de carte à jouer, le bandeau reste lisible ; un appui, une touche ou --duree-bandeau-faux finissent la partie.
+  const attendreLaFin = (fin) => attendreUnAppui(() => finir(fin), { verrou: lireDuree('--duree-courte'), delaiMax: lireDuree('--duree-bandeau-faux') });
 
   // --- Fin ---
 
@@ -495,8 +500,11 @@ export function ouvrirEcranDeJeu({ deroule, index, contexte = {}, modeTest = fal
     const libelleAttendu = vue.libelleDeLAttendu ? vue.libelleDeLAttendu() : '';
     if (suite === 'enchainer') {
       if (juste) montrerBandeauJuste(complement);
-      else montrerBandeauFaux(libelleAttendu, complement);
-      if (transition === 'fondu') apresLaLecture(avancerEnFondu);
+      else montrerBandeauFaux(libelleAttendu, complement, transition === 'fondu');
+      if (transition === 'fondu' && !juste) {
+        // Réponse fausse en fondu : la correction reste affichée, le temps de lecture passe, puis un appui (ou une touche) mène à la question suivante.
+        attendreUnAppui(avancerEnFondu, { verrou: lecture });
+      } else if (transition === 'fondu') apresLaLecture(avancerEnFondu);
       else avancer();
     } else if (suite === 'finir') {
       montrerBandeauJuste(complement);

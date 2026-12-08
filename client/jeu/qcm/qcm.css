@@ -13,12 +13,7 @@
   width: 100%;
 }
 
-/* Choix coché, avant la validation : le bord bleu et le fond du choix suffisent, la coche vient de l'icône. */
-.choix-qcu.choix-coche {
-  border-color: var(--bleu);
-  box-shadow: inset 0 0 0 1px var(--bleu);
-}
-
+/* Choix coché des cartes : liseré orange (ardoises et boîtes de Petri ont le leur dans qcu.css). */
 .choix-carte.choix-coche {
-  box-shadow: var(--ombre-carte-swipe), inset 0 0 0 3px var(--bleu);
+  box-shadow: var(--ombre-carte-swipe), inset 0 0 0 3px var(--orange-sur-encre);
 }

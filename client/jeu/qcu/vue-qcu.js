@@ -5,7 +5,7 @@ import { creerIcone } from '../../design/icones.js';
 import { lireDuree, lireLongueur, lireNombre, mouvementReduit } from '../../design/mouvement.js';
 import { texte } from '../moteur/lecture.js';
 import { TEXTES_DU_JEU } from '../ecran/regles-ecran.js';
-import { balisageDeLaCarte } from './dessins-cartes.js';
+import { classeDuGroupe, creerChoix } from './choix-visuels.js';
 import { etatsApresCorrection, lireReglagesDuQcu, saisieDuQcu, TEXTES_DU_QCU, tirerLesChoix } from './regles-qcu.js';
 
 const TAILLE_ICONE_CHOIX = 16;
@@ -20,12 +20,11 @@ function noeud(nom, classe, parent) {
 export function creerVueQcu(contexte) {
   const { question, ligne, niveau, zone, aleatoire, surReponse } = contexte;
   const { choix: nombreDeChoix, aspect } = lireReglagesDuQcu(niveau['Réglages']);
-  const cartes = aspect === 'cartes';
   const choix = tirerLesChoix({ question, choix: nombreDeChoix, aleatoire });
   const enonceTexte = texte(ligne['Énoncé']);
   const reduit = () => mouvementReduit();
 
-  const element = noeud('div', `vue-de-jeu vue-qcu${cartes ? ' qcu-aspect-cartes' : ''}`);
+  const element = noeud('div', `vue-de-jeu vue-qcu qcu-aspect-${aspect}`);
   const colonne = noeud('div', 'colonne-de-lecture qcu-colonne', element);
 
   // Énoncé : repris par l'écran (région lue à chaque nouvelle question) ; défile dans son cadre s'il reste trop long.
@@ -36,20 +35,11 @@ export function creerVueQcu(contexte) {
   const defilement = noeud('div', 'qcu-enonce-defilement', cadre);
   noeud('p', 'qcu-enonce-texte', defilement).textContent = enonceTexte;
 
-  const groupe = noeud('div', cartes ? 'qcu-choix qcu-cartes' : 'qcu-choix', colonne);
+  const groupe = noeud('div', classeDuGroupe(aspect), colonne);
   groupe.dataset.nombre = String(nombreDeChoix);
   groupe.setAttribute('role', 'group');
   groupe.setAttribute('aria-label', TEXTES_DU_QCU.groupeChoix);
-  const boutons = choix.map((c, rang) => {
-    const bouton = noeud('button', cartes ? 'choix-qcu choix-carte' : 'bouton-secondaire choix-qcu', groupe);
-    bouton.type = 'button';
-    const place = noeud('span', 'choix-qcu-icone', bouton);
-    place.setAttribute('aria-hidden', 'true');
-    if (cartes) noeud('span', 'choix-carte-dessin', bouton).innerHTML = balisageDeLaCarte(rang);
-    noeud('span', 'choix-qcu-texte', bouton).textContent = c.texte;
-    const marque = noeud('span', 'choix-qcu-marque', bouton);
-    return { bouton, place, marque };
-  });
+  const boutons = choix.map((c, rang) => creerChoix({ groupe, aspect, texte: c.texte, rang }));
 
   let actif = false;
   let repondu = false;

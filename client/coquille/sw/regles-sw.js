@@ -67,6 +67,7 @@ const FICHIERS_DE_LA_COQUILLE = [
   'client/jeu/swipe/swipe.css',
   'client/jeu/qcu/regles-qcu.js',
   'client/jeu/qcu/dessins-cartes.js',
+  'client/jeu/qcu/choix-visuels.js',
   'client/jeu/qcu/vue-qcu.js',
   'client/jeu/qcu/geste-qcu.js',
   'client/jeu/qcu/qcu.js',

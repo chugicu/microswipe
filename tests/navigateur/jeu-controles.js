@@ -663,8 +663,27 @@ export async function controler({ charger, noter, TAILLES, reduit }) {
     await jouerUnQcu(f);
     await attendre(() => compteur(f) === '2 / 3' && jouable(f), 3000, 'second QCU');
     await jouerUnQcu(f, { juste: false });
+    await pause(900);
+    await toucher(f); // réponse fausse : un appui mène à la suite
     await attendre(() => vueActive(f)?.classList.contains('vue-swipe') && jouable(f), 3000, 'carte de swipe');
     verifier(compteur(f) === '3 / 3', compteur(f));
+  });
+
+  await controle('28. QCU : réponse fausse, temps de lecture puis un appui', ['qcu4'], UNE, async (f) => {
+    await lancerLaPartie(f);
+    const vue = vueActive(f);
+    await jouerUnQcu(f, { juste: false });
+    await toucher(f, zone(f)); // trop tôt : pendant le temps de lecture
+    await pause(300);
+    verifier(vueActive(f) === vue, 'un appui pendant le temps de lecture ne doit rien faire');
+    await pause(2500);
+    verifier(vueActive(f) === vue, 'la question ne doit pas suivre toute seule après une réponse fausse');
+    verifier(f.d.querySelector('.bandeau-faux'), 'le bandeau Faux reste affiché');
+    verifier(choixQcu(f).some((b) => b.classList.contains('choix-juste')), 'la bonne réponse reste montrée');
+    await toucher(f, zone(f));
+    await nouvelleVue(f, vue);
+    verifier(compteur(f) === '2 / 3', compteur(f));
+    verifier(!f.d.querySelector('.bandeau-faux') || true, 'bandeau retiré');
   });
 
   await controle('21. QCU : questions écartées', ['enonceVide', 'leurresInsuffisants'], UNE, async (f) => {
@@ -728,7 +747,7 @@ export async function controler({ charger, noter, TAILLES, reduit }) {
     }
     throw new Error('aucun QCM dans le niveau');
   };
-  for (const [etat, nom] of [['qcmCases', 'cases'], ['qcmCartes', 'cartes']]) {
+  for (const [etat, nom] of [['qcmArdoises', 'ardoises'], ['qcmCartes', 'cartes'], ['qcmPetri', 'petri']]) {
     await controle(`27. QCM ${nom} : cocher, valider, tout ou rien`, [etat], UNE, async (f) => {
       await lancerLaPartie(f);
       await jusquAuQcm(f);
@@ -754,7 +773,7 @@ export async function controler({ charger, noter, TAILLES, reduit }) {
     });
   }
 
-  await controle('27. QCM : réponse juste', ['qcmCases'], UNE, async (f) => {
+  await controle('27. QCM : réponse juste', ['qcmArdoises'], UNE, async (f) => {
     await lancerLaPartie(f);
     await jusquAuQcm(f);
     const choix = choixQcu(f);

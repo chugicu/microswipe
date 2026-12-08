@@ -77,7 +77,9 @@ export const ETATS_DU_JEU = {
     },
   },
   // QCM à plusieurs bonnes réponses (Q-000019 : deux bonnes réponses) ; Q-000018 reste un QCU.
-  qcmCases: { libelle: 'QCM cases', niveau: 'NIV-0010', monde: 'MON-04', retoucher(p) { niveau(p, 'NIV-0010')['Réglages'] = JSON.stringify({ v: 1, qcu: { choix: 3 }, qcm: { choix: 4 } }); } },
+  qcmPetri: { libelle: 'QCM Petri', niveau: 'NIV-0010', monde: 'MON-04', retoucher(p) { niveau(p, 'NIV-0010')['Réglages'] = JSON.stringify({ v: 1, qcm: { choix: 4, aspect: 'petri' } }); } },
+  qcuPetri: { libelle: 'QCU Petri', niveau: 'NIV-0010', monde: 'MON-04', retoucher(p) { enQcu(p); niveau(p, 'NIV-0010')['Réglages'] = reglagesQcu(4, 'petri'); } },
+  qcmArdoises: { libelle: 'QCM ardoises', niveau: 'NIV-0010', monde: 'MON-04', retoucher(p) { niveau(p, 'NIV-0010')['Réglages'] = JSON.stringify({ v: 1, qcu: { choix: 3 }, qcm: { choix: 4 } }); } },
   qcmCartes: { libelle: 'QCM cartes', niveau: 'NIV-0010', monde: 'MON-04', retoucher(p) { niveau(p, 'NIV-0010')['Réglages'] = JSON.stringify({ v: 1, qcu: { choix: 3 }, qcm: { choix: 5, aspect: 'cartes' } }); } },
   enonceVide: { libelle: 'Énoncé vide', niveau: 'NIV-0003', monde: 'MON-01', retoucher(p) { question(p, 'Q-000009')['Énoncé'] = ''; } },
   leurresInsuffisants: { libelle: 'Leurres insuffisants', niveau: 'NIV-0003', monde: 'MON-01', retoucher(p) { question(p, 'Q-000010').Leurres = 'Leurre 1;Leurre 2'; } },

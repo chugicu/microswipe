@@ -16,10 +16,10 @@ import '../../../../client/jeu/swipe/swipe.js';
 import '../../../../client/jeu/qcu/qcu.js';
 import '../../../../client/jeu/qcm/qcm.js';
 
-const QUATRE = [['NIV-0003', REGLAGES_QCU_3, 4, undefined, 'cartes'], ['NIV-0004', REGLAGES_QCU_4, 3, REGLAGES_SWIPE_4], ['NIV-0011', REGLAGES_QCU_11, 2, REGLAGES_C]];
+const QUATRE = [['NIV-0003', REGLAGES_QCU_3, 4, undefined, 'cartes'], ['NIV-0004', REGLAGES_QCU_4, 3, REGLAGES_SWIPE_4, 'petri'], ['NIV-0011', REGLAGES_QCU_11, 2, REGLAGES_C]];
 
 test('11. trois niveaux avec un bloc qcu lisible, tables et bloc swipe conservés', () => {
-  for (const [id, reglages, choix, origine, aspect = 'cases'] of QUATRE) {
+  for (const [id, reglages, choix, origine, aspect = 'ardoises'] of QUATRE) {
     assert.equal(LIGNES_NIVEAUX.find((n) => n.ID === id)['Réglages'], reglages, id);
     assert.deepEqual({ ...lireReglagesDuQcu(reglages) }, { lisible: true, choix, aspect }, id);
     assert.deepEqual(JSON.parse(reglages).correspondances, origine ? JSON.parse(origine).correspondances : undefined, id);
@@ -27,16 +27,16 @@ test('11. trois niveaux avec un bloc qcu lisible, tables et bloc swipe conservé
   assert.deepEqual(JSON.parse(REGLAGES_QCU_4).swipe, JSON.parse(REGLAGES_SWIPE_4).swipe);
   assert.equal(lireReglagesDuSwipe(REGLAGES_QCU_11).lisible, true);
   assert.ok(REGLAGES_AC);
-  assert.deepEqual({ ...lireReglagesDuQcm(REGLAGES_QCM_10) }, { lisible: true, choix: 4, aspect: 'cases' }, 'NIV-0010 est un niveau QCM');
+  assert.deepEqual({ ...lireReglagesDuQcm(REGLAGES_QCM_10) }, { lisible: true, choix: 4, aspect: 'ardoises' }, 'NIV-0010 est un niveau QCM');
 });
 
 for (const [nom, fabrique] of [['internes', paquetInternesFictif], ['admin', paquetAdminFictif]]) {
   test(`11. version 4 et jeu complet sur le paquet « ${nom} »`, () => {
-    assert.equal(VERSION_CONTENU, 6);
-    assert.equal(REGLAGES_FICTIFS['contenu.version'], '6');
+    assert.equal(VERSION_CONTENU, 8);
+    assert.equal(REGLAGES_FICTIFS['contenu.version'], '8');
     const paquet = gelerEnProfondeur(fabrique());
-    assert.equal(paquet.versionContenu, 6);
-    assert.equal(paquet.reglages['contenu.version'], '6');
+    assert.equal(paquet.versionContenu, 8);
+    assert.equal(paquet.reglages['contenu.version'], '8');
     const index = indexerPaquet(paquet);
     const registre = registreDesMecaniques();
     for (const ligne of index.niveaux) {

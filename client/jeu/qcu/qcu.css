@@ -72,12 +72,87 @@
 }
 
 .choix-qcu {
+  box-sizing: border-box;
+  margin: 0;
+  font-family: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.choix-qcu:focus-visible {
+  outline: var(--anneau-focus) solid var(--orange-sur-encre);
+  outline-offset: var(--decalage-focus);
+}
+
+/* ---------- Ardoises : bande d'encre, rond à gauche ---------- */
+
+.choix-ardoise {
+  display: flex;
+  align-items: center;
   justify-content: flex-start;
+  gap: var(--esp-3);
   width: 100%;
-  height: auto;
   min-height: var(--hauteur-choix-qcm);
   padding: var(--esp-3) var(--esp-4);
+  border: 0;
+  border-radius: var(--rayon-2);
+  background: linear-gradient(var(--encre-haut), var(--encre));
+  box-shadow: var(--ombre-carte-swipe), inset 0 1px 0 var(--reflet-relief);
+  color: var(--creme);
+  font: var(--texte-bouton-2);
   text-align: left;
+  transition: transform var(--duree-contact) var(--courbe-standard);
+}
+
+.choix-ardoise:not(:disabled):active {
+  transform: scale(var(--echelle-appui));
+}
+
+.choix-ardoise .choix-qcu-icone {
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border: 2px solid var(--orange-sur-encre);
+  border-radius: 50%;
+}
+
+.choix-ardoise .choix-qcu-icone svg {
+  width: 12px;
+  height: 12px;
+}
+
+.choix-ardoise.choix-coche {
+  background: var(--encre-haut);
+  box-shadow: inset 0 0 0 2px var(--orange-sur-encre);
+}
+
+.choix-ardoise.choix-coche .choix-qcu-icone {
+  background: var(--orange-sur-encre);
+  color: var(--encre);
+}
+
+.choix-ardoise.choix-juste {
+  background: var(--juste);
+  box-shadow: none;
+  color: var(--creme);
+}
+
+.choix-ardoise.choix-faux {
+  background: var(--faux);
+  box-shadow: none;
+  color: var(--creme);
+}
+
+.choix-ardoise.choix-juste .choix-qcu-icone,
+.choix-ardoise.choix-faux .choix-qcu-icone {
+  border-color: var(--creme);
+  background: transparent;
+  color: var(--creme);
+}
+
+.choix-qcu.choix-ecarte {
+  opacity: var(--opacite-choix-ecarte);
 }
 
 .choix-qcu-icone {
@@ -111,23 +186,6 @@
 /* Rotation pendant un appui : l'appui est annulé, le choix ne s'enfonce plus. */
 .qcu-appui-annule .choix-qcu:active {
   transform: none;
-}
-
-/* Les changements de fond, de bord et de couleur se posent d'un coup. */
-.choix-qcu.choix-juste {
-  border-color: var(--bord-choix-juste);
-  background: var(--juste-clair);
-  color: var(--juste-clair-texte);
-}
-
-.choix-qcu.choix-faux {
-  border-color: var(--bord-choix-faux);
-  background: var(--faux-clair);
-  color: var(--faux-clair-texte);
-}
-
-.choix-qcu.choix-ecarte {
-  opacity: var(--opacite-choix-ecarte);
 }
 
 /* ---------- Geste mimé (§ 6.7) ---------- */
@@ -264,4 +322,108 @@
   background: var(--faux-clair);
   box-shadow: inset 0 0 0 2px var(--bord-choix-faux);
   color: var(--faux-clair-texte);
+}
+
+/* ---------- Boîtes de Petri : un disque, des colonies sur le choix coché ou corrigé ---------- */
+
+.qcu-petri {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: var(--ecart-choix-qcm);
+}
+
+.qcu-petri .choix-petri {
+  grid-column: span 2;
+}
+
+.qcu-petri[data-nombre="2"] .choix-petri {
+  grid-column: span 3;
+}
+
+.qcu-petri[data-nombre="4"] .choix-petri,
+.qcu-petri[data-nombre="5"] .choix-petri:nth-child(-n + 2) {
+  grid-column: span 3;
+}
+
+.choix-petri {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--esp-2);
+  min-width: 0;
+  padding: var(--esp-2);
+  border: 0;
+  border-radius: var(--rayon-3);
+  background: transparent;
+  color: var(--texte);
+  font: var(--texte-corps);
+  font-weight: 700;
+  text-align: center;
+  transition: transform var(--duree-contact) var(--courbe-standard);
+}
+
+.choix-petri:not(:disabled):active {
+  transform: scale(var(--echelle-appui));
+}
+
+.choix-petri-dessin {
+  display: flex;
+  width: 62%;
+  max-width: var(--taille-dessin);
+  color: var(--creme);
+}
+
+.choix-petri-dessin svg {
+  width: 100%;
+  height: auto;
+}
+
+.petri-bord {
+  fill: var(--encre-haut);
+  stroke: var(--bordure-forte);
+  stroke-width: 3;
+}
+
+.petri-fond {
+  fill: var(--encre);
+  stroke: none;
+}
+
+/* Les colonies prennent leur couleur de remplissage dans le balisage (dégradé) ; ici seulement leur apparition. */
+.petri-colonies {
+  opacity: 0;
+}
+
+.choix-petri.choix-coche .petri-bord,
+.choix-petri.choix-coche .petri-fond {
+  stroke: var(--orange-sur-encre);
+}
+
+.choix-petri.choix-coche .petri-colonies,
+.choix-petri.choix-juste .petri-colonies,
+.choix-petri.choix-faux .petri-colonies {
+  opacity: 1;
+}
+
+.choix-petri.choix-juste .petri-bord {
+  stroke: var(--juste);
+  stroke-width: 6;
+}
+
+.choix-petri.choix-faux .petri-bord {
+  stroke: var(--faux);
+  stroke-width: 6;
+}
+
+.choix-petri .choix-qcu-texte {
+  flex: 0 0 auto;
+  text-align: center;
+}
+
+.choix-petri .choix-qcu-icone {
+  position: absolute;
+  top: var(--esp-2);
+  right: var(--esp-2);
 }

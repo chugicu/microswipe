@@ -39,7 +39,7 @@ test('QCM 3. corriger : tout ou rien, sans ordre', () => {
 });
 
 test('QCM 4. lireReglagesDuQcm', () => {
-  assert.deepEqual({ ...lireReglagesDuQcm(reglages(4)) }, { lisible: true, choix: 4, aspect: 'cases' });
+  assert.deepEqual({ ...lireReglagesDuQcm(reglages(4)) }, { lisible: true, choix: 4, aspect: 'ardoises' });
   assert.equal(lireReglagesDuQcm(reglages(3, 'cartes')).aspect, 'cartes');
   for (const mauvais of [reglages(1), reglages(6), reglages(3, 'rond'), JSON.stringify({ v: 1, qcu: { choix: 3 } }), '', 'x']) {
     assert.equal(lireReglagesDuQcm(mauvais).lisible, false);
