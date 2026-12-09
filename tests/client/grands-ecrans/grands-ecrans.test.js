@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { lire, fichiersDe, retirerCommentairesCss, retirerCommentairesJs, jetonsDuCss, jetonsDeLaSpec, jetonsDuLot202, jetonsDuLot203, jetonsDuLot204, jetonsDuLot205 } from '../design/aides-css.js';
+import { lire, fichiersDe, retirerCommentairesCss, retirerCommentairesJs, jetonsDuCss, jetonsDeLaSpec, jetonsDuLot202, jetonsDuLot203, jetonsDuLot204, jetonsDuLot205, jetonsDuLot206 } from '../design/aides-css.js';
 import { estTelephone, estEnPaysage, orientationBloquee, TEXTE_ORIENTATION } from '../../../client/coquille/regles-orientation.js';
 import { matiereDuFond } from '../../../client/navigation/fond.js';
 import { ICONES } from '../../../client/design/icones.js';
@@ -21,7 +21,7 @@ test('1. jetons', () => {
   assert.ok(!jetons.includes('--largeur-colonne'));
   assert.equal(jetonsDuCss().find(([nom]) => nom === '--largeur-colonne-max')[1], '768px');
   // Les lots 202 à 205 ajoutent leurs jetons après ceux du lot 109 : les huit du lot 109 les précèdent.
-  const apres = jetonsDuLot202().length + jetonsDuLot203().length + jetonsDuLot204().length + jetonsDuLot205().length;
+  const apres = jetonsDuLot202().length + jetonsDuLot203().length + jetonsDuLot204().length + jetonsDuLot205().length + jetonsDuLot206().length;
   assert.deepEqual(jetons.slice(-SEPT.length - apres, -apres), SEPT);
   assert.equal(jetons[jetons.indexOf('--lame-depoli-grain') + 1], '--seuil-large');
   assert.ok(jetons.indexOf('--largeur-colonne-max') < jetons.indexOf('--hauteur-fiche'));

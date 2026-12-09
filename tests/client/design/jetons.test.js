@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  lire, fichiersDe, normaliser, jetonsDeLaSpec, jetonsDuLot202, jetonsDuLot203, jetonsDuLot204, jetonsDuLot205, jetonsDuCss, retirerCommentairesCss, retirerCommentairesJs, contraste, teinteDe,
+  lire, fichiersDe, normaliser, jetonsDeLaSpec, jetonsDuLot202, jetonsDuLot203, jetonsDuLot204, jetonsDuLot205, jetonsDuLot206, jetonsDuCss, retirerCommentairesCss, retirerCommentairesJs, contraste, teinteDe,
 } from './aides-css.js';
 
 const css = jetonsDuCss();
@@ -12,7 +12,7 @@ test('1. jetons.css reprend exactement les tableaux du § 6.1', () => {
   const texte = retirerCommentairesCss(lire('client/design/jetons.css'));
   assert.equal((texte.match(/:root/g) ?? []).length, 1, 'un seul :root');
   assert.equal(texte.replace(/:root\s*\{[\s\S]*\}/, '').trim(), '', 'aucune autre règle que :root');
-  const attendu = [...jetonsDeLaSpec(), ...jetonsDuLot202(), ...jetonsDuLot203(), ...jetonsDuLot204(), ...jetonsDuLot205()]; // lots 202 à 205 : leur tableau du § 6.1, à la suite de ceux du lot 105
+  const attendu = [...jetonsDeLaSpec(), ...jetonsDuLot202(), ...jetonsDuLot203(), ...jetonsDuLot204(), ...jetonsDuLot205(), ...jetonsDuLot206()]; // lots 202 à 206 : leur tableau du § 6.1, à la suite de ceux du lot 105
   assert.ok(attendu.length > 100);
   assert.deepEqual(css.map(([n]) => n), attendu.map(([n]) => n), 'mêmes variables, même ordre');
   for (const [nom, valeur] of attendu) assert.equal(normaliser(valeurDe(nom)), normaliser(valeur), nom);

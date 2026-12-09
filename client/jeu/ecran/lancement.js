@@ -15,6 +15,7 @@ import { creerDerouleDeLaPartie, preparerNiveauPourLeJeu, TEXTES_DU_JEU } from '
 import '../swipe/swipe.js';
 import '../qcu/qcu.js';
 import '../qcm/qcm.js';
+import '../tri/tri.js';
 
 const OCTETS_D_IDENTIFIANT = 9;
 

@@ -3,7 +3,7 @@
 // Les lignes complètes du jeu fictif (lot-102.md § 6.2 à § 6.10), écrites une seule fois comme dans le fichier Contenu.
 // Toutes les valeurs sont des textes, nombres compris. Les paquets sont assemblés dans paquets-fictifs.js.
 
-export const VERSION_CONTENU = 9;
+export const VERSION_CONTENU = 10;
 export const GENERE_LE = '2027-01-01T00:00:00.000Z';
 
 const MODIFIE_LE = '2027-01-01T00:00:00.000Z';
@@ -64,6 +64,14 @@ export const REGLAGES_SWIPE_9 = avecSwipe({ ...TABLE_A, ...TABLE_B, ...TABLE_C }
   directions: [direction('gauche', 'Réponse 1'), direction('droite', 'Réponse 2'), direction('haut', 'Réponse 3'), direction('bas', 'Réponse 4')],
   dessin: 'oui',
 });
+
+// Clés `tri` (lot-206.md § 6.9) : les correspondances d'origine, plus le bloc `tri` ; `NIV-0007` reçoit aussi un bloc `swipe` pour que ses questions de swipe soient jouables.
+const avecTri = (reste, tri) => JSON.stringify({ v: 1, ...reste, tri });
+export const REGLAGES_TRI_5 = avecTri({ correspondances: { ...TABLE_A, ...TABLE_B } }, { etiquette: ['Faits_fictifs:Libellé'] });
+export const REGLAGES_TRI_7 = avecTri({
+  correspondances: { ...TABLE_A, ...TABLE_B, ...TABLE_C },
+  swipe: { directions: [direction('gauche', 'Réponse 1'), direction('droite', 'Réponse 2'), direction('haut', 'Réponse 3'), direction('bas', 'Réponse 4')] },
+}, { etiquette: ['Faits_fictifs:Libellé'], aspect: 'tubes' });
 
 // Clés `qcu` des niveaux de mécanique qcu (lot-205.md § 6.8) : nombre de choix affichés ; les niveaux mixtes gardent leurs tables et leur bloc `swipe`.
 const avecQcu = (reste, choix, aspect) => JSON.stringify({ v: 1, ...reste, qcu: aspect ? { choix, aspect } : { choix } });
@@ -134,9 +142,9 @@ const NIVEAUX = [
   ['NIV-0002', 'MON-01', '2', 'normal', 'swipe', REGLAGES_SWIPE_2],
   ['NIV-0003', 'MON-01', '3', 'normal', 'qcu', REGLAGES_QCU_3],
   ['NIV-0004', 'MON-01', '4', 'boss', 'swipe', REGLAGES_QCU_4],
-  ['NIV-0005', 'MON-02', '1', 'normal', 'tri', REGLAGES_A],
+  ['NIV-0005', 'MON-02', '1', 'normal', 'tri', REGLAGES_TRI_5],
   ['NIV-0006', 'MON-02', '2', 'normal', 'swipe', REGLAGES_SWIPE_6],
-  ['NIV-0007', 'MON-02', '3', 'boss', 'tri', REGLAGES_AC],
+  ['NIV-0007', 'MON-02', '3', 'boss', 'tri', REGLAGES_TRI_7],
   ['NIV-0008', 'MON-03', '1', 'normal', 'swipe', REGLAGES_SWIPE_8],
   ['NIV-0009', 'MON-03', '2', 'boss', 'swipe', REGLAGES_SWIPE_9],
   ['NIV-0010', 'MON-04', '1', 'normal', 'qcm', REGLAGES_QCM_10],

@@ -17,13 +17,13 @@ function indexFictif(modifier = () => {}) {
   return indexerPaquet(gelerEnProfondeur(paquet));
 }
 
-function doublures({ index = indexFictif(), source = undefined, fournisseur = null } = {}) {
+function doublures({ index = indexFictif(), source = undefined, fournisseur = null, registre = () => registreDesMecaniques() } = {}) {
   const journal = { fermetures: 0, annonces: [], ecrans: [], reprises: 0, options: [] };
   const deps = {
     lireLaSource: () => (source === undefined ? { index, etat: null, apparence: 'normale', etoilesVisibles: false } : source),
     fermerLaFiche: (puis) => { journal.fermetures += 1; if (puis) puis(); },
     annoncer: (t) => journal.annonces.push(t),
-    registre: () => registreDesMecaniques(),
+    registre,
     ouvrirEcranDeJeu: (a) => { journal.ecrans.push(a); return { fermer() {} }; },
     octets: () => [1, 2, 3, 4, 5, 6, 7, 8, 9],
     aleatoire: () => 0.5,
@@ -48,8 +48,10 @@ test('12. sans source : la fiche se ferme, rien d’autre', () => {
 });
 
 test('12. mécanique sans écran : « Le jeu arrive bientôt »', () => {
-  const { journal, deps } = doublures();
-  creerLancement(deps).lancer({ niveau: 'NIV-0005', monde: 'MON-02', type: 'normal' }); // lot 205 : le QCU a son écran, seul le Tri n'en a pas
+  // Lot 206 : le Tri a son écran ; une doublure du registre sans lui garde la couverture de « Le jeu arrive bientôt ».
+  const sansTri = () => new Map([...registreDesMecaniques()].filter(([nom]) => nom !== 'tri'));
+  const { journal, deps } = doublures({ registre: sansTri });
+  creerLancement(deps).lancer({ niveau: 'NIV-0005', monde: 'MON-02', type: 'normal' });
   assert.deepEqual(journal.annonces, [TEXTES_DE_LA_FICHE.jeuBientot]);
   assert.equal(journal.ecrans.length, 0);
 });

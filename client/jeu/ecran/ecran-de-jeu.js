@@ -404,7 +404,7 @@ export function ouvrirEcranDeJeu({ deroule, index, contexte = {}, modeTest = fal
   }
 
   const montrerBandeauJuste = (complement) => montrerBandeau({ classe: 'bandeau-juste', icone: 'coche', libelle: TEXTES_DU_JEU.juste, complement, duree: lireDuree('--duree-bandeau-juste') });
-  const montrerBandeauFaux = (libelle, complement, jusquAuAppui = false) => montrerBandeau({ classe: 'bandeau-faux', icone: 'fermer', libelle: TEXTES_DU_JEU.faux, detail: libelle, complement, duree: jusquAuAppui ? null : lireDuree('--duree-bandeau-faux') });
+  const montrerBandeauFaux = (libelle, complement, jusquAuAppui = false, titre = null) => montrerBandeau({ classe: 'bandeau-faux', icone: 'fermer', libelle: titre ?? TEXTES_DU_JEU.faux, detail: libelle, complement, duree: jusquAuAppui ? null : lireDuree('--duree-bandeau-faux') });
 
   // Attente d'un appui n'importe où (sauf Quitter) ou d'une touche. `verrou` : durée pendant laquelle un appui ne compte pas (le geste qui a amené la correction, puis le temps de lire) ; `delaiMax` : fin d'attente toute seule, absent = jamais.
   function attendreUnAppui(action, { verrou, delaiMax = null }) {
@@ -498,9 +498,19 @@ export function ouvrirEcranDeJeu({ deroule, index, contexte = {}, modeTest = fal
     };
     const complement = appelerSansErreur(complementDeCorrection, { question, ligne, correction: resultat.correction, juste, index });
     const libelleAttendu = vue.libelleDeLAttendu ? vue.libelleDeLAttendu() : '';
+    // Lot 206 : une vue à score partiel donne le libellé du bandeau d'une réponse non entièrement juste, à la place de « Faux ».
+    let titreFaux = null;
+    if (!juste && typeof vue.libelleDeLaCorrection === 'function') {
+      try {
+        const t = vue.libelleDeLaCorrection({ correction: resultat.correction });
+        if (typeof t === 'string' && t !== '') titreFaux = t;
+      } catch (erreur) {
+        console.error(erreur);
+      }
+    }
     if (suite === 'enchainer') {
       if (juste) montrerBandeauJuste(complement);
-      else montrerBandeauFaux(libelleAttendu, complement, transition === 'fondu');
+      else montrerBandeauFaux(libelleAttendu, complement, transition === 'fondu', titreFaux);
       if (transition === 'fondu' && !juste) {
         // Réponse fausse en fondu : la correction reste affichée, le temps de lecture passe, puis un appui (ou une touche) mène à la question suivante.
         attendreUnAppui(avancerEnFondu, { verrou: lecture });
@@ -510,7 +520,7 @@ export function ouvrirEcranDeJeu({ deroule, index, contexte = {}, modeTest = fal
       montrerBandeauJuste(complement);
       setTimeout(() => finir(resultat.fin), lecture + lireDuree('--duree-moyenne'));
     } else {
-      montrerBandeauFaux(libelleAttendu, complement);
+      montrerBandeauFaux(libelleAttendu, complement, false, titreFaux);
       attendreLaFin(resultat.fin);
     }
   }

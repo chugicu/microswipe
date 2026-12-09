@@ -1,3 +1,4 @@
+import { controlerTri } from './jeu-controles-tri.js';
 // Contrôles 17 à 31 du lot 204 et 14 à 26 du lot 205 (QCU) (spec § 8.2), lancés par jeu.js : chaque contrôle note une ligne par cadre (et par état quand il en change).
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 const proche = (a, b, t = 1) => Math.abs(a - b) <= t;
@@ -113,10 +114,12 @@ const repondreDroit = async (f, sens) => {
 export async function controler({ charger, noter, TAILLES, reduit }) {
   // `?seulement=QCU` : ne lance que les contrôles dont le nom contient ce texte (reprise d'un échec).
   const filtre = new URLSearchParams(location.search).get('seulement');
+  // `?taille=390` : ne joue que le cadre de cette largeur (lot 206 ; se combine avec `seulement`).
+  const largeur = Number(new URLSearchParams(location.search).get('taille')) || null;
   const controle = async (nom, etats, tailles, fn) => {
     if (filtre && !nom.includes(filtre)) return;
     for (const etat of etats) {
-      for (const taille of tailles) {
+      for (const taille of tailles.filter((t) => largeur === null || t[0] === largeur)) {
         let f;
         const libelle = `${nom} · ${etat} · ${taille[0]} × ${taille[1]}`;
         try {
@@ -472,15 +475,7 @@ export async function controler({ charger, noter, TAILLES, reduit }) {
     verifier(compteur(f) === '1 / 2', `compteur ${compteur(f)}`);
   });
 
-  await controle('21. Tri : le jeu arrive bientôt', ['tri'], UNE, async (f) => {
-    f.c.ouvrirLaFiche();
-    await attendre(() => f.d.querySelector('.fiche-jouer'), 3000, 'fiche');
-    await pause(450);
-    f.d.querySelector('.fiche-jouer').click();
-    await attendre(() => f.c.journal.annonces.length > 0, 2000, 'annonce');
-    verifier(f.c.journal.annonces[0] === 'Le jeu arrive bientôt', f.c.journal.annonces[0]);
-    verifier(!ecranDeJeu(f), 'écran de jeu ouvert');
-  });
+  // Lot 206 : le Tri se lance ; « Le jeu arrive bientôt » reste couvert par le test 12 du lot 204 (lancement.test.js).
 
   await controle('29. mise en page', ['deux', 'quatre', 'cinq', 'colonnes', 'long', 'libelles'], TAILLES, async (f, etat) => {
     await lancerLaPartie(f);
@@ -820,4 +815,6 @@ export async function controler({ charger, noter, TAILLES, reduit }) {
     f.c.ouvrirLaFiche();
     await attendre(() => f.d.querySelector('.geste-carte'), 3000, 'geste du swipe');
   });
+
+  await controlerTri({ controle, UNE, TAILLES, aides: { attendre, pause, verifier, lancerLaPartie, vueActive, zone, compteur, evenements, ecranDeJeu } });
 }

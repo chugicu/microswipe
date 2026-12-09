@@ -19,6 +19,12 @@ const enQcu = (p) => {
   Object.assign(q19, { Mécanique: 'qcu', 'Réponse propre': 'Réponse propre E', Leurres: 'Leurre 5;Leurre 7' });
 };
 const reglagesQcu = (choix, aspect) => JSON.stringify({ v: 1, qcu: aspect ? { choix, aspect } : { choix } });
+const avecAspectTri = (p, aspect) => {
+  const n = p.niveaux.find((x) => x.ID === 'NIV-0005');
+  const r = JSON.parse(n['Réglages']);
+  r.tri.aspect = aspect;
+  n['Réglages'] = JSON.stringify(r);
+};
 const niveau = (paquet, id) => paquet.niveaux.find((n) => n.ID === id);
 const question = (paquet, id) => paquet.questions.find((q) => q.ID === id);
 
@@ -50,8 +56,29 @@ export const ETATS_DU_JEU = {
       niveau(p, 'NIV-0002')['Réglages'] = reglages({ directions: [d('gauche', 'non'), d('bas-gauche', 'Réponse 1'), d('bas-droite', 'Réponse 2')] });
     },
   },
-  // Lot 205 : le QCU a son écran ; seul un niveau de Tri garde « Le jeu arrive bientôt ».
-  tri: { libelle: 'Tri', niveau: 'NIV-0005', monde: 'MON-02', retoucher() {} },
+  // Lot 206 : états du Tri, sur des copies du paquet fictif (aucun contenu médical).
+  triLames: { libelle: 'Tri lames', niveau: 'NIV-0005', monde: 'MON-02', retoucher() {} },
+  triPetri: { libelle: 'Tri Petri', niveau: 'NIV-0005', monde: 'MON-02', retoucher(p) { avecAspectTri(p, 'petri'); } },
+  triTubes: { libelle: 'Tri tubes', niveau: 'NIV-0005', monde: 'MON-02', retoucher(p) { avecAspectTri(p, 'tubes'); } },
+  bossTri: { libelle: 'Boss Tri', niveau: 'NIV-0007', monde: 'MON-02', retoucher() {} },
+  triMaximal: {
+    libelle: 'Tri maximal',
+    niveau: 'NIV-0005',
+    monde: 'MON-02',
+    retoucher(p) {
+      // Huit faits, deux valeurs de table et quatre leurres : six cases ; énoncé de 200 caractères.
+      const faits = p.faits.Faits_fictifs;
+      for (let i = 4; i <= 8; i += 1) faits.push({ ...faits[0], ID: `FF-9${i}`, 'Libellé': `Bactérie ${String.fromCharCode(64 + i)}` });
+      const q = question(p, 'Q-000011');
+      Object.assign(q, { Fait: ['FF-01', 'FF-02', 'FF-03', ...[4, 5, 6, 7, 8].map((i) => `FF-9${i}`)].map((id) => `Faits_fictifs:${id}`).join(';'), Leurres: 'Leurre 1;Leurre 2;Leurre 3;Leurre 4', 'Énoncé': 'Énoncé fictif de deux cents caractères pour essayer la réduction de l\'énoncé sur un petit écran. '.repeat(3).slice(0, 200) });
+      q.Champ = 'Colonne A';
+    },
+  },
+  etiquetteIllisible: { libelle: 'Étiquette illisible', niveau: 'NIV-0005', monde: 'MON-02', retoucher(p) { p.faits.Faits_fictifs.find((f) => f.ID === 'FF-04')['Libellé'] = ''; } },
+  etiquettesEnDouble: { libelle: 'Étiquettes en double', niveau: 'NIV-0005', monde: 'MON-02', retoucher(p) { p.faits.Faits_fictifs.find((f) => f.ID === 'FF-05')['Libellé'] = 'Bactérie D'; } },
+  tropDeCases: { libelle: 'Trop de cases', niveau: 'NIV-0005', monde: 'MON-02', retoucher(p) { question(p, 'Q-000012').Leurres = 'Leurre 1;Leurre 2;Leurre 3;Leurre 4;Leurre 5'; } },
+  sansCleTri: { libelle: 'Sans clé Tri', niveau: 'NIV-0005', monde: 'MON-02', retoucher(p) { niveau(p, 'NIV-0005')['Réglages'] = JSON.stringify({ v: 1, correspondances: TABLES }); } },
+  etiquettesLongues: { libelle: 'Étiquettes longues', niveau: 'NIV-0005', monde: 'MON-02', retoucher(p) { for (const f of p.faits.Faits_fictifs) f['Libellé'] = `${f['Libellé']} fictive au nom très long pour essayer`.slice(0, 40); } },
   qcu4: { libelle: 'QCU 4 choix', niveau: 'NIV-0003', monde: 'MON-01', retoucher() {} },
   boss: { libelle: 'Boss mixte', niveau: 'NIV-0004', monde: 'MON-01', retoucher() {} },
   qcu2: { libelle: 'QCU 2 choix', niveau: 'NIV-0011', monde: 'MON-04', retoucher(p) { enQcu(p); } },

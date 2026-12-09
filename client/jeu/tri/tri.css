@@ -1,0 +1,553 @@
+/* Tri (lot-206.md § 6.5 et § 6.6) : plateau, cases, trois aspects (lames, Petri, tubes), états de correction, geste mimé. Seulement des var(--…) ; seules transform et opacity s'animent. */
+
+.vue-tri {
+  display: flex;
+  justify-content: center;
+}
+
+.tri-colonne {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+  height: 100%;
+  min-height: 0;
+  padding: var(--esp-3);
+  box-sizing: border-box;
+}
+
+/* ---------- Énoncé : trois lignes au plus, puis il défile ---------- */
+
+.tri-enonce {
+  flex: 0 1 auto;
+  min-height: 1lh;
+  max-height: 4.5em;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+
+.tri-enonce-texte {
+  margin: 0;
+  font: var(--texte-corps);
+  color: var(--texte);
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Plateau ---------- */
+
+.tri-plateau {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  gap: var(--tri-ecart);
+  min-height: var(--tri-hauteur-etiquette);
+}
+
+.tri-aspect-tubes .tri-plateau {
+  min-height: var(--tri-tube-hauteur);
+  align-items: flex-end;
+}
+
+/* ---------- Étiquettes (communes) ---------- */
+
+.tri-etiquette {
+  position: relative;
+  box-sizing: border-box;
+  min-width: var(--tri-hauteur-etiquette);
+  min-height: var(--tri-hauteur-etiquette);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: var(--texte-etiquette-tri);
+  color: var(--texte);
+  text-align: left;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.tri-etiquette:focus-visible {
+  outline: var(--anneau-focus) solid var(--bleu);
+  outline-offset: var(--decalage-focus);
+}
+
+.tri-etiquette.etiquette-longue {
+  font: var(--texte-etiquette-tri-longue);
+}
+
+.tri-etiquette-texte {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.tri-tenue {
+  z-index: 10;
+  scale: var(--tri-echelle-levee);
+  cursor: grabbing;
+  pointer-events: none;
+}
+
+.tri-choisie {
+  translate: 0 var(--tri-levee);
+  scale: var(--tri-echelle-levee);
+  outline: 3px solid var(--tri-anneau-choisie);
+  outline-offset: 2px;
+}
+
+.tri-marque {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  display: inline-flex;
+  pointer-events: none;
+}
+
+.tri-bonne-case {
+  display: block;
+  font: var(--texte-etiquette-tri-longue);
+  color: var(--faux-clair-texte);
+}
+
+.tri-juste {
+  outline: 2px solid var(--juste);
+  outline-offset: 0;
+}
+
+.tri-faux {
+  outline: 2px solid var(--faux);
+  outline-offset: 0;
+}
+
+/* Lame corrigée : le nom en haut, la bonne case dessous, l'icône à droite. */
+.tri-etiquette-lames.tri-juste .tri-etiquette-texte,
+.tri-etiquette-lames.tri-faux .tri-etiquette-texte {
+  padding-right: 22px;
+}
+
+.tri-etiquette-lames.tri-faux .tri-etiquette-texte {
+  align-self: flex-start;
+  padding-top: 1px;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+}
+
+.tri-etiquette-lames .tri-bonne-case {
+  position: absolute;
+  left: calc(var(--tri-hauteur-etiquette) - 2 * var(--esp-1) + var(--esp-2));
+  bottom: 1px;
+}
+
+.tri-juste .tri-marque { color: var(--juste); }
+.tri-faux .tri-marque { color: var(--faux); }
+
+/* ---------- Cases (communes) ---------- */
+
+.tri-cases {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--tri-ecart);
+}
+
+.tri-cases[data-nombre="2"],
+.tri-cases[data-nombre="4"] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.tri-case {
+  position: relative;
+  box-sizing: border-box;
+  min-height: var(--tri-hauteur-etiquette);
+  height: var(--tri-case-hauteur, auto);
+}
+
+.tri-case-bouton {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+.tri-case-bouton:focus-visible {
+  outline: var(--anneau-focus) solid var(--bleu);
+  outline-offset: var(--decalage-focus);
+}
+
+/* Les décors recouvrent le bouton de la case : ils ne prennent aucun appui. */
+.tri-case [aria-hidden="true"] {
+  pointer-events: none;
+}
+
+.tri-case-place {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.tri-case-place .tri-etiquette {
+  position: absolute;
+  pointer-events: auto;
+}
+
+.tri-case-allumee {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  background: var(--tri-case-allumee);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duree-courte) linear;
+  will-change: opacity;
+}
+
+.tri-valider {
+  flex: none;
+  width: 100%;
+}
+
+.tri-annonce {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Aspect « lames » : lame de microscope dans une boîte à lames ---------- */
+
+.tri-etiquette-lames {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: stretch;
+  width: auto;
+  max-width: 11rem;
+  margin: var(--esp-1) 0;
+  min-height: calc(var(--tri-hauteur-etiquette) - 2 * var(--esp-1));
+  border: 1px solid var(--tri-lame-bord);
+  border-radius: 2px;
+  background: var(--tri-lame-verre);
+  box-shadow: var(--tri-lame-ombre);
+}
+
+.tri-lame-depoli {
+  flex: none;
+  align-self: stretch;
+  width: calc(var(--tri-hauteur-etiquette) - 2 * var(--esp-1) - 2px);
+  background: var(--tri-lame-depoli);
+  border-right: 1px solid var(--tri-lame-bord);
+}
+
+.tri-etiquette-lames .tri-etiquette-texte {
+  align-self: center;
+  width: max-content;
+  max-width: 7rem;
+  padding: 0 var(--esp-2);
+}
+
+.tri-case-lames .tri-etiquette-lames .tri-etiquette-texte {
+  max-width: none;
+}
+
+.tri-case-lames {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--tri-boite-bord);
+  border-radius: var(--rayon-1);
+  background: var(--tri-boite-fond);
+  box-shadow: var(--tri-boite-ombre);
+}
+
+.tri-case-lames .tri-case-libelle {
+  position: relative;
+  z-index: 1;
+  padding: var(--esp-1) var(--esp-2);
+  border-radius: var(--rayon-1) var(--rayon-1) 0 0;
+  background: var(--tri-boite-couvercle);
+  color: var(--creme);
+  font: var(--texte-etiquette);
+  text-align: center;
+  pointer-events: none;
+  overflow-wrap: anywhere;
+}
+
+.tri-case-fentes {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(180deg, transparent 0 calc(var(--tri-pas, 44px) - 1px), var(--tri-fente) calc(var(--tri-pas, 44px) - 1px) var(--tri-pas, 44px));
+  pointer-events: none;
+}
+
+.tri-case-lames .tri-case-place {
+  top: var(--tri-entete, var(--tri-hauteur-etiquette));
+}
+
+.tri-case-lames .tri-case-place .tri-etiquette {
+  top: calc(var(--tri-rang, 0) * var(--tri-pas, 44px));
+  left: var(--esp-1);
+  right: var(--esp-1);
+  width: auto;
+  max-width: none;
+}
+
+/* ---------- Aspect « petri » : scotch et boîtes de Petri ---------- */
+
+.tri-etiquette-petri .scotch-enveloppe {
+  display: block;
+}
+
+.tri-case-petri {
+  width: 100%;
+  max-width: var(--tri-petri-taille-max);
+  margin: 0 auto;
+  aspect-ratio: 1;
+  height: auto;
+  border-radius: 50%;
+}
+
+.tri-case-petri .tri-petri-plastique-fond {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--tri-petri-plastique);
+  box-shadow: var(--tri-petri-ombre);
+}
+
+.tri-petri-gelose {
+  position: absolute;
+  inset: 12%;
+  border-radius: 50%;
+}
+
+.tri-petri-reflet {
+  position: absolute;
+  inset: 6%;
+  border-top: 2px solid var(--tri-petri-reflet);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.tri-case-petri .tri-case-libelle {
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  z-index: 3;
+  translate: -50% 0;
+  pointer-events: none;
+}
+
+.tri-case-petri .tri-case-place {
+  inset: 22% 8% 8%;
+}
+
+.tri-case-petri .tri-case-place .tri-etiquette {
+  top: calc(var(--tri-rang, 0) * var(--tri-pas, 14px));
+  left: 0;
+  right: 0;
+}
+
+/* ---------- Aspect « tubes » : tubes à essai dans des portoirs en bois ---------- */
+
+.tri-etiquette-tubes {
+  width: var(--tri-place-tube);
+  height: var(--tri-tube-hauteur);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.tri-bouchon {
+  flex: none;
+  width: var(--tri-tube-largeur);
+  height: 14px;
+  border-radius: 3px 3px 0 0;
+  background: var(--tri-bouchon);
+  position: relative;
+}
+
+.tri-bouchon::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--tri-bouchon-stries);
+}
+
+.tri-tube-corps {
+  position: relative;
+  flex: 1 1 auto;
+  width: var(--tri-tube-largeur);
+  overflow: hidden;
+  border: 1px solid var(--tri-tube-bord);
+  border-radius: 0 0 999px 999px;
+  background: var(--tri-tube-verre);
+}
+
+.tri-tube-fond {
+  position: absolute;
+  inset: auto 0 0;
+  height: 22%;
+  border-radius: 0 0 999px 999px;
+  background: var(--tri-tube-fond);
+}
+
+.tri-tube-etiquette {
+  position: absolute;
+  inset: 4% 2px 18%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--tri-tube-etiquette);
+}
+
+.tri-etiquette-tubes .tri-etiquette-texte {
+  display: block;
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+  max-height: 100%;
+  font: var(--texte-etiquette-tri-longue);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-align: center;
+}
+
+.tri-etiquette-tubes .tri-bonne-case {
+  display: none;
+}
+
+.tri-case-tubes {
+  display: flex;
+  flex-direction: column;
+}
+
+.tri-case-tubes .tri-case-libelle {
+  position: relative;
+  z-index: 3;
+  align-self: center;
+  pointer-events: none;
+}
+
+.tri-portoir {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.tri-portoir-barre {
+  position: absolute;
+  inset: auto 0 14px;
+  height: 10px;
+  border-radius: 2px;
+  background: radial-gradient(circle, var(--tri-trou) 0 2px, transparent 3px) 0 0 / 16px 100%, var(--tri-bois-veines), var(--tri-bois);
+  box-shadow: var(--tri-bois-ombre);
+}
+
+.tri-portoir-pied {
+  position: absolute;
+  bottom: 0;
+  width: 6px;
+  height: 14px;
+  background: var(--tri-bois);
+  box-shadow: var(--tri-bois-ombre);
+}
+
+.tri-portoir-pied-gauche { left: 8px; }
+.tri-portoir-pied-droit { right: 8px; }
+
+.tri-case-tubes .tri-case-place {
+  top: auto;
+  bottom: 14px;
+  height: var(--tri-tube-hauteur);
+}
+
+.tri-case-tubes .tri-case-place .tri-etiquette {
+  top: 0;
+  left: calc(var(--tri-rang, 0) * var(--tri-pas, 44px));
+}
+
+/* ---------- Mouvement réduit : l'étiquette tenue suit le doigt sans changer d'échelle ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .tri-tenue,
+  .tri-choisie {
+    scale: none;
+  }
+
+  .tri-case-allumee {
+    transition: none;
+  }
+}
+
+/* ---------- Mise en page large ---------- */
+
+@media (min-width: 600px) {
+  .tri-colonne {
+    max-width: var(--largeur-lecture);
+    margin: 0 auto;
+  }
+}
+
+/* ---------- Geste mimé (§ 6.8) ---------- */
+
+.geste-tri-cases {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  justify-content: space-evenly;
+}
+
+.geste-tri-case {
+  position: relative;
+  width: var(--geste-tri-case-largeur);
+  height: var(--geste-tri-case-hauteur);
+  border-radius: var(--rayon-1);
+  background: var(--geste-cible-eteinte);
+}
+
+.geste-tri-case-allumee {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--rayon-1);
+  background: var(--encre);
+  opacity: 0;
+}
+
+.geste-tri-etiquette {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--geste-tri-etiquette-largeur);
+  height: var(--geste-tri-etiquette-hauteur);
+  border-radius: var(--rayon-1);
+  background: var(--encre);
+  /* Au repos : en haut à gauche, centre à (0,30 ; 0,28). */
+  transform: translate(calc(0.3 * var(--geste-largeur) - var(--geste-tri-etiquette-largeur) / 2), calc(0.28 * var(--geste-hauteur) - var(--geste-tri-etiquette-hauteur) / 2));
+}
+
+.geste-tri-doigt {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--geste-doigt-taille);
+  height: var(--geste-doigt-taille);
+  border-radius: var(--rayon-pastille);
+  background: var(--geste-doigt);
+  opacity: 0;
+}
