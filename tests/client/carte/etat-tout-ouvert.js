@@ -1,6 +1,5 @@
-// État provisoire « tout ouvert » (lot 202 § 6.7, décision 2) : tous les mondes et tous les niveaux jouables ouverts, sans progression.
-// À supprimer par le lot 208, qui donne la vraie progression ; ce n'est qu'un état d'attente et aucune règle du lot 208.
-import { lireEntier, texte } from '../jeu/moteur/lecture.js';
+// État « tout ouvert » du lot 202 (donnée d'essai des lots 202 et 203, déplacée du client par le lot 208) : tous les mondes et niveaux jouables ouverts, sans progression.
+import { lireEntier, texte } from '../../../client/jeu/moteur/lecture.js';
 
 // Classement par Ordre croissant ; un Ordre illisible passe après les autres ; à égalité, l'ordre du paquet (le tri est stable).
 function trierParOrdre(lignes) {

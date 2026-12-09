@@ -4,7 +4,7 @@ import { annoncer as annoncerParDefaut } from '../design/annonce.js';
 import { lireDuree, lireLongueur, lireNombre, mouvementReduit, surMouvementReduit } from '../design/mouvement.js';
 import { barresVisibles as barresVisiblesParDefaut, basculerBarres, definirTitreDeLaCarte, definirTotalEtoiles, evenements as evenementsDesBarresParDefaut } from '../navigation/barres.js';
 import { definirEcran } from '../navigation/routeur.js';
-import { actionDuNiveau, definirSourceDeLaCarte, evenements as evenementsDeSource, sourceDeLaCarte, sourceProvisoire } from './source.js';
+import { actionDuNiveau, definirSourceDeLaCarte, evenements as evenementsDeSource, sourceDeLaCarte } from './source.js';
 import { bornesDeLaPile, cameraPile, cameraZoomee, centreDuMonde, defilementCentreSur, defilementDuMonde, dispositionDeLaPile, echelles, hauteurDuDefilement, mondeApresGlissement, mondeLePlusProche, rangDuDefilement } from './camera.js';
 import { construireLaScene, construireLeBoutonTousLesMondes, construireLeDefilement } from './dessin.js';
 import { installerLesGestes } from './gestes.js';
@@ -283,6 +283,7 @@ export function creerCarte(conteneur, dependances = {}) {
 
   function dessiner() {
     const precedent = mondeAffiche;
+    const fermesAvant = new Set((modele?.mondes ?? []).filter((m) => !m.ouvert).map((m) => m.monde));
     if (imageEnAttente) { cancelAnimationFrame(imageEnAttente); imageEnAttente = 0; }
     arreterLaSouris();
     clearTimeout(minuteurDeZoom);
@@ -313,8 +314,10 @@ export function creerCarte(conteneur, dependances = {}) {
     }
     // Le monde affiché est gardé s'il existe encore ; sinon (ou au premier dessin) la carte s'ouvre sur le monde à ouvrir.
     const existe = modele.mondes.some((m) => m.monde === precedent);
-    mondeAffiche = existe ? precedent : modele.mondeAOuvrir;
-    if (!existe) vue = 'zoom';
+    // Un monde qui vient de s'ouvrir et qui porte le niveau courant devient le monde affiché, zoomé (lot 208 § 6.9).
+    const vientDOuvrir = existe && precedent !== modele.mondeAOuvrir && fermesAvant.has(modele.mondeAOuvrir);
+    mondeAffiche = existe && !vientDOuvrir ? precedent : modele.mondeAOuvrir;
+    if (!existe || vientDOuvrir) vue = 'zoom';
     deps.definirTotalEtoiles(lecture && modele.etoilesVisibles ? lecture.etat.totalEtoiles : null);
     // Aucune animation au redessin : la transition est coupée le temps de poser la caméra.
     pilotee = false;
@@ -409,7 +412,11 @@ export function creerCarte(conteneur, dependances = {}) {
     },
     activerPoint(bouton) {
       const mode = bouton.dataset.toucher;
-      if (mode === 'annonce') deps.annoncer(TEXTES_DE_LA_CARTE.niveauVerrouilleAnnonce);
+      if (mode === 'annonce') {
+        const monde = modele.mondes.find((m) => m.monde === bouton.dataset.monde);
+        const point = monde?.points.find((p) => p.niveau === bouton.dataset.niveau);
+        deps.annoncer(point?.annonce ?? TEXTES_DE_LA_CARTE.niveauVerrouilleAnnonce);
+      }
       else if (mode === 'action') {
         const action = actionDuNiveau();
         const monde = modele.mondes.find((m) => m.monde === bouton.dataset.monde);
@@ -463,8 +470,7 @@ export function creerCarte(conteneur, dependances = {}) {
   };
 }
 
-// Branche la carte sur l'écran « carte » de la navigation et pose la source provisoire (tout ouvert, avant le lot 208).
+// Branche la carte sur l'écran « carte » de la navigation ; la source de l'état est posée par le lot 208 (demarrerProgression).
 export function demarrerCarte() {
   definirEcran('carte', (conteneur) => creerCarte(conteneur));
-  definirSourceDeLaCarte(sourceProvisoire());
 }

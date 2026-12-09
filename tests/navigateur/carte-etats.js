@@ -2,7 +2,7 @@
 import { paquetInternesFictif, paquetAdminFictif } from '../../client/donnees-fictives/paquets-fictifs.js';
 import { indexerPaquet } from '../../client/jeu/moteur/lecture.js';
 import { preparerNiveau } from '../../client/jeu/moteur/niveau.js';
-import { etatProvisoire } from '../../client/carte/etat-provisoire.js';
+import { etatProvisoire } from '../client/carte/etat-tout-ouvert.js';
 
 const niv = (niveau, etat, extra = {}) => ({ niveau, type: 'normal', etat, jouable: true, etoiles: 0, meilleurScore: null, ...extra });
 const boss = (niveau, etat, extra = {}) => ({ niveau, etat, jouable: true, raisons: [], meilleurScore: null, ...extra });

@@ -26,4 +26,10 @@ export const MIGRATIONS = [
     description: 'Paquets de contenu',
     etapes: [{ etape: 'creerMagasin', magasin: 'contenu', cle: 'type' }],
   },
+  {
+    version: 3,
+    lot: '208',
+    description: 'Progression',
+    etapes: [{ etape: 'creerMagasin', magasin: 'progression', cle: ['compte', 'niveau'] }],
+  },
 ];

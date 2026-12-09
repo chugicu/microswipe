@@ -125,7 +125,7 @@ test('11. textes et tables', () => {
     couvercle: "Réussis le boss du monde {n} pour l'ouvrir.", couvercleSansNumero: "Réussis le boss du monde précédent pour l'ouvrir.",
     pastilleMaitrise: '★ Maîtrisé', pastilleEnCours: '★ {etoiles} · en cours', pastilleOuvert: 'Ouvert',
     pastilleMaitriseTotal: '★ {etoiles} / {total} · Maîtrisé', pastilleEnCoursTotal: '★ {etoiles} / {total} · en cours', pastilleOuvertTotal: '★ {etoiles} / {total} · Ouvert', pastilleFerme: 'Fermé',
-    niveauVerrouilleAnnonce: 'Réussis le niveau précédent', jouer: 'Jouer', etoilesDuBoss: '★ {etoiles} / {requises}', scoreDuBoss: '{pourcentage} %',
+    niveauVerrouilleAnnonce: 'Réussis le niveau précédent', niveauPasPretAnnonce: "Ce niveau n'est pas encore prêt.", /* lot 208 */ jouer: 'Jouer', etoilesDuBoss: '★ {etoiles} / {requises}', scoreDuBoss: '{pourcentage} %',
     niveau: 'Niveau {k}', boss: 'Boss', etatReussi: 'réussi', etatOuvert: 'ouvert', etatVerrouille: 'verrouillé', etatMondeMaitrise: 'maîtrisé',
     etatMondeEnCours: 'en cours, {etoiles}', etatMondeOuvert: 'ouvert', etatMondeFerme: 'fermé',
   });

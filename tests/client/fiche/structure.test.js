@@ -76,10 +76,10 @@ test('14. structure du lot', () => {
   const demarrage = lire('client/demarrage.js');
   assert.match(demarrage, /DEMARRAGES_BRANCHES = \[installerMatieres, demarrerOrientation,/);
   // Le lot 204 ajoute demarrerJeu à la suite de demarrerFiche.
-  assert.match(demarrage, /demarrerCarte, demarrerFiche(, demarrerJeu(, demarrerFin)?)?\]/); // lot 207 : demarrerFin après demarrerJeu
+  assert.match(demarrage, /demarrerCarte, demarrerFiche(, demarrerJeu(, demarrerFin(, demarrerProgression)?)?)?\]/); // lots 207 et 208
   // Seule retouche de source.js : lireLaSource ; les exports du lot 202 sont tous là.
   const source = lire('client/carte/source.js');
-  for (const nom of ['evenements', 'definirSourceDeLaCarte', 'sourceDeLaCarte', 'sourceProvisoire', 'definirActionDuNiveau', 'actionDuNiveau', 'lireLaSource']) {
+  for (const nom of ['evenements', 'definirSourceDeLaCarte', 'sourceDeLaCarte', 'definirActionDuNiveau', 'actionDuNiveau', 'lireLaSource']) {
     assert.match(source, new RegExp(`export (function|const) ${nom}\\b`), nom);
   }
 });

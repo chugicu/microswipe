@@ -2,7 +2,7 @@
 import { paquetInternesFictif } from '../../client/donnees-fictives/paquets-fictifs.js';
 import { indexerPaquet } from '../../client/jeu/moteur/lecture.js';
 import { preparerNiveau } from '../../client/jeu/moteur/niveau.js';
-import { etatProvisoire } from '../../client/carte/etat-provisoire.js';
+import { etatProvisoire } from '../client/carte/etat-tout-ouvert.js';
 
 const TABLES = {
   'Faits_fictifs:Colonne A': { 'Valeur A1': 'Réponse 1', 'Valeur A2': 'Réponse 1', 'Valeur A3': 'Réponse 2' },

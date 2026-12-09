@@ -5,7 +5,7 @@ import { paquetInternesFictif } from '../../../client/donnees-fictives/paquets-f
 import { gelerEnProfondeur } from '../../../client/contenu/regles.js';
 import { indexerPaquet } from '../../../client/jeu/moteur/lecture.js';
 import { preparerNiveau } from '../../../client/jeu/moteur/niveau.js';
-import { etatProvisoire } from '../../../client/carte/etat-provisoire.js';
+import { etatProvisoire } from '../carte/etat-tout-ouvert.js';
 import { formater, modeleDeLaFiche, TEXTES_DE_LA_FICHE } from '../../../client/fiche/regles-fiche.js';
 import { lire } from '../design/aides-css.js';
 

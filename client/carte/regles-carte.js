@@ -22,6 +22,7 @@ export const TEXTES_DE_LA_CARTE = Object.freeze({
   pastilleOuvertTotal: '★ {etoiles} / {total} · Ouvert',
   pastilleFerme: 'Fermé',
   niveauVerrouilleAnnonce: 'Réussis le niveau précédent',
+  niveauPasPretAnnonce: "Ce niveau n'est pas encore prêt.",
   jouer: 'Jouer',
   etoilesDuBoss: '★ {etoiles} / {requises}',
   scoreDuBoss: '{pourcentage} %',
@@ -179,6 +180,7 @@ function modeleDuMonde({ monde, rang, index, etat, test, anomalies, etoilesVisib
       etiquette: reussi && !test && joue && n.type === 'normal' ? Object.freeze({ texte: libelleDeMecanique(texte(ligneDuNiveau?.['Mécanique'])) }) : null,
       jouer: dessin === 'courant',
       toucher: !ouvert ? 'aucun' : n.etat === 'reussi' || n.etat === 'ouvert' ? 'action' : 'annonce',
+      annonce: ouvert && n.etat !== 'reussi' && n.etat !== 'ouvert' ? (n.jouable === false ? TEXTES_DE_LA_CARTE.niveauPasPretAnnonce : TEXTES_DE_LA_CARTE.niveauVerrouilleAnnonce) : null,
       libelle: libelleDuNiveau({ k: rangDuNiveau, titre, etat: n.etat, etoiles: n.etoiles, test }),
     });
   });
@@ -211,6 +213,7 @@ function modeleDuMonde({ monde, rang, index, etat, test, anomalies, etoilesVisib
       etiquette: null,
       jouer: dessin === 'boss-ouvert' && courant,
       toucher: ouvert ? 'action' : 'aucun',
+      annonce: null,
       libelle: libelleDuBoss({ titre, etat: boss.etat, score: reussi && boss.meilleurScore != null ? pourcentage(boss.meilleurScore) : null, test }),
     }));
   }

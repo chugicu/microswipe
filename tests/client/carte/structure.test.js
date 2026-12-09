@@ -14,7 +14,7 @@ test('14. structure', () => {
   for (const f of FICHIERS_DU_LOT) {
     assert.ok(!/\bhistory\b|localStorage|sessionStorage|Math\.random|indexedDB/.test(sans(f)), f);
   }
-  for (const f of ['regles-strie', 'regles-carte', 'camera', 'etat-provisoire']) {
+  for (const f of ['regles-strie', 'regles-carte', 'camera']) {
     assert.ok(!/\bdocument\b|\bwindow\b/.test(sans(`client/carte/${f}.js`)), `${f} touche la page`);
   }
   for (const f of fichiersDe('client/carte')) assert.ok(!/MON-|NIV-/.test(lire(f)), `${f} : identifiant de monde ou de niveau`);

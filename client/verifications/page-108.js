@@ -4,6 +4,8 @@ import { estInstallee, moyenDInstallation } from '../coquille/regles.js';
 import { etatDeLInstallation } from '../coquille/installation.js';
 import { VERSION_CLIENT } from '../version.js';
 import { creerMarqueur, comparerMarqueurs, resumerMesures } from './regles.js';
+import { creerDepotIndexedDB } from '../progression/depot-indexeddb.js';
+import { COMPTE_LOCAL } from '../progression/suivi.js';
 
 const NOM_ESSAI = 'microbio-essai-108'; // jamais « microbio »
 const MIGRATIONS_ESSAI = [
@@ -153,6 +155,20 @@ export function afficherLaPageDeVerification(conteneur) {
     const sw = navigator.serviceWorker;
     // Le nom du cache réel n'est pas lisible ici (l'API de cache est réservée à sw.js) : le nom attendu est déduit.
     m9.noter(0, `VERSION_CLIENT ${VERSION_CLIENT} ; cache attendu (déduit) microbio-coquille-v${VERSION_CLIENT} ; service worker : ${sw ? (sw.controller ? `en service (${sw.controller.state})` : 'aucun contrôle') : absente}`);
+  });
+
+  // Progression (lot 208 § 6.10) : voir et effacer les lignes de ce téléphone ; ne touche que le magasin `progression`.
+  const p208 = section('P208', 'Progression (lot 208)');
+  p208.bouton('Voir les lignes', async () => {
+    const lignes = await creerDepotIndexedDB().lireLignes(COMPTE_LOCAL);
+    if (lignes.length === 0) return p208.noter(0, 'aucune ligne');
+    const texte = lignes.map((l) => `${l.niveau} · ${l.etoiles} étoile(s) · ${Math.round(l.meilleurScore * 100)} % · ${l.tentatives} tentative(s) · ${l.reussites} réussite(s)`);
+    p208.noter(0, `${texte.join('\n')}\ntotal des tentatives : ${lignes.reduce((n, l) => n + l.tentatives, 0)}`);
+  });
+  p208.bouton('Effacer la progression', async () => {
+    if (!window.confirm('Effacer toute la progression de ce téléphone ?')) return;
+    await creerDepotIndexedDB().effacerLignes(COMPTE_LOCAL);
+    p208.noter(0, 'Progression effacée. Recharge l\'appli.');
   });
 
   // Compte rendu et nettoyage
