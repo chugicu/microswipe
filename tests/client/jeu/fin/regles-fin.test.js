@@ -202,14 +202,14 @@ test('11. etapesDeLaFin : ordre des étoiles, étapes omises, plafond, propriét
   void VALEURS;
   const valeurs = valeursDesJetons();
   const plafond = parseFloat(Object.fromEntries(jetonsDuCss())['--duree-celebration-max']);
-  assert.equal(plafond, 4000);
+  assert.equal(plafond, 4500);
   const complet = etapesDeLaFin({ etoiles: 3, deblocage: 'Niveau suivant débloqué' }, { elements: elements(), valeurs });
   assert.deepEqual(complet.filter((e) => e.element.n).map((e) => e.element.n), ['g', 'd', 'm']);
   assert.deepEqual(ORDRE_DE_REMPLISSAGE, ['gauche', 'droite', 'milieu']);
   const debuts = complet.filter((e) => e.element.n).map((e) => e.debut);
-  assert.deepEqual(debuts, [150, 600, 1050]);
+  assert.deepEqual(debuts, [900, 1350, 1800]);
   const { dureeTotale } = preparerSequence(complet, { maximum: plafond, seuilPassable: 500 });
-  assert.ok(dureeTotale <= 4000, `${dureeTotale}`);
+  assert.ok(dureeTotale <= 4500, `${dureeTotale}`);
   for (const etape of complet) for (const image of etape.images) for (const cle of Object.keys(image)) assert.ok(['transform', 'opacity', 'offset', 'easing'].includes(cle), cle);
   // Étapes omises : boss, zéro étoile, sans déblocage.
   const boss = etapesDeLaFin({ etoiles: null, deblocage: null }, { elements: { ...elements(), etoiles: null }, valeurs });
