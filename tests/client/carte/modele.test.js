@@ -129,7 +129,7 @@ test('11. textes et tables', () => {
     niveau: 'Niveau {k}', boss: 'Boss', etatReussi: 'réussi', etatOuvert: 'ouvert', etatVerrouille: 'verrouillé', etatMondeMaitrise: 'maîtrisé',
     etatMondeEnCours: 'en cours, {etoiles}', etatMondeOuvert: 'ouvert', etatMondeFerme: 'fermé',
   });
-  assert.deepEqual({ ...LIBELLES_DES_MECANIQUES }, { swipe: 'Swipe', qcu: 'QCU', tri: 'Tri', intrus: 'Intrus' });
+  assert.deepEqual({ ...LIBELLES_DES_MECANIQUES }, { swipe: 'Swipe', qcu: 'QCU', qcm: 'QCM', tri: 'Tri', intrus: 'Intrus' });
   for (const v of ['inconnue', '', null, undefined, 'toString']) assert.equal(libelleDeMecanique(v), 'Jeu');
   assert.deepEqual([...ASPECTS], ['lisse', 'muqueuse', 'rugueuse']);
   assert.deepEqual([1, 2, 3, 4, 5, 6, 7].map((r) => aspectDeColonie(r, 'normal')), ['lisse', 'muqueuse', 'rugueuse', 'lisse', 'muqueuse', 'rugueuse', 'lisse']);

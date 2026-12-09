@@ -36,7 +36,7 @@ export const TEXTES_DE_LA_CARTE = Object.freeze({
   etatMondeFerme: 'fermé',
 });
 
-export const LIBELLES_DES_MECANIQUES = Object.freeze({ swipe: 'Swipe', qcu: 'QCU', tri: 'Tri', intrus: 'Intrus' });
+export const LIBELLES_DES_MECANIQUES = Object.freeze({ swipe: 'Swipe', qcu: 'QCU', qcm: 'QCM', tri: 'Tri', intrus: 'Intrus' });
 const LIBELLE_DE_SECOURS = 'Jeu';
 
 export function libelleDeMecanique(valeur) {
