@@ -140,8 +140,8 @@ export function creerVueTri(contexte) {
     const horizontal = aspect === 'tubes';
     const hEtiqCase = horizontal ? lireLongueur('--tri-tube-hauteur') : hEtiquette;
     const pasMax = horizontal ? lireLongueur('--tri-place-tube') : hEtiquette;
-    const place = horizontal ? largeurCase : 0;
-    const marge = aspect === 'petri' ? 0 : entete + 4;
+    const place = horizontal ? largeurCase - 20 : 0; // 20 = les deux marges latérales de la place des tubes (tri.css)
+    const marge = aspect === 'petri' ? 0 : entete + 4 + (horizontal ? lireLongueur('--tri-portoir-pied') : 0);
     groupeCases.style.setProperty('--tri-entete', `${entete}px`);
     // Hauteur idéale : une place par étiquette ; minimale : chevauchées de `--tri-pile-decalage`.
     let hauteur;

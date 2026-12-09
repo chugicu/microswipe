@@ -437,9 +437,9 @@
   --tri-petri-plastique: radial-gradient(circle, #F7FAFD 0 62%, #C9D3DF 63% 66%, #F4F6F9 67%);
   --tri-petri-ombre: 0 4px 8px rgba(20, 30, 50, 0.18);
   --tri-petri-reflet: rgba(255, 255, 255, 0.75);
-  --tri-petri-taille-max: 120px;
-  --tri-tube-largeur: 24px;
-  --tri-tube-hauteur: 88px;
+  --tri-petri-taille-max: 168px;
+  --tri-tube-largeur: 32px;
+  --tri-tube-hauteur: 112px;
   --tri-place-tube: 44px;
   --tri-tube-verre: linear-gradient(90deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.95) 25%, rgba(214, 228, 242, 0.6) 70%, rgba(150, 170, 195, 0.55));
   --tri-tube-bord: rgba(110, 140, 175, 0.65);
@@ -455,4 +455,14 @@
   --geste-tri-etiquette-hauteur: 16px;
   --geste-tri-case-largeur: 64px;
   --geste-tri-case-hauteur: 34px;
+  --tri-feutre: #1F2A44;
+  --texte-feutre-tri: 700 1.125rem/1 var(--police-manuscrite);
+  --tri-lame-trace: radial-gradient(ellipse at 50% 50%, rgba(168, 70, 105, 0.38) 0 22%, rgba(168, 70, 105, 0.12) 23% 45%, transparent 46%);
+  --texte-tube-tri: 700 0.9375rem/1 var(--police-manuscrite);
+  --tri-tube-reflet: linear-gradient(90deg, transparent 10%, rgba(255, 255, 255, 0.85) 16% 26%, transparent 32%);
+  --tri-tube-papier-relief: linear-gradient(90deg, rgba(20, 30, 50, 0.24), transparent 28%, transparent 66%, rgba(20, 30, 50, 0.3));
+  --tri-tube-bande: var(--bleu);
+  --tri-bois-sombre: linear-gradient(180deg, #8F6232, #6B4420);
+  --tri-portoir-pied: 18px;
+  --tri-portoir-avant: 22px;
 }

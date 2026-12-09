@@ -33,10 +33,15 @@ export function creerEtiquette({ aspect, texte, aleatoire }) {
     decor('tri-bouchon', bouton);
     const corps = decor('tri-tube-corps', bouton);
     decor('tri-tube-fond', corps);
-    noeud('span', 'tri-etiquette-texte', noeud('span', 'tri-tube-etiquette', corps)).textContent = texte;
+    const papier = noeud('span', 'tri-tube-etiquette', corps);
+    decor('tri-tube-bande', papier);
+    noeud('span', 'tri-etiquette-texte', papier).textContent = texte;
+    decor('tri-tube-reflet', corps);
   } else {
-    decor('tri-lame-depoli', bouton);
-    noeud('span', 'tri-etiquette-texte', bouton).textContent = texte;
+    // Le nom est écrit au feutre sur le bout dépoli de la lame ; le reste est le verre, avec une trace de prélèvement.
+    const depoli = noeud('span', 'tri-lame-depoli', bouton);
+    noeud('span', 'tri-etiquette-texte', depoli).textContent = texte;
+    decor('tri-lame-trace', bouton);
   }
   return bouton;
 }
@@ -52,13 +57,15 @@ export function creerCase({ aspect, texte, aleatoire }) {
     gelose.setAttribute('aria-hidden', 'true');
     poserMilieu(gelose, 'neutre');
     decor('tri-petri-reflet', element);
-    noeud('span', 'tri-case-libelle', element).append(creerScotch({ texte, angle: angleAleatoire(aleatoire) }));
+    noeud('span', 'tri-case-libelle', element).append(creerScotch({ texte, revision: true, angle: angleAleatoire(aleatoire) }));
   } else if (aspect === 'tubes') {
-    noeud('span', 'tri-case-libelle', element).append(creerScotch({ texte, angle: angleAleatoire(aleatoire) }));
+    noeud('span', 'tri-case-libelle', element).append(creerScotch({ texte, revision: true, angle: angleAleatoire(aleatoire) }));
     const portoir = decor('tri-portoir', element);
     decor('tri-portoir-barre', portoir);
     decor('tri-portoir-pied tri-portoir-pied-gauche', portoir);
     decor('tri-portoir-pied tri-portoir-pied-droit', portoir);
+    decor('tri-portoir-socle', portoir);
+    decor('tri-portoir-avant', element);
   } else {
     noeud('span', 'tri-case-libelle', element).textContent = texte;
     decor('tri-case-fentes', element);

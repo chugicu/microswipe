@@ -144,7 +144,7 @@
 
 .tri-etiquette-lames .tri-bonne-case {
   position: absolute;
-  left: calc(var(--tri-hauteur-etiquette) - 2 * var(--esp-1) + var(--esp-2));
+  left: var(--esp-2);
   bottom: 1px;
 }
 
@@ -249,18 +249,35 @@
 }
 
 .tri-lame-depoli {
-  flex: none;
-  align-self: stretch;
-  width: calc(var(--tri-hauteur-etiquette) - 2 * var(--esp-1) - 2px);
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  min-width: 0;
   background: var(--tri-lame-depoli);
   border-right: 1px solid var(--tri-lame-bord);
 }
 
+/* Le verre qui suit le bout dépoli : une trace de prélèvement. */
+.tri-lame-trace {
+  flex: none;
+  width: calc(var(--tri-hauteur-etiquette) - 2 * var(--esp-1));
+  background: var(--tri-lame-trace);
+}
+
+/* Le nom est écrit au feutre, un peu de travers, comme à la main. */
 .tri-etiquette-lames .tri-etiquette-texte {
   align-self: center;
   width: max-content;
-  max-width: 7rem;
+  max-width: 8rem;
   padding: 0 var(--esp-2);
+  font: var(--texte-feutre-tri);
+  color: var(--tri-feutre);
+  rotate: -1.5deg;
+}
+
+.tri-etiquette-lames.etiquette-longue .tri-etiquette-texte {
+  font: var(--texte-feutre-tri);
+  font-size: 0.9375rem;
 }
 
 .tri-case-lames .tri-etiquette-lames .tri-etiquette-texte {
@@ -333,7 +350,7 @@
 
 .tri-petri-gelose {
   position: absolute;
-  inset: 12%;
+  inset: 8%;
   border-radius: 50%;
 }
 
@@ -355,7 +372,7 @@
 }
 
 .tri-case-petri .tri-case-place {
-  inset: 22% 8% 8%;
+  inset: 28% 12% 14%;
 }
 
 .tri-case-petri .tri-case-place .tri-etiquette {
@@ -375,21 +392,25 @@
 }
 
 .tri-bouchon {
-  flex: none;
-  width: var(--tri-tube-largeur);
-  height: 14px;
-  border-radius: 3px 3px 0 0;
-  background: var(--tri-bouchon);
   position: relative;
+  z-index: 1;
+  flex: none;
+  width: calc(var(--tri-tube-largeur) + 4px);
+  height: 14px;
+  border-radius: 4px 4px 1px 1px;
+  background: var(--tri-bouchon);
+  box-shadow: var(--tri-bois-ombre);
 }
 
 .tri-bouchon::after {
   content: "";
   position: absolute;
   inset: 0;
+  border-radius: inherit;
   background: var(--tri-bouchon-stries);
 }
 
+/* Verre : un bord, un fond rond, un reflet qui suit le tube. */
 .tri-tube-corps {
   position: relative;
   flex: 1 1 auto;
@@ -403,18 +424,38 @@
 .tri-tube-fond {
   position: absolute;
   inset: auto 0 0;
-  height: 22%;
+  height: 26%;
   border-radius: 0 0 999px 999px;
   background: var(--tri-tube-fond);
 }
 
+.tri-tube-reflet {
+  position: absolute;
+  inset: 0;
+  background: var(--tri-tube-reflet);
+  pointer-events: none;
+}
+
+/* Étiquette de papier enroulée autour du tube : relief sur les côtés, bande de couleur en tête, nom manuscrit lu de bas en haut. */
 .tri-tube-etiquette {
   position: absolute;
-  inset: 4% 2px 18%;
+  inset: 6% -1px 20%;
+  box-sizing: border-box;
+  padding-top: 18%;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--tri-tube-etiquette);
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--tri-tube-papier-relief), var(--tri-tube-etiquette);
+  box-shadow: var(--tri-lame-ombre);
+}
+
+.tri-tube-bande {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 14%;
+  background: var(--tri-tube-bande);
 }
 
 .tri-etiquette-tubes .tri-etiquette-texte {
@@ -422,10 +463,15 @@
   writing-mode: vertical-rl;
   rotate: 180deg;
   max-height: 100%;
-  font: var(--texte-etiquette-tri-longue);
+  font: var(--texte-tube-tri);
+  color: var(--tri-feutre);
   white-space: nowrap;
   text-overflow: ellipsis;
   text-align: center;
+}
+
+.tri-etiquette-tubes.etiquette-longue .tri-etiquette-texte {
+  font-size: 0.875rem;
 }
 
 .tri-etiquette-tubes .tri-bonne-case {
@@ -437,10 +483,12 @@
   flex-direction: column;
 }
 
+/* Le nom de la case, relevé au-dessus des tubes. */
 .tri-case-tubes .tri-case-libelle {
   position: relative;
   z-index: 3;
   align-self: center;
+  padding-bottom: var(--esp-1);
   pointer-events: none;
 }
 
@@ -450,31 +498,53 @@
   pointer-events: none;
 }
 
+/* Portoir : traverse arrière percée, montants de chaque côté, socle ; la planche avant passe devant le pied des tubes. */
 .tri-portoir-barre {
   position: absolute;
-  inset: auto 0 14px;
-  height: 10px;
+  inset: auto 4px calc(var(--tri-portoir-pied) + var(--tri-portoir-avant) - 6px);
+  height: 8px;
   border-radius: 2px;
-  background: radial-gradient(circle, var(--tri-trou) 0 2px, transparent 3px) 0 0 / 16px 100%, var(--tri-bois-veines), var(--tri-bois);
-  box-shadow: var(--tri-bois-ombre);
+  background: var(--tri-bois-veines), var(--tri-bois-sombre);
 }
 
 .tri-portoir-pied {
   position: absolute;
   bottom: 0;
-  width: 6px;
-  height: 14px;
-  background: var(--tri-bois);
+  width: 7px;
+  height: calc(var(--tri-portoir-pied) + var(--tri-portoir-avant) + 16px);
+  border-radius: 2px 2px 0 0;
+  background: var(--tri-bois-veines), var(--tri-bois-sombre);
   box-shadow: var(--tri-bois-ombre);
 }
 
-.tri-portoir-pied-gauche { left: 8px; }
-.tri-portoir-pied-droit { right: 8px; }
+.tri-portoir-pied-gauche { left: 0; }
+.tri-portoir-pied-droit { right: 0; }
+
+.tri-portoir-socle {
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(var(--tri-portoir-pied) - 10px);
+  border-radius: 2px;
+  background: var(--tri-bois-veines), var(--tri-bois);
+  box-shadow: var(--tri-bois-ombre);
+}
+
+.tri-portoir-avant {
+  position: absolute;
+  inset: auto 3px calc(var(--tri-portoir-pied) - 10px);
+  z-index: 2;
+  height: var(--tri-portoir-avant);
+  border-radius: 3px;
+  background: radial-gradient(ellipse, var(--tri-trou) 0 3px, transparent 4px) 0 4px / 16px 100% repeat-x, var(--tri-bois-veines), var(--tri-bois);
+  box-shadow: var(--tri-bois-ombre);
+}
 
 .tri-case-tubes .tri-case-place {
   top: auto;
-  bottom: 14px;
+  bottom: var(--tri-portoir-pied);
   height: var(--tri-tube-hauteur);
+  left: 10px;
+  right: 10px;
 }
 
 .tri-case-tubes .tri-case-place .tri-etiquette {
