@@ -202,19 +202,17 @@ test('11. etapesDeLaFin : ordre des étoiles, étapes omises, plafond, propriét
   void VALEURS;
   const valeurs = valeursDesJetons();
   const plafond = parseFloat(Object.fromEntries(jetonsDuCss())['--duree-celebration-max']);
-  assert.equal(plafond, 6000);
+  assert.equal(plafond, 3500);
   const complet = etapesDeLaFin({ etoiles: 3, deblocage: 'Niveau suivant débloqué' }, { elements: elements(), valeurs });
   assert.deepEqual(complet.filter((e) => e.element.n).map((e) => e.element.n), ['g', 'd', 'm']);
   assert.deepEqual(ORDRE_DE_REMPLISSAGE, ['gauche', 'droite', 'milieu']);
   const debuts = complet.filter((e) => e.element.n).map((e) => e.debut);
-  assert.deepEqual(debuts, [600, 1920, 3240]);
-  // Rythme régulier (décision de l'auteur, 9 décembre) : même pause après la 1re et après la 2e étoile ; le pourcentage part avec la dernière.
-  const pause = 200;
-  assert.equal(debuts[1] - (debuts[0] + valeurs['--fin-etoile-duree']), pause);
-  assert.equal(debuts[2] - (debuts[1] + valeurs['--fin-etoile-duree']), pause);
+  assert.deepEqual(debuts, [600, 1100, 1600]);
+  // Rythme régulier (proposition E, choix de l'auteur, 9 décembre) : même intervalle entre les départs ; le pourcentage part avec la dernière.
+  assert.equal(debuts[1] - debuts[0], debuts[2] - debuts[1]);
   assert.equal(valeurs['--fin-score-debut'], debuts[2]);
   const { dureeTotale } = preparerSequence(complet, { maximum: plafond, seuilPassable: 500 });
-  assert.ok(dureeTotale <= 6000, `${dureeTotale}`);
+  assert.ok(dureeTotale <= 3500, `${dureeTotale}`);
   for (const etape of complet) for (const image of etape.images) for (const cle of Object.keys(image)) assert.ok(['transform', 'opacity', 'offset', 'easing'].includes(cle), cle);
   // Étapes omises : boss, zéro étoile, sans déblocage.
   const boss = etapesDeLaFin({ etoiles: null, deblocage: null }, { elements: { ...elements(), etoiles: null }, valeurs });
