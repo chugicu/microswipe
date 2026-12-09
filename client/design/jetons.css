@@ -486,9 +486,9 @@
   --fin-etoile-milieu-echelle-pic: 1.6;
   --fin-etoile-duree: 1120ms;
   --fin-etoile-echelle-depart: 0.3;
-  --fin-score-debut: 1900ms;
+  --fin-score-debut: 2400ms;
   --fin-score-duree: 400ms;
-  --fin-deblocage-debut: 2100ms;
+  --fin-deblocage-debut: 2800ms;
   --fin-deblocage-duree: 400ms;
   --fin-deplacement-score: 12px;
   --strie-fin-epaisseur: 3px;
