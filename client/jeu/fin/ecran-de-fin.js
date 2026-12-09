@@ -48,11 +48,49 @@ function dessinerLaStrie(parent) {
 }
 
 // La boîte : le médaillon du lot 203 (bord de plastique, gélose), l'arc de strie, et au bout la colonie (au boss : le bouclier).
+// Le schéma du monde : la strie entière (tracée jusqu'au niveau joué, pointillée après), les colonies faites, le niveau joué cerclé d'orange, les suivantes en pointillés.
+// Il reprend les classes de la carte ; il est posé sur une scène de 310 × 310 réduite à la taille de la gélose.
+function dessinerLeSchema(medaillon, schema) {
+  const scene = noeud('div', 'fin-schema');
+  scene.setAttribute('aria-hidden', 'true');
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('class', 'carte-strie');
+  svg.setAttribute('viewBox', '0 0 310 310');
+  for (const classe of ['strie-a-venir', 'strie-tracee']) {
+    if (classe === 'strie-tracee' && schema.trace <= 0) continue;
+    const chemin = document.createElementNS(NS, 'path');
+    chemin.setAttribute('class', classe);
+    chemin.setAttribute('d', schema.d);
+    if (classe === 'strie-tracee') {
+      chemin.setAttribute('pathLength', '1');
+      chemin.setAttribute('stroke-dasharray', `${schema.trace} 1`);
+    }
+    svg.append(chemin);
+  }
+  scene.append(svg);
+  for (const p of schema.points) {
+    const point = noeud('span', 'fin-point', scene);
+    point.style.setProperty('--x', String(p.x));
+    point.style.setProperty('--y', String(p.y));
+    point.dataset.etat = p.etat;
+    const corps = noeud('span', p.etat === 'avenir' ? `point-corps verrou${p.boss ? ' verrou-boss' : ''}` : `point-corps colonie colonie-${p.aspect}`, point);
+    if (p.boss && p.etat !== 'avenir') corps.append(creerIcone('bouclier', 18));
+    if (p.boss && p.etat === 'avenir') corps.append(creerIcone('bouclier', 18));
+    if (p.etat === 'courant') noeud('span', 'point-anneau', corps);
+  }
+  medaillon.element.insertBefore(scene, medaillon.centre);
+}
+
 function creerLaBoite(modele) {
   const boite = noeud('div', 'fin-boite');
   const medaillon = creerMedaillon({ cas: modele.boss ? 'boss-ouvert' : 'colonie', milieu: modele.milieu, aspect: modele.aspect });
   medaillon.element.classList.add('fin-medaillon');
   boite.append(medaillon.element);
+  if (modele.schema) {
+    dessinerLeSchema(medaillon, modele.schema);
+    medaillon.centre.remove();
+    return { boite, colonie: null };
+  }
   const strie = noeud('span', 'fin-strie-cadre');
   dessinerLaStrie(strie);
   medaillon.element.insertBefore(strie, medaillon.centre);

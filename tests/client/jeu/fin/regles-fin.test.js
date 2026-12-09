@@ -207,7 +207,7 @@ test('11. etapesDeLaFin : ordre des étoiles, étapes omises, plafond, propriét
   assert.deepEqual(complet.filter((e) => e.element.n).map((e) => e.element.n), ['g', 'd', 'm']);
   assert.deepEqual(ORDRE_DE_REMPLISSAGE, ['gauche', 'droite', 'milieu']);
   const debuts = complet.filter((e) => e.element.n).map((e) => e.debut);
-  assert.deepEqual(debuts, [850, 1200, 1550]);
+  assert.deepEqual(debuts, [850, 1200, 1450]);
   const { dureeTotale } = preparerSequence(complet, { maximum: plafond, seuilPassable: 500 });
   assert.ok(dureeTotale <= 2500, `${dureeTotale}`);
   for (const etape of complet) for (const image of etape.images) for (const cle of Object.keys(image)) assert.ok(['transform', 'opacity', 'offset', 'easing'].includes(cle), cle);
@@ -261,4 +261,20 @@ test('20. TEXTES_DE_LA_FIN : gelé, clés du § 6.2 exactement, aucun {…} inco
   const permis = new Set(['n', 't', 'j', 'p', 'r', 'source', 'page', 'titre']);
   for (const t of Object.values(TEXTES_DE_LA_FIN)) for (const [, nom] of t.matchAll(/\{(\w+)\}/g)) assert.ok(permis.has(nom), nom);
   assert.equal(Object.keys(attendu).length, 26);
+});
+
+test('23. schemaDuMonde : colonies faites, courante et à venir, boss au bout, miroir un monde sur deux', async () => {
+  const { schemaDuMonde } = await import('../../../../client/jeu/fin/regles-fin.js');
+  const monde = (ids) => ({ monde: 'M', niveaux: ids.map((niveau) => ({ niveau, type: 'normal' })) });
+  const etat = { mondes: [monde(['A', 'B', 'C', 'D']), monde(['E', 'F'])] };
+  const s = schemaDuMonde({ etat, idNiveau: 'B' });
+  assert.deepEqual(s.points.map((p) => p.etat), ['fait', 'courant', 'avenir', 'avenir', 'avenir']);
+  assert.deepEqual(s.points.map((p) => p.boss), [false, false, false, false, true]);
+  assert.equal(s.trace, 0.25);
+  const dernier = schemaDuMonde({ etat, idNiveau: 'D' });
+  assert.equal(dernier.trace, 0.75);
+  const miroir = schemaDuMonde({ etat, idNiveau: 'E' });
+  const droit = schemaDuMonde({ etat: { mondes: [monde(['E', 'F'])] }, idNiveau: 'E' });
+  assert.equal(miroir.points[0].x, 310 - droit.points[0].x);
+  assert.equal(schemaDuMonde({ etat, idNiveau: 'Z' }), null);
 });

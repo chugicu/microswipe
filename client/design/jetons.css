@@ -470,6 +470,10 @@
   --taille-boite-fin-large: 300px;
   --texte-score-fin: 700 3.75rem/1 var(--police-titre);
   --fin-ecart: var(--esp-4);
+  --fin-echelle-schema: 0.71;
+  --fin-echelle-schema-large: 0.916;
+  --fin-colonie-creme: radial-gradient(circle at 35% 30%, #FFFDF3 0%, #F3E6BE 55%, #CDB67A 100%);
+  --fin-colonie-creme-halo: 0 0 0 6px rgba(255, 255, 255, 0.28), 0 2px 3px rgba(20, 30, 50, 0.35);
   --fin-fondu: 300ms;
   --fin-colonie-debut: 200ms;
   --fin-colonie-duree: 700ms;
@@ -477,7 +481,9 @@
   --fin-colonie-echelle-rebond: 1.08;
   --fin-etoile-gauche-debut: 850ms;
   --fin-etoile-droite-debut: 1200ms;
-  --fin-etoile-milieu-debut: 1550ms;
+  --fin-etoile-milieu-debut: 1450ms;
+  --fin-etoile-milieu-duree: 1000ms;
+  --fin-etoile-milieu-echelle-pic: 1.6;
   --fin-etoile-duree: 420ms;
   --fin-etoile-echelle-depart: 0.3;
   --fin-score-debut: 1900ms;

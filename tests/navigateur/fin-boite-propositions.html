@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Écran de fin : gélose du monde, 5 propositions</title>
+<!-- Maquettes jetables (9 décembre 2026) : la gélose de l'écran de fin devient une vue schématique et statique de la boîte du monde (vraies strie et vrais milieux). Rien n'est branché dans l'application. -->
+<link rel="stylesheet" href="../../client/design/polices.css">
+<link rel="stylesheet" href="../../client/design/jetons.css">
+<style>
+  body { margin: 0; padding: 16px; background: #E9EFF5; font-family: var(--police-texte, system-ui, sans-serif); color: #1B2433; }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  h2 { font-size: 15px; margin: 22px 0 8px; }
+  p.note { font-size: 13px; margin: 0 0 12px; }
+  .grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 18px; }
+  figure { margin: 0; text-align: center; background: linear-gradient(170deg, #F3F6FA, #E1E8F0); border-radius: 18px; padding: 16px 8px 12px; }
+  figure svg { width: 236px; height: 236px; display: block; margin: 0 auto; overflow: visible; }
+  figcaption { font-size: 13px; line-height: 1.35; margin-top: 10px; padding: 0 8px; }
+  figcaption b { display: block; font-size: 15px; margin-bottom: 2px; }
+  .mondes { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
+  .mondes svg { width: 150px; height: 150px; }
+  .mondes span { display: block; font-size: 12px; text-align: center; }
+</style>
+</head>
+<body>
+<h1>Gélose de fin de niveau — vue schématique du monde</h1>
+<p class="note">Exemple : niveau 3 d'un monde de 6 niveaux + boss. Vraie strie (gabarit 3 passes) et vrais milieux de gélose. Colonies crème, sans or. Statique.</p>
+<div class="grille" id="grille"></div>
+<h2>Les quatre milieux (proposition A, niveau 2 / 4 / 6 / 1)</h2>
+<div class="mondes" id="mondes"></div>
+<script type="module">
+import { placerColonies } from '../../client/carte/regles-strie.js';
+import { MILIEUX } from '../../client/design/milieux.js';
+
+const ID = (() => { let n = 0; return () => `g${n++}`; })();
+const defs = (id, m) => `
+  <radialGradient id="${id}g" cx=".38" cy=".34" r=".85"><stop offset="0" stop-color="${m.centre}"/><stop offset=".55" stop-color="${m.milieu}"/><stop offset="1" stop-color="${m.bord}"/></radialGradient>
+  <linearGradient id="${id}b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".42" stop-color="#DCE4EE"/><stop offset=".58" stop-color="#F7F9FC"/><stop offset="1" stop-color="#C3CFDD"/></linearGradient>
+  <radialGradient id="${id}c" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#FFFDF3"/><stop offset=".55" stop-color="#F3E6BE"/><stop offset="1" stop-color="#CDB67A"/></radialGradient>
+  <radialGradient id="${id}r" cx=".3" cy=".2" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  <filter id="${id}o" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#142032" flood-opacity=".3"/></filter>`;
+
+const colo = (id, p, r, etat) => {
+  if (etat === 'avenir') return `<circle cx="${p.x}" cy="${p.y}" r="${r}" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="2" stroke-dasharray="3 4"/>`;
+  const reflet = `<ellipse cx="${p.x - r * .3}" cy="${p.y - r * .38}" rx="${r * .38}" ry="${r * .22}" fill="#fff" opacity=".6"/>`;
+  const corps = `<circle cx="${p.x}" cy="${p.y}" r="${r}" fill="url(#${id}c)"/>`;
+  const anneau = etat === 'courant' ? `<circle cx="${p.x}" cy="${p.y}" r="${r + 6}" fill="none" stroke="#FF9F1C" stroke-width="3.5"/>` : '';
+  return anneau + corps + reflet;
+};
+
+// Cadre de la boîte carrée, comme sur la carte : plastique, gélose, creux, reflet du couvercle.
+function carree(m, fdedans, { scotch = '', condensation = false, inclinaison = 0 } = {}) {
+  const id = ID(); const dedans = fdedans(id);
+  const gouttes = condensation ? [[44, 44, 5], [62, 36, 3], [262, 270, 4], [250, 282, 2.5], [276, 52, 3]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="rgba(255,255,255,.5)"/>`).join('') : '';
+  return `<svg viewBox="-10 -10 330 330" aria-hidden="true"><defs>${defs(id, m)}</defs>
+  <g transform="rotate(${inclinaison} 155 155)" filter="url(#${id}o)">
+    <rect x="0" y="0" width="310" height="310" rx="34" fill="url(#${id}b)"/>
+    <rect x="0.5" y="0.5" width="309" height="309" rx="33.5" fill="none" stroke="rgba(110,130,160,.4)"/>
+    <rect x="14" y="14" width="282" height="282" rx="24" fill="url(#${id}g)"/>
+    <rect x="14" y="14" width="282" height="282" rx="24" fill="none" stroke="rgba(0,0,0,.18)" stroke-width="6"/>
+    <rect x="14" y="14" width="282" height="282" rx="24" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2"/>
+    ${dedans}${gouttes}
+    <rect x="14" y="14" width="282" height="282" rx="24" fill="url(#${id}r)"/>
+    ${scotch}
+  </g></svg>`;
+}
+function ronde(m, fdedans) {
+  const id = ID(); const dedans = fdedans(id);
+  return `<svg viewBox="0 0 310 310" aria-hidden="true"><defs>${defs(id, m)}<clipPath id="${id}k"><circle cx="155" cy="155" r="122"/></clipPath></defs>
+  <g filter="url(#${id}o)">
+    <circle cx="155" cy="155" r="152" fill="url(#${id}b)"/>
+    <circle cx="155" cy="155" r="122" fill="url(#${id}g)"/>
+    <circle cx="155" cy="155" r="122" fill="none" stroke="rgba(0,0,0,.2)" stroke-width="6"/>
+    <g clip-path="url(#${id}k)"><g transform="translate(155 155) scale(1.12) translate(-155 -150)">${dedans}</g></g>
+    <circle cx="155" cy="155" r="122" fill="url(#${id}r)"/>
+  </g></svg>`;
+}
+
+// niveaux : nombre de niveaux du monde (boss exclu) ; rang : niveau joué (1 = premier) ; boss : le niveau joué est le boss.
+const bouclier = (x, y) => `<circle cx="${x}" cy="${y}" r="22" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="2" stroke-dasharray="3 4"/><path d="M${x} ${y - 14} l13 5 v10 c0 9 -6 15 -13 19 c-7 -4 -13 -10 -13 -19 v-10 z" fill="#FFF4C2" stroke="#B8860B" stroke-width="2.5"/>`;
+function schema(id, { niveaux, rang, boss = false, avenir = false, strie = true, taille = 12 }) {
+  const { d, points } = placerColonies(niveaux);
+  const courant = boss ? points.length - 1 : rang - 1;
+  const trace = strie ? `<path d="${d}" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="4" stroke-linecap="round"/>` : '';
+  const dots = points.map((p, i) => {
+    if (i > courant && !avenir) return '';
+    const etat = i === courant ? 'courant' : i > courant ? 'avenir' : 'fait';
+    const r = i === points.length - 1 ? taille * 1.35 : taille;
+    if (boss && i === points.length - 1) return bouclier(p.x, p.y);
+    return colo(id, p, r, etat);
+  }).join('');
+  return trace + dots;
+}
+
+
+
+const M = MILIEUX;
+const fiches = [
+  ['A · Boîte du monde, fidèle à la carte', 'Même boîte carrée que sur la carte, même strie. Une colonie par niveau déjà joué jusqu’au niveau courant (anneau orange) ; rien après.', carree(M.sang, (id) => schema(id, { niveaux: 6, rang: 3 }))],
+  ['B · Tout le monde, à venir en pointillés', 'Même boîte, mais on voit les colonies à venir en cercles pointillés blancs (comme les niveaux verrouillés de la carte). On situe le niveau dans le monde entier, boss compris.', carree(M.bcp, (id) => schema(id, { niveaux: 6, rang: 3, avenir: true }))],
+  ['C · Médaillon rond, strie recadrée', 'On garde le rond actuel (bord de plastique, 236 px) mais la gélose montre la strie du monde, recadrée. Moins fidèle à la carte, plus compact.', ronde(M.chocolat, (id) => schema(id, { niveaux: 6, rang: 3 }))],
+  ['D · Boîte posée de travers, scotch du monde', 'Boîte légèrement inclinée, gouttes de condensation, scotch « Monde 1 · Niveau 3 » collé dessus (le scotch actuel du haut migre sur la boîte).', carree(M.neutre, (id) => schema(id, { niveaux: 6, rang: 3 }), { condensation: true, inclinaison: -3, scotch: '<g transform="rotate(-4 90 6)"><rect x="18" y="-8" width="150" height="30" rx="3" fill="#F4E9C6" opacity=".95" stroke="rgba(0,0,0,.15)"/><text x="93" y="12" text-anchor="middle" font-family="Caveat, cursive, sans-serif" font-size="18" fill="#2A2418">Monde 1 · Niveau 3</text></g>' })],
+  ['E · Boss : le bouclier au bout', 'Si on joue le boss, la strie est complète et le bouclier du boss est au bout (même dessin que sur la carte), toutes les colonies faites.', carree(M.sang, (id) => schema(id, { niveaux: 4, rang: 4, boss: true }))],
+];
+document.getElementById('grille').innerHTML = fiches.map(([t, d, s]) => `<figure>${s}<figcaption><b>${t}</b>${d}</figcaption></figure>`).join('');
+
+const mondes = [['sang', 2, 6, 'Monde « sang »'], ['bcp', 4, 8, 'Monde « BCP »'], ['chocolat', 6, 6, 'Monde « chocolat »'], ['neutre', 1, 3, 'Monde « neutre »']];
+document.getElementById('mondes').innerHTML = mondes.map(([cle, rang, niveaux, nom]) => `<div>${carree(M[cle], (id) => schema(id, { niveaux, rang }))}<span>${nom} · niveau ${rang} / ${niveaux}</span></div>`).join('');
+</script>
+</body>
+</html>

@@ -137,6 +137,64 @@
   height: 100%;
 }
 
+/* Schéma du monde (gélose statique) : la scène de 310 × 310 de la carte, réduite à la gélose du médaillon (la gélose est inset: --medaillon-retrait). */
+.fin-schema {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 310px;
+  height: 310px;
+  margin: -155px 0 0 -155px;
+  transform: scale(var(--fin-echelle-schema));
+  pointer-events: none;
+}
+
+.fin-schema .carte-strie {
+  overflow: visible;
+}
+
+.fin-point {
+  position: absolute;
+  top: calc(var(--y) * 1px);
+  left: calc(var(--x) * 1px);
+  display: grid;
+  place-items: center;
+  translate: -50% -50%;
+}
+
+/* Les tailles de la carte, que la règle `.medaillon .colonie` (54 px) écraserait. */
+.fin-schema .colonie,
+.fin-schema .verrou {
+  width: var(--taille-colonie);
+  height: var(--taille-colonie);
+}
+
+.fin-schema .colonie-muqueuse {
+  width: var(--taille-colonie-muqueuse);
+  height: var(--taille-colonie-muqueuse);
+}
+
+.fin-schema .colonie-boss,
+.fin-schema .verrou-boss {
+  width: var(--taille-colonie-boss);
+  height: var(--taille-colonie-boss);
+}
+
+/* Colonies crème (demande de l'auteur) à la place du jaune de la carte ; la forme de chaque aspect est gardée. */
+.fin-schema .colonie {
+  background: var(--fin-colonie-creme);
+  box-shadow: var(--fin-colonie-creme-halo);
+}
+
+.fin-schema .colonie-muqueuse::before {
+  background: var(--surface);
+}
+
+/* L'anneau du niveau joué entoure la colonie ; pas de cœur, pas d'ondes (la gélose ne bouge pas). */
+.fin-point[data-etat="courant"] .point-anneau {
+  inset: calc(var(--anneau-niveau) * -2);
+}
+
 /* L'arc de strie couvre toute la boîte ; la colonie est au bout (en unités d'un carré de 100 × 100). */
 .fin-strie-cadre {
   position: absolute;
@@ -160,7 +218,7 @@
   top: 50%;
 }
 
-.fin-boite .colonie {
+.fin-boite .medaillon-centre.colonie {
   width: 46.5%;
   height: 46.5%;
 }
@@ -227,6 +285,10 @@
 }
 
 @media (min-width: 600px) {
+  .fin-schema {
+    transform: scale(var(--fin-echelle-schema-large));
+  }
+
   .fin-boite {
     width: var(--taille-boite-fin-large);
     height: var(--taille-boite-fin-large);

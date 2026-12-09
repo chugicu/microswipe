@@ -10,6 +10,8 @@ import { emetteurDuJeu } from '../moteur/evenements.js';
 import { modeleDeLaFiche } from '../../fiche/regles-fiche.js';
 import { ORDRE_DE_REMPLISSAGE } from '../../design/etoiles.js';
 import { formater } from '../ecran/regles-ecran.js';
+import { aspectDeColonie } from '../../carte/regles-carte.js';
+import { placerColonies } from '../../carte/regles-strie.js';
 import { contenuDeLaCarte, lireReglagesDuSwipe } from '../swipe/regles-swipe.js';
 
 export const TEXTES_DE_LA_FIN = Object.freeze({
@@ -130,6 +132,31 @@ export function bilanDuReTest(resultats) {
 
 const unOuPlus = (n) => n <= 1;
 
+// La gélose de la fin : vue schématique du monde (même strie et mêmes colonies que la carte), statique.
+// Colonies faites jusqu'au niveau joué (courant), cercles pointillés pour les suivantes, boss au bout. null si le niveau n'est dans aucun monde.
+const NIVEAUX_MAX_DU_SCHEMA = 12;
+
+export function schemaDuMonde({ etat, idNiveau }) {
+  const mondes = Array.isArray(etat?.mondes) ? etat.mondes : [];
+  const numero = mondes.findIndex((m) => m.niveaux.some((n) => n.niveau === idNiveau));
+  if (numero < 0) return null;
+  const niveaux = mondes[numero].niveaux.slice(0, NIVEAUX_MAX_DU_SCHEMA);
+  const rang = niveaux.findIndex((n) => n.niveau === idNiveau) + 1;
+  if (rang < 1) return null;
+  const { d, points } = placerColonies(niveaux.length, (numero + 1) % 2 === 0);
+  return Object.freeze({
+    d,
+    trace: rang === points.length ? 1 : (rang - 1) / (points.length - 1),
+    points: Object.freeze(points.map((p, i) => Object.freeze({
+      x: p.x,
+      y: p.y,
+      etat: i === rang - 1 ? 'courant' : i < rang - 1 ? 'fait' : 'avenir',
+      boss: i === points.length - 1,
+      aspect: i === points.length - 1 ? 'boss' : aspectDeColonie(i + 1, niveaux[i]?.type),
+    }))),
+  });
+}
+
 export function modeleDeLaFin({ fin, etat, contexte = {}, source = null, bilan = null, deblocage = null }) {
   if (!fin) return null;
   const T = TEXTES_DE_LA_FIN;
@@ -156,6 +183,7 @@ export function modeleDeLaFin({ fin, etat, contexte = {}, source = null, bilan =
     milieu: fiche?.milieu ?? 'neutre',
     objet: fiche?.objet ?? null,
     aspect: fiche?.medaillon?.aspect ?? null,
+    schema: boss || !etat ? null : schemaDuMonde({ etat: source?.etat, idNiveau: contexte.niveau }),
     titre,
     etoiles: boss || etat?.modeTest === true ? null : fin.etoiles,
     score: formater(T.score, { p: Math.round(fin.score * POURCENT) }),
@@ -175,7 +203,7 @@ export function libelleDuTrio(nombre) {
 
 export const JETONS_DE_LA_SEQUENCE = Object.freeze([
   '--fin-fondu', '--fin-colonie-debut', '--fin-colonie-duree', '--fin-colonie-echelle-depart', '--fin-colonie-echelle-rebond',
-  '--fin-etoile-gauche-debut', '--fin-etoile-droite-debut', '--fin-etoile-milieu-debut', '--fin-etoile-duree', '--fin-etoile-echelle-depart',
+  '--fin-etoile-gauche-debut', '--fin-etoile-droite-debut', '--fin-etoile-milieu-debut', '--fin-etoile-milieu-duree', '--fin-etoile-milieu-echelle-pic', '--fin-etoile-duree', '--fin-etoile-echelle-depart',
   '--fin-score-debut', '--fin-score-duree', '--fin-deblocage-debut', '--fin-deblocage-duree', '--fin-deplacement-score',
 ]);
 
@@ -204,6 +232,21 @@ export function etapesDeLaFin(modele, { elements = {}, valeurs }) {
   ORDRE_DE_REMPLISSAGE.slice(0, nombre).forEach((place) => {
     const element = elements.etoiles?.[place];
     if (!element) return;
+    if (place === 'milieu') {
+      // Achèvement ultime : plus lente, elle grossit jusqu'au pic avant de revenir à sa taille.
+      etapes.push({
+        element,
+        debut: v['--fin-etoile-milieu-debut'],
+        duree: v['--fin-etoile-milieu-duree'],
+        images: [
+          { opacity: 0, transform: `scale(${v['--fin-etoile-echelle-depart']})` },
+          { opacity: 1, transform: `scale(${v['--fin-etoile-milieu-echelle-pic']})`, offset: 0.6 },
+          { opacity: 1, transform: 'scale(1)' },
+        ],
+        courbe: 'courbe-sortie',
+      });
+      return;
+    }
     etapes.push({
       element,
       debut: v[`--fin-etoile-${place}-debut`],
