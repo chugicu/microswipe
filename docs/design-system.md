@@ -471,7 +471,7 @@ Ne changent pas : les tailles de texte (en rem, § 4.2), les boutons, les cibles
 | `--duree-courte` | 120 ms | Fondus, changement d'onglet, petits éléments |
 | `--duree-moyenne` | 240 ms | Fermeture, sortie d'un élément, retour juste / faux, changement d'écran |
 | `--duree-longue` | 400 ms | Ouverture de la fiche, croissance d'une colonie, révélation |
-| Séquence de célébration | **5 000 ms au plus**, au total (relevé le 17 novembre, décision 21 ; relevé de 2 500 à 5 000 ms le 9 décembre sur décision de l'auteur, pour l'écran de fin) | Fiche qui s'ouvre, écran de fin, carte après une partie (§ 7.3) |
+| Séquence de célébration | **5 500 ms au plus**, au total (relevé le 17 novembre, décision 21 ; relevé de 2 500 à 5 500 ms le 9 décembre sur décision de l'auteur, pour l'écran de fin) | Fiche qui s'ouvre, écran de fin, carte après une partie (§ 7.3) |
 
 ### 6.2 Courbes
 
