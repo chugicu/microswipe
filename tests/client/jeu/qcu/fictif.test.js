@@ -32,16 +32,16 @@ test('11. trois niveaux avec un bloc qcu lisible, tables et bloc swipe conservé
 
 for (const [nom, fabrique] of [['internes', paquetInternesFictif], ['admin', paquetAdminFictif]]) {
   test(`11. version 4 et jeu complet sur le paquet « ${nom} »`, () => {
-    assert.equal(VERSION_CONTENU, 10);
-    assert.equal(REGLAGES_FICTIFS['contenu.version'], '10');
+    assert.equal(VERSION_CONTENU, 11);
+    assert.equal(REGLAGES_FICTIFS['contenu.version'], '11');
     const paquet = gelerEnProfondeur(fabrique());
-    assert.equal(paquet.versionContenu, 10);
-    assert.equal(paquet.reglages['contenu.version'], '10');
+    assert.equal(paquet.versionContenu, 11);
+    assert.equal(paquet.reglages['contenu.version'], '11');
     const index = indexerPaquet(paquet);
     const registre = registreDesMecaniques();
     for (const ligne of index.niveaux) {
       const prep = preparerNiveauPourLeJeu(index, ligne.ID, registre);
-      const tri = ['NIV-0005', 'NIV-0007'].includes(ligne.ID);
+      const tri = ['NIV-0005', 'NIV-0007', 'NIV-0012'].includes(ligne.ID);
       assert.deepEqual(prep.mecaniquesSansEcran, tri ? ['tri'] : [], ligne.ID);
       if (!tri) assert.deepEqual(prep.ecarteesParLeJeu, [], `${ligne.ID} : aucune question écartée par le jeu`);
     }

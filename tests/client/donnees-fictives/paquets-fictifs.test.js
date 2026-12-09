@@ -41,9 +41,9 @@ test('7. les identifiants de chaque section sont ceux du § 6.11, dans l\'ordre'
   }
   // Les effectifs écrits dans la spec.
   assert.equal(internes.questions.length, 16);
-  assert.equal(internes.composition.length, 30);
+  assert.equal(internes.composition.length, 32);
   assert.equal(admin.questions.length, 19);
-  assert.equal(admin.composition.length, 36);
+  assert.equal(admin.composition.length, 38);
 });
 
 test('8. « internes » : aucune colonne réservée, colonnes exactes de chaque ligne', () => {
@@ -318,6 +318,7 @@ const REPONSES_PAR_NIVEAU = {
   'NIV-0002': { 'Q-000004': ['non'], 'Q-000005': ['oui'], 'Q-000006': ['Réponse 1'], 'Q-000007': ['Réponse 1'] },
   'NIV-0003': { 'Q-000008': ['Réponse propre A'], 'Q-000009': ['Réponse propre B'], 'Q-000010': ['Réponse propre C'] },
   'NIV-0005': { 'Q-000011': ['Réponse 1', 'Réponse 1', 'Réponse 2'], 'Q-000012': ['non', 'oui'] },
+  'NIV-0012': { 'Q-000011': ['Réponse 1', 'Réponse 1', 'Réponse 2'], 'Q-000012': ['non', 'oui'] },
   'NIV-0006': { 'Q-000013': ['Réponse 3'], 'Q-000014': ['Réponse 4'], 'Q-000015': ['Réponse 3'] },
   'NIV-0008': { 'Q-000016': ['Réponse 2'], 'Q-000017': null },
   'NIV-0010': { 'Q-000018': ['Réponse propre D', 'Réponse propre G'], 'Q-000019': ['Réponse propre E', 'Réponse propre F'] },

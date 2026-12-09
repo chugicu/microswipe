@@ -3,7 +3,7 @@
 // Les lignes complètes du jeu fictif (lot-102.md § 6.2 à § 6.10), écrites une seule fois comme dans le fichier Contenu.
 // Toutes les valeurs sont des textes, nombres compris. Les paquets sont assemblés dans paquets-fictifs.js.
 
-export const VERSION_CONTENU = 10;
+export const VERSION_CONTENU = 11;
 export const GENERE_LE = '2027-01-01T00:00:00.000Z';
 
 const MODIFIE_LE = '2027-01-01T00:00:00.000Z';
@@ -72,6 +72,9 @@ export const REGLAGES_TRI_7 = avecTri({
   correspondances: { ...TABLE_A, ...TABLE_B, ...TABLE_C },
   swipe: { directions: [direction('gauche', 'Réponse 1'), direction('droite', 'Réponse 2'), direction('haut', 'Réponse 3'), direction('bas', 'Réponse 4')] },
 }, { etiquette: ['Faits_fictifs:Libellé'], aspect: 'tubes' });
+
+// NIV-0012 : Tri en boîtes de Petri (le troisième aspect jouable dans l'appli) ; mêmes tables que NIV-0005.
+export const REGLAGES_TRI_12 = avecTri({ correspondances: { ...TABLE_A, ...TABLE_B } }, { etiquette: ['Faits_fictifs:Libellé'], aspect: 'petri' });
 
 // Clés `qcu` des niveaux de mécanique qcu (lot-205.md § 6.8) : nombre de choix affichés ; les niveaux mixtes gardent leurs tables et leur bloc `swipe`.
 const avecQcu = (reste, choix, aspect) => JSON.stringify({ v: 1, ...reste, qcu: aspect ? { choix, aspect } : { choix } });
@@ -144,11 +147,12 @@ const NIVEAUX = [
   ['NIV-0004', 'MON-01', '4', 'boss', 'swipe', REGLAGES_QCU_4],
   ['NIV-0005', 'MON-02', '1', 'normal', 'tri', REGLAGES_TRI_5],
   ['NIV-0006', 'MON-02', '2', 'normal', 'swipe', REGLAGES_SWIPE_6],
-  ['NIV-0007', 'MON-02', '3', 'boss', 'tri', REGLAGES_TRI_7],
+  ['NIV-0007', 'MON-02', '4', 'boss', 'tri', REGLAGES_TRI_7],
   ['NIV-0008', 'MON-03', '1', 'normal', 'swipe', REGLAGES_SWIPE_8],
   ['NIV-0009', 'MON-03', '2', 'boss', 'swipe', REGLAGES_SWIPE_9],
   ['NIV-0010', 'MON-04', '1', 'normal', 'qcm', REGLAGES_QCM_10],
   ['NIV-0011', 'MON-04', '2', 'boss', 'qcu', REGLAGES_QCU_11],
+  ['NIV-0012', 'MON-02', '3', 'normal', 'tri', REGLAGES_TRI_12],
 ];
 
 export const LIGNES_NIVEAUX = NIVEAUX.map(([id, monde, ordre, type, mecanique, reglages]) => construireLigne(EN_TETES.Niveaux, {
@@ -265,6 +269,7 @@ const COMPOSITION_PAR_NIVEAU = [
   ['NIV-0009', ['Q-000016', 'Q-000013', 'Q-000014']],
   ['NIV-0010', ['Q-000018', 'Q-000019']],
   ['NIV-0011', ['Q-000018', 'Q-000019', 'Q-000013']],
+  ['NIV-0012', ['Q-000011', 'Q-000012']],
 ];
 
 export const LIGNES_COMPOSITION = COMPOSITION_PAR_NIVEAU

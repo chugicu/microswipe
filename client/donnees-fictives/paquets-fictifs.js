@@ -38,7 +38,7 @@ const IDENTIFIANTS_QUESTIONS_ADMIN = suite('Q-', 6, 1, 19);
 // Niveaux de chaque paquet, avec le nombre de lignes de composition prévues (avant tout filtre de questions).
 const PREVU_INTERNES = {
   'NIV-0001': 3, 'NIV-0002': 4, 'NIV-0003': 3, 'NIV-0004': 6, 'NIV-0005': 2,
-  'NIV-0006': 3, 'NIV-0007': 5, 'NIV-0010': 2, 'NIV-0011': 3,
+  'NIV-0006': 3, 'NIV-0007': 5, 'NIV-0010': 2, 'NIV-0011': 3, 'NIV-0012': 2,
 };
 
 // Seize questions servies ; les trois autres, avec leurs motifs dans l'ordre de MOTIFS du lot 306.
@@ -54,9 +54,9 @@ const ETAT_DES_QUESTIONS_ADMIN = {
 export const ATTENDU_FICTIF = Object.freeze({
   internes: {
     mondes: ['MON-01', 'MON-02', 'MON-04'],
-    niveaux: [...suite('NIV-', 4, 1, 7), 'NIV-0010', 'NIV-0011'],
+    niveaux: [...suite('NIV-', 4, 1, 7), 'NIV-0010', 'NIV-0011', 'NIV-0012'],
     questions: [...suite('Q-', 6, 1, 6), ...suite('Q-', 6, 8, 15), 'Q-000018', 'Q-000019'],
-    composition: [...suite('CMP-', 6, 1, 6), ...suite('CMP-', 6, 8, 26), ...suite('CMP-', 6, 32, 36)],
+    composition: [...suite('CMP-', 6, 1, 6), ...suite('CMP-', 6, 8, 26), ...suite('CMP-', 6, 32, 38)],
     faits: {
       Autres_faits_fictifs: { 'AF-01': COLONNES_AF_INTERNES, 'AF-02': COLONNES_AF_INTERNES, 'AF-03': COLONNES_AF_INTERNES },
       Faits_fictifs: {
@@ -80,16 +80,16 @@ export const ATTENDU_FICTIF = Object.freeze({
   },
   admin: {
     mondes: suite('MON-', 2, 1, 4),
-    niveaux: suite('NIV-', 4, 1, 11),
+    niveaux: suite('NIV-', 4, 1, 12),
     questions: IDENTIFIANTS_QUESTIONS_ADMIN,
-    composition: suite('CMP-', 6, 1, 36),
+    composition: suite('CMP-', 6, 1, 38),
     faits: {
       Autres_faits_fictifs: { 'AF-01': null, 'AF-02': null, 'AF-03': null },
       Faits_fictifs: Object.fromEntries(suite('FF-', 2, 1, 9).map((identifiant) => [identifiant, null])),
     },
     compositionPrevue: {
       'NIV-0001': 3, 'NIV-0002': 4, 'NIV-0003': 3, 'NIV-0004': 6, 'NIV-0005': 2, 'NIV-0006': 3,
-      'NIV-0007': 5, 'NIV-0008': 2, 'NIV-0009': 3, 'NIV-0010': 2, 'NIV-0011': 3,
+      'NIV-0007': 5, 'NIV-0008': 2, 'NIV-0009': 3, 'NIV-0010': 2, 'NIV-0011': 3, 'NIV-0012': 2,
     },
     // Ce que produirait le filtre du lot 306 sur ces lignes (le test 14 le recalcule à part).
     etatDesQuestions: ETAT_DES_QUESTIONS_ADMIN,
