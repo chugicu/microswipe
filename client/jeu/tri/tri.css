@@ -364,7 +364,7 @@
 
 .tri-case-petri .tri-case-libelle {
   position: absolute;
-  top: -6px;
+  top: -18px;
   left: 50%;
   z-index: 3;
   translate: -50% 0;
