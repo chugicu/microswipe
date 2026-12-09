@@ -124,7 +124,7 @@ function creerLeTrio(modele) {
 function lireLesDurees() {
   const valeurs = {};
   for (const jeton of JETONS_DE_LA_SEQUENCE) {
-    valeurs[jeton] = jeton.endsWith('echelle-depart') || jeton.endsWith('echelle-rebond') ? Number(lireJeton(jeton)) : jeton === '--fin-deplacement-score' ? lireLongueur(jeton) : lireDuree(jeton);
+    valeurs[jeton] = jeton.endsWith('echelle-depart') || jeton.endsWith('echelle-rebond') || jeton.endsWith('echelle-pic') ? Number(lireJeton(jeton)) : jeton === '--fin-deplacement-score' ? lireLongueur(jeton) : lireDuree(jeton);
   }
   return valeurs;
 }
