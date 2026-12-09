@@ -4,6 +4,7 @@ Complète `docs/architecture.md` et le briefing. Aucun code n'a été généré.
 
 **Mise à jour du 15 novembre (phase 0, lot 4b)** : colonne `Questions de la partie` du journal ; format de l'`ID` d'une réponse ; Suivi garde le dernier numéro reçu de chaque installation ; création automatique du fichier Journal de l'année (§ 4.5, § 5).
 **Mise à jour du 17 novembre (conversation de remise à jour)** : alignement sur les specs écrites depuis (lot 4b, conversations 2 à 5 ; conversations A, B et C ; cadrage du lot 611). Validation et identifiants (§ 2) ; clés `Milieu` (§ 3.1) ; format JSON de `Réglages` (§ 3.2, § 3.3) ; `Plancher`, `Mécanique`, `Leurres`, colonne `Lignes posées` (§ 3.4) ; formats de `Fait`, `Champ` et règle stricte de la validation par champ (§ 3.5, § 3.9) ; onglets repris (§ 3.7, § 3.8) ; `Notions` (§ 3.10) ; Reglages (§ 3.13) ; droits (§ 4.1) ; lignes vidées par le recalcul (§ 4.3, § 4.4) ; clé `vues` (§ 4.5) ; journal à 16 colonnes (§ 5) ; points tranchés (§ 6). Formats de date et de Suivi confirmés par l'auteur le 17 novembre.
+**Mise à jour du 9 décembre (conversation de remise à jour)** : alignement sur les lots 204 à 206, codés. Clés de mécanique des `Réglages` d'un niveau : `swipe`, `qcu`, `qcm`, `tri` (§ 3.2) ; valeurs de `Mécanique`, énoncé et leurres selon la mécanique (§ 3.4) ; `Réponse propre` en liste pour un QCM à plusieurs réponses (§ 2, § 3.5) ; `Réponse donnée` et `Réponses proposées` du journal (§ 5).
 
 **Version du dépôt** : les exemples sont fictifs (aucun contenu médical) ; renvois écrits en `docs/…`. Elle est tirée de la version complète, gardée dans le projet claude.ai : ne la corrige pas ici, signale l'écart à l'auteur.
 
@@ -35,7 +36,7 @@ Dans les paquets de contenu servis aux téléphones, **toutes les valeurs sont d
 - **En-têtes** : en production, l'en-tête est en ligne 1 (dans le tableur v6, il est en ligne 4).
 - **Version du référentiel** : colonne `Source` (S1, S2…) renvoyant à l'onglet Sources, plus `Page`. **Écart constaté** (point signalé 26) : dans le tableur v6, `Phenotypes` et `Regles` n'ont que `Pages CASFM`, `Especes` a deux colonnes de sources en texte libre et pas de `Page`, `Posologies_EUCAST` a `Emplacement`. La conversion n'écrit aucune source et signale « source absente » ; l'auteur ajoute une colonne `Source` à `Phenotypes` et `Regles`. L'écart sur `Page` retombe sur l'affichage des explications (lot 207).
 - **Personne ne modifie la production à la main.** Toute écriture passe par l'espace Admin, le mode test ou l'import, sous le verrou, par le contrôle commun des écritures de contenu ; elle met à jour `Modifié le` et `Modifié par`, ajoute des lignes à `Historique` et augmente `contenu.version`. Proposé : protéger les onglets avec un avertissement.
-- **Listes dans une cellule** : séparées par des points-virgules (`Fait`, `Champ`, `Leurres`, `Réponse propre` d'une question à plusieurs faits, `Champs validés`, `ID espèce`, `Lignes posées`). Un texte qui contient lui-même un point-virgule ne peut pas s'y écrire (point signalé 21).
+- **Listes dans une cellule** : séparées par des points-virgules (`Fait`, `Champ`, `Leurres`, `Réponse propre` d'une question à plusieurs faits ou d'un QCM à plusieurs bonnes réponses, `Champs validés`, `ID espèce`, `Lignes posées`). Un texte qui contient lui-même un point-virgule ne peut pas s'y écrire (point signalé 21).
 
 ### Identifiants existants dans le tableur v6 (lus le 14 novembre)
 
@@ -98,6 +99,16 @@ Exemple : `NIV-0012 | MON-01 | 3 | normal | swipe | Gram Swipe 2 | Classe chaque
   - `correspondances` : une table par couple `Onglet:Champ` (§ 3.3) ;
   - les autres clés appartiennent chacune à sa mécanique (directions d'un swipe, chrono, vies…) et sont ajoutées par les lots 204 à 206 et suivants. Le moteur de niveaux ignore les clés qu'il ne connaît pas.
   - texte vide = aucune table : seules les questions à réponse propre sont jouables ; texte illisible = aucune table.
+- **Clés de mécanique** (lots 204 à 206, état au 9 décembre ; format exact dans la spec de chaque lot) :
+
+| Clé | Lot | Contenu |
+|---|---|---|
+| `swipe` | 204 | `directions` : 2 à 5 entrées `{ sens, reponse, libelle }` (sens parmi gauche, droite, haut, bas et les quatre coins) ; `carte` (facultatif) : colonnes `Onglet:Colonne` montrées quand la question n'a pas d'énoncé ; `dessin` (facultatif) : `oui` / `non`. |
+| `qcu` | 205 | `choix` : nombre de choix affichés, de 2 à 5 ; `aspect` (facultatif) : `ardoises` (défaut), `cartes`, `petri`. |
+| `qcm` | 205 | `choix` : nombre total de choix affichés, bonnes réponses comprises, de 2 à 5 ; `aspect` : comme `qcu`. |
+| `tri` | 206 | `etiquette` : colonnes `Onglet:Colonne` montrées sur les étiquettes, une par onglet ; `aspect` (facultatif) : `lames` (défaut), `petri`, `tubes`. Les cases ne sont pas listées : elles viennent de `correspondances` (ou de la réponse propre) et des leurres. |
+
+  Un niveau qui contient une question d'une mécanique porte la clé de celle-ci, **boss compris** (un boss mixte en porte plusieurs). Sans elle, ou illisible, les questions de cette mécanique sont écartées par l'écran de jeu (motif `reglages_du_<mécanique>_illisibles`), visible en mode test.
 - **Longueur d'un boss** : lue dans `Questions du boss` de Mondes (spec 208), pas dans `Réglages` (point signalé 17).
 - `Certitude` n'est pas lue tant que P3 n'a pas de lot.
 - Le moteur joue les types `normal` et `boss` ; `révélation` arrive avec le lot 211. Le pré-test et le post-test sont **un niveau de type « test »**, sans onglet dédié ; ces niveaux ne sont dans aucun paquet avant le lot 313. Le post-test rejoue le même niveau.
@@ -129,9 +140,10 @@ Colonnes : `ID`, `Monde`, `Mécanique`, `Énoncé`, `Fait`, `Champ`, `Réponse p
 Exemple : `Q-000412 | MON-02 | swipe | (vide) | Faits_fictifs:FF-01 | Colonne A | (vide) | (vide) | (vide) | non | moyen | (vide) | tableur | (vide) | À valider`
 
 - `Monde` est le **monde de rattachement** : il décide si la question est servie hors campagne (mondes visibles seulement).
-- `Mécanique` : `swipe`, `qcm`, `tri` (spec 201) ; chaque mécanique nouvelle ajoute sa valeur et sa ligne dans `FORMES_PAR_MECANIQUE`. Une valeur inconnue rend la question injouable (motif `mecanique_inconnue`).
+- `Mécanique` : `swipe`, `qcu` (une seule bonne réponse), `qcm` (une ou plusieurs bonnes réponses, notées tout ou rien), `tri` (specs 201, 204 à 206 ; `qcu` et `qcm` depuis le 9 décembre) ; chaque mécanique nouvelle ajoute sa valeur et sa ligne dans `FORMES_PAR_MECANIQUE`. Une valeur inconnue rend la question injouable (motif `mecanique_inconnue`).
 - Une question **n'a pas de colonne Niveau** : elle peut figurer dans plusieurs niveaux (onglet Composition).
-- `Leurres` : une liste séparée par des points-virgules ; un leurre égal à la réponse rend la question injouable.
+- **`Énoncé`** : **obligatoire** pour le QCU et le QCM (sans énoncé, la question est écartée : `enonce_vide`) ; facultatif pour le swipe (sans énoncé, la carte montre les colonnes `carte` du niveau) et pour le tri (la consigne du niveau suffit).
+- `Leurres` : une liste séparée par des points-virgules ; un leurre égal à la réponse rend la question injouable. Leurres en double comptés une fois. Il en faut au moins `choix − 1` distincts pour un QCU, `choix −` le nombre de bonnes réponses pour un QCM (tirés au hasard à chaque affichage) ; dans un tri, ils deviennent des cases.
 - `Explication` vide = l'explication vient de la note du fait ; quelle colonne joue ce rôle dans chaque onglet est à trancher dans la spec 207 (point signalé 13).
 - **`Palier`** : son nom donne l'ELO de départ de la question, par `elo.paliers` (§ 3.13). Une question sans palier lisible ne compte pas pour l'ELO.
 - **`Plancher`** (décidé le 16 novembre) : un **nom**, dont la valeur est dans `elo.planchers` ; **jamais un nombre**. Vide = aucun plancher.
@@ -146,7 +158,7 @@ Exemple : `Q-000412 | MON-02 | swipe | (vide) | Faits_fictifs:FF-01 | Colonne A 
 - **Plusieurs faits** : une question de tri, d'intrus ou d'étiquettes liste plusieurs références dans `Fait`, séparées par des points-virgules. `Champ` contient alors **un nom** (répété pour chaque fait) **ou autant de noms que de faits**, dans l'ordre ; tout autre nombre rend la question injouable (`champ_illisible`).
 - **La question ne stocke pas la réponse** : elle est lue dans le fait. Corriger le fait corrige toutes les questions qui pointent vers lui.
 - **« Cette correction touche N questions »** = le nombre de questions ayant le même `Fait` et le même `Champ`.
-- **Réponse propre** : pour les QCM et les questions simplifiées, dont la réponse n'est pas la valeur brute du fait. Elle repasse à « À valider » quand la colonne qu'elle teste change, sauf si l'auteur a modifié sa propre ligne dans la copie de l'import. Modifier les leurres ou la réponse propre la repasse aussi à « À valider ».
+- **Réponse propre** : pour les QCU, les QCM et les questions simplifiées, dont la réponse n'est pas la valeur brute du fait. **QCM** : la liste de **toutes** les bonnes réponses, séparées par des points-virgules (forme `ensemble` du moteur, depuis le 9 décembre) ; jamais déduite des faits ; vide → `reponse_indeterminee`, deux réponses identiques → `reponse_propre_illisible` ; il faut au moins un leurre de plus que les bonnes réponses dans les choix affichés. Elle repasse à « À valider » quand la colonne qu'elle teste change, sauf si l'auteur a modifié sa propre ligne dans la copie de l'import. Modifier les leurres ou la réponse propre la repasse aussi à « À valider ».
 - **Antibiogramme (J4)** : la question pointe vers un profil entier, `Antibiogrammes_types:AB-01`, champ `Phénotype`. Le filtre ne sait pas encore lire cette référence : la question est exclue du paquet « internes » jusqu'au lot 604. **« Construis l'antibiogramme » (J17)** pointe vers les lignes de `Lignes posées` (lot 611, même contrat).
 - Une colonne du tableur renommée n'est plus comparée par l'import (point signalé 29).
 
@@ -322,11 +334,11 @@ Exemple : `[ID] | [compte] | Q-000412 | campagne | NIV-0031 | [partie] | 10 | 1 
 - `Mode` : `campagne`, `classé`, `entraînement`, `sprint`, `survie`, `jour`, `duel`, `pré-test`, `post-test`, écrits exactement ainsi (le moteur ELO les compare tels quels). **Jamais « test »** : le mode test n'écrit rien, et le serveur refuse ses lignes. `pré-test`, `post-test` et `duel` sont refusés tant que les lots 313 et 706 ne les ont pas ouverts.
 - `Partie` regroupe les réponses d'une même tentative (étoiles d'un niveau, score d'un boss).
 - `Questions de la partie` (ajoutée le 15 novembre) : nombre de questions prévues dans la partie, hors re-test ; vide dans les modes sans longueur fixe. **Une partie est terminée quand le journal contient ce nombre de lignes, hors re-test, pour la même `Partie`** : les étoiles se recalculent ainsi depuis le journal seul.
-- `Réponse donnée` permet de voir quel leurre trompe les internes ; une réponse multiple s'écrit en tableau JSON, coupé à 2 000 caractères.
+- `Réponse donnée` permet de voir quel leurre trompe les internes ; une réponse multiple (tri) ou un ensemble de choix cochés (QCM) s'écrit en tableau JSON, coupé à 2 000 caractères.
 - `Certitude` : toujours vide tant que P3 n'a pas de lot.
 - `Date du téléphone` et `Reçu le` : **texte ISO 8601 en UTC** (**confirmé le 17 novembre**).
 - `Version du contenu` : l'entier de la version du paquet avec lequel la réponse a été jouée ; le serveur refuse un élément dont elle n'est pas un entier.
-- **`Réponses proposées`** (ajoutée le 16 novembre, conversation A) : nombre de réponses proposées à l'interne (directions du swipe, choix du QCM, cases du tri), **entier de 2 à 100**, donné par la mécanique et obligatoire dans tous les modes, re-test compris ; sert au calcul de c dans l'ELO (c = 1 / ce nombre). Écrite comme un nombre, pas au format texte. Aucune valeur par défaut : le serveur refuse un élément sans elle (`champ_invalide`). Un fichier `Journal AAAA` qui n'aurait que 15 colonnes n'est pas modifié automatiquement : Claude s'arrête et demande.
+- **`Réponses proposées`** (ajoutée le 16 novembre, conversation A) : nombre de réponses proposées à l'interne (directions du swipe, choix du QCU ou du QCM, cases du tri), **entier de 2 à 100**, donné par la mécanique et obligatoire dans tous les modes, re-test compris ; sert au calcul de c dans l'ELO (c = 1 / ce nombre ; pour un QCM noté tout ou rien, à revoir : index des lots, point 106). Écrite comme un nombre, pas au format texte. Aucune valeur par défaut : le serveur refuse un élément sans elle (`champ_invalide`). Un fichier `Journal AAAA` qui n'aurait que 15 colonnes n'est pas modifié automatiquement : Claude s'arrête et demande.
 - Le fichier de l'année est choisi d'après `Reçu le` (la date du téléphone n'est pas fiable), **à l'heure de la Guadeloupe**.
 - **Création du fichier de l'année** (décidé le 15 novembre) : automatique, par le serveur, à la première réception de l'année. Son identifiant est rangé dans les propriétés du script Apps Script, pas dans l'onglet Reglages.
 - **Ordre de réception** = ordre des lignes du journal.

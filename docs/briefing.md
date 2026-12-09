@@ -1,9 +1,10 @@
-# Briefing complet — Application Microbio (état au 17 novembre 2026, après la conversation de remise à jour)
+# Briefing complet — Application Microbio (état au 9 décembre 2026, après la seconde conversation de remise à jour)
 
 Document de reprise pour continuer le projet dans une autre conversation. Toutes les décisions ci-dessous ont été validées explicitement par l'auteur, sauf mention « À définir », « Ouvert » ou « À confirmer ».
 
 **Historique** : phase 0, lot 1 (13 novembre : mondes, boss, architecture, améliorations, circuit de contenu) ; mode test (14 novembre) ; lot 2 (14 novembre : architecture et schéma) ; lot 4a (15 novembre : `CLAUDE.md`, dessins de bactéries).
 **Mise à jour du 17 novembre (conversation de remise à jour)** : alignement sur les specs écrites depuis le 15 novembre (lot 4b, conversations 2 à 5 ; conversations A, B et C ; cadrage du lot 611). Principaux changements : nom **MicroSwipe** et logo (§ 1) ; un seul ELO, que la campagne ne fait pas bouger (§ 3, § 4) ; règles du boss et niveau partiellement validé (§ 5) ; § 6 réduit à un résumé, le design system faisant référence ; mécanique « Construis l'antibiogramme » (§ 7, J17) ; G14 (§ 9) ; import à trois états et limites de l'évolutivité (§ 10 bis) ; architecture (§ 10 quater) ; points ouverts refaits (§ 13).
+**Mise à jour du 9 décembre (conversation de remise à jour)** : alignement sur les lots 201 à 206, codés. Correction à la fin en classé (§ 3) ; QCU et QCM (§ 3, § 4, § 7, § 10 bis) ; monde maîtrisé calculé par la spec 208 (§ 5) ; écrans de jeu sans maquette préalable, apparence sombre du jeu (§ 6) ; nombre de réponses proposées d'un swipe, Tri (§ 7, J1 et J6) ; enchaînement après une réponse (§ 8, P1) ; vibration au lot 215 (§ 9, G14) ; points ouverts (§ 13).
 
 **Version du dépôt, sans contenu médical** (§ 11 et exemples médicaux retirés). Elle est tirée de la version complète, gardée dans le projet claude.ai : ne la corrige pas ici, signale l'écart à l'auteur.
 
@@ -67,7 +68,8 @@ Effets sur l'ELO (décidés le 16 novembre ; tableau de référence : `EFFETS_EL
 
 - Seul un interne **sorti de sa période provisoire** étalonne les questions (§ 4). Le re-test immédiat n'a aucun effet.
 - Tous les modes sont **ouverts d'emblée** (sauf le mode test, réservé aux admins). C'est l'ELO qui fait office de filtre : les notions avancées ont un ELO élevé et n'arrivent qu'aux internes qui ont réussi les questions précédentes.
-- Pas d'étiquettes en sprint ni en survie (trop lentes). Le swipe et le QCM s'y prêtent bien.
+- **Correction** (décidé le 7 décembre, spec 204) : en campagne, la correction suit chaque réponse ; **en classé, elle ne vient qu'à la fin de la partie** (lot 404).
+- Pas d'étiquettes en sprint ni en survie (trop lentes). Le swipe, le QCU et le QCM s'y prêtent bien.
 - Les modes hors campagne ne puisent que dans les questions des **mondes visibles** (décidé le 13 novembre, voir § 10 bis). Le monde d'une question est son **monde de rattachement**.
 - Tout mode nouveau, ou écrit autrement (`classé`, `entraînement`, `pré-test`, `post-test` portent un accent ou un tiret), demande sa ligne dans `EFFETS_ELO_PAR_MODE` ; sinon il n'a aucun effet sur l'ELO.
 
@@ -81,9 +83,9 @@ Décidé le 16 novembre (lot 4b, conversation 5) ; détail : `docs/specs/lot-401
 - **Affichage** : une ligne dans Profil, `ELO 1012 · provisoire`, puis `ELO 1012` ; rien tant qu'aucune réponse n'a compté.
 - **Départ** : les réponses du pré-test passent par le même calcul que celles du classé, à partir d'une valeur de départ unique (`elo.interne.depart`), et comptent dans la période provisoire. Sans pré-test, l'interne reste à la valeur de départ, en provisoire.
 - **Modèle** : l'interne et chaque question ont un ELO. Probabilité de réussite avec correction du hasard :
-  P = c + (1 − c) / (1 + 10^((D − E) / 400)), avec E = ELO de l'interne, D = ELO de la question, **c = 1 / nombre de réponses proposées**. Ce nombre (directions du swipe, choix du QCM, cases du tri) est donné par la mécanique, envoyé avec chaque réponse et gardé dans le journal (entier de 2 à 100).
+  P = c + (1 − c) / (1 + 10^((D − E) / 400)), avec E = ELO de l'interne, D = ELO de la question, **c = 1 / nombre de réponses proposées**. Ce nombre (directions du swipe affichées, choix du QCU ou du QCM affichés, cases du tri affichées) est donné par la mécanique, envoyé avec chaque réponse et gardé dans le journal (entier de 2 à 100). **À revoir pour le QCM**, noté tout ou rien : deviner l'ensemble exact est bien moins probable que 1 / nombre de choix (index des lots, point 106).
 - **Facteur K par tranches** du nombre de réponses, une clé pour l'interne et une pour les questions (format `0:K;N:K`). **Période provisoire** : une clé à part ; l'ELO y bouge vite et est affiché comme provisoire. En mode classé, viser environ 70 à 75 % de réussite.
-- **Étiquettes et réponses multiples** : score partiel (7 sur 8 bien placées = 0,875).
+- **Étiquettes et réponses multiples** : score partiel (7 sur 8 bien placées = 0,875). **QCM à plusieurs bonnes réponses** : tout ou rien (décidé le 9 décembre).
 - **Indice de certitude** (P3) : il agit sur les étoiles et les points des niveaux où il est activé, **jamais sur l'ELO**.
 - **Étalonnage des questions** :
   - à partir de la campagne (questions non simplifiées), du classé et de l'entraînement (poids réduit, `elo.question.poids_entrainement`) ;
@@ -125,7 +127,7 @@ Détail : `docs/specs/lot-201.md`, `lot-208.md`.
   - **pas de boss cumulatif** : le boss ne porte que sur son monde (refusé le 13 novembre) ;
   - pas de re-test immédiat au boss ;
   - le « super boss BHRe » de fin de parcours (ex-J12) est abandonné.
-- **Monde maîtrisé** (décidé le 16 novembre) : boss réussi **et** 3 étoiles à tous les niveaux du monde. Il reste rejouable. Aucune spec ne le calcule encore (§ 13).
+- **Monde maîtrisé** (décidé le 16 novembre) : boss réussi **et** 3 étoiles à tous les niveaux du monde. Il reste rejouable. Calculé par la spec 208 (amendée le 17 novembre), dessiné en or par la carte (lot 202), animé par le lot 212.
 - **Monde fermé** : « Réussis le boss du monde N pour l'ouvrir. », sans jauge d'étoiles.
 - Les niveaux restent **rejouables** : on garde les meilleures étoiles et le meilleur score.
 - **XP** : système prévu mais **désactivé au lancement** (voir § 9, G1). Pas de grades.
@@ -157,6 +159,7 @@ Détail : `docs/specs/lot-201.md`, `lot-208.md`.
 
 Précisions :
 
+- Dans ce tableau, « QCM » désigne le QCU ou le QCM du § 7, au choix de l'auteur niveau par niveau.
 - L'arbre de classification de J6 **grandit d'un monde à l'autre**, du monde 2 au monde 5 (entérobactéries, puis BGN, puis CGP, puis aérobies/anaérobies).
 - **Révélation des 6 groupes** (version complète du § 11) : en ouverture du monde 8, car elle parle de mutants et de plasmides. Le point « C3G sur le groupe 3 » va au monde 12.
 - **Révélation des coccobacilles** : au monde 3.
@@ -172,7 +175,7 @@ Précisions :
 
 **La référence visuelle et de mouvement est `docs/design-system.md`** (phase 0, lot 3, conversation C, 16 et 17 novembre) : toute valeur visuelle (couleur, police, durée, taille) y est, et nulle part ailleurs. Ce paragraphe résume les décisions de l'auteur, sans aucune valeur.
 
-- **Thème** : boîte de Pétri sur une **paillasse claire, à matière** (marbrure, grain, lumière ; jamais blanc uni). Pas de mode sombre au lancement.
+- **Thème** : boîte de Pétri sur une **paillasse claire, à matière** (marbrure, grain, lumière ; jamais blanc uni). Pas de mode sombre au lancement, sauf l'**apparence sombre de l'écran de jeu** (verre dépoli sur paillasse sombre), proposée en alternative par l'auteur le 7 décembre (spec 204 ; pas encore de réglage pour la choisir).
 - **Carte à deux niveaux** : la **pile de boîtes** (vue d'ensemble, un monde par boîte, résumés encadrés) et la **vue zoomée** sur un monde (vue de jeu) ; défilement vertical dans les deux ; changement de monde sans dézoomer. La pile se construit à partir de la liste des mondes visibles : aucun monde codé en dur.
 - **Une gélose par monde** (colonne `Milieu` : sang, BCP, chocolat pour les mondes 1 à 3 ; milieux des mondes 4 à 12 à fournir par l'auteur ; clé inconnue → neutre), et **un objet de paillasse par monde**, toujours le même.
 - **Couleurs de l'interface** : bleu nuit (encre) et crème pour les boutons et les bandeaux, orange pour le boss ; bouton principal bleu nuit en relief, texte crème. **Scotch écrit à la main** comme motif signature. **Vert et rouge permis pour le retour juste / faux**, toujours avec icône, forme et mouvement ; la règle « ni rose, ni violet, ni rouge, ni vert » ne concerne que les dessins de bactéries (§ 2, règle 6).
@@ -181,14 +184,14 @@ Précisions :
 - **Fiche de paillasse** : elle remonte du bas, née de la colonie touchée ; bandeau à la couleur de la gélose, médaillon, trio d'étoiles, règle du jeu avec le geste mimé, « N questions », tampon « Version simplifiée » si besoin, boutons « Jouer » ou « Rejouer » et « Revoir les fiches espèces » (masqué sans fiche débloquée). **Fiche du boss sombre**, avec la liste de ce qui manque quand il est verrouillé. **Écran de fin de niveau** dessiné.
 - **Animations** : niveau réussi, strie qui se dessine, changement de monde, révélation, contamination ; célébrations courtes et passables d'un toucher ; désactivées si le téléphone est réglé pour réduire les animations.
 - **Navigation du bas** : Carte, Modes, Collection, Profil, et Admin pour un compte qui a le droit « contenu » (qui donne aussi accès au mode test).
-- **Écrans de jeu** (Swipe, QCM, Tri, Intrus, Révélation, explication) : fond neutre, jamais la gélose ; **à maquetter au niveau de la direction avant la spec 204**. Les finitions se font sur l'appli réelle, lot par lot ; la maquette n'est plus retouchée pour des détails.
+- **Écrans de jeu** (Swipe, QCU, QCM, Tri, Intrus, Révélation, explication) : fond neutre (paillasse claire), jamais la gélose. **Pas de maquette préalable** (décision de l'auteur du 7 décembre, spec 204) : chaque spec fixe la direction, les valeurs nouvelles se jugent sur captures du vrai écran, et les finitions se font sur l'appli réelle, lot par lot. Le QCU, le QCM et le Tri ont chacun trois aspects au choix par niveau (§ 7).
 - **Maquette** (toile « Carte Boîte de Pétri », planches « B + D », E1 à E3) : https://claude.ai/artifact/Fveebyr22jpmKBtPSaK64i. Référence visuelle ; en cas d'écart, le design system l'emporte.
 
 ---
 
 ## 7. Mécaniques de jeu
 
-Les numéros suivent la liste de travail ; les numéros absents ont été retirés volontairement. La place de chaque mécanique dans les mondes est au § 5 bis. Valeurs de la colonne `Mécanique` déjà fixées : `swipe`, `qcm`, `tri` ; chaque mécanique nouvelle ajoute la sienne. Chaque mécanique donne, avec chaque réponse, le **nombre de réponses qu'elle a réellement montrées** (§ 4).
+Les numéros suivent la liste de travail ; les numéros absents ont été retirés volontairement. La place de chaque mécanique dans les mondes est au § 5 bis. Valeurs de la colonne `Mécanique` déjà fixées : `swipe`, `qcu`, `qcm`, `tri` ; chaque mécanique nouvelle ajoute la sienne. Chaque mécanique donne, avec chaque réponse, le **nombre de réponses qu'elle a réellement montrées** (§ 4).
 
 - **J1, aérobies/anaérobies et Gram Swipe.**
   - Niveaux 1 et 2 faits dans le prototype.
@@ -199,7 +202,7 @@ Les numéros suivent la liste de travail ; les numéros absents ont été retir�
     - boutons masqués sur l'écran de résultats ;
     - nom de la bactérie affiché au-dessus du dessin.
   - **Reprise du prototype** (lu le 14 novembre) : c'est une référence, pas une base de code. On reprend le geste et le dessin générique ; la palette des dessins est celle du design system (§ 3.9). **La liste de bactéries écrite dans le prototype et l'ancien tableur qui l'a nourrie sont faux : ne pas les réutiliser.**
-  - Reste à trancher dans la spec 204 : le nombre de réponses proposées d'un swipe dont la question n'est jouable que sur une partie des directions affichées.
+  - **Tranché le 7 décembre** (spec 204) : le nombre de réponses proposées d'un swipe est le **nombre de directions affichées**. La carte montre l'énoncé s'il est rempli, sinon les colonnes du fait choisies dans les réglages du niveau.
 - **J1 bis, Swipe cocci ou bacille** (monde 1).
   - Swipe à 2 directions : cocci ou bacille. Dessin de forme générique (règle 6).
   - **Simplification** : des taxons sont classés par leur forme usuelle ; niveau marqué « Version simplifiée ». Révélation ultérieure des **coccobacilles** dans un niveau « révélation » du **monde 3**.
@@ -213,6 +216,7 @@ Les numéros suivent la liste de travail ; les numéros absents ont été retir�
 - **J6, Tri des groupes de résistance naturelle aux bêta-lactamines** : glisser-déposer plusieurs bactéries dans la bonne case.
   - La conséquence « C3G sur le groupe 3 » est réservée à un niveau très avancé (monde 12).
   - Variante : un arbre de classification d'abord tronçonné, puis complet dans les mondes suivants. Ordre : entérobactéries, puis BGN, puis BGN + CGP, etc., puis aérobies/anaérobies. Au niveau des entérobactéries, on peut aussi tomber sur des CGP ou des CGN, ou sur des BGN non fermentants ou fermentants.
+  - **Tri codé au lot 206** (décisions de l'auteur du 9 décembre) : les **cases sont déduites des données** (toutes les réponses possibles du champ testé, d'après la table de correspondance du niveau, plus les leurres ; rien à lister) ; tout placer, puis « Valider » ; score partiel, et le bandeau dit « 2 sur 3 bien placées » ; trois aspects au choix par niveau : lames de microscope dans des boîtes à lames (défaut), scotchs dans des boîtes de Petri, tubes à essai dans des portoirs en bois. L'arbre de classification est un lot à part (603).
 - **J7, Hémoc positive.**
   - En microbiologie (monde 12) : flacon positif, examen direct (Gram), identification à J1, antibiogramme à J2. À chaque étape, l'interne trouve les germes compatibles dans une liste.
   - En infectiologie : antibiothérapie probabiliste selon la situation clinique, puis examen direct, identification, antibiogramme.
@@ -226,14 +230,18 @@ Les numéros suivent la liste de travail ; les numéros absents ont été retir�
 - **J16, Vrai/faux éclair** sur les notes « PIÈGE » du fichier.
 - **J17, Construis l'antibiogramme** (décidé le 17 novembre, lot 611 ; cadrage : `docs/specs/cadrage-lot-611.md`). On montre une bactérie, sauvage ou porteuse d'un mécanisme annoncé ; l'interne remplit une case par antibiotique posé (un appui = S, deux = SFP, trois = R, quatre = vide ; la lettre toujours écrite). Les antibiotiques posés sont **choisis par l'auteur pour chaque question**, parmi les lignes du profil qui ont une catégorie, dans une nouvelle colonne de `Questions`. Un antibiogramme = une question, à score partiel ; S, SFP et R sont proposés dans chaque case (3 réponses proposées). Les résistances naturelles d'un profil sauvage peuvent y être posées comme les autres cases. Trois couleurs propres aux catégories, distinctes de celles du retour juste / faux. Sens inverse de J4.
 - **Jeu des intrus** : quatre bactéries, une seule ne partage pas la propriété des trois autres.
+- **QCU et QCM** (lot 205, décisions de l'auteur des 8 et 9 décembre) :
+  - **QCU** : une seule bonne réponse ; un toucher sur un choix répond ;
+  - **QCM** : une ou plusieurs bonnes réponses (toutes dans la réponse propre) ; l'interne coche, puis « Valider » ; **le nombre de bonnes réponses n'est jamais montré** (consigne fixe « Plusieurs réponses possibles ») ; noté **tout ou rien** ;
+  - pour les deux : **énoncé obligatoire** ; nombre de choix fixé par niveau (2 à 5) ; leurres **tirés au hasard** à chaque affichage parmi ceux de la question ; une question qui n'a pas assez de leurres n'est pas servie ; trois aspects au choix par niveau : ardoises (défaut), cartes, boîtes de Petri.
 - **Mécaniques proposées le 13 novembre pour les nouveaux mondes** (à préciser dans les specs) : swipe « naturelle ou acquise » (monde 7), tri par mécanisme de résistance (monde 9), relier test et cible (monde 6), tri germes/pathologie (monde 11).
-- Mécaniques génériques : swipe (2 à 5 directions), QCM, étiquettes à placer, révélation, boss.
+- Mécaniques génériques : swipe (2 à 5 directions), QCU, QCM, tri (étiquettes à placer), révélation, boss.
 
 ---
 
 ## 8. Pédagogie
 
-- **P1** : une explication après chaque erreur, tirée de la note clinique du fichier. **L'explication est aussi consultable après une bonne réponse, sur un appui** (pas en sprint). Elle affiche **la version du référentiel et la page** (CASFM 2026, p. N). L'enchaînement après une réponse (délai, explication automatique ou sur appui) est à trancher dans la spec 204.
+- **P1** : une explication après chaque erreur, tirée de la note clinique du fichier. **L'explication est aussi consultable après une bonne réponse, sur un appui** (pas en sprint). Elle affiche **la version du référentiel et la page** (CASFM 2026, p. N). **Enchaînement après une réponse** (spec 204, amendée le 8 décembre ; lots 205 et 206) : une réponse juste enchaîne d'elle-même (bandeau « Juste ») ; une réponse fausse affiche un bandeau « Faux » avec la bonne réponse, **sans rien bloquer** : au swipe, il reste 5 secondes ou jusqu'à la réponse suivante ; au QCU, au QCM et au Tri, la correction reste sur les choix et un appui mène à la suite, après un court temps de lecture. **La place de l'explication** dans ce bandeau compact est à trancher dans la spec 207.
 - **Re-test immédiat** (décidé) : une question ratée revient en fin de niveau, hors score, sans effet sur l'ELO ni les étoiles. Pas au boss.
 - **Carnet d'erreurs** (décidé) : un filtre du mode entraînement sur ses propres points faibles, alimenté par Leitner. Ce n'est pas un nouveau mode.
 - **Signaler une erreur** (décidé) : un bouton sur chaque question, avec une file de traitement dans l'espace Admin.
@@ -265,7 +273,7 @@ Les numéros suivent la liste de travail ; les numéros absents ont été retir�
 - **G7**, défis d'équipe : deux demi-promos, **Bleus et Oranges**, de même effectif. Score d'équipe = **total des étoiles**.
 - **G10**, survie : 3 vies, sans chrono.
 - **G13** : badge ou attestation visible dans le profil Carnet Réa en fin de stage.
-- **G14** : vibration en cas d'erreur, désactivable dans les réglages. **Safari sur iPhone ne prend pas en charge la vibration web** : le réglage y est masqué, sans contournement (décidé le 16 novembre, lot 108). Aucun lot ne porte encore ce réglage (à placer avec l'écran de jeu ou la fin de niveau).
+- **G14** : vibration en cas d'erreur, désactivable dans les réglages. **Safari sur iPhone ne prend pas en charge la vibration web** : le réglage y est masqué, sans contournement (décidé le 16 novembre, lot 108). **Lot 215** (ajouté le 7 décembre, décision de l'auteur) : vibration à une réponse fausse, réglage dans Profil, gardé sur le téléphone.
 - **G15** : partage du score en capture (par exemple dans le groupe WhatsApp des internes).
 - **Sons** : discrets et coupés par défaut (contexte hospitalier), aucun au lancement. Aucun lot ne les porte encore.
 
@@ -347,7 +355,7 @@ Deux droits distincts dès le départ : **« contenu »** et **« résultats nom
 - Suppression d'une question ou d'un monde = **archivage** plutôt qu'effacement, dans une colonne séparée du statut de validation.
 - Chaque ligne doit porter la **version du référentiel** (ex. CASFM 2026). **Écart constaté** : plusieurs onglets du tableur v6 n'ont pas de colonne `Source` ou `Page` uniformes ; la conversion n'en écrit aucune et signale les lignes sans source ; l'auteur ajoute une colonne `Source` à `Phenotypes` et `Regles`.
 - **Un onglet « Questions » distinct des faits** : le tableur contient des faits, pas des questions. Chaque question est une ligne avec son identifiant, son monde de rattachement, sa mécanique, son palier, son plancher et son statut, et **pointe vers le fait qu'elle teste** (onglet, ligne et colonne). Une valeur du CASFM qui change se corrige une seule fois, dans le fait. L'onglet est créé vide à la conversion : **le pré-remplissage automatique des swipes à partir des faits n'a pas encore de lot**.
-- **La réponse est lue dans le fait**, sauf « réponse propre » (QCM, questions simplifiées). **Jamais de repli sur la valeur brute** : une question dont la réponse ne se lit pas est écartée, avec un motif.
+- **La réponse est lue dans le fait**, sauf « réponse propre » (QCU, QCM, questions simplifiées). **Jamais de repli sur la valeur brute** : une question dont la réponse ne se lit pas est écartée, avec un motif.
 - **Une question peut figurer dans plusieurs niveaux** (décidé le 14 novembre, utile pour la pédagogie) : un onglet « Composition » relie niveaux et questions.
 - **Table de correspondance par niveau** : valeur du fait → réponse du jeu, rangée par couple `Onglet:Champ` dans la colonne `Réglages` du niveau, au format JSON. Une valeur sans correspondance n'est pas servie et remonte à l'admin (en mode test).
 - **Validation par champ, règle stricte** (décidé le 15 novembre) : valider une question en jeu valide les colonnes que la carte a montrées, pas toute la ligne ; pour un fait dont la ligne n'est pas « Validé », seules ces colonnes partent chez les internes.
@@ -472,10 +480,11 @@ Réglages à chiffrer ou à saisir plus tard (par l'auteur, dans le fichier Cont
 - Place du niveau « définitions des modes de résistance » (monde 8 ou 9) et du niveau « tests des mécanismes de résistance » (fin du monde 9 ?).
 - Post-test identique au pré-test : à confirmer avec un méthodologiste.
 - Intrus et J16 dans les mondes 1 et 2 : avancer leurs lots en phase 2, ou sortir ces mondes sans eux.
+- **c de l'ELO pour un QCM noté tout ou rien** (§ 4) : garder 1 / nombre de choix, ou un calcul propre au QCM (index des lots, point 106).
+- **Apparence sombre de l'écran de jeu** (§ 6) : la garder en alternative, et où la choisir.
 
 Sans lot pour l'instant :
-- XP (G1), indice de certitude (P3), écologie locale (P10), réglages par profil (C6), sons, réglage de la vibration (G14), pré-remplissage des questions de swipe, branchement d'une rubrique nouvelle du tableur.
-- Calcul du « monde maîtrisé » (défini au § 5) : à placer dans la spec 212, ou en amendement de la spec 208.
+- XP (G1), indice de certitude (P3), écologie locale (P10), réglages par profil (C6), sons, pré-remplissage des questions de swipe, branchement d'une rubrique nouvelle du tableur.
 - Mise en production du serveur et création du fichier Contenu de production (avec ses seuils d'étoiles et ses sept clés ELO).
 
 À vérifier pendant le développement :
@@ -491,11 +500,10 @@ Contenu à créer ou à vérifier :
 
 À faire plus tard :
 - Moment où l'infectiologie arrive après la microbiologie, et ses sources.
-- Les maquettes des écrans de jeu (swipe, QCM, tri, intrus, révélation, explication), au niveau de la direction, avant la spec 204. (Les écrans du mode test, du boss verrouillé et de l'espace Admin sont dessinés : design system § 11 à § 13.)
 - Démarches de l'auteur : DPO ou comité d'éthique (dont la conservation des comptes autonomes), SFM.
 - Licence du dépôt public : aucune n'est prévue (sans licence, le code reste « tous droits réservés »).
 
-Tranchés depuis le 15 novembre (pour mémoire) : niveau partiellement validé (§ 5) ; un seul ELO et articulation entre pré-test et ELO de départ (§ 4) ; définition du monde maîtrisé (§ 5) ; question « S, R ou SFP » sur une souche sauvage (§ 7, J17).
+Tranchés depuis le 15 novembre (pour mémoire) : niveau partiellement validé (§ 5) ; un seul ELO et articulation entre pré-test et ELO de départ (§ 4) ; définition du monde maîtrisé (§ 5), calculé par la spec 208 ; question « S, R ou SFP » sur une souche sauvage (§ 7, J17) ; maquettes des écrans de jeu, remplacées par des captures jugées lot par lot (§ 6) ; nombre de réponses proposées d'un swipe (§ 7, J1) ; correction à la fin en classé (§ 3) ; enchaînement après une réponse (§ 8, P1) ; vibration au lot 215 (§ 9, G14) ; QCU et QCM (§ 7).
 
 ---
 
