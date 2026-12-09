@@ -3,7 +3,7 @@
 // Les lignes complètes du jeu fictif (lot-102.md § 6.2 à § 6.10), écrites une seule fois comme dans le fichier Contenu.
 // Toutes les valeurs sont des textes, nombres compris. Les paquets sont assemblés dans paquets-fictifs.js.
 
-export const VERSION_CONTENU = 12;
+export const VERSION_CONTENU = 13;
 export const GENERE_LE = '2027-01-01T00:00:00.000Z';
 
 const MODIFIE_LE = '2027-01-01T00:00:00.000Z';
@@ -122,7 +122,8 @@ function colonnesDeValidation(etatDeLaLigne) {
 
 // Mondes (§ 6.6).
 const MONDES = [
-  ['MON-01', '1', 'oui', 'sang', '6', '90', '4'],
+  // Version 13 : seuil du boss du monde 1 à 25 % (une bonne réponse sur 4 suffit), pour qu'on puisse l'essayer sans deviner. Donnée fictive.
+  ['MON-01', '1', 'oui', 'sang', '6', '25', '4'],
   ['MON-02', '2', 'oui', 'bcp', '3', '90', '3'],
   ['MON-03', '3', 'non', 'chocolat', '0', '90', '2'],
   ['MON-04', '4', 'oui', 'neutre', '2', '80', '2'],

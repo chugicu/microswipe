@@ -49,21 +49,22 @@ test('18. indexerPaquet : sourcesParId (S1, S2), première ligne en cas de doubl
 
 // Empreintes du jeu fictif en version 11, calculées sur le commit précédant le lot : tout sauf `sources`, `versionContenu` et `contenu.version`.
 const EMPREINTES_V11 = {
-  internes: '67e3676e28c8ef5c67ed10640d36fb7143d1af7c46e3089c57f21db89a579bed',
-  admin: 'd0d68eaae0d84e4e05417044b1b9b20059dabda20f8a99aae55bccdb4a15aa85',
+  // Version 13 : seul le seuil du boss MON-01 (90 → 25) change ; empreintes recalculées.
+  internes: '8ea012774b421d88633cdd01820af2f037d886078fc4f99793e3fa7b42db48cc',
+  admin: '76a96490615a98efe8d3b1b3d8169385c0e8a6c90689eda0cd56cd97b56d1d45',
   reglages: '95a0c9f6a41d7a4c39c1a9c3fd961aaa48bc157c1a03c0397d98464eaf064ed7',
 };
 const empreinte = (o) => createHash('sha256').update(JSON.stringify(o)).digest('hex');
 
 test('19. jeu fictif : version 12, lignes Sources fictives, aucune autre ligne changée', () => {
-  assert.equal(VERSION_CONTENU, 12);
+  assert.equal(VERSION_CONTENU, 13);
   assert.deepEqual(LIGNES_SOURCES.map((l) => [l.ID, l.Source, l.Version]), [['S1', 'Référentiel fictif', '1'], ['S2', 'Autre référentiel fictif', '2']]);
   for (const ligne of LIGNES_SOURCES) assert.deepEqual(Object.keys(ligne), ['ID', 'Source', 'Version']);
   for (const [nom, fabrique] of [['internes', paquetInternesFictif], ['admin', paquetAdminFictif]]) {
     const { versionContenu, reglages, sources, ...reste } = fabrique();
     const { 'contenu.version': v, ...autresReglages } = reglages;
-    assert.equal(versionContenu, 12);
-    assert.equal(v, '12');
+    assert.equal(versionContenu, 13);
+    assert.equal(v, '13');
     assert.equal(empreinte(reste), EMPREINTES_V11[nom], `${nom} : autres sections inchangées`);
     assert.equal(empreinte(autresReglages), EMPREINTES_V11.reglages);
     assert.deepEqual(sources.map((l) => l.ID), ['S1', 'S2']);
