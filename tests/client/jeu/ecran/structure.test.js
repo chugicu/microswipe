@@ -2,13 +2,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { fichiersDe, jetonsDuCss, jetonsDuLot203, jetonsDuLot204, jetonsDuLot205, jetonsDuLot206, lire, normaliser, retirerCommentairesJs, RACINE } from '../../design/aides-css.js';
+import { fichiersDe, jetonsDuCss, jetonsDuLot203, jetonsDuLot204, jetonsDuLot205, jetonsDuLot206, jetonsDuLot207, lire, normaliser, retirerCommentairesJs, RACINE } from '../../design/aides-css.js';
 
 test('1. jetons du lot 204 : à la fin de jetons.css, après ceux du lot 203, dans l’ordre du tableau', () => {
   const attendu = jetonsDuLot204();
   assert.equal(attendu.length, 37);
   const css = jetonsDuCss();
-  const suivants = jetonsDuLot205().length + jetonsDuLot206().length; // les lots 205 et 206 ajoutent leurs jetons après ceux du lot 204
+  const suivants = jetonsDuLot205().length + jetonsDuLot206().length + jetonsDuLot207().length; // les lots 205 à 207 ajoutent leurs jetons après ceux du lot 204
   const fin = css.slice(-attendu.length - suivants, -suivants);
   assert.deepEqual(fin.map(([n]) => n), attendu.map(([n]) => n));
   for (let i = 0; i < attendu.length; i += 1) assert.equal(normaliser(fin[i][1]), normaliser(attendu[i][1]), attendu[i][0]);
@@ -51,6 +51,6 @@ test('14. structure : feuilles de style, démarrage, fichiers des lots 201 et 20
     return;
   }
   // Seul écart permis (décision de l'auteur du 8 décembre, spec § 6.7 point 7) : `fermerLaFiche(puis, { immediat })`, option ajoutée à client/fiche/fiche-du-niveau.js pour que « Jouer » mène au jeu sans montrer la carte.
-  const ecarts = sortie.split('\n').map((l) => l.trim()).filter((l) => l !== '' && l !== 'client/fiche/fiche-du-niveau.js' && !['client/jeu/moteur/constantes.js', 'client/jeu/moteur/reponses.js'].includes(l)); // + forme `ensemble` du QCM (décision de l'auteur)
+  const ecarts = sortie.split('\n').map((l) => l.trim()).filter((l) => l !== '' && l !== 'client/fiche/fiche-du-niveau.js' && !['client/jeu/moteur/constantes.js', 'client/jeu/moteur/reponses.js', 'client/jeu/moteur/lecture.js'].includes(l)); // + `sourcesParId` de lecture.js (lot 207) + forme `ensemble` du QCM (décision de l'auteur)
   assert.deepEqual(ecarts, [], 'client/fiche et client/jeu/moteur inchangés depuis le début du lot 204');
 });

@@ -465,4 +465,32 @@
   --tri-bois-sombre: linear-gradient(180deg, #8F6232, #6B4420);
   --tri-portoir-pied: 18px;
   --tri-portoir-avant: 22px;
+  /* Lot 207 : fin de niveau (lot-207.md § 6.1). */
+  --taille-boite-fin: 236px;
+  --taille-boite-fin-large: 300px;
+  --texte-score-fin: 700 3.75rem/1 var(--police-titre);
+  --fin-ecart: var(--esp-4);
+  --fin-fondu: 300ms;
+  --fin-colonie-debut: 200ms;
+  --fin-colonie-duree: 700ms;
+  --fin-colonie-echelle-depart: 0.05;
+  --fin-colonie-echelle-rebond: 1.08;
+  --fin-etoile-gauche-debut: 850ms;
+  --fin-etoile-droite-debut: 1200ms;
+  --fin-etoile-milieu-debut: 1550ms;
+  --fin-etoile-duree: 420ms;
+  --fin-etoile-echelle-depart: 0.3;
+  --fin-score-debut: 1900ms;
+  --fin-score-duree: 400ms;
+  --fin-deblocage-debut: 2100ms;
+  --fin-deblocage-duree: 400ms;
+  --fin-deplacement-score: 12px;
+  --strie-fin-epaisseur: 3px;
+  --strie-fin-couleur: rgba(255, 255, 255, 0.55);
+  --explication-hauteur-max: 60%;
+  --explication-padding: var(--esp-3) var(--esp-4);
+  --texte-explication: var(--texte-corps);
+  --texte-source: var(--texte-legende);
+  --seuil-appui: 6px;
+  --revue-marque-partielle: var(--orange);
 }

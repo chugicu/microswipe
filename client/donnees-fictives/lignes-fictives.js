@@ -3,7 +3,7 @@
 // Les lignes complètes du jeu fictif (lot-102.md § 6.2 à § 6.10), écrites une seule fois comme dans le fichier Contenu.
 // Toutes les valeurs sont des textes, nombres compris. Les paquets sont assemblés dans paquets-fictifs.js.
 
-export const VERSION_CONTENU = 11;
+export const VERSION_CONTENU = 12;
 export const GENERE_LE = '2027-01-01T00:00:00.000Z';
 
 const MODIFIE_LE = '2027-01-01T00:00:00.000Z';
@@ -16,6 +16,8 @@ export const EN_TETES = Object.freeze({
   Composition: ['ID', 'Niveau', 'Question', 'Ordre', 'Archivé le', 'Modifié le', 'Modifié par'],
   Questions: ['ID', 'Monde', 'Mécanique', 'Énoncé', 'Fait', 'Champ', 'Réponse propre', 'Leurres', 'Explication', 'Simplifiée', 'Palier', 'Plancher', 'Origine', 'Statut', 'Validé par', 'Date de validation', 'Commentaire du validateur', 'Archivé le', 'Modifié le', 'Modifié par'],
   Faits_fictifs: ['ID', 'Libellé', 'Colonne A', 'Colonne B', 'Source', 'Page', 'Statut', 'Validé par', 'Date de validation', 'Commentaire du validateur', 'Champs validés', 'Archivé le', 'Modifié le', 'Modifié par'],
+  // Lot 207 : seules colonnes de `Sources` qui partent dans les paquets (lot-207.md § 6.10).
+  Sources: ['ID', 'Source', 'Version'],
   Autres_faits_fictifs: ['ID', 'Libellé', 'Colonne C', 'Source', 'Page', 'Statut', 'Validé par', 'Date de validation', 'Commentaire du validateur', 'Champs validés', 'Archivé le', 'Modifié le', 'Modifié par'],
 });
 
@@ -281,3 +283,9 @@ export const LIGNES_COMPOSITION = COMPOSITION_PAR_NIVEAU
     Ordre: String(ordre),
     ...COMMUNES,
   }));
+
+// Sources (lot-207.md § 6.10) : deux lignes, dans l'ordre de l'onglet ; les faits fictifs gardent `Source` = S1.
+export const LIGNES_SOURCES = [
+  ['S1', 'Référentiel fictif', '1'],
+  ['S2', 'Autre référentiel fictif', '2'],
+].map(([id, source, version]) => construireLigne(EN_TETES.Sources, { ID: id, Source: source, Version: version }));

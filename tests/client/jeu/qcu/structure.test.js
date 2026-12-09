@@ -32,7 +32,8 @@ test('12. creerPartie, lancement, index.html', () => {
 });
 
 // Décision de l'auteur (extension du lot 205, QCU + QCM) : la forme `ensemble` du QCM s'ajoute au moteur, dans ces deux fichiers seulement.
-const MOTEUR_ETENDU_PAR_LE_QCM = ['client/jeu/moteur/constantes.js', 'client/jeu/moteur/reponses.js'];
+// lecture.js : `sourcesParId`, lot 207.
+const MOTEUR_ETENDU_PAR_LE_QCM = ['client/jeu/moteur/constantes.js', 'client/jeu/moteur/reponses.js', 'client/jeu/moteur/lecture.js'];
 
 test('12. fichiers inchangés depuis le début du lot (moteur, fiche, swipe) ; écran : seuls ceux du § 6.6', () => {
   const git = (...chemins) => execFileSync('git', ['diff', '--name-only', '358f6cb', '--', ...chemins], { cwd: RACINE, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).split('\n').map((l) => l.trim()).filter(Boolean);

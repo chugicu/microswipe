@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { balisageDesMatieres, FILTRES_DE_MATIERE } from '../../../client/design/matieres.js';
 import { ICONES } from '../../../client/design/icones.js';
-import { contraste, fichiersDe, jetonsDuCss, jetonsDuLot203, jetonsDuLot204, jetonsDuLot205, jetonsDuLot206, lire, normaliser, retirerCommentairesCss, retirerCommentairesJs } from '../design/aides-css.js';
+import { contraste, fichiersDe, jetonsDuCss, jetonsDuLot203, jetonsDuLot204, jetonsDuLot205, jetonsDuLot206, jetonsDuLot207, lire, normaliser, retirerCommentairesCss, retirerCommentairesJs } from '../design/aides-css.js';
 
 const css = jetonsDuCss();
 const valeur = (nom) => css.find(([n]) => n === nom)[1];
@@ -12,7 +12,7 @@ test('1. jetons du lot 203 : à la fin de jetons.css, dans l’ordre du tableau'
   const attendu = jetonsDuLot203();
   assert.ok(attendu.length >= 60);
   // Le lot 204 ajoute ses jetons après ceux du lot 203 : les nôtres sont juste avant les siens.
-  const suivants = jetonsDuLot204().length + jetonsDuLot205().length + jetonsDuLot206().length; // lots 204 à 206
+  const suivants = jetonsDuLot204().length + jetonsDuLot205().length + jetonsDuLot206().length + jetonsDuLot207().length; // lots 204 à 207
   assert.deepEqual(css.slice(-attendu.length - suivants, -suivants).map(([n]) => n), attendu.map(([n]) => n));
   for (const [nom, v] of attendu) assert.equal(normaliser(valeur(nom)), normaliser(v), nom);
 });
@@ -76,7 +76,7 @@ test('14. structure du lot', () => {
   const demarrage = lire('client/demarrage.js');
   assert.match(demarrage, /DEMARRAGES_BRANCHES = \[installerMatieres, demarrerOrientation,/);
   // Le lot 204 ajoute demarrerJeu à la suite de demarrerFiche.
-  assert.match(demarrage, /demarrerCarte, demarrerFiche(, demarrerJeu)?\]/);
+  assert.match(demarrage, /demarrerCarte, demarrerFiche(, demarrerJeu(, demarrerFin)?)?\]/); // lot 207 : demarrerFin après demarrerJeu
   // Seule retouche de source.js : lireLaSource ; les exports du lot 202 sont tous là.
   const source = lire('client/carte/source.js');
   for (const nom of ['evenements', 'definirSourceDeLaCarte', 'sourceDeLaCarte', 'sourceProvisoire', 'definirActionDuNiveau', 'actionDuNiveau', 'lireLaSource']) {

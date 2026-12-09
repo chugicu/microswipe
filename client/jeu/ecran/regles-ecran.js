@@ -107,6 +107,8 @@ export function creerDerouleDeLaPartie(etat, appliquer, emetteur = emetteurDuJeu
   const total = () => courant.questions.length;
   return {
     questionCourante: () => questionCourante(courant),
+    // Lot 207 : la question qui suit la courante, sans la jouer (l'écran la lit ici, pour jouer aussi bien une partie qu'un re-test).
+    questionApres: () => courant.questions[courant.reponses.length + 1] ?? null,
     rang: () => Math.min(courant.reponses.length + 1, total()),
     total,
     appliquer(saisie) {

@@ -14,6 +14,7 @@ import {
   LIGNES_MONDES,
   LIGNES_NIVEAUX,
   LIGNES_QUESTIONS,
+  LIGNES_SOURCES,
   REGLAGES_FICTIFS,
   VERSION_CONTENU,
 } from './lignes-fictives.js';
@@ -134,6 +135,7 @@ function assembler(type) {
     faits,
     compositionPrevue: { ...attendu.compositionPrevue },
     reglages: { ...REGLAGES_FICTIFS },
+    sources: LIGNES_SOURCES.map((ligne) => ({ ...ligne })),
   };
   if (attendu.etatDesQuestions) {
     paquet.etatDesQuestions = structuredClone(attendu.etatDesQuestions);

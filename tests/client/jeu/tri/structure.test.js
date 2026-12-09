@@ -32,5 +32,11 @@ test('13. fichiers hors lot inchangés depuis le commit de départ', () => {
   } catch {
     return; // pas de dépôt git (copie sans historique) : rien à comparer
   }
-  assert.deepEqual(modifies.sort(), ['client/jeu/ecran/ecran-de-jeu.js', 'client/jeu/ecran/lancement.js']);
+  assert.deepEqual(modifies.sort(), [
+    'client/jeu/ecran/ecran-de-jeu.css', // lot 207
+    'client/jeu/ecran/ecran-de-jeu.js',
+    'client/jeu/ecran/lancement.js',
+    'client/jeu/ecran/regles-ecran.js', // lot 207
+    'client/jeu/moteur/lecture.js', // lot 207 : `sourcesParId`
+  ]);
 });

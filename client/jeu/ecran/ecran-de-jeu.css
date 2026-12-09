@@ -107,6 +107,13 @@
   position: relative;
   flex: 1;
   min-height: 0;
+  /* Lot 207 : ce que dessinent les vues (poignées, étiquettes levées) reste sous le bandeau déplié. */
+  isolation: isolate;
+}
+
+/* Lot 207 : devant l'intercalaire du re-test, la première question est prête mais cachée. */
+.plateau-intercalaire > .vue-de-jeu {
+  opacity: 0;
 }
 
 .plateau-de-jeu > .vue-de-jeu {
@@ -159,6 +166,15 @@
 .reserve-bandeau > .bandeau-correction {
   position: absolute;
   inset: 0;
+}
+
+/* Lot 207 : bandeau « Faux » déplié (lot-207.md § 6.4) — son bas est celui de la réserve, il monte au-dessus des commandes ; l'allure est dans fin.css. */
+.reserve-bandeau > .bandeau-deplie {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
 }
 
 .bandeau-correction-icone {

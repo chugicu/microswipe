@@ -5,12 +5,12 @@
 
 export const TYPES_DE_PAQUET = Object.freeze(['internes', 'admin']);
 
-export const SECTIONS_DE_LIGNES = Object.freeze(['mondes', 'niveaux', 'composition', 'questions']);
+export const SECTIONS_DE_LIGNES = Object.freeze(['mondes', 'niveaux', 'composition', 'questions', 'sources']);
 
 export const CLES_DU_PAQUET = Object.freeze([
   'type', 'versionContenu', 'genereLe',
   'mondes', 'niveaux', 'composition', 'questions',
-  'faits', 'compositionPrevue', 'reglages',
+  'faits', 'compositionPrevue', 'reglages', 'sources',
 ]);
 
 export const CLE_ETAT_DES_QUESTIONS = 'etatDesQuestions';

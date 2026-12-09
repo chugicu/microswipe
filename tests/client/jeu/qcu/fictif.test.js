@@ -32,11 +32,11 @@ test('11. trois niveaux avec un bloc qcu lisible, tables et bloc swipe conservé
 
 for (const [nom, fabrique] of [['internes', paquetInternesFictif], ['admin', paquetAdminFictif]]) {
   test(`11. version 4 et jeu complet sur le paquet « ${nom} »`, () => {
-    assert.equal(VERSION_CONTENU, 11);
-    assert.equal(REGLAGES_FICTIFS['contenu.version'], '11');
+    assert.equal(VERSION_CONTENU, 12); // lot 207 : section `sources`
+    assert.equal(REGLAGES_FICTIFS['contenu.version'], '12');
     const paquet = gelerEnProfondeur(fabrique());
-    assert.equal(paquet.versionContenu, 11);
-    assert.equal(paquet.reglages['contenu.version'], '11');
+    assert.equal(paquet.versionContenu, 12);
+    assert.equal(paquet.reglages['contenu.version'], '12');
     const index = indexerPaquet(paquet);
     const registre = registreDesMecaniques();
     for (const ligne of index.niveaux) {

@@ -1,0 +1,303 @@
+/* Fin de niveau (lot-207.md § 6.4 à § 6.7) : bandeau « Faux » déplié, intercalaire du re-test, écran de fin, revue des explications. Seulement des var(--…) : les valeurs sont dans jetons.css. */
+
+/* ---------- Bandeau déplié (la place et la hauteur sont dans ecran-de-jeu.css) ---------- */
+
+.bandeau-deplie {
+  overflow: hidden;
+  border-radius: var(--rayon-3);
+  box-shadow: var(--ombre-2);
+}
+
+.bandeau-deplie > .bandeau-correction {
+  position: static;
+  flex: none;
+  border-radius: var(--rayon-3) var(--rayon-3) 0 0;
+}
+
+.bandeau-deplie-corps {
+  flex: 1 1 auto;
+  min-height: 0;
+  box-sizing: border-box;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  padding: var(--explication-padding);
+  border-radius: 0 0 var(--rayon-3) var(--rayon-3);
+  color: var(--texte);
+}
+
+.explication-texte,
+.explication-source,
+.explication-suite {
+  margin: 0;
+}
+
+.explication-texte {
+  font: var(--texte-explication);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.explication-source,
+.explication-suite {
+  font: var(--texte-source);
+  color: var(--texte-2);
+}
+
+.explication-source {
+  margin-top: var(--esp-2);
+}
+
+.explication-suite {
+  margin-top: var(--esp-2);
+  text-align: right;
+}
+
+/* ---------- Intercalaire du re-test ---------- */
+
+.intercalaire {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--esp-3);
+  width: calc(100% - 2 * var(--esp-4));
+  padding: var(--esp-4);
+  border-radius: var(--rayon-3);
+  box-shadow: var(--ombre-2);
+  text-align: center;
+}
+
+.intercalaire-titre {
+  margin: 0;
+  font: var(--texte-titre-1);
+}
+
+.intercalaire-texte {
+  margin: 0;
+  font: var(--texte-corps);
+  color: var(--texte-2);
+}
+
+/* ---------- Écran de fin ---------- */
+
+/* L'écran enfant a une hauteur fixe : le corps la remplit, pour que la paillasse couvre tout l'écran même quand le contenu est court. */
+.ecran-de-fin > .ecran-enfant-corps {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.ecran-fin {
+  position: relative;
+  box-sizing: border-box;
+  flex: 1 0 auto;
+  padding: var(--esp-6) var(--esp-4);
+  overflow: hidden;
+}
+
+.fin-objet {
+  position: absolute;
+  right: 0;
+  bottom: var(--esp-6);
+  z-index: 0;
+  display: block;
+  pointer-events: none;
+  transform: translateX(50%) rotate(-8deg) scale(0.7);
+}
+
+.fin-colonne {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--fin-ecart);
+  text-align: center;
+}
+
+.fin-colonne:focus,
+.fin-scotch:focus {
+  outline: none;
+}
+
+.fin-boite {
+  position: relative;
+  flex: none;
+  width: var(--taille-boite-fin);
+  height: var(--taille-boite-fin);
+}
+
+.fin-boite .fin-medaillon {
+  width: 100%;
+  height: 100%;
+}
+
+/* L'arc de strie couvre toute la boîte ; la colonie est au bout (en unités d'un carré de 100 × 100). */
+.fin-strie-cadre {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.fin-strie {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.fin-strie-trace {
+  stroke: var(--strie-fin-couleur);
+  stroke-width: var(--strie-fin-epaisseur);
+}
+
+.fin-boite .medaillon-centre {
+  left: 64%;
+  top: 50%;
+}
+
+.fin-boite .colonie {
+  width: 46.5%;
+  height: 46.5%;
+}
+
+.fin-boite .medaillon-icone {
+  width: 40%;
+  height: 40%;
+}
+
+.fin-boite .medaillon-icone svg {
+  width: 100%;
+  height: 100%;
+}
+
+.fin-trio {
+  position: relative;
+  display: grid;
+  flex: none;
+}
+
+.fin-trio > * {
+  grid-area: 1 / 1;
+}
+
+.fin-etoile-absente {
+  visibility: hidden;
+}
+
+.fin-resultat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--esp-1);
+}
+
+.fin-resultat p {
+  margin: 0;
+}
+
+.fin-score {
+  font: var(--texte-score-fin);
+}
+
+.fin-detail {
+  font: var(--texte-corps);
+  color: var(--texte-2);
+}
+
+.fin-retest {
+  font: var(--texte-petit);
+  color: var(--texte-2);
+}
+
+.fin-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--esp-3);
+  width: 100%;
+}
+
+.fin-continuer {
+  gap: var(--esp-2);
+}
+
+@media (min-width: 600px) {
+  .fin-boite {
+    width: var(--taille-boite-fin-large);
+    height: var(--taille-boite-fin-large);
+  }
+
+  .fin-actions {
+    flex-direction: row;
+    justify-content: center;
+  }
+
+  .fin-actions > * {
+    flex: 1 1 0;
+  }
+}
+
+/* ---------- Revue des explications ---------- */
+
+.revue-liste {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.revue-tete {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--esp-3);
+  margin-bottom: var(--esp-2);
+}
+
+.revue-titre {
+  margin: 0;
+  font: var(--texte-corps);
+  font-weight: 700;
+}
+
+.revue-marque {
+  flex: none;
+  padding: var(--esp-1) var(--esp-2);
+  border-radius: var(--rayon-pastille);
+  color: var(--surface);
+  font: var(--texte-legende);
+  white-space: nowrap;
+}
+
+.revue-marque-juste {
+  background: var(--juste);
+}
+
+.revue-marque-faux {
+  background: var(--faux);
+}
+
+.revue-marque-partielle {
+  background: var(--revue-marque-partielle);
+}
+
+.revue .explication-corps {
+  border-radius: var(--rayon-3);
+}
+
+/* Dans la revue, la feuille est déjà une paillasse claire : le corps n'y superpose pas la sienne. */
+.revue .explication-corps {
+  background: none;
+}
+
+.revue .explication-corps::before,
+.revue .explication-corps::after {
+  display: none;
+}

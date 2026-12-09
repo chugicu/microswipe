@@ -118,6 +118,12 @@ export function indexerPaquet(paquet) {
     const id = texte(ligne.ID);
     if (!questionsParId.has(id)) questionsParId.set(id, ligne);
   }
+  // Lot 207 : les sources des faits (colonnes ID, Source, Version), pour montrer « Référentiel, p. N » sous une explication.
+  const sourcesParId = new Map();
+  for (const ligne of lignes(paquet.sources)) {
+    const id = texte(ligne.ID);
+    if (!sourcesParId.has(id)) sourcesParId.set(id, ligne);
+  }
   const compositionParNiveau = new Map();
   for (const ligne of lignes(paquet.composition)) {
     const niveau = texte(ligne.Niveau);
@@ -141,6 +147,7 @@ export function indexerPaquet(paquet) {
     niveaux: lignes(paquet.niveaux),
     niveauxParId,
     questionsParId,
+    sourcesParId,
     compositionParNiveau,
     faitsParCle,
     compositionPrevue: estObjetSimple(paquet.compositionPrevue) ? paquet.compositionPrevue : {},

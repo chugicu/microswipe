@@ -133,7 +133,11 @@ function creerChrono(maintenant) {
   };
 }
 
-export function ouvrirEcranDeJeu({ deroule, index, contexte = {}, modeTest = false, correction = 'immediate', sansEntree = false, aleatoire, liberer = () => {} }) {
+// Lot 207 : `surFin`, `quitterVersLaFin`, `consigne` et `intercalaire` servent au re-test (lot-207.md § 6.5) ; absents, rien ne change.
+export function ouvrirEcranDeJeu({
+  deroule, index, contexte = {}, modeTest = false, correction = 'immediate', sansEntree = false, aleatoire, liberer = () => {},
+  surFin = null, quitterVersLaFin = false, consigne: consigneDonnee = null, intercalaire = null,
+}) {
   if (!CORRECTIONS.includes(correction)) throw creerErreurDeJeu('correction_inconnue');
   if (ouvert) ouvert.quitter(false);
 
@@ -158,7 +162,7 @@ export function ouvrirEcranDeJeu({ deroule, index, contexte = {}, modeTest = fal
   const plein = noeud('span', 'progression-partie-plein', progression);
   const compteur = noeud('span', 'compteur-partie chiffres', barre);
 
-  const consigne = texte(ligneDuNiveau.Consigne);
+  const consigne = consigneDonnee !== null ? texte(consigneDonnee) : texte(ligneDuNiveau.Consigne);
   if (consigne !== '') noeud('p', 'consigne-jeu', zone).textContent = consigne;
 
   const plateau = noeud('div', 'plateau-de-jeu', zone);
@@ -208,13 +212,18 @@ export function ouvrirEcranDeJeu({ deroule, index, contexte = {}, modeTest = fal
     if (ouvert === controle) ouvert = null;
   }
 
-  // Ferme l'écran ; `raison` = quittee ou terminee.
-  function fermerLEcran(raison) {
-    if (ferme) return;
-    ferme = true;
-    nettoyer();
-    emettreFermee(raison);
-    ecran.fermer();
+  // Ferme l'écran ; `raison` = quittee ou terminee. `dUnCoup` : l'écran reste affiché sans rien d'actif, jusqu'à ce qu'un autre écran enfant le remplace (le routeur le retire alors sans animation) ; un appel suivant sans `dUnCoup` le ferme en fondu.
+  let ecranRetire = false;
+  function fermerLEcran(raison, { dUnCoup = false } = {}) {
+    if (!ferme) {
+      ferme = true;
+      nettoyer();
+      emettreFermee(raison);
+    }
+    if (!dUnCoup && !ecranRetire) {
+      ecranRetire = true;
+      ecran.fermer();
+    }
   }
 
   // --- Vues ---
@@ -232,11 +241,8 @@ export function ouvrirEcranDeJeu({ deroule, index, contexte = {}, modeTest = fal
     return vue;
   }
 
-  // La question qui suit la courante dans l'état (sans la jouer) : le déroulé ne donne que la courante, l'état donne la liste.
-  function questionApres() {
-    const etat = deroule.etat();
-    return etat.questions[etat.reponses.length + 1] ?? null;
-  }
+  // La question qui suit la courante (sans la jouer) : c'est le déroulé qui la donne, pour que le même écran joue une partie ou un re-test.
+  const questionApres = () => deroule.questionApres();
 
   // Enchaînement de la mécanique d'une question (lot 205) : « pile » ou « fondu ».
   const enchainementDe = (question) => (question ? mecaniqueDe(question.mecanique).enchainement : null);
@@ -376,25 +382,32 @@ export function ouvrirEcranDeJeu({ deroule, index, contexte = {}, modeTest = fal
   }
 
   // Le bandeau de correction (Juste ou Faux) prend la réserve du bas, sans rien bloquer : la carte suivante est déjà jouable. Il part tout seul après `duree`, ou dès que la réponse suivante est donnée.
-  function montrerBandeau({ classe, icone: nomIcone, libelle, detail, complement, duree }) {
+  // Lot 207 : `deplie` — le complément devient le corps du bandeau « Faux », qui monte au-dessus des commandes (lot-207.md § 6.4).
+  function montrerBandeau({ classe, icone: nomIcone, libelle, detail, complement, duree, deplie = false }) {
     retirerBandeau(true);
-    const { element, icone } = creerBandeau(classe, nomIcone, libelle, reserve);
+    const hote = deplie ? noeud('div', 'bandeau-deplie', reserve) : reserve;
+    const { element: tete, icone } = creerBandeau(classe, nomIcone, libelle, hote);
+    const element = deplie ? hote : tete;
     element.setAttribute('role', 'status');
     if (detail) {
-      const bonne = noeud('span', 'bandeau-detail', element);
+      const bonne = noeud('span', 'bandeau-detail', tete);
       const [avant, apres] = TEXTES_DU_JEU.bonneReponse.split('{libelle}');
       bonne.append(document.createTextNode(avant));
       noeud('strong', null, bonne).textContent = detail;
       if (apres) bonne.append(document.createTextNode(apres));
     }
-    if (complement) {
+    if (complement && deplie) {
+      complement.classList.add('bandeau-deplie-corps');
+      element.append(complement);
+      limiterLaHauteurDuBandeau(element);
+    } else if (complement) {
       complement.classList.add('bandeau-complement');
       element.append(complement);
     }
     if (reduit()) {
       element.animate([{ opacity: 0 }, { opacity: 1 }], { duration: lireDuree('--duree-courte'), easing: 'linear' });
     } else {
-      const hauteur = lireLongueur('--hauteur-bandeau-correction');
+      const hauteur = deplie ? element.offsetHeight : lireLongueur('--hauteur-bandeau-correction');
       element.animate([{ opacity: 0, transform: `translateY(${hauteur}px)` }, { opacity: 1, transform: 'translateY(0)' }], { duration: lireDuree('--duree-moyenne'), easing: lireJeton('--courbe-sortie') });
       icone.animate([{ transform: 'scale(0.6)' }, { transform: 'scale(1.15)', offset: 0.6 }, { transform: 'scale(1)' }], { duration: lireDuree('--duree-moyenne'), easing: lireJeton('--courbe-rebond') });
     }
@@ -404,7 +417,16 @@ export function ouvrirEcranDeJeu({ deroule, index, contexte = {}, modeTest = fal
   }
 
   const montrerBandeauJuste = (complement) => montrerBandeau({ classe: 'bandeau-juste', icone: 'coche', libelle: TEXTES_DU_JEU.juste, complement, duree: lireDuree('--duree-bandeau-juste') });
-  const montrerBandeauFaux = (libelle, complement, jusquAuAppui = false, titre = null) => montrerBandeau({ classe: 'bandeau-faux', icone: 'fermer', libelle: titre ?? TEXTES_DU_JEU.faux, detail: libelle, complement, duree: jusquAuAppui ? null : lireDuree('--duree-bandeau-faux') });
+  const montrerBandeauFaux = (libelle, complement, jusquAuAppui = false, titre = null, deplie = false) => montrerBandeau({ classe: 'bandeau-faux', icone: 'fermer', libelle: titre ?? TEXTES_DU_JEU.faux, detail: libelle, complement, duree: jusquAuAppui || deplie ? null : lireDuree('--duree-bandeau-faux'), deplie });
+
+  // Le bandeau déplié ne dépasse pas --explication-hauteur-max de la zone de jeu ; au-delà, son corps défile.
+  function limiterLaHauteurDuBandeau(element) {
+    const part = parseFloat(lireJeton('--explication-hauteur-max')) / POURCENT;
+    const appliquer = () => { element.style.maxHeight = `${Math.floor(zone.clientHeight * part)}px`; };
+    appliquer();
+    window.addEventListener('resize', appliquer);
+    ecouteurs.push(() => window.removeEventListener('resize', appliquer));
+  }
 
   // Attente d'un appui n'importe où (sauf Quitter) ou d'une touche. `verrou` : durée pendant laquelle un appui ne compte pas (le geste qui a amené la correction, puis le temps de lire) ; `delaiMax` : fin d'attente toute seule, absent = jamais.
   function attendreUnAppui(action, { verrou, delaiMax = null }) {
@@ -417,8 +439,16 @@ export function ouvrirEcranDeJeu({ deroule, index, contexte = {}, modeTest = fal
       retirerLesEcouteurs();
       action();
     }
+    // Un relâchement compte comme un appui seulement s'il n'a pas bougé de plus de --seuil-appui (on peut faire défiler une longue explication).
+    const seuil = lireLongueur('--seuil-appui');
+    const departs = new Map();
+    const surDebut = (evenement) => departs.set(evenement.pointerId, { x: evenement.clientX, y: evenement.clientY });
+    const surAnnulation = (evenement) => departs.delete(evenement.pointerId);
     const surAppui = (evenement) => {
       if (evenement.target.closest?.('.barre-de-partie-quitter')) return;
+      const depart = departs.get(evenement.pointerId);
+      departs.delete(evenement.pointerId);
+      if (depart && Math.hypot(evenement.clientX - depart.x, evenement.clientY - depart.y) > seuil) return;
       if (performance.now() - ouvertA < verrou) return;
       terminer();
     };
@@ -429,10 +459,14 @@ export function ouvrirEcranDeJeu({ deroule, index, contexte = {}, modeTest = fal
     };
     function retirerLesEcouteurs() {
       clearTimeout(minuterie);
+      zone.removeEventListener('pointerdown', surDebut);
+      zone.removeEventListener('pointercancel', surAnnulation);
       zone.removeEventListener('pointerup', surAppui);
       document.removeEventListener('keydown', surTouche);
     }
     if (delaiMax !== null) minuterie = setTimeout(terminer, delaiMax);
+    zone.addEventListener('pointerdown', surDebut);
+    zone.addEventListener('pointercancel', surAnnulation);
     zone.addEventListener('pointerup', surAppui);
     document.addEventListener('keydown', surTouche);
     ecouteurs.push(retirerLesEcouteurs);
@@ -447,9 +481,9 @@ export function ouvrirEcranDeJeu({ deroule, index, contexte = {}, modeTest = fal
     if (ferme || finEnCours) return;
     finEnCours = true;
     chrono.arreter();
-    const fermer = () => fermerLEcran('terminee');
+    const fermer = (options) => fermerLEcran('terminee', options);
     try {
-      finDePartie({ etat: deroule.etat(), fin, contexte, fermerLEcran: fermer, liberer });
+      (surFin ?? finDePartie)({ etat: deroule.etat(), fin, contexte, fermerLEcran: fermer, liberer, index, aleatoire, deroule });
     } catch (erreur) {
       console.error(erreur);
       fermer();
@@ -508,10 +542,15 @@ export function ouvrirEcranDeJeu({ deroule, index, contexte = {}, modeTest = fal
         console.error(erreur);
       }
     }
+    // Lot 207 : une réponse pas entièrement juste qui a une explication déplie le bandeau, et la suite attend un appui pour toutes les mécaniques.
+    const deplie = !juste && complement !== null;
+    const verrouDeLecture = lireDuree('--duree-lecture-correction');
     if (suite === 'enchainer') {
       if (juste) montrerBandeauJuste(complement);
-      else montrerBandeauFaux(libelleAttendu, complement, transition === 'fondu', titreFaux);
-      if (transition === 'fondu' && !juste) {
+      else montrerBandeauFaux(libelleAttendu, complement, transition === 'fondu', titreFaux, deplie);
+      if (deplie) {
+        attendreUnAppui(transition === 'fondu' ? avancerEnFondu : () => { retirerBandeau(false); avancer(); }, { verrou: verrouDeLecture });
+      } else if (transition === 'fondu' && !juste) {
         // Réponse fausse en fondu : la correction reste affichée, le temps de lecture passe, puis un appui (ou une touche) mène à la question suivante.
         attendreUnAppui(avancerEnFondu, { verrou: lecture });
       } else if (transition === 'fondu') apresLaLecture(avancerEnFondu);
@@ -520,9 +559,48 @@ export function ouvrirEcranDeJeu({ deroule, index, contexte = {}, modeTest = fal
       montrerBandeauJuste(complement);
       setTimeout(() => finir(resultat.fin), lecture + lireDuree('--duree-moyenne'));
     } else {
-      montrerBandeauFaux(libelleAttendu, complement, false, titreFaux);
-      attendreLaFin(resultat.fin);
+      montrerBandeauFaux(libelleAttendu, complement, false, titreFaux, deplie);
+      // Déplié : l'appui finit la partie, sans fin d'attente (--duree-bandeau-faux ne s'applique pas).
+      if (deplie) attendreUnAppui(() => finir(resultat.fin), { verrou: verrouDeLecture });
+      else attendreLaFin(resultat.fin);
     }
+  }
+
+  // --- Intercalaire (lot-207.md § 6.5) : une carte devant la première question ; la question est prête dessous, le temps ne court pas avant le bouton. ---
+
+  function ouvrirIntercalaire({ titre, texte: corps, bouton }) {
+    const question = deroule.questionCourante();
+    if (!question) {
+      avancer();
+      return;
+    }
+    active = creerVuePour(question);
+    active.element.dataset.place = 'active';
+    plateau.classList.add('plateau-intercalaire');
+    plateau.append(active.element);
+    majProgression();
+    const carte = noeud('div', 'intercalaire paillasse-claire', plateau);
+    carte.setAttribute('role', 'group');
+    noeud('h2', 'intercalaire-titre', carte).textContent = titre;
+    noeud('p', 'intercalaire-texte', carte).textContent = corps;
+    const lancer = noeud('button', 'bouton-principal intercalaire-bouton', carte);
+    lancer.type = 'button';
+    lancer.textContent = bouton;
+    const vue = active;
+    lancer.addEventListener('click', () => {
+      if (ferme || active !== vue || carte.dataset.parti === 'oui') return;
+      carte.dataset.parti = 'oui';
+      lancer.disabled = true;
+      const sortie = carte.animate([{ opacity: 1 }, { opacity: 0 }], { duration: reduit() ? lireDuree('--duree-courte') : lireDuree('--duree-moyenne'), easing: reduit() ? 'linear' : lireJeton('--courbe-entree'), fill: 'forwards' });
+      sortie.finished.catch(() => {}).then(() => {
+        carte.remove();
+        if (ferme || active !== vue) return;
+        plateau.classList.remove('plateau-intercalaire');
+        vue.element.animate([{ opacity: 0 }, { opacity: 1 }], { duration: reduit() ? lireDuree('--duree-courte') : lireDuree('--duree-moyenne'), easing: 'linear' });
+        mettreEnJeu(vue, question, null);
+      });
+    });
+    lancer.focus();
   }
 
   // --- Quitter ---
@@ -557,6 +635,11 @@ export function ouvrirEcranDeJeu({ deroule, index, contexte = {}, modeTest = fal
   function quitter(confirmer, parRetour = false) {
     if (ferme) return undefined;
     if (finEnCours) return 'garder';
+    // Re-test : quitter mène à l'écran de fin, sans dialogue, avec les résultats déjà obtenus.
+    if (quitterVersLaFin) {
+      finir(null);
+      return 'garder';
+    }
     if (confirmer && deroule.aRepondu()) {
       // Par Retour, la pile remet d'abord l'écran à sa place ; le dialogue s'empile ensuite au-dessus, pour qu'un second Retour le ferme lui.
       if (parRetour) queueMicrotask(demanderLaSortie);
@@ -596,7 +679,8 @@ export function ouvrirEcranDeJeu({ deroule, index, contexte = {}, modeTest = fal
   ecran.element.classList.add('ecran-de-jeu');
   ouvert = controle;
   emettre('partie-ouverte', detailDe({ partie: idPartie, niveau: etatInitial.niveau }));
-  avancer();
+  if (intercalaire) ouvrirIntercalaire(intercalaire);
+  else avancer();
 
   return {
     fermer() {
