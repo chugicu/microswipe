@@ -151,7 +151,7 @@
   --duree-courte: 120ms;
   --duree-moyenne: 240ms;
   --duree-longue: 400ms;
-  --duree-celebration-max: 2500ms;
+  --duree-celebration-max: 4000ms;
   --courbe-sortie: cubic-bezier(0.2, 0.9, 0.25, 1);
   --courbe-entree: cubic-bezier(0.4, 0, 1, 1);
   --courbe-standard: cubic-bezier(0.4, 0, 0.2, 1);
@@ -479,12 +479,12 @@
   --fin-colonie-duree: 700ms;
   --fin-colonie-echelle-depart: 0.05;
   --fin-colonie-echelle-rebond: 1.08;
-  --fin-etoile-gauche-debut: 100ms;
-  --fin-etoile-droite-debut: 400ms;
-  --fin-etoile-milieu-debut: 700ms;
-  --fin-etoile-milieu-duree: 1777ms;
+  --fin-etoile-gauche-debut: 150ms;
+  --fin-etoile-droite-debut: 600ms;
+  --fin-etoile-milieu-debut: 1050ms;
+  --fin-etoile-milieu-duree: 2666ms;
   --fin-etoile-milieu-echelle-pic: 1.6;
-  --fin-etoile-duree: 747ms;
+  --fin-etoile-duree: 1120ms;
   --fin-etoile-echelle-depart: 0.3;
   --fin-score-debut: 1900ms;
   --fin-score-duree: 400ms;
