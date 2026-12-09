@@ -9,7 +9,7 @@ const sansJs = (f) => retirerCommentairesJs(lire(f));
 // Commit de `dev` au début du lot (après les retouches du § 6.11, qui ne touchent aucun dossier surveillé ici) ; noté dans PROGRESS.md.
 const COMMIT_DE_DEPART = 'fe9f3430cf1a59c78e57a3e2026d651f247c4074';
 
-test('21. structure : fin.css après tri.css, demarrerFin après demarrerJeu, coquille, versions à 68', () => {
+test('21. structure : fin.css après tri.css, demarrerFin après demarrerJeu, coquille, versions à 69', () => {
   const html = lire('index.html');
   assert.ok(html.indexOf('href="client/jeu/fin/fin.css"') > html.indexOf('href="client/jeu/tri/tri.css"'));
   assert.ok(html.indexOf('href="client/jeu/tri/tri.css"') > 0);
@@ -20,7 +20,7 @@ test('21. structure : fin.css après tri.css, demarrerFin après demarrerJeu, co
   for (const f of FICHIERS) assert.ok(coquille.includes(`'${f}'`), `${f} absent de FICHIERS_DE_LA_COQUILLE`);
   const client = Number(/VERSION_CLIENT = (\d+)/.exec(lire('client/version.js'))[1]);
   const coq = Number(/VERSION_DE_LA_COQUILLE = (\d+)/.exec(lire('sw.js'))[1]);
-  assert.equal(client, 68);
+  assert.equal(client, 69);
   assert.equal(coq, client);
 });
 
