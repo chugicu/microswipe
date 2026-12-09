@@ -207,7 +207,7 @@ test('11. etapesDeLaFin : ordre des étoiles, étapes omises, plafond, propriét
   assert.deepEqual(complet.filter((e) => e.element.n).map((e) => e.element.n), ['g', 'd', 'm']);
   assert.deepEqual(ORDRE_DE_REMPLISSAGE, ['gauche', 'droite', 'milieu']);
   const debuts = complet.filter((e) => e.element.n).map((e) => e.debut);
-  assert.deepEqual(debuts, [850, 1200, 1450]);
+  assert.deepEqual(debuts, [400, 750, 1100]);
   const { dureeTotale } = preparerSequence(complet, { maximum: plafond, seuilPassable: 500 });
   assert.ok(dureeTotale <= 2500, `${dureeTotale}`);
   for (const etape of complet) for (const image of etape.images) for (const cle of Object.keys(image)) assert.ok(['transform', 'opacity', 'offset', 'easing'].includes(cle), cle);

@@ -479,12 +479,12 @@
   --fin-colonie-duree: 700ms;
   --fin-colonie-echelle-depart: 0.05;
   --fin-colonie-echelle-rebond: 1.08;
-  --fin-etoile-gauche-debut: 850ms;
-  --fin-etoile-droite-debut: 1200ms;
-  --fin-etoile-milieu-debut: 1450ms;
-  --fin-etoile-milieu-duree: 1000ms;
+  --fin-etoile-gauche-debut: 400ms;
+  --fin-etoile-droite-debut: 750ms;
+  --fin-etoile-milieu-debut: 1100ms;
+  --fin-etoile-milieu-duree: 1333ms;
   --fin-etoile-milieu-echelle-pic: 1.6;
-  --fin-etoile-duree: 420ms;
+  --fin-etoile-duree: 560ms;
   --fin-etoile-echelle-depart: 0.3;
   --fin-score-debut: 1900ms;
   --fin-score-duree: 400ms;
