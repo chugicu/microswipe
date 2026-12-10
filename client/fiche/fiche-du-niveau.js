@@ -29,6 +29,7 @@ let lancement = ({ niveau, monde, type }) => {
   fermerLaFiche(() => annoncer(TEXTES_DE_LA_FICHE.jeuBientot));
 };
 let fichesEspeces = { disponible: () => false, ouvrir: () => {} };
+let lienNuance = { libelle: '', disponible: () => false, ouvrir: () => {} };
 let complement = () => null;
 
 export function definirLancementDuNiveau(fn) {
@@ -37,6 +38,15 @@ export function definirLancementDuNiveau(fn) {
 
 export function definirLienFichesEspeces({ disponible, ouvrir } = {}) {
   fichesEspeces = { disponible: typeof disponible === 'function' ? disponible : () => false, ouvrir: typeof ouvrir === 'function' ? ouvrir : () => {} };
+}
+
+// Lot 211 : lien « Revoir la nuance » ; par défaut masqué. Un second appel remplace le premier.
+export function definirLienNuance({ libelle, disponible, ouvrir } = {}) {
+  lienNuance = {
+    libelle: typeof libelle === 'string' ? libelle : '',
+    disponible: typeof disponible === 'function' ? disponible : () => false,
+    ouvrir: typeof ouvrir === 'function' ? ouvrir : () => {},
+  };
 }
 
 export function definirComplementDeFiche(fn) {
@@ -69,6 +79,7 @@ export function ouvrirFicheDuPoint({ niveau, monde, type, element } = {}) {
     const rappels = {
       fermer: () => fermerLaFiche(),
       jouer: () => lancement({ niveau, monde, type: modele.type }),
+      nuance: !modele.sombre && lienNuance.libelle !== '' && lienNuance.disponible(niveau) ? { libelle: lienNuance.libelle, ouvrir: () => lienNuance.ouvrir(niveau) } : null,
       fichesEspeces: !modele.sombre && fichesEspeces.disponible(niveau) ? () => fichesEspeces.ouvrir(niveau) : null,
       complement: () => complement({ modele, etat: source.etat, index: source.index }),
     };

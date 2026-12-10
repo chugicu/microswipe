@@ -284,6 +284,12 @@
   gap: var(--esp-2);
 }
 
+/* Lot 211 : bouton de l'action propre (« Nouvelle nuance »), sur toute la largeur de la colonne. */
+.fin-action {
+  align-self: stretch;
+  gap: var(--esp-2);
+}
+
 @media (min-width: 600px) {
   .fin-schema {
     transform: scale(var(--fin-echelle-schema-large));

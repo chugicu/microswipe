@@ -34,6 +34,9 @@ test('14. structure : un seul creerPartie, le hasard dans lancement.js seulement
   for (const f of DU_LOT) assert.ok(!/MON-|NIV-|Q-0|Faits_fictifs/.test(lire(f)), `${f} : identifiant ou onglet du contenu`);
 });
 
+// Lot 211 (§ 6.7) : la fiche traite la révélation comme un niveau et reçoit `definirLienNuance`.
+const FICHE_DU_LOT_211 = ['client/fiche/dessin-fiche.js', 'client/fiche/regles-fiche.js'];
+
 test('14. structure : feuilles de style, démarrage, fichiers des lots 201 et 203 inchangés', () => {
   const index = lire('index.html');
   const fiche = index.indexOf('href="client/fiche/fiche.css"');
@@ -51,6 +54,6 @@ test('14. structure : feuilles de style, démarrage, fichiers des lots 201 et 20
     return;
   }
   // Seul écart permis (décision de l'auteur du 8 décembre, spec § 6.7 point 7) : `fermerLaFiche(puis, { immediat })`, option ajoutée à client/fiche/fiche-du-niveau.js pour que « Jouer » mène au jeu sans montrer la carte.
-  const ecarts = sortie.split('\n').map((l) => l.trim()).filter((l) => l !== '' && l !== 'client/fiche/fiche-du-niveau.js' && !['client/jeu/moteur/constantes.js', 'client/jeu/moteur/reponses.js', 'client/jeu/moteur/lecture.js'].includes(l)); // + `sourcesParId` de lecture.js (lot 207) + forme `ensemble` du QCM (décision de l'auteur)
+  const ecarts = sortie.split('\n').map((l) => l.trim()).filter((l) => l !== '' && l !== 'client/fiche/fiche-du-niveau.js' && !['client/jeu/moteur/constantes.js', 'client/jeu/moteur/reponses.js', 'client/jeu/moteur/lecture.js', ...FICHE_DU_LOT_211].includes(l)); // + `sourcesParId` de lecture.js (lot 207) + forme `ensemble` du QCM (décision de l'auteur) + fiche du lot 211 (§ 6.7)
   assert.deepEqual(ecarts, [], 'client/fiche et client/jeu/moteur inchangés depuis le début du lot 204');
 });

@@ -217,7 +217,7 @@ test('44. fournisseur d’options', async () => {
   assert.throws(() => fournir('NIV-0002'), { code: 'niveau_verrouille' });
   assert.throws(() => fournir('NIV-0004'), { code: 'niveau_verrouille' });
   const tout = [];
-  for (const id of ['NIV-0001', 'NIV-0002', 'NIV-0003']) tout.push(fin(id, { etoiles: 2 }));
+  for (const id of ['NIV-0001', 'NIV-0002', 'NIV-0003', 'NIV-0013']) tout.push(fin(id, { etoiles: 2 })); // lot 211 : révélation de MON-01
   await jouer(m, ...tout);
   const boss = fournir('NIV-0004');
   assert.equal(boss.seuilsEtoiles, null);
@@ -229,7 +229,7 @@ test('44 bis. boss à la réserve insuffisante', async () => {
   const index = indexDuJeu();
   const registre = registreDesMecaniques();
   const court = (i, id) => (id === 'NIV-0004' ? { jouable: true, questions: [{ id: 'Q-1' }] } : preparerPourLeChemin(i, id, registre));
-  const m = monter({ index, preparer: court, depot: creerDepotMemoire({ lignes: ['NIV-0001', 'NIV-0002', 'NIV-0003'].map((id) => ligne(id, { etoiles: 2 })) }) });
+  const m = monter({ index, preparer: court, depot: creerDepotMemoire({ lignes: ['NIV-0001', 'NIV-0002', 'NIV-0003', 'NIV-0013'].map((id) => ligne(id, { etoiles: 2 })) }) });
   await m.progression.pret;
   assert.throws(() => m.progression.fournisseurDOptions({ index, idNiveau: 'NIV-0004', idPartie: 'pabcdefghi', aleatoire: () => 0 }), { code: 'niveau_verrouille' });
 });

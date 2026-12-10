@@ -127,7 +127,7 @@ function objetDeLaFiche(modele) {
   return o;
 }
 
-// rappels : { fermer, jouer, fichesEspeces (fonction ou null), complement (fonction → nœud ou null) }.
+// rappels : { fermer, jouer, nuance ({ libelle, ouvrir } ou null, lot 211), fichesEspeces (fonction ou null), complement (fonction → nœud ou null) }.
 // → { contenu, centre, geste, jouerApparition } ; `centre` est l'élément que vise la continuité.
 export function creerContenuDeFiche(modele, rappels) {
   const contenu = noeud('div', `fiche-contenu ${modele.sombre ? 'fiche-contenu-boss' : 'fiche-contenu-niveau'}`);
@@ -146,7 +146,7 @@ export function creerContenuDeFiche(modele, rappels) {
 
   let geste = null;
   if (!modele.sombre) {
-    if (modele.mention) noeud('p', `fiche-mention fiche-mention-${modele.mention === 'simplifiee' ? 'simplifiee' : 'revelation'}`, colonne, modele.mention === 'simplifiee' ? T.mentionSimplifiee : T.mentionRevelation);
+    if (modele.mention === 'simplifiee') noeud('p', 'fiche-mention fiche-mention-simplifiee', colonne, T.mentionSimplifiee);
     const trio = creerTrio({ nombre: modele.trio.nombre, pourcentages: modele.trio.pourcentages ?? undefined, variante: 'fiche', libelle: modele.trio.libelle });
     noeud('div', 'fiche-trio', colonne).append(trio);
     const regle = blocRegle(modele.regle);
@@ -179,6 +179,12 @@ export function creerContenuDeFiche(modele, rappels) {
     const b = noeud('button', bouton.variante === 'boss' ? 'bouton-boss fiche-jouer' : 'bouton-principal fiche-jouer', colonne, bouton.texte);
     b.type = 'button';
     b.addEventListener('click', () => rappels.jouer());
+  }
+  // 9 bis (lot 211) : « Revoir la nuance », avant le lien des fiches espèces ; jamais sur la fiche du boss.
+  if (!modele.sombre && rappels.nuance && typeof rappels.nuance.ouvrir === 'function') {
+    const lien = noeud('button', 'lien-action fiche-lien fiche-lien-nuance', colonne, rappels.nuance.libelle);
+    lien.type = 'button';
+    lien.addEventListener('click', () => rappels.nuance.ouvrir());
   }
   if (!modele.sombre && typeof rappels.fichesEspeces === 'function') {
     const lien = noeud('button', 'lien-action fiche-lien', colonne, T.fichesEspeces);

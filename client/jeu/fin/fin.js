@@ -29,6 +29,26 @@ function lireLeDeblocage({ fin, contexte }) {
   }
 }
 
+// --- Action propre à l'écran de fin : c'est le lot 211 qui la fournit (bouton « Nouvelle nuance ») ---
+
+let actionDeFin = () => null;
+
+// fn({ fin, etat, contexte, index }) → null, ou { texte, icone, ouvrir({ surFermee }) }. Un second appel remplace le premier.
+export function definirActionDeFin(fn) {
+  if (typeof fn === 'function') actionDeFin = fn;
+}
+
+export function lireLActionDeFin({ fin, etat, contexte, index }) {
+  try {
+    const a = actionDeFin({ fin, etat, contexte, index });
+    if (!a || typeof a !== 'object' || typeof a.texte !== 'string' || a.texte === '' || typeof a.ouvrir !== 'function') return null;
+    return a;
+  } catch (erreur) {
+    console.error(erreur);
+    return null;
+  }
+}
+
 // --- Explication, dans le bandeau « Faux » déplié ---
 
 // Une réponse juste n'a rien ; une question sans explication non plus. Une réponse partielle du Tri n'est pas juste.
@@ -48,10 +68,10 @@ export function creerFin(dependances = {}) {
   const d = { ...dependancesReelles(), ...dependances };
 
   // L'écran de fin s'ouvre d'un coup à la place de l'écran qui le précède ; si quoi que ce soit échoue, on revient au comportement du lot 204 : l'interne n'est jamais bloqué.
-  function ouvrirLaFin({ fin, etat, contexte, bilan, fermerLEcran, liberer }) {
+  function ouvrirLaFin({ fin, etat, contexte, bilan, fermerLEcran, liberer, index }) {
     try {
       fermerLEcran({ dUnCoup: true });
-      d.ouvrirEcranDeFin({ fin, etat, contexte, bilan, deblocage: lireLeDeblocage({ fin, contexte }), liberer });
+      d.ouvrirEcranDeFin({ fin, etat, contexte, bilan, deblocage: lireLeDeblocage({ fin, contexte }), action: lireLActionDeFin({ fin, etat, contexte, index }), liberer });
     } catch (erreur) {
       console.error(erreur);
       fermerLEcran();
@@ -63,7 +83,7 @@ export function creerFin(dependances = {}) {
   function finDePartie({ etat, fin, contexte, fermerLEcran, liberer, index, aleatoire }) {
     const ids = reTestsDeLaPartie(etat);
     if (ids.length === 0) {
-      ouvrirLaFin({ fin, etat, contexte, bilan: null, fermerLEcran, liberer });
+      ouvrirLaFin({ fin, etat, contexte, bilan: null, fermerLEcran, liberer, index });
       return;
     }
     try {
@@ -74,12 +94,12 @@ export function creerFin(dependances = {}) {
         fermerLEcran,
         index,
         aleatoire,
-        ouvrirLaFin: ({ bilan, fermerLEcran: fermerCeluiDuReTest }) => ouvrirLaFin({ fin, etat, contexte, bilan, fermerLEcran: fermerCeluiDuReTest, liberer }),
+        ouvrirLaFin: ({ bilan, fermerLEcran: fermerCeluiDuReTest }) => ouvrirLaFin({ fin, etat, contexte, bilan, fermerLEcran: fermerCeluiDuReTest, liberer, index }),
       });
     } catch (erreur) {
       // Le re-test n'a pas pu s'ouvrir : on passe directement à l'écran de fin.
       console.error(erreur);
-      ouvrirLaFin({ fin, etat, contexte, bilan: null, fermerLEcran, liberer });
+      ouvrirLaFin({ fin, etat, contexte, bilan: null, fermerLEcran, liberer, index });
     }
   }
 

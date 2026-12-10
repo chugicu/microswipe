@@ -14,6 +14,7 @@ import {
   LIGNES_FAITS_FICTIFS,
   LIGNES_MONDES,
   LIGNES_NIVEAUX,
+  LIGNES_NOTIONS,
   LIGNES_QUESTIONS,
   LIGNES_SOURCES,
   REGLAGES_FICTIFS,
@@ -37,13 +38,15 @@ const COLONNES_FF_07_INTERNES = ['ID', 'Libellé', 'Colonne A'];
 // Lot 210 : colonnes servies des espèces (validées : toutes, hors réservées ; EF-06 : `ID` et ses `Champs validés`).
 const COLONNES_EF_INTERNES = ['ID', 'Nom', 'Famille', 'Colonne G', 'Colonne F'];
 const COLONNES_EF_06_INTERNES = ['ID', 'Nom'];
+// Lot 211 : NOT-0001 validée (toutes ses colonnes de contenu) ; NOT-0002 non validée (`ID` seul).
+const COLONNES_NOT_INTERNES = ['ID', 'Thème', 'Énoncé du fait', 'Source', 'Page'];
 
 const IDENTIFIANTS_QUESTIONS_ADMIN = suite('Q-', 6, 1, 22);
 
 // Niveaux de chaque paquet, avec le nombre de lignes de composition prévues (avant tout filtre de questions).
 const PREVU_INTERNES = {
   'NIV-0001': 3, 'NIV-0002': 4, 'NIV-0003': 6, 'NIV-0004': 6, 'NIV-0005': 2,
-  'NIV-0006': 3, 'NIV-0007': 5, 'NIV-0010': 2, 'NIV-0011': 3, 'NIV-0012': 2,
+  'NIV-0006': 3, 'NIV-0007': 5, 'NIV-0010': 2, 'NIV-0011': 3, 'NIV-0012': 2, 'NIV-0013': 2,
 };
 
 // Dix-neuf questions servies ; les trois autres, avec leurs motifs dans l'ordre de MOTIFS du lot 306.
@@ -59,9 +62,9 @@ const ETAT_DES_QUESTIONS_ADMIN = {
 export const ATTENDU_FICTIF = Object.freeze({
   internes: {
     mondes: ['MON-01', 'MON-02', 'MON-04'],
-    niveaux: [...suite('NIV-', 4, 1, 7), 'NIV-0010', 'NIV-0011', 'NIV-0012'],
+    niveaux: [...suite('NIV-', 4, 1, 7), 'NIV-0010', 'NIV-0011', 'NIV-0012', 'NIV-0013'],
     questions: [...suite('Q-', 6, 1, 6), ...suite('Q-', 6, 8, 15), ...suite('Q-', 6, 18, 22)],
-    composition: [...suite('CMP-', 6, 1, 6), ...suite('CMP-', 6, 8, 26), ...suite('CMP-', 6, 32, 41)],
+    composition: [...suite('CMP-', 6, 1, 6), ...suite('CMP-', 6, 8, 26), ...suite('CMP-', 6, 32, 43)],
     faits: {
       Autres_faits_fictifs: { 'AF-01': COLONNES_AF_INTERNES, 'AF-02': COLONNES_AF_INTERNES, 'AF-03': COLONNES_AF_INTERNES },
       Especes_fictives: { 'EF-01': COLONNES_EF_INTERNES },
@@ -74,6 +77,7 @@ export const ATTENDU_FICTIF = Object.freeze({
         'FF-06': COLONNES_FF_INTERNES,
         'FF-07': COLONNES_FF_07_INTERNES,
       },
+      Notions: { 'NOT-0001': COLONNES_NOT_INTERNES, 'NOT-0002': ['ID'] },
     },
     // Colonnes des quatre sections de lignes : celles du § 6.3 moins les colonnes réservées.
     colonnes: {
@@ -91,17 +95,18 @@ export const ATTENDU_FICTIF = Object.freeze({
   },
   admin: {
     mondes: suite('MON-', 2, 1, 4),
-    niveaux: suite('NIV-', 4, 1, 12),
+    niveaux: suite('NIV-', 4, 1, 13),
     questions: IDENTIFIANTS_QUESTIONS_ADMIN,
-    composition: suite('CMP-', 6, 1, 41),
+    composition: suite('CMP-', 6, 1, 43),
     faits: {
       Autres_faits_fictifs: { 'AF-01': null, 'AF-02': null, 'AF-03': null },
       Especes_fictives: { 'EF-01': null },
       Faits_fictifs: Object.fromEntries(suite('FF-', 2, 1, 9).map((identifiant) => [identifiant, null])),
+      Notions: { 'NOT-0001': null, 'NOT-0002': null },
     },
     compositionPrevue: {
       'NIV-0001': 3, 'NIV-0002': 4, 'NIV-0003': 6, 'NIV-0004': 6, 'NIV-0005': 2, 'NIV-0006': 3,
-      'NIV-0007': 5, 'NIV-0008': 2, 'NIV-0009': 3, 'NIV-0010': 2, 'NIV-0011': 3, 'NIV-0012': 2,
+      'NIV-0007': 5, 'NIV-0008': 2, 'NIV-0009': 3, 'NIV-0010': 2, 'NIV-0011': 3, 'NIV-0012': 2, 'NIV-0013': 2,
     },
     // Ce que produirait le filtre du lot 306 sur ces lignes (le test 14 le recalcule à part).
     etatDesQuestions: ETAT_DES_QUESTIONS_ADMIN,
@@ -128,6 +133,7 @@ const LIGNES_DES_FAITS = {
   Autres_faits_fictifs: LIGNES_AUTRES_FAITS_FICTIFS,
   Especes_fictives: LIGNES_ESPECES_FICTIVES,
   Faits_fictifs: LIGNES_FAITS_FICTIFS,
+  Notions: LIGNES_NOTIONS,
 };
 
 function assembler(type) {

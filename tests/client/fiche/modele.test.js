@@ -38,6 +38,7 @@ test('5. TEXTES_DE_LA_FICHE vaut exactement le tableau du § 6.2 ; pluriels', ()
     const textes = [...cellules[1].matchAll(/`([^`]*)`/g)].map((m) => m[1]);
     cles.forEach((cle, i) => { attendu[cle] = textes[i]; });
   }
+  delete attendu.mentionRevelation; // lot 211 (§ 6.7) : texte retiré, une révélation n'a plus de mention
   assert.deepEqual({ ...TEXTES_DE_LA_FICHE }, attendu);
   assert.ok(Object.isFrozen(TEXTES_DE_LA_FICHE));
   const T = TEXTES_DE_LA_FICHE;
@@ -114,8 +115,9 @@ test('8. modèle, simplifié, révélation, seuils illisibles', () => {
   assert.equal(modele(etat, 'NIV-0002', idx, prep).tampon, false);
   const revelation = modele(etat, 'NIV-0003', idx, prep);
   assert.equal(revelation.type, 'revelation');
-  assert.equal(revelation.medaillon.cas, 'revelation');
-  assert.equal(revelation.mention, 'revelation');
+  // Lot 211 (§ 6.7) : une révélation jamais jouée est un niveau jamais joué, sans mention.
+  assert.equal(revelation.medaillon.cas, 'jamais-joue');
+  assert.equal(revelation.mention, null);
   const jouee = modele(carte([monde('MON-01', { niveaux: [niv('NIV-0003', 'reussi', { type: 'révélation', etoiles: 1, meilleurScore: 0.7 })] })]), 'NIV-0003', idx, prep);
   assert.equal(jouee.medaillon.cas, 'colonie');
   assert.equal(jouee.mention, null);

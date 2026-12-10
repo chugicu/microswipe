@@ -1,0 +1,32 @@
+/* Feuille « Nouvelle nuance » (lot-211.md § 6.9) : titre, puis chaque nuance comme une explication de la revue. Seulement des jetons. */
+
+.nuance {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+  padding-bottom: var(--esp-6);
+}
+
+.nuance-titre {
+  margin: 0;
+  color: var(--texte);
+  font: var(--texte-titre-fiche);
+  text-align: center;
+}
+
+.nuance-liste {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+}
+
+/* La feuille est déjà une paillasse claire : le corps de l'explication n'y superpose pas la sienne (comme dans la revue). */
+.nuance .explication-corps {
+  border-radius: var(--rayon-3);
+  background: none;
+}
+
+.nuance .explication-corps::before,
+.nuance .explication-corps::after {
+  display: none;
+}

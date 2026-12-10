@@ -135,13 +135,14 @@ const dependancesReelles = () => ({
   lancer: (demande) => demarrerJeu().lancer(demande),
   ouvrirEcranEnfant,
   ouvrirLaRevue,
+  enregistrerEcranDeFin,
 });
 
 // → { fermer() } ; `liberer` n'est appelé qu'une fois, en quittant l'écran de fin (Continuer, Retour ou Rejouer).
-export function ouvrirEcranDeFin({ fin, etat, contexte = {}, bilan = null, deblocage = null, liberer = () => {}, source, dependances = {} }) {
+export function ouvrirEcranDeFin({ fin, etat, contexte = {}, bilan = null, deblocage = null, action = null, liberer = () => {}, source, dependances = {} }) {
   const d = { ...dependancesReelles(), ...dependances };
   const laSource = source === undefined ? d.lireLaSource() : source;
-  const modele = modeleDeLaFin({ fin, etat, contexte, source: laSource, bilan, deblocage });
+  const modele = modeleDeLaFin({ fin, etat, contexte, source: laSource, bilan, deblocage, action });
   if (modele === null) throw new Error('fin_absente');
 
   // --- Mise en page ---
@@ -179,6 +180,15 @@ export function ouvrirEcranDeFin({ fin, etat, contexte = {}, bilan = null, deblo
     blocDeblocage.append(creerScotch({ texte: modele.deblocage }));
   }
 
+  // Lot 211 : bouton de l'action propre, entre le scotch « … débloqué » et les boutons ; présent et actif dès l'ouverture, hors séquence.
+  let boutonDAction = null;
+  if (modele.action) {
+    boutonDAction = noeud('button', 'bouton-secondaire fin-action', colonne);
+    boutonDAction.type = 'button';
+    if (modele.action.icone) boutonDAction.append(creerIcone(modele.action.icone, 18));
+    boutonDAction.append(document.createTextNode(modele.action.texte));
+  }
+
   const zoneDesActions = noeud('div', 'fin-actions', colonne);
   const continuer = noeud('button', 'bouton-principal fin-continuer', zoneDesActions);
   continuer.type = 'button';
@@ -193,8 +203,30 @@ export function ouvrirEcranDeFin({ fin, etat, contexte = {}, bilan = null, deblo
 
   // --- Invitation à installer : servie quand la séquence est finie (§ 6.8) ---
 
-  const service = enregistrerEcranDeFin();
+  const service = d.enregistrerEcranDeFin();
   let revueOuverte = null;
+
+  // La feuille ouverte par l'action retient l'invitation comme la revue (§ 6.8 du lot 211).
+  let actionOuverte = false;
+  if (boutonDAction) {
+    boutonDAction.addEventListener('click', () => {
+      if (actionOuverte) return;
+      actionOuverte = true;
+      // Marquée ouverte avant d'ouvrir : si une autre feuille se ferme d'un coup, l'invitation ne passe pas entre les deux.
+      service.actionOuverte();
+      const surFermee = () => {
+        if (!actionOuverte) return;
+        actionOuverte = false;
+        service.actionFermee();
+      };
+      try {
+        modele.action.ouvrir({ surFermee });
+      } catch (erreur) {
+        console.error(erreur);
+        surFermee();
+      }
+    });
+  }
 
   // --- Écran ---
 

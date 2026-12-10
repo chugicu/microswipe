@@ -3,7 +3,7 @@
 // Les lignes complètes du jeu fictif (lot-102.md § 6.2 à § 6.10), écrites une seule fois comme dans le fichier Contenu.
 // Toutes les valeurs sont des textes, nombres compris. Les paquets sont assemblés dans paquets-fictifs.js.
 
-export const VERSION_CONTENU = 14;
+export const VERSION_CONTENU = 15;
 export const GENERE_LE = '2027-01-01T00:00:00.000Z';
 
 const MODIFIE_LE = '2027-01-01T00:00:00.000Z';
@@ -21,6 +21,8 @@ export const EN_TETES = Object.freeze({
   Autres_faits_fictifs: ['ID', 'Libellé', 'Colonne C', 'Source', 'Page', 'Statut', 'Validé par', 'Date de validation', 'Commentaire du validateur', 'Champs validés', 'Archivé le', 'Modifié le', 'Modifié par'],
   // Lot 210 : onglet des espèces du jeu fictif (lot-210.md § 6.14), nommé par la clé `bestiaire.onglet`.
   Especes_fictives: ['ID', 'Nom', 'Famille', 'Colonne G', 'Colonne F', 'Statut', 'Validé par', 'Date de validation', 'Commentaire du validateur', 'Champs validés', 'Archivé le', 'Modifié le', 'Modifié par'],
+  // Lot 211 : onglet `Notions` (schéma § 3.10), texte des nuances du niveau révélation fictif.
+  Notions: ['ID', 'Thème', 'Énoncé du fait', 'Source', 'Page', 'Remarque', 'Statut', 'Validé par', 'Date de validation', 'Commentaire du validateur', 'Champs validés', 'Archivé le', 'Modifié le', 'Modifié par'],
 });
 
 // Réglages (lot-102.md § 6.4), identiques dans les deux paquets, dans cet ordre.
@@ -99,6 +101,11 @@ const avecQcm = (reglages, choix, aspect) => JSON.stringify({ ...(typeof reglage
 export const REGLAGES_QCU_3 = avecQcu({}, 4, 'cartes');
 export const REGLAGES_QCU_4 = avecQcu(JSON.parse(REGLAGES_SWIPE_4), 3, 'petri');
 export const REGLAGES_QCM_10 = avecQcm({ v: 1 }, 4, 'petri');
+// Lot 211 : niveau révélation NIV-0013, même bloc `qcu` que NIV-0003, plus la clé `revelation` (lot-211.md § 6.3).
+export const REGLAGES_REVELATION_13 = JSON.stringify({
+  ...JSON.parse(REGLAGES_QCU_3),
+  revelation: { faits: ['Notions:NOT-0001', 'Notions:NOT-0002'], colonne: 'Énoncé du fait' },
+});
 export const REGLAGES_QCU_11 = avecQcm(avecQcu({
   correspondances: { ...TABLE_C },
   swipe: { directions: [direction('gauche', 'Réponse 3'), direction('droite', 'Réponse 4')] },
@@ -168,6 +175,8 @@ const NIVEAUX = [
   ['NIV-0010', 'MON-04', '1', 'normal', 'qcm', REGLAGES_QCM_10],
   ['NIV-0011', 'MON-04', '2', 'boss', 'qcu', REGLAGES_QCU_11],
   ['NIV-0012', 'MON-02', '3', 'normal', 'tri', REGLAGES_TRI_12],
+  // Lot 211 : révélation du monde 1, après NIV-0003 (le boss reste dernier quel que soit son Ordre).
+  ['NIV-0013', 'MON-01', '4', 'révélation', 'qcu', REGLAGES_REVELATION_13],
 ];
 
 export const LIGNES_NIVEAUX = NIVEAUX.map(([id, monde, ordre, type, mecanique, reglages]) => construireLigne(EN_TETES.Niveaux, {
@@ -249,6 +258,24 @@ export const LIGNES_ESPECES_FICTIVES = ESPECES_FICTIVES.map(([id, nom, famille, 
   ...COMMUNES,
 }));
 
+// Notions (lot-211.md § 6.11). NOT-0002 n'est pas validée : aucune de ses colonnes n'est servie au paquet « internes ».
+const NOTIONS = [
+  ['NOT-0001', 'Nuance fictive 1', '7', 'Validé'],
+  ['NOT-0002', 'Nuance fictive 2', '8', 'À valider'],
+];
+
+export const LIGNES_NOTIONS = NOTIONS.map(([id, enonce, page, etat]) => construireLigne(EN_TETES.Notions, {
+  ID: id,
+  Thème: 'Thème fictif',
+  'Énoncé du fait': enonce,
+  Source: 'S1',
+  Page: page,
+  Remarque: '',
+  ...colonnesDeValidation(etat),
+  'Champs validés': '',
+  ...COMMUNES,
+}));
+
 // Questions (§ 6.9). `FF-<n>` vaut `Faits_fictifs:FF-<n>`, `AF-<n>` vaut `Autres_faits_fictifs:AF-<n>`, `EF-<n>` vaut `Especes_fictives:EF-<n>` (lot 210).
 const ONGLET_DU_PREFIXE = { FF: 'Faits_fictifs', AF: 'Autres_faits_fictifs', EF: 'Especes_fictives' };
 const referenceDeFait = (identifiant) => `${ONGLET_DU_PREFIXE[identifiant.split('-')[0]]}:${identifiant}`;
@@ -319,6 +346,9 @@ const COMPOSITION_AJOUTEE = [
   ['NIV-0003', 'Q-000020', 4],
   ['NIV-0003', 'Q-000021', 5],
   ['NIV-0003', 'Q-000022', 6],
+  // Lot 211 : deux questions QCU de NIV-0003 placées dans la révélation NIV-0013 (CMP-000042 et CMP-000043).
+  ['NIV-0013', 'Q-000008', 1],
+  ['NIV-0013', 'Q-000009', 2],
 ];
 
 export const LIGNES_COMPOSITION = [

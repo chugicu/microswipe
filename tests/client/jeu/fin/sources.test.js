@@ -51,21 +51,22 @@ test('18. indexerPaquet : sourcesParId (S1, S2), première ligne en cas de doubl
 const EMPREINTES_V11 = {
   // Version 13 : seul le seuil du boss MON-01 (90 → 25) change ; empreintes recalculées.
   // Version 14 (lot 210) : section `especes`, onglet Especes_fictives, colonne `ID espèce`, trois questions de NIV-0003, clés `bestiaire.*` ; empreintes recalculées.
-  internes: '896130dc81e4272b8eba53de57f6639f98f9b70abc44a61246e96971405c0e2a',
-  admin: '1595a85bceb365d63ec0ed229511e725abbb98b95f9b910043d967225208ec46',
+  // Version 15 (lot 211) : niveau NIV-0013, CMP-000042 et CMP-000043, onglet Notions ; empreintes recalculées (sans ces ajouts, elles redonnent celles de la version 14).
+  internes: 'c2626f29ea636d13107927fd11268052c120a00f2bb1bdb8f6ec64b3800af015',
+  admin: '76dc18f37b15e669f6fc69af37bb10330fe7d79482747d04abf0e532c0ffc4ca',
   reglages: '05766b4c8d8b45e3999c8227c047acc2d1212bef333911d1e36eab02c623b245',
 };
 const empreinte = (o) => createHash('sha256').update(JSON.stringify(o)).digest('hex');
 
 test('19. jeu fictif : version 12, lignes Sources fictives, aucune autre ligne changée', () => {
-  assert.equal(VERSION_CONTENU, 14); // lot 210
+  assert.equal(VERSION_CONTENU, 15); // lot 211
   assert.deepEqual(LIGNES_SOURCES.map((l) => [l.ID, l.Source, l.Version]), [['S1', 'Référentiel fictif', '1'], ['S2', 'Autre référentiel fictif', '2']]);
   for (const ligne of LIGNES_SOURCES) assert.deepEqual(Object.keys(ligne), ['ID', 'Source', 'Version']);
   for (const [nom, fabrique] of [['internes', paquetInternesFictif], ['admin', paquetAdminFictif]]) {
     const { versionContenu, reglages, sources, ...reste } = fabrique();
     const { 'contenu.version': v, ...autresReglages } = reglages;
-    assert.equal(versionContenu, 14);
-    assert.equal(v, '14');
+    assert.equal(versionContenu, 15);
+    assert.equal(v, '15');
     assert.equal(empreinte(reste), EMPREINTES_V11[nom], `${nom} : autres sections inchangées`);
     assert.equal(empreinte(autresReglages), EMPREINTES_V11.reglages);
     assert.deepEqual(sources.map((l) => l.ID), ['S1', 'S2']);

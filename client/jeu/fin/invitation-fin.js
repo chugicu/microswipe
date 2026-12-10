@@ -15,7 +15,7 @@ export function creerServiceDInvitation(dependances = {}, { ecouter = null } = {
   let demande = false;
   let partieVue = null; // identifiant de la dernière partie ouverte (le re-test garde celui de la partie)
   let partieDeLaDemande = null;
-  let ecranActuel = null; // { sequenceFinie, revueOuverte, servie }
+  let ecranActuel = null; // { sequenceFinie, revueOuverte, actionOuverte, servie }
 
   function servir() {
     const ecran = ecranActuel;
@@ -43,7 +43,7 @@ export function creerServiceDInvitation(dependances = {}, { ecouter = null } = {
   }
 
   function tenter() {
-    if (demande && ecranActuel && ecranActuel.sequenceFinie && !ecranActuel.revueOuverte) servir();
+    if (demande && ecranActuel && ecranActuel.sequenceFinie && !ecranActuel.revueOuverte && !ecranActuel.actionOuverte) servir();
   }
 
   if (ecouter) {
@@ -66,12 +66,15 @@ export function creerServiceDInvitation(dependances = {}, { ecouter = null } = {
     },
     // Appelé à l'ouverture d'un écran de fin : rend ce qu'il faut pour le tenir au courant.
     enregistrerEcranDeFin() {
-      const ecran = { sequenceFinie: false, revueOuverte: false, servie: false };
+      const ecran = { sequenceFinie: false, revueOuverte: false, actionOuverte: false, servie: false };
       ecranActuel = ecran;
       return {
         sequenceTerminee() { ecran.sequenceFinie = true; if (ecranActuel === ecran) tenter(); },
         revueOuverte() { ecran.revueOuverte = true; },
         revueFermee() { ecran.revueOuverte = false; if (ecranActuel === ecran) tenter(); },
+        // Lot 211 : la feuille ouverte par l'action de fin retient l'invitation comme la revue.
+        actionOuverte() { ecran.actionOuverte = true; },
+        actionFermee() { ecran.actionOuverte = false; if (ecranActuel === ecran) tenter(); },
         fermer() { if (ecranActuel === ecran) { ecranActuel = null; demande = false; } },
       };
     },

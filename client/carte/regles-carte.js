@@ -101,7 +101,9 @@ function dessinDuPoint({ boss, etat, type, courant, test }) {
   }
   if (etat === 'reussi') return 'colonie';
   if (etat === 'ouvert') return test ? 'ouvert-test' : courant ? 'courant' : 'ouvert';
-  return type === 'révélation' ? 'verrou-loupe' : 'verrou';
+  // Lot 211 : une révélation verrouillée ne se distingue pas d'un autre niveau (le dessin `verrou-loupe` n'est plus produit).
+  void type;
+  return 'verrou';
 }
 
 function libelleDuMonde(numero, nom, etatDuMonde) {
@@ -177,7 +179,7 @@ function modeleDuMonde({ monde, rang, index, etat, test, anomalies, etoilesVisib
       etoiles: reussi && !test ? n.etoiles : null,
       score: null,
       pastille: null,
-      etiquette: reussi && !test && joue && n.type === 'normal' ? Object.freeze({ texte: libelleDeMecanique(texte(ligneDuNiveau?.['Mécanique'])) }) : null,
+      etiquette: reussi && !test && joue && (n.type === 'normal' || n.type === 'révélation') ? Object.freeze({ texte: libelleDeMecanique(texte(ligneDuNiveau?.['Mécanique'])) }) : null,
       jouer: dessin === 'courant',
       toucher: !ouvert ? 'aucun' : n.etat === 'reussi' || n.etat === 'ouvert' ? 'action' : 'annonce',
       annonce: ouvert && n.etat !== 'reussi' && n.etat !== 'ouvert' ? (n.jouable === false ? TEXTES_DE_LA_CARTE.niveauPasPretAnnonce : TEXTES_DE_LA_CARTE.niveauVerrouilleAnnonce) : null,

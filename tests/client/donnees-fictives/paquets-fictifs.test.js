@@ -44,9 +44,10 @@ test('7. les identifiants de chaque section sont ceux du § 6.11, dans l\'ordre'
   // Les effectifs écrits dans la spec.
   // Lot 210 : trois questions et trois lignes de composition de plus (NIV-0003).
   assert.equal(internes.questions.length, 19);
-  assert.equal(internes.composition.length, 35);
+  // Lot 211 : deux lignes de composition de plus (NIV-0013).
+  assert.equal(internes.composition.length, 37);
   assert.equal(admin.questions.length, 22);
-  assert.equal(admin.composition.length, 41);
+  assert.equal(admin.composition.length, 43);
 });
 
 test('8. « internes » : aucune colonne réservée, colonnes exactes de chaque ligne', () => {
@@ -182,8 +183,11 @@ test('14. second contrôle : les questions servies sont celles de « internes »
     .filter((ligne) => niveauxRetenus.includes(ligne.Niveau) && servies.includes(ligne.Question))
     .map((ligne) => ligne.ID);
   assert.deepEqual(ids(internes.composition), compositionRetenue);
-  // Les faits de « internes » sont ceux que citent les questions servies.
+  // Les faits de « internes » sont ceux que citent les questions servies, plus (lot 211, § 6.12) ceux que nomme la clé `revelation` d'une révélation retenue.
   const cites = new Set(internes.questions.flatMap((question) => couplesDeLaQuestion(question).map((c) => `${c.onglet}:${c.identifiant}`)));
+  for (const niveau of internes.niveaux.filter((n) => n.Type === 'révélation')) {
+    for (const reference of JSON.parse(niveau.Réglages).revelation.faits) cites.add(reference);
+  }
   const presents = Object.entries(internes.faits).flatMap(([onglet, lignes]) => lignes.map((ligne) => `${onglet}:${ligne.ID}`));
   assert.deepEqual([...presents].sort(), [...cites].sort());
 });
@@ -302,7 +306,7 @@ test('17. Réglages des niveaux et valeurs fermées', () => {
     for (const niveau of paquet.niveaux) {
       const lu = lireReglagesDuNiveau(niveau.Réglages);
       assert.ok(lu.lisible, `${type}/${niveau.ID} : Réglages illisible`);
-      assert.ok(['normal', 'boss'].includes(niveau.Type), `${niveau.ID} : Type`);
+      assert.ok(['normal', 'révélation', 'boss'].includes(niveau.Type), `${niveau.ID} : Type`); // lot 211 : révélation
       assert.ok(['oui', 'non'].includes(niveau.Simplifié), `${niveau.ID} : Simplifié`);
     }
     for (const question of paquet.questions) {
@@ -327,6 +331,7 @@ const REPONSES_PAR_NIVEAU = {
   'NIV-0006': { 'Q-000013': ['Réponse 3'], 'Q-000014': ['Réponse 4'], 'Q-000015': ['Réponse 3'] },
   'NIV-0008': { 'Q-000016': ['Réponse 2'], 'Q-000017': null },
   'NIV-0010': { 'Q-000018': ['Réponse propre D', 'Réponse propre G'], 'Q-000019': ['Réponse propre E', 'Réponse propre F'] },
+  'NIV-0013': { 'Q-000008': ['Réponse propre A'], 'Q-000009': ['Réponse propre B'] }, // lot 211
 };
 
 // Réponse attendue d'une question dans un niveau, d'après lot-201.md § 6.4 ; `null` si la question est écartée.

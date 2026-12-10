@@ -15,7 +15,6 @@ export const TEXTES_DE_LA_FICHE = Object.freeze({
   tamponLigne2: 'simplifiée',
   tamponLibelle: 'Version simplifiée',
   mentionSimplifiee: "Certaines nuances t'attendent plus loin dans le jeu.",
-  mentionRevelation: "Ce niveau ne se dévoile qu'en le jouant.",
   trio: '{e} étoile(s) sur 3',
   pourcentage: '{p} %',
   questions: '{n} question(s)',
@@ -160,16 +159,15 @@ export function modeleDeLaFiche({ etat, index, idNiveau, preparer, apparence = '
   const mecanique = texte(ligneDuNiveau?.['Mécanique']);
   const joue = !jamaisJoue;
   const jouable = (dansLEtat.etat === 'ouvert' || dansLEtat.etat === 'reussi') && dansLEtat.jouable === true;
-  const medaillon = type === 'revelation' && jamaisJoue
-    ? { cas: 'revelation', aspect: null }
-    : joue ? { cas: 'colonie', aspect: aspectDeColonie(rang, type) } : { cas: 'jamais-joue', aspect: aspectDeColonie(rang, type) };
+  // Lot 211 : une révélation suit la règle d'un niveau ; rien ne la distingue avant la première partie (ni médaillon, ni mention).
+  const medaillon = joue ? { cas: 'colonie', aspect: aspectDeColonie(rang, type) } : { cas: 'jamais-joue', aspect: aspectDeColonie(rang, type) };
   return gelerEnProfondeur({
     ...base,
     scotch: formater(T.scotchNiveau, { m: numero, k: rang }, 1),
     libelle: libelleAvecTitre(formater(T.libelleNiveau, { m: numero, k: rang }, 1), titre),
     medaillon,
     tampon: simplifie,
-    mention: simplifie ? 'simplifiee' : type === 'revelation' && jamaisJoue ? 'revelation' : null,
+    mention: simplifie ? 'simplifiee' : null,
     trio: {
       nombre,
       pourcentages: seuils ? seuils.map((p) => formater(T.pourcentage, { p }, 1)) : null,

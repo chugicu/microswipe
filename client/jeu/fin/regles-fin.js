@@ -157,7 +157,7 @@ export function schemaDuMonde({ etat, idNiveau }) {
   });
 }
 
-export function modeleDeLaFin({ fin, etat, contexte = {}, source = null, bilan = null, deblocage = null }) {
+export function modeleDeLaFin({ fin, etat, contexte = {}, source = null, bilan = null, deblocage = null, action = null }) {
   if (!fin) return null;
   const T = TEXTES_DE_LA_FIN;
   const boss = etat?.type === 'boss';
@@ -191,6 +191,8 @@ export function modeleDeLaFin({ fin, etat, contexte = {}, source = null, bilan =
     reTest: bilan ? formater(bilan.total === 1 ? T.reTestUn : T.reTest, { j: bilan.justes, t: bilan.total }) : null,
     deblocage: typeof deblocage === 'string' && deblocage !== '' ? deblocage : null,
     revue,
+    // Lot 211 : l'action propre (bouton « Nouvelle nuance »), ou null ; elle n'est pas gelée (elle porte sa fonction `ouvrir`).
+    action: action && typeof action === 'object' ? action : null,
     libelle: titre === '' ? T.libelleEcranFinSansTitre : formater(T.libelleEcranFin, { titre }),
   });
 }

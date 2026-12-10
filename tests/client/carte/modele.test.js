@@ -64,7 +64,7 @@ test('9. modèle : points', () => {
   ], 'NIV-0003');
   const [a, b, c] = modeleDeLaCarte({ etat, index }).mondes;
   const p = a.points;
-  assert.deepEqual(p.map((x) => x.dessin), ['colonie', 'colonie', 'courant', 'verrou', 'verrou-loupe', 'verrou', 'boss-verrou']);
+  assert.deepEqual(p.map((x) => x.dessin), ['colonie', 'colonie', 'courant', 'verrou', 'verrou', 'verrou', 'boss-verrou']); // lot 211 : plus de `verrou-loupe`
   assert.deepEqual(p.map((x) => x.aspect), ['lisse', 'muqueuse', 'rugueuse', 'lisse', 'muqueuse', 'rugueuse', 'boss']);
   assert.equal(p[0].etoiles, 2);
   assert.deepEqual({ ...p[0].etiquette }, { texte: 'Swipe' }, 'mécanique du niveau déjà joué');

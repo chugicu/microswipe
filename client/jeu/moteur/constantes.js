@@ -2,7 +2,8 @@
 
 export const MODE_CAMPAGNE = 'campagne';
 
-export const TYPES_JOUABLES = Object.freeze(['normal', 'boss']);
+// Lot 211 : une révélation se prépare, se joue et se note comme un niveau normal.
+export const TYPES_JOUABLES = Object.freeze(['normal', 'révélation', 'boss']);
 
 // Une mécanique de la phase 6 ajoute sa ligne ici, dans son propre lot.
 export const FORMES_PAR_MECANIQUE = Object.freeze({ swipe: 'unique', qcu: 'unique', qcm: 'ensemble', tri: 'multiple' });

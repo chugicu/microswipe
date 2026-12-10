@@ -14,13 +14,13 @@ test('21. structure : fin.css après tri.css, demarrerFin après demarrerJeu, co
   assert.ok(html.indexOf('href="client/jeu/fin/fin.css"') > html.indexOf('href="client/jeu/tri/tri.css"'));
   assert.ok(html.indexOf('href="client/jeu/tri/tri.css"') > 0);
   const demarrage = lire('client/demarrage.js');
-  assert.match(demarrage, /demarrerJeu, demarrerFin, demarrerProgression, demarrerReprise, demarrerBestiaire\]/ /* lots 208, 209 et 210 */);
+  assert.match(demarrage, /demarrerJeu, demarrerFin, demarrerProgression, demarrerReprise, demarrerBestiaire, demarrerRevelation\]/ /* lots 208 à 211 */);
   assert.match(demarrage, /import \{ demarrerFin \} from '\.\/jeu\/fin\/fin\.js'/);
   const coquille = lire('client/coquille/sw/regles-sw.js');
   for (const f of FICHIERS) assert.ok(coquille.includes(`'${f}'`), `${f} absent de FICHIERS_DE_LA_COQUILLE`);
   const client = Number(/VERSION_CLIENT = (\d+)/.exec(lire('client/version.js'))[1]);
   const coq = Number(/VERSION_DE_LA_COQUILLE = (\d+)/.exec(lire('sw.js'))[1]);
-  assert.equal(client, 73); // lot 210
+  assert.equal(client, 74); // lot 211
   assert.equal(coq, client);
 });
 
@@ -55,10 +55,14 @@ test('22. fichiers hors lot inchangés depuis le commit de départ', () => {
     return; // sans git, le contrôle est sauté
   }
   assert.deepEqual(modifies.sort(), [
+    'client/fiche/dessin-fiche.js', // lot 211 (§ 6.7)
+    'client/fiche/fiche-du-niveau.js', // lot 211 : `definirLienNuance`
+    'client/fiche/regles-fiche.js', // lot 211
     'client/jeu/ecran/ecran-de-jeu.css',
     'client/jeu/ecran/ecran-de-jeu.js',
     'client/jeu/ecran/lancement.js', // lot 209 : option intercalaire
     'client/jeu/ecran/regles-ecran.js',
+    'client/jeu/moteur/constantes.js', // lot 211 : `TYPES_JOUABLES`
     'client/jeu/moteur/lecture.js',
   ]);
 });
