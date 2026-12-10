@@ -33,13 +33,13 @@ test('53. état provisoire retiré, démarrage et coquille', () => {
   assert.ok(!existsSync(join(RACINE, 'client/carte/etat-provisoire.js')));
   for (const f of fichiersDe('client')) assert.ok(!/sourceProvisoire/.test(lire(f)), f);
   const demarrage = lire('client/demarrage.js');
-  assert.match(demarrage, /DEMARRAGES_BRANCHES = \[[^\]]*, demarrerProgression(, demarrerReprise)?\];/);
+  assert.match(demarrage, /DEMARRAGES_BRANCHES = \[[^\]]*, demarrerProgression(, demarrerReprise(, demarrerBestiaire)?)?\];/); // lots 209 et 210
   assert.match(demarrage, /import \{ demarrerProgression \} from '\.\/progression\/demarrage\.js'/);
   const coquille = lire('client/coquille/sw/regles-sw.js');
   for (const f of ['regles', 'depot-indexeddb', 'suivi', 'demarrage']) assert.ok(coquille.includes(`'client/progression/${f}.js'`), f);
   assert.ok(!coquille.includes('etat-provisoire'));
   const client = Number(/VERSION_CLIENT = (\d+)/.exec(lire('client/version.js'))[1]);
-  assert.equal(client, 72); // lot 209
+  assert.equal(client, 73); // lot 210
   assert.equal(Number(/VERSION_DE_LA_COQUILLE = (\d+)/.exec(lire('sw.js'))[1]), client);
 });
 
@@ -51,7 +51,7 @@ test('54. fichiers hors lot inchangés depuis le commit de départ', (t) => {
     t.skip('git indisponible');
     return;
   }
-  assert.deepEqual(sortie.split('\n').map((l) => l.trim()).filter(Boolean), ['client/jeu/ecran/lancement.js']); // lot 209 : option intercalaire
+  assert.deepEqual(sortie.split('\n').map((l) => l.trim()).filter(Boolean), ['client/contenu/forme-du-paquet.js', 'client/design/jetons.css', 'client/jeu/ecran/lancement.js', 'client/jeu/moteur/lecture.js']); // lot 209 : option intercalaire ; lot 210 : section `especes`, index, jetons
 });
 
 test('55. annonce des points de la carte', () => {

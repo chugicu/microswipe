@@ -499,4 +499,35 @@
   --texte-source: var(--texte-legende);
   --seuil-appui: 6px;
   --revue-marque-partielle: var(--orange);
+  /* Lot 210 : bestiaire (lot-210.md § 6.1). */
+  --fiole-encre: var(--encre);
+  --fiole-verre: #F2F6FA;
+  --fiole-reflet: #FFFFFF;
+  --fiole-liege: #D9A86C;
+  --fiole-liege-trous: #A87842;
+  --liquide-1: #F6D33C;
+  --liquide-2: #F2A93B;
+  --liquide-3: #EE7D3A;
+  --liquide-4: #9CCB4E;
+  --liquide-5: #3FB8AF;
+  --liquide-6: #4FA3E0;
+  --liquide-7: #3D6FD8;
+  --liquide-8: #C98A4B;
+  --fioles-par-rangee: 6;
+  --fioles-par-rangee-large: 8;
+  --hauteur-fiole-max: 96px;
+  --hauteur-fiole-fiche: 120px;
+  --ecart-fioles: 8px;
+  --planche-epaisseur: 14px;
+  --decalage-etiquette: 22px;
+  --etiquette-fiole-fond: #FAF4DD;
+  --etiquette-fiole-texte: #3A2E14;
+  --texte-etiquette-fiole: 700 0.9375rem/1.05 var(--police-manuscrite);
+  --taille-champ-microscope: 220px;
+  --champ-fond-centre: #FFFDF6;
+  --champ-fond-bord: #E3D7B4;
+  --gram-positif: #6A3FB5;
+  --gram-positif-trait: #45277A;
+  --gram-negatif: #D9608C;
+  --gram-negatif-trait: #8A2F55;
 }

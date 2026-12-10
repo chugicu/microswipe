@@ -3,7 +3,7 @@
 // Les lignes complètes du jeu fictif (lot-102.md § 6.2 à § 6.10), écrites une seule fois comme dans le fichier Contenu.
 // Toutes les valeurs sont des textes, nombres compris. Les paquets sont assemblés dans paquets-fictifs.js.
 
-export const VERSION_CONTENU = 13;
+export const VERSION_CONTENU = 14;
 export const GENERE_LE = '2027-01-01T00:00:00.000Z';
 
 const MODIFIE_LE = '2027-01-01T00:00:00.000Z';
@@ -15,10 +15,12 @@ export const EN_TETES = Object.freeze({
   Niveaux: ['ID', 'Monde', 'Ordre', 'Type', 'Mécanique', 'Titre', 'Consigne', 'Simplifié', 'Certitude', 'Réglages', 'Archivé le', 'Modifié le', 'Modifié par'],
   Composition: ['ID', 'Niveau', 'Question', 'Ordre', 'Archivé le', 'Modifié le', 'Modifié par'],
   Questions: ['ID', 'Monde', 'Mécanique', 'Énoncé', 'Fait', 'Champ', 'Réponse propre', 'Leurres', 'Explication', 'Simplifiée', 'Palier', 'Plancher', 'Origine', 'Statut', 'Validé par', 'Date de validation', 'Commentaire du validateur', 'Archivé le', 'Modifié le', 'Modifié par'],
-  Faits_fictifs: ['ID', 'Libellé', 'Colonne A', 'Colonne B', 'Source', 'Page', 'Statut', 'Validé par', 'Date de validation', 'Commentaire du validateur', 'Champs validés', 'Archivé le', 'Modifié le', 'Modifié par'],
+  Faits_fictifs: ['ID', 'Libellé', 'Colonne A', 'Colonne B', 'Source', 'Page', 'ID espèce', 'Statut', 'Validé par', 'Date de validation', 'Commentaire du validateur', 'Champs validés', 'Archivé le', 'Modifié le', 'Modifié par'],
   // Lot 207 : seules colonnes de `Sources` qui partent dans les paquets (lot-207.md § 6.10).
   Sources: ['ID', 'Source', 'Version'],
   Autres_faits_fictifs: ['ID', 'Libellé', 'Colonne C', 'Source', 'Page', 'Statut', 'Validé par', 'Date de validation', 'Commentaire du validateur', 'Champs validés', 'Archivé le', 'Modifié le', 'Modifié par'],
+  // Lot 210 : onglet des espèces du jeu fictif (lot-210.md § 6.14), nommé par la clé `bestiaire.onglet`.
+  Especes_fictives: ['ID', 'Nom', 'Famille', 'Colonne G', 'Colonne F', 'Statut', 'Validé par', 'Date de validation', 'Commentaire du validateur', 'Champs validés', 'Archivé le', 'Modifié le', 'Modifié par'],
 });
 
 // Réglages (lot-102.md § 6.4), identiques dans les deux paquets, dans cet ordre.
@@ -35,6 +37,16 @@ export const REGLAGES_FICTIFS = Object.freeze({
   'elo.paliers': 'facile:800;moyen:1000;difficile:1200;avancé:1400',
   'elo.planchers': 'difficile:1100;avancé:1300',
   'accueil.logo': 'oui',
+  // Lot 210 : bestiaire (lot-210.md § 6.14). Données fictives, sans aucun sens médical.
+  'bestiaire.onglet': 'Especes_fictives',
+  'bestiaire.colonne_nom': 'Nom',
+  'bestiaire.colonne_famille': 'Famille',
+  'bestiaire.colonne_lien': 'ID espèce',
+  'bestiaire.dessin': JSON.stringify({
+    v: 1,
+    gram: { colonne: 'Colonne G', couleurs: { 'Valeur G1': 'positif', 'Valeur G2': 'negatif' } },
+    forme: { colonne: 'Colonne F', dessins: { 'Valeur F1': 'bacille', 'Valeur F2': 'cocci-amas', 'Valeur F3': 'cocci-chainette' } },
+  }),
 });
 
 // Blocs `Réglages` des niveaux (lot-102.md § 6.5) : textes JSON au format de lot-201.md § 6.3.
@@ -173,25 +185,27 @@ export const LIGNES_NIVEAUX = NIVEAUX.map(([id, monde, ordre, type, mecanique, r
 }));
 
 // Faits (§ 6.8). `Page` est le numéro de la ligne dans son onglet.
+// Lot 210 : la dernière colonne est `ID espèce` (vide ailleurs que sur FF-01 à FF-04).
 const FAITS_FICTIFS = [
-  ['FF-01', 'Bactérie A', 'Valeur A1', 'Valeur B1', 'Validé', ''],
-  ['FF-02', 'Bactérie B', 'Valeur A2', 'Valeur B2', 'Validé', ''],
-  ['FF-03', 'Bactérie C', 'Valeur A3', 'Valeur B1', 'Validé', ''],
-  ['FF-04', 'Bactérie D', 'Valeur A1', 'Valeur B2', 'Validé', ''],
-  ['FF-05', 'Bactérie E', 'Valeur A2', 'Valeur B1', 'Validé', ''],
-  ['FF-06', 'Bactérie F', 'Valeur A3', 'Valeur B2', 'Validé', ''],
-  ['FF-07', 'Bactérie G', 'Valeur A1', 'Valeur B7', 'À valider', 'Libellé;Colonne A'],
-  ['FF-08', 'Bactérie H', 'Valeur A2', 'Valeur B8', 'À valider', ''],
-  ['FF-09', 'Bactérie I', 'Valeur A9', 'Valeur B9', 'Validé', ''],
+  ['FF-01', 'Bactérie A', 'Valeur A1', 'Valeur B1', 'Validé', '', 'EF-01'],
+  ['FF-02', 'Bactérie B', 'Valeur A2', 'Valeur B2', 'Validé', '', 'EF-02'],
+  ['FF-03', 'Bactérie C', 'Valeur A3', 'Valeur B1', 'Validé', '', 'EF-03'],
+  ['FF-04', 'Bactérie D', 'Valeur A1', 'Valeur B2', 'Validé', '', 'EF-01;EF-02'],
+  ['FF-05', 'Bactérie E', 'Valeur A2', 'Valeur B1', 'Validé', '', ''],
+  ['FF-06', 'Bactérie F', 'Valeur A3', 'Valeur B2', 'Validé', '', ''],
+  ['FF-07', 'Bactérie G', 'Valeur A1', 'Valeur B7', 'À valider', 'Libellé;Colonne A', ''],
+  ['FF-08', 'Bactérie H', 'Valeur A2', 'Valeur B8', 'À valider', '', ''],
+  ['FF-09', 'Bactérie I', 'Valeur A9', 'Valeur B9', 'Validé', '', ''],
 ];
 
-export const LIGNES_FAITS_FICTIFS = FAITS_FICTIFS.map(([id, libelle, colonneA, colonneB, etat, champsValides], position) => construireLigne(EN_TETES.Faits_fictifs, {
+export const LIGNES_FAITS_FICTIFS = FAITS_FICTIFS.map(([id, libelle, colonneA, colonneB, etat, champsValides, idEspece], position) => construireLigne(EN_TETES.Faits_fictifs, {
   ID: id,
   Libellé: libelle,
   'Colonne A': colonneA,
   'Colonne B': colonneB,
   Source: 'S1',
   Page: String(position + 1),
+  'ID espèce': idEspece,
   ...colonnesDeValidation(etat),
   'Champs validés': champsValides,
   ...COMMUNES,
@@ -214,8 +228,29 @@ export const LIGNES_AUTRES_FAITS_FICTIFS = AUTRES_FAITS_FICTIFS.map(([id, libell
   ...COMMUNES,
 }));
 
-// Questions (§ 6.9). `FF-<n>` vaut `Faits_fictifs:FF-<n>`, `AF-<n>` vaut `Autres_faits_fictifs:AF-<n>`.
-const ONGLET_DU_PREFIXE = { FF: 'Faits_fictifs', AF: 'Autres_faits_fictifs' };
+// Espèces (lot-210.md § 6.14). EF-06 n'a que `Nom` validé : sa famille n'est pas servie au paquet « internes ».
+const ESPECES_FICTIVES = [
+  ['EF-01', 'Bactérie A', 'Famille fictive 1', 'Valeur G1', 'Valeur F1', 'Validé', ''],
+  ['EF-02', 'Bactérie B', 'Famille fictive 1', 'Valeur G2', 'Valeur F2', 'Validé', ''],
+  ['EF-03', 'Bactérie C', 'Famille fictive 2', 'Valeur G1', 'Valeur F4', 'Validé', ''],
+  ['EF-04', 'Bactérie D', 'Famille fictive 2', 'Valeur G2', 'Valeur F3', 'Validé', ''],
+  ['EF-05', 'Bactérie E', 'Famille fictive 3', 'Valeur G1', 'Valeur F2', 'Validé', ''],
+  ['EF-06', 'Bactérie F', 'Famille fictive 3', '', '', 'À valider', 'Nom'],
+];
+
+export const LIGNES_ESPECES_FICTIVES = ESPECES_FICTIVES.map(([id, nom, famille, colonneG, colonneF, etat, champsValides]) => construireLigne(EN_TETES.Especes_fictives, {
+  ID: id,
+  Nom: nom,
+  Famille: famille,
+  'Colonne G': colonneG,
+  'Colonne F': colonneF,
+  ...colonnesDeValidation(etat),
+  'Champs validés': champsValides,
+  ...COMMUNES,
+}));
+
+// Questions (§ 6.9). `FF-<n>` vaut `Faits_fictifs:FF-<n>`, `AF-<n>` vaut `Autres_faits_fictifs:AF-<n>`, `EF-<n>` vaut `Especes_fictives:EF-<n>` (lot 210).
+const ONGLET_DU_PREFIXE = { FF: 'Faits_fictifs', AF: 'Autres_faits_fictifs', EF: 'Especes_fictives' };
 const referenceDeFait = (identifiant) => `${ONGLET_DU_PREFIXE[identifiant.split('-')[0]]}:${identifiant}`;
 
 // [ID, monde, mécanique, faits, champ, réponse propre, leurres, palier, plancher, écarts à la valeur commune]
@@ -239,6 +274,10 @@ const QUESTIONS = [
   ['Q-000017', 'MON-03', 'swipe', 'FF-09', 'Colonne A', '', '', 'moyen', '', { etat: 'À corriger' }],
   ['Q-000018', 'MON-04', 'qcm', 'AF-01', 'Colonne C', 'Réponse propre D;Réponse propre G', 'Leurre 5;Leurre 6;Leurre 7', 'avancé', 'avancé', {}],
   ['Q-000019', 'MON-04', 'qcm', 'AF-02', 'Colonne C', 'Réponse propre E;Réponse propre F', 'Leurre 5;Leurre 7;Leurre 8', 'facile', '', {}],
+  // Lot 210 : trois questions sur la ligne de l'espèce EF-01 (famille, colonne G, colonne F), à la fin de NIV-0003.
+  ['Q-000020', 'MON-01', 'qcu', 'EF-01', 'Famille', 'Famille fictive 1', 'Famille fictive 2;Famille fictive 3;Famille fictive 4', 'moyen', '', {}],
+  ['Q-000021', 'MON-01', 'qcu', 'EF-01', 'Colonne G', 'Valeur G1', 'Valeur G2;Valeur G3;Valeur G4', 'moyen', '', {}],
+  ['Q-000022', 'MON-01', 'qcu', 'EF-01', 'Colonne F', 'Valeur F1', 'Valeur F2;Valeur F3;Valeur F4', 'moyen', '', {}],
 ];
 
 export const LIGNES_QUESTIONS = QUESTIONS.map(([id, monde, mecanique, faits, champ, reponsePropre, leurres, palier, plancher, ecarts]) => construireLigne(EN_TETES.Questions, {
@@ -275,15 +314,23 @@ const COMPOSITION_PAR_NIVEAU = [
   ['NIV-0012', ['Q-000011', 'Q-000012']],
 ];
 
-export const LIGNES_COMPOSITION = COMPOSITION_PAR_NIVEAU
-  .flatMap(([niveau, questions]) => questions.map((question, position) => ({ niveau, question, ordre: position + 1 })))
-  .map(({ niveau, question, ordre }, rang) => construireLigne(EN_TETES.Composition, {
-    ID: `CMP-${String(rang + 1).padStart(6, '0')}`,
-    Niveau: niveau,
-    Question: question,
-    Ordre: String(ordre),
-    ...COMMUNES,
-  }));
+// Lot 210 : trois lignes de plus pour NIV-0003, numérotées après les autres (aucun identifiant existant ne change).
+const COMPOSITION_AJOUTEE = [
+  ['NIV-0003', 'Q-000020', 4],
+  ['NIV-0003', 'Q-000021', 5],
+  ['NIV-0003', 'Q-000022', 6],
+];
+
+export const LIGNES_COMPOSITION = [
+  ...COMPOSITION_PAR_NIVEAU.flatMap(([niveau, questions]) => questions.map((question, position) => ({ niveau, question, ordre: position + 1 }))),
+  ...COMPOSITION_AJOUTEE.map(([niveau, question, ordre]) => ({ niveau, question, ordre })),
+].map(({ niveau, question, ordre }, rang) => construireLigne(EN_TETES.Composition, {
+  ID: `CMP-${String(rang + 1).padStart(6, '0')}`,
+  Niveau: niveau,
+  Question: question,
+  Ordre: String(ordre),
+  ...COMMUNES,
+}));
 
 // Sources (lot-207.md § 6.10) : deux lignes, dans l'ordre de l'onglet ; les faits fictifs gardent `Source` = S1.
 export const LIGNES_SOURCES = [

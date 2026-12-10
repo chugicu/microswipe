@@ -39,6 +39,9 @@ test('9. questionApres du déroulé de la partie : la suivante, puis null sur la
   d.appliquer(saisie(bonne(d.questionCourante())));
   assert.equal(d.questionApres().id, etat.questions[2].id);
   d.appliquer(saisie(fausse(d.questionCourante())));
+  // lot 210 : NIV-0003 a six questions ; les trois dernières sont jouées avant la dernière.
+  assert.equal(d.questionApres().id, etat.questions[3].id);
+  for (let i = 0; i < 3; i += 1) d.appliquer(saisie(bonne(d.questionCourante())));
   assert.equal(d.questionApres(), null);
 });
 
@@ -121,7 +124,7 @@ test('14. definirDeblocageDeFin : défaut null, fonction qui lève → null, sec
   const ouvertures = [];
   const fermeture = () => {};
   const f = creerFin({ ouvrirEcranDeFin: (a) => ouvertures.push(a), annoncer: () => {} });
-  const { etat, fin } = partieJouee(index, 'NIV-0003', 'bbb');
+  const { etat, fin } = partieJouee(index, 'NIV-0003', 'bbbbbb'); // lot 210 : six questions
   const jouer = () => f.finDePartie({ etat, fin, contexte: { niveau: 'NIV-0003' }, fermerLEcran: fermeture, liberer: () => {}, index });
   jouer();
   assert.equal(ouvertures.at(-1).deblocage, null);
@@ -155,7 +158,7 @@ test('15. demarrerFin : enregistre la fin et le complément, un second appel est
   assert.equal(appels[1][1], complement);
   // Erreur à l'ouverture de l'écran de fin : fermeture, annonce, liberer une seule fois.
   appels.length = 0;
-  const { etat, fin } = partieJouee(index, 'NIV-0003', 'bbb');
+  const { etat, fin } = partieJouee(index, 'NIV-0003', 'bbbbbb'); // lot 210 : six questions
   let liberes = 0;
   const fermetures = [];
   const muet = console.error;
@@ -168,7 +171,7 @@ test('15. demarrerFin : enregistre la fin et le complément, un second appel est
 });
 
 // Fin de partie avec re-test : le re-test est un double qui ouvre la fin tout de suite, comme le ferait « Quitter » ; l'écran de fin est le vrai contrôleur de boutons.
-function sceneDeFin({ choix = 'fbf' } = {}) {
+function sceneDeFin({ choix = 'fbfbbb' } = {}) { // lot 210 : six questions
   const { etat, fin } = partieJouee(index, 'NIV-0003', choix);
   const traces = [];
   const liberer = () => traces.push('liberer');
@@ -207,7 +210,7 @@ test('16. garde du rechargement : liberer une seule fois, en quittant l’écran
   assert.deepEqual(s.traces[iLancer][1], { niveau: 'NIV-0003', monde: 'MON-01', type: 'normal' });
   assert.equal(s.traces.filter((t) => t === 'liberer').length, 1);
   // Sans erreur, pas de re-test : l'écran de fin s'ouvre directement.
-  const direct = sceneDeFin({ choix: 'bbb' });
+  const direct = sceneDeFin({ choix: 'bbbbbb' });
   assert.deepEqual(direct.retests, []);
   assert.deepEqual(direct.traces, ['fermer-partie']);
   void creerDerouleDuReTest; void reTestsDeLaPartie;

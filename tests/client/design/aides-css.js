@@ -81,13 +81,24 @@ export function jetonsDuLot207() {
   return lireTableauDeJetons(spec, spec.indexOf('### 6.1 Jetons'), spec.indexOf('### 6.2 Textes'));
 }
 
+// Tableau du § 6.1 de docs/specs/lot-210.md (même forme ; deux noms sans « à » = deux jetons, valeurs dans l'ordre).
+export function jetonsDuLot210() {
+  const spec = lire('docs/specs/lot-210.md');
+  return lireTableauDeJetons(spec, spec.indexOf('### 6.1 Jetons'), spec.indexOf('### 6.2 Textes'));
+}
+
 function lireTableauDeJetons(spec, debut, fin) {
   const jetons = [];
   for (const ligne of spec.slice(debut, fin).split('\n')) {
     if (!ligne.startsWith('| `--')) continue;
     const cellules = ligne.trim().slice(1, -1).split('|').map((c) => c.trim());
     const noms = [...cellules[0].matchAll(/`(--[a-z0-9-]+)`/g)].map((m) => m[1]);
-    if (noms.length === 2) {
+    if (noms.length >= 2 && !cellules[0].includes(' à ')) {
+      // lot 210 : « `--a`, `--b` » = deux jetons, valeurs « `x`, `y` » dans le même ordre
+      const valeurs = [...cellules[1].matchAll(/`([^`]*)`/g)].map((m) => m[1]);
+      if (valeurs.length !== noms.length) throw new Error(`paire mal lue : ${cellules[0]}`);
+      noms.forEach((nom, i) => jetons.push([nom, valeurs[i]]));
+    } else if (noms.length === 2) {
       // plage « --x-1 à --x-N »
       const [, prefixe, premier] = noms[0].match(/^(.*-)(\d+)$/);
       const dernier = Number(noms[1].match(/(\d+)$/)[1]);

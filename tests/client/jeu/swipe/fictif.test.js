@@ -38,8 +38,8 @@ test('13. six niveaux de swipe : bloc lisible, correspondances d’origine', () 
   for (const ligne of LIGNES_NIVEAUX.filter((n) => n['Mécanique'] !== 'swipe')) {
     assert.ok([REGLAGES_A, REGLAGES_C, REGLAGES_AC, REGLAGES_QCU_3, REGLAGES_QCM_10, REGLAGES_QCU_11, REGLAGES_TRI_5, REGLAGES_TRI_7, REGLAGES_TRI_12].includes(ligne['Réglages']), ligne.ID); // lot 205 : les niveaux qcu portent leur clé
   }
-  assert.equal(VERSION_CONTENU, 13); // lot 207 : section `sources`
-  assert.equal(REGLAGES_FICTIFS['contenu.version'], '13');
+  assert.equal(VERSION_CONTENU, 14); // lot 210 : section `especes`
+  assert.equal(REGLAGES_FICTIFS['contenu.version'], '14');
 });
 
 const SANS_ECRAN = {
@@ -49,8 +49,8 @@ const SANS_ECRAN = {
 for (const [nom, fabrique] of [['internes', paquetInternesFictif], ['admin', paquetAdminFictif]]) {
   test(`13. preparerNiveauPourLeJeu sur le paquet fictif « ${nom} »`, () => {
     const paquet = gelerEnProfondeur(fabrique());
-    assert.equal(paquet.versionContenu, 13);
-    assert.equal(paquet.reglages['contenu.version'], '13');
+    assert.equal(paquet.versionContenu, 14);
+    assert.equal(paquet.reglages['contenu.version'], '14');
     const index = indexerPaquet(paquet);
     const registre = registreDesMecaniques();
     for (const ligne of index.niveaux) {

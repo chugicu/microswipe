@@ -26,14 +26,14 @@ test('12. NIV-0005 et NIV-0007 : bloc tri lisible, correspondances d’origine, 
   const swipe = lireReglagesDuSwipe(REGLAGES_TRI_7);
   assert.equal(swipe.lisible, true);
   assert.equal(swipe.directions.length, 4);
-  assert.equal(VERSION_CONTENU, 13); // lot 207 : section `sources`
-  assert.equal(REGLAGES_FICTIFS['contenu.version'], '13');
+  assert.equal(VERSION_CONTENU, 14); // lot 210 : section `especes`
+  assert.equal(REGLAGES_FICTIFS['contenu.version'], '14');
 });
 
 for (const [nom, fabrique] of [['internes', paquetInternesFictif], ['admin', paquetAdminFictif]]) {
   test(`12. cases, étiquettes et jeu complet sur le paquet « ${nom} »`, () => {
     const paquet = gelerEnProfondeur(fabrique());
-    assert.equal(paquet.versionContenu, 13);
+    assert.equal(paquet.versionContenu, 14);
     const index = indexerPaquet(paquet);
     const registre = registreDesMecaniques();
     const niveau = index.niveauxParId.get('NIV-0005');

@@ -171,7 +171,7 @@ export async function controler({ charger, noter, TAILLES, reduit }) {
             if (a.effect.getTiming().duration === 120 && a.effect.getKeyframes().every((k) => !k.transform)) fondu = true;
           }
         }
-        return compteur(f) === '2 / 3' && jouable(f);
+        return compteur(f) === '2 / 6' && jouable(f);
       }, 3000, 'question suivante');
       const dt = performance.now() - t0;
       verifier(dt >= 700 && dt <= 1100, `suite après ${Math.round(dt)} ms`);
@@ -525,10 +525,11 @@ export async function controler({ charger, noter, TAILLES, reduit }) {
   });
 
   // ---------- Lot 205 : QCU (contrôles 14 à 26) ----------
+  // Lot 210 : NIV-0003 a 6 questions (trois ajoutées à la fin) ; les comptes de ce niveau passent de 3 à 6 (de 2 à 5 avec une question écartée).
 
   await controle('14. QCU : lancement', ['qcu4'], TAILLES, async (f) => {
     await lancerLaPartie(f);
-    verifier(compteur(f) === '1 / 3', `compteur ${compteur(f)}`);
+    verifier(compteur(f) === '1 / 6', `compteur ${compteur(f)}`);
     verifier(Boolean(f.d.querySelector('.consigne-jeu')), 'consigne');
     verifier(enonce(f) === 'Énoncé fictif 8', `énoncé ${enonce(f)}`);
     verifier(vueActive(f).querySelector('[aria-label="Réponses proposées"]') !== null, 'groupe « Réponses proposées »');
@@ -562,7 +563,7 @@ export async function controler({ charger, noter, TAILLES, reduit }) {
         const touches = new Set(v.getAnimations().flatMap((a) => a.effect.getKeyframes().flatMap((k) => Object.keys(k))));
         if (touches.has('opacity') && touches.has('transform')) anime = true;
       }
-      return compteur(f) === '2 / 3' && jouable(f);
+      return compteur(f) === `2 / ${{ qcu4: 6, qcu2: 3, qcu5: 3 }[etat]}` && jouable(f);
     }, 3000, 'question suivante');
     const dt = performance.now() - t0;
     verifier(dt >= 700 && dt <= 1300, `suite après ${Math.round(dt)} ms`);
@@ -580,7 +581,7 @@ export async function controler({ charger, noter, TAILLES, reduit }) {
     verifier(choixQcu(f).find(estJuste).classList.contains('choix-juste'), 'bonne réponse en vert');
     const b = f.d.querySelector('.bandeau-faux');
     verifier(b?.querySelector('.bandeau-detail')?.textContent === `La bonne réponse : ${bonne}`, `bandeau ${b?.textContent}`);
-    await attendre(() => compteur(f) === '2 / 3' && jouable(f), 3000, 'question suivante');
+    await attendre(() => compteur(f) === '2 / 6' && jouable(f), 3000, 'question suivante');
   });
 
   await controle('17. QCU : une seule réponse', ['qcu4'], UNE, async (f) => {
@@ -677,13 +678,13 @@ export async function controler({ charger, noter, TAILLES, reduit }) {
     verifier(choixQcu(f).some((b) => b.classList.contains('choix-juste')), 'la bonne réponse reste montrée');
     await toucher(f, zone(f));
     await nouvelleVue(f, vue);
-    verifier(compteur(f) === '2 / 3', compteur(f));
+    verifier(compteur(f) === '2 / 6', compteur(f));
     verifier(!f.d.querySelector('.bandeau-faux') || true, 'bandeau retiré');
   });
 
   await controle('21. QCU : questions écartées', ['enonceVide', 'leurresInsuffisants'], UNE, async (f) => {
     await lancerLaPartie(f);
-    verifier(compteur(f) === '1 / 2', `compteur ${compteur(f)}`);
+    verifier(compteur(f) === '1 / 5', `compteur ${compteur(f)}`);
   });
 
   await controle('21. QCU : sans clé', ['sansCle'], UNE, async (f) => {

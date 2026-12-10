@@ -10,7 +10,7 @@ import { etatApres } from './aide.js';
 
 test('14. migration 4 : dernière, magasin reprise ; migrations 1 à 3 inchangées', () => {
   assert.deepEqual(validerMigrations(MIGRATIONS), []);
-  const derniere = MIGRATIONS[MIGRATIONS.length - 1];
+  const derniere = MIGRATIONS[3]; // lot 210 : la migration 5 suit
   assert.deepEqual(derniere, { version: 4, lot: '209', description: 'Reprise', etapes: [{ etape: 'creerMagasin', magasin: 'reprise', cle: 'compte' }] });
   assert.deepEqual(MIGRATIONS.slice(0, 3), [
     { version: 1, lot: '104', description: 'Création de la base', etapes: [] },

@@ -8,7 +8,7 @@ import { paquetAdminFictif, paquetInternesFictif } from '../../../../client/donn
 import { indexerPaquet } from '../../../../client/jeu/moteur/lecture.js';
 
 test('17. forme du paquet : sources dans les clés et les sections, défauts attendus', () => {
-  assert.equal(CLES_DU_PAQUET.at(-1), 'sources');
+  assert.equal(CLES_DU_PAQUET.at(-2), 'sources'); // lot 210 : `especes` ajoutée après
   assert.ok(SECTIONS_DE_LIGNES.includes('sources'));
   assert.deepEqual(controlerFormeDuPaquet(paquetInternesFictif()), []);
   assert.deepEqual(controlerFormeDuPaquet(paquetAdminFictif()), []);
@@ -50,21 +50,22 @@ test('18. indexerPaquet : sourcesParId (S1, S2), première ligne en cas de doubl
 // Empreintes du jeu fictif en version 11, calculées sur le commit précédant le lot : tout sauf `sources`, `versionContenu` et `contenu.version`.
 const EMPREINTES_V11 = {
   // Version 13 : seul le seuil du boss MON-01 (90 → 25) change ; empreintes recalculées.
-  internes: '8ea012774b421d88633cdd01820af2f037d886078fc4f99793e3fa7b42db48cc',
-  admin: '76a96490615a98efe8d3b1b3d8169385c0e8a6c90689eda0cd56cd97b56d1d45',
-  reglages: '95a0c9f6a41d7a4c39c1a9c3fd961aaa48bc157c1a03c0397d98464eaf064ed7',
+  // Version 14 (lot 210) : section `especes`, onglet Especes_fictives, colonne `ID espèce`, trois questions de NIV-0003, clés `bestiaire.*` ; empreintes recalculées.
+  internes: '896130dc81e4272b8eba53de57f6639f98f9b70abc44a61246e96971405c0e2a',
+  admin: '1595a85bceb365d63ec0ed229511e725abbb98b95f9b910043d967225208ec46',
+  reglages: '05766b4c8d8b45e3999c8227c047acc2d1212bef333911d1e36eab02c623b245',
 };
 const empreinte = (o) => createHash('sha256').update(JSON.stringify(o)).digest('hex');
 
 test('19. jeu fictif : version 12, lignes Sources fictives, aucune autre ligne changée', () => {
-  assert.equal(VERSION_CONTENU, 13);
+  assert.equal(VERSION_CONTENU, 14); // lot 210
   assert.deepEqual(LIGNES_SOURCES.map((l) => [l.ID, l.Source, l.Version]), [['S1', 'Référentiel fictif', '1'], ['S2', 'Autre référentiel fictif', '2']]);
   for (const ligne of LIGNES_SOURCES) assert.deepEqual(Object.keys(ligne), ['ID', 'Source', 'Version']);
   for (const [nom, fabrique] of [['internes', paquetInternesFictif], ['admin', paquetAdminFictif]]) {
     const { versionContenu, reglages, sources, ...reste } = fabrique();
     const { 'contenu.version': v, ...autresReglages } = reglages;
-    assert.equal(versionContenu, 13);
-    assert.equal(v, '13');
+    assert.equal(versionContenu, 14);
+    assert.equal(v, '14');
     assert.equal(empreinte(reste), EMPREINTES_V11[nom], `${nom} : autres sections inchangées`);
     assert.equal(empreinte(autresReglages), EMPREINTES_V11.reglages);
     assert.deepEqual(sources.map((l) => l.ID), ['S1', 'S2']);

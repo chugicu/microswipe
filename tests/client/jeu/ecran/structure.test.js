@@ -2,13 +2,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { fichiersDe, jetonsDuCss, jetonsDuLot203, jetonsDuLot204, jetonsDuLot205, jetonsDuLot206, jetonsDuLot207, lire, normaliser, retirerCommentairesJs, RACINE } from '../../design/aides-css.js';
+import { fichiersDe, jetonsDuCss, jetonsDuLot203, jetonsDuLot204, jetonsDuLot205, jetonsDuLot206, jetonsDuLot207, jetonsDuLot210, lire, normaliser, retirerCommentairesJs, RACINE } from '../../design/aides-css.js';
 
 test('1. jetons du lot 204 : à la fin de jetons.css, après ceux du lot 203, dans l’ordre du tableau', () => {
   const attendu = jetonsDuLot204();
   assert.equal(attendu.length, 37);
   const css = jetonsDuCss();
-  const suivants = jetonsDuLot205().length + jetonsDuLot206().length + jetonsDuLot207().length; // les lots 205 à 207 ajoutent leurs jetons après ceux du lot 204
+  const suivants = jetonsDuLot205().length + jetonsDuLot206().length + jetonsDuLot207().length + jetonsDuLot210().length; // les lots 205 à 207 et 210 ajoutent leurs jetons après ceux du lot 204
   const fin = css.slice(-attendu.length - suivants, -suivants);
   assert.deepEqual(fin.map(([n]) => n), attendu.map(([n]) => n));
   for (let i = 0; i < attendu.length; i += 1) assert.equal(normaliser(fin[i][1]), normaliser(attendu[i][1]), attendu[i][0]);

@@ -15,8 +15,10 @@ const EN_TETES = {
   niveaux: ['ID', 'Monde', 'Ordre', 'Type', 'Mécanique', 'Titre', 'Consigne', 'Simplifié', 'Certitude', 'Réglages', 'Archivé le', 'Modifié le', 'Modifié par'],
   composition: ['ID', 'Niveau', 'Question', 'Ordre', 'Archivé le', 'Modifié le', 'Modifié par'],
   questions: ['ID', 'Monde', 'Mécanique', 'Énoncé', 'Fait', 'Champ', 'Réponse propre', 'Leurres', 'Explication', 'Simplifiée', 'Palier', 'Plancher', 'Origine', 'Statut', 'Validé par', 'Date de validation', 'Commentaire du validateur', 'Archivé le', 'Modifié le', 'Modifié par'],
-  Faits_fictifs: ['ID', 'Libellé', 'Colonne A', 'Colonne B', 'Source', 'Page', 'Statut', 'Validé par', 'Date de validation', 'Commentaire du validateur', 'Champs validés', 'Archivé le', 'Modifié le', 'Modifié par'],
+  // Lot 210 : colonne `ID espèce` ajoutée à Faits_fictifs ; onglet Especes_fictives.
+  Faits_fictifs: ['ID', 'Libellé', 'Colonne A', 'Colonne B', 'Source', 'Page', 'ID espèce', 'Statut', 'Validé par', 'Date de validation', 'Commentaire du validateur', 'Champs validés', 'Archivé le', 'Modifié le', 'Modifié par'],
   Autres_faits_fictifs: ['ID', 'Libellé', 'Colonne C', 'Source', 'Page', 'Statut', 'Validé par', 'Date de validation', 'Commentaire du validateur', 'Champs validés', 'Archivé le', 'Modifié le', 'Modifié par'],
+  Especes_fictives: ['ID', 'Nom', 'Famille', 'Colonne G', 'Colonne F', 'Statut', 'Validé par', 'Date de validation', 'Commentaire du validateur', 'Champs validés', 'Archivé le', 'Modifié le', 'Modifié par'],
 };
 const SECTIONS = ['mondes', 'niveaux', 'composition', 'questions'];
 const sansReservees = (colonnes) => colonnes.filter((colonne) => !COLONNES_RESERVEES.includes(colonne));
@@ -40,10 +42,11 @@ test('7. les identifiants de chaque section sont ceux du § 6.11, dans l\'ordre'
     assert.deepEqual(paquet.compositionPrevue, ATTENDU_FICTIF[type].compositionPrevue, `${type}/compositionPrevue`);
   }
   // Les effectifs écrits dans la spec.
-  assert.equal(internes.questions.length, 16);
-  assert.equal(internes.composition.length, 32);
-  assert.equal(admin.questions.length, 19);
-  assert.equal(admin.composition.length, 38);
+  // Lot 210 : trois questions et trois lignes de composition de plus (NIV-0003).
+  assert.equal(internes.questions.length, 19);
+  assert.equal(internes.composition.length, 35);
+  assert.equal(admin.questions.length, 22);
+  assert.equal(admin.composition.length, 41);
 });
 
 test('8. « internes » : aucune colonne réservée, colonnes exactes de chaque ligne', () => {
@@ -62,7 +65,7 @@ test('8. « internes » : aucune colonne réservée, colonnes exactes de chaque 
   const faitsFictifs = parId(internes.faits.Faits_fictifs);
   assert.deepEqual(Object.keys(faitsFictifs.get('FF-07')), ['ID', 'Libellé', 'Colonne A']);
   for (const identifiant of ['FF-01', 'FF-02', 'FF-03', 'FF-04', 'FF-05', 'FF-06']) {
-    assert.deepEqual(Object.keys(faitsFictifs.get(identifiant)), ['ID', 'Libellé', 'Colonne A', 'Colonne B', 'Source', 'Page']);
+    assert.deepEqual(Object.keys(faitsFictifs.get(identifiant)), ['ID', 'Libellé', 'Colonne A', 'Colonne B', 'Source', 'Page', 'ID espèce']); // lot 210
   }
   for (const ligne of internes.faits.Autres_faits_fictifs) {
     assert.deepEqual(Object.keys(ligne), ['ID', 'Libellé', 'Colonne C', 'Source', 'Page']);
@@ -82,7 +85,7 @@ test('10. « admin » : chaque ligne a exactement les colonnes du § 6.3', () =>
       assert.deepEqual(Object.keys(ligne), EN_TETES[section], `${section}/${ligne.ID}`);
     }
   }
-  for (const onglet of ['Faits_fictifs', 'Autres_faits_fictifs']) {
+  for (const onglet of ['Faits_fictifs', 'Autres_faits_fictifs', 'Especes_fictives']) {
     for (const ligne of admin.faits[onglet]) {
       assert.deepEqual(Object.keys(ligne), EN_TETES[onglet], `${onglet}/${ligne.ID}`);
     }
@@ -91,14 +94,14 @@ test('10. « admin » : chaque ligne a exactement les colonnes du § 6.3', () =>
 
 test('11. etatDesQuestions est celui du § 6.11', () => {
   const attendu = {};
-  for (let numero = 1; numero <= 19; numero += 1) {
+  for (let numero = 1; numero <= 22; numero += 1) { // lot 210 : Q-000020 à Q-000022
     attendu[`Q-${String(numero).padStart(6, '0')}`] = { servie: true, motifs: [] };
   }
   attendu['Q-000007'] = { servie: false, motifs: ['question_non_validee', 'fait_non_valide'] };
   attendu['Q-000016'] = { servie: false, motifs: ['monde_invisible'] };
   attendu['Q-000017'] = { servie: false, motifs: ['question_non_validee', 'monde_invisible'] };
   assert.deepEqual(admin.etatDesQuestions, attendu);
-  assert.equal(Object.values(admin.etatDesQuestions).filter((entree) => entree.servie).length, 16);
+  assert.equal(Object.values(admin.etatDesQuestions).filter((entree) => entree.servie).length, 19);
   assert.ok(!('etatDesQuestions' in internes));
 });
 
@@ -225,6 +228,8 @@ const CLES_REGLAGES = [
   'contenu.version', 'etoiles.seuil_1', 'etoiles.seuil_2', 'etoiles.seuil_3',
   'elo.interne.depart', 'elo.interne.k', 'elo.interne.provisoire', 'elo.question.k',
   'elo.question.poids_entrainement', 'elo.paliers', 'elo.planchers', 'accueil.logo',
+  // Lot 210 : clés du bestiaire, à la suite.
+  'bestiaire.onglet', 'bestiaire.colonne_nom', 'bestiaire.colonne_famille', 'bestiaire.colonne_lien', 'bestiaire.dessin',
 ];
 
 test('15. réglages : identiques, douze clés dans l\'ordre, formats lisibles', () => {
@@ -316,7 +321,7 @@ test('17. Réglages des niveaux et valeurs fermées', () => {
 const REPONSES_PAR_NIVEAU = {
   'NIV-0001': { 'Q-000001': ['Réponse 1'], 'Q-000002': ['Réponse 1'], 'Q-000003': ['Réponse 2'] },
   'NIV-0002': { 'Q-000004': ['non'], 'Q-000005': ['oui'], 'Q-000006': ['Réponse 1'], 'Q-000007': ['Réponse 1'] },
-  'NIV-0003': { 'Q-000008': ['Réponse propre A'], 'Q-000009': ['Réponse propre B'], 'Q-000010': ['Réponse propre C'] },
+  'NIV-0003': { 'Q-000008': ['Réponse propre A'], 'Q-000009': ['Réponse propre B'], 'Q-000010': ['Réponse propre C'], 'Q-000020': ['Famille fictive 1'], 'Q-000021': ['Valeur G1'], 'Q-000022': ['Valeur F1'] }, // lot 210
   'NIV-0005': { 'Q-000011': ['Réponse 1', 'Réponse 1', 'Réponse 2'], 'Q-000012': ['non', 'oui'] },
   'NIV-0012': { 'Q-000011': ['Réponse 1', 'Réponse 1', 'Réponse 2'], 'Q-000012': ['non', 'oui'] },
   'NIV-0006': { 'Q-000013': ['Réponse 3'], 'Q-000014': ['Réponse 4'], 'Q-000015': ['Réponse 3'] },

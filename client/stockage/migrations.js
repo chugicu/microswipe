@@ -38,4 +38,13 @@ export const MIGRATIONS = [
     description: 'Reprise',
     etapes: [{ etape: 'creerMagasin', magasin: 'reprise', cle: 'compte' }],
   },
+  {
+    version: 5,
+    lot: '210',
+    description: 'Bestiaire',
+    etapes: [
+      { etape: 'creerMagasin', magasin: 'bestiaire', cle: ['compte', 'espece'] },
+      { etape: 'creerMagasin', magasin: 'bestiaire-niveaux', cle: 'compte' },
+    ],
+  },
 ];

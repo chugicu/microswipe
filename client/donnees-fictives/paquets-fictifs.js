@@ -10,6 +10,7 @@ import {
   GENERE_LE,
   LIGNES_AUTRES_FAITS_FICTIFS,
   LIGNES_COMPOSITION,
+  LIGNES_ESPECES_FICTIVES,
   LIGNES_FAITS_FICTIFS,
   LIGNES_MONDES,
   LIGNES_NIVEAUX,
@@ -31,18 +32,21 @@ function suite(prefixe, largeur, debut, fin) {
 }
 
 const COLONNES_AF_INTERNES = ['ID', 'Libellé', 'Colonne C', 'Source', 'Page'];
-const COLONNES_FF_INTERNES = ['ID', 'Libellé', 'Colonne A', 'Colonne B', 'Source', 'Page'];
+const COLONNES_FF_INTERNES = ['ID', 'Libellé', 'Colonne A', 'Colonne B', 'Source', 'Page', 'ID espèce'];
 const COLONNES_FF_07_INTERNES = ['ID', 'Libellé', 'Colonne A'];
+// Lot 210 : colonnes servies des espèces (validées : toutes, hors réservées ; EF-06 : `ID` et ses `Champs validés`).
+const COLONNES_EF_INTERNES = ['ID', 'Nom', 'Famille', 'Colonne G', 'Colonne F'];
+const COLONNES_EF_06_INTERNES = ['ID', 'Nom'];
 
-const IDENTIFIANTS_QUESTIONS_ADMIN = suite('Q-', 6, 1, 19);
+const IDENTIFIANTS_QUESTIONS_ADMIN = suite('Q-', 6, 1, 22);
 
 // Niveaux de chaque paquet, avec le nombre de lignes de composition prévues (avant tout filtre de questions).
 const PREVU_INTERNES = {
-  'NIV-0001': 3, 'NIV-0002': 4, 'NIV-0003': 3, 'NIV-0004': 6, 'NIV-0005': 2,
+  'NIV-0001': 3, 'NIV-0002': 4, 'NIV-0003': 6, 'NIV-0004': 6, 'NIV-0005': 2,
   'NIV-0006': 3, 'NIV-0007': 5, 'NIV-0010': 2, 'NIV-0011': 3, 'NIV-0012': 2,
 };
 
-// Seize questions servies ; les trois autres, avec leurs motifs dans l'ordre de MOTIFS du lot 306.
+// Dix-neuf questions servies ; les trois autres, avec leurs motifs dans l'ordre de MOTIFS du lot 306.
 const ETAT_DES_QUESTIONS_ADMIN = {
   ...Object.fromEntries(IDENTIFIANTS_QUESTIONS_ADMIN.map((identifiant) => [identifiant, { servie: true, motifs: [] }])),
   'Q-000007': { servie: false, motifs: ['question_non_validee', 'fait_non_valide'] },
@@ -56,10 +60,11 @@ export const ATTENDU_FICTIF = Object.freeze({
   internes: {
     mondes: ['MON-01', 'MON-02', 'MON-04'],
     niveaux: [...suite('NIV-', 4, 1, 7), 'NIV-0010', 'NIV-0011', 'NIV-0012'],
-    questions: [...suite('Q-', 6, 1, 6), ...suite('Q-', 6, 8, 15), 'Q-000018', 'Q-000019'],
-    composition: [...suite('CMP-', 6, 1, 6), ...suite('CMP-', 6, 8, 26), ...suite('CMP-', 6, 32, 38)],
+    questions: [...suite('Q-', 6, 1, 6), ...suite('Q-', 6, 8, 15), ...suite('Q-', 6, 18, 22)],
+    composition: [...suite('CMP-', 6, 1, 6), ...suite('CMP-', 6, 8, 26), ...suite('CMP-', 6, 32, 41)],
     faits: {
       Autres_faits_fictifs: { 'AF-01': COLONNES_AF_INTERNES, 'AF-02': COLONNES_AF_INTERNES, 'AF-03': COLONNES_AF_INTERNES },
+      Especes_fictives: { 'EF-01': COLONNES_EF_INTERNES },
       Faits_fictifs: {
         'FF-01': COLONNES_FF_INTERNES,
         'FF-02': COLONNES_FF_INTERNES,
@@ -78,22 +83,29 @@ export const ATTENDU_FICTIF = Object.freeze({
       questions: sansReservees(EN_TETES.Questions),
     },
     compositionPrevue: PREVU_INTERNES,
+    // Lot 210 : section `especes` (identifiant → colonnes servies).
+    especes: {
+      'EF-01': COLONNES_EF_INTERNES, 'EF-02': COLONNES_EF_INTERNES, 'EF-03': COLONNES_EF_INTERNES,
+      'EF-04': COLONNES_EF_INTERNES, 'EF-05': COLONNES_EF_INTERNES, 'EF-06': COLONNES_EF_06_INTERNES,
+    },
   },
   admin: {
     mondes: suite('MON-', 2, 1, 4),
     niveaux: suite('NIV-', 4, 1, 12),
     questions: IDENTIFIANTS_QUESTIONS_ADMIN,
-    composition: suite('CMP-', 6, 1, 38),
+    composition: suite('CMP-', 6, 1, 41),
     faits: {
       Autres_faits_fictifs: { 'AF-01': null, 'AF-02': null, 'AF-03': null },
+      Especes_fictives: { 'EF-01': null },
       Faits_fictifs: Object.fromEntries(suite('FF-', 2, 1, 9).map((identifiant) => [identifiant, null])),
     },
     compositionPrevue: {
-      'NIV-0001': 3, 'NIV-0002': 4, 'NIV-0003': 3, 'NIV-0004': 6, 'NIV-0005': 2, 'NIV-0006': 3,
+      'NIV-0001': 3, 'NIV-0002': 4, 'NIV-0003': 6, 'NIV-0004': 6, 'NIV-0005': 2, 'NIV-0006': 3,
       'NIV-0007': 5, 'NIV-0008': 2, 'NIV-0009': 3, 'NIV-0010': 2, 'NIV-0011': 3, 'NIV-0012': 2,
     },
     // Ce que produirait le filtre du lot 306 sur ces lignes (le test 14 le recalcule à part).
     etatDesQuestions: ETAT_DES_QUESTIONS_ADMIN,
+    especes: Object.fromEntries(suite('EF-', 2, 1, 6).map((identifiant) => [identifiant, null])),
   },
 });
 
@@ -114,6 +126,7 @@ const retenirSection = (lignes, identifiants, colonnes) => retenir(lignes, Objec
 
 const LIGNES_DES_FAITS = {
   Autres_faits_fictifs: LIGNES_AUTRES_FAITS_FICTIFS,
+  Especes_fictives: LIGNES_ESPECES_FICTIVES,
   Faits_fictifs: LIGNES_FAITS_FICTIFS,
 };
 
@@ -136,6 +149,7 @@ function assembler(type) {
     compositionPrevue: { ...attendu.compositionPrevue },
     reglages: { ...REGLAGES_FICTIFS },
     sources: LIGNES_SOURCES.map((ligne) => ({ ...ligne })),
+    especes: retenir(LIGNES_ESPECES_FICTIVES, attendu.especes),
   };
   if (attendu.etatDesQuestions) {
     paquet.etatDesQuestions = structuredClone(attendu.etatDesQuestions);

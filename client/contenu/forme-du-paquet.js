@@ -5,12 +5,13 @@
 
 export const TYPES_DE_PAQUET = Object.freeze(['internes', 'admin']);
 
-export const SECTIONS_DE_LIGNES = Object.freeze(['mondes', 'niveaux', 'composition', 'questions', 'sources']);
+// Lot 210 : `especes` (lignes de l'onglet nommé par `bestiaire.onglet`, contrat du lot 306), contrôlée comme les autres sections de lignes.
+export const SECTIONS_DE_LIGNES = Object.freeze(['mondes', 'niveaux', 'composition', 'questions', 'sources', 'especes']);
 
 export const CLES_DU_PAQUET = Object.freeze([
   'type', 'versionContenu', 'genereLe',
   'mondes', 'niveaux', 'composition', 'questions',
-  'faits', 'compositionPrevue', 'reglages', 'sources',
+  'faits', 'compositionPrevue', 'reglages', 'sources', 'especes',
 ]);
 
 export const CLE_ETAT_DES_QUESTIONS = 'etatDesQuestions';

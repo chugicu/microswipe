@@ -64,11 +64,11 @@ test('3. texteDesSources : une, deux, sans page, vide', () => {
 test('5. reTestsDeLaPartie : erreurs dans l’ordre, boss, reTestAutorise faux, partie non terminée', () => {
   const { etat } = partieJouee(index, 'NIV-0005', 'pf');
   assert.deepEqual(reTestsDeLaPartie(etat), ['Q-000011', 'Q-000012']);
-  const trois = partieJouee(index, 'NIV-0003', 'fbf');
+  const trois = partieJouee(index, 'NIV-0003', 'fbfbbb'); // lot 210 : NIV-0003 a six questions (les trois dernières justes)
   assert.deepEqual(reTestsDeLaPartie(trois.etat), ['Q-000008', 'Q-000010']);
-  const toutes = partieJouee(index, 'NIV-0003', 'fff');
+  const toutes = partieJouee(index, 'NIV-0003', 'fffbbb');
   assert.deepEqual(reTestsDeLaPartie(toutes.etat), ['Q-000008', 'Q-000009', 'Q-000010']);
-  assert.deepEqual(reTestsDeLaPartie(partieJouee(index, 'NIV-0003', 'bbb').etat), []);
+  assert.deepEqual(reTestsDeLaPartie(partieJouee(index, 'NIV-0003', 'bbbbbb').etat), []);
   const boss = partieJouee(index, 'NIV-0004', 'ffffff');
   assert.equal(boss.etat.type, 'boss');
   assert.deepEqual(reTestsDeLaPartie({ ...boss.etat, reTestAutorise: true }), []);
@@ -78,7 +78,7 @@ test('5. reTestsDeLaPartie : erreurs dans l’ordre, boss, reTestAutorise faux, 
 });
 
 test('6. creerDerouleDuReTest : courante, suivante, rang, total, appliquer, résultats, partie intacte', () => {
-  const { etat, fin } = partieJouee(index, 'NIV-0003', 'fff');
+  const { etat, fin } = partieJouee(index, 'NIV-0003', 'fffbbb'); // lot 210 : NIV-0003 a six questions (les trois dernières justes)
   const ids = reTestsDeLaPartie(etat);
   const appels = [];
   const faux = (e, id, s, em) => { appels.push({ id, s, em }); return appliquerReTest(e, id, s, em); };
@@ -108,7 +108,7 @@ test('6. creerDerouleDuReTest : courante, suivante, rang, total, appliquer, rés
 });
 
 test('7. re-test et événements : douze champs, reTest vrai, reponsesProposees, aucune fin, fin de la partie avant', () => {
-  const { etat, emetteur, fins, reponses } = partieJouee(index, 'NIV-0003', 'fbf');
+  const { etat, emetteur, fins, reponses } = partieJouee(index, 'NIV-0003', 'fbfbbb'); // lot 210 : NIV-0003 a six questions (les trois dernières justes)
   assert.equal(fins.length, 1);
   const avant = reponses.length;
   const dansLOrdre = [];
@@ -137,11 +137,11 @@ const source = (partie) => ({ etat: { mondes: [{ monde: 'MON-01', niveaux: [{ ni
 void 0;
 
 test('10. modeleDeLaFin : étoiles, détail, boss, mode test, bilan, déblocage, revue, score arrondi', () => {
-  const j = partieJouee(index, 'NIV-0003', 'bbb');
+  const j = partieJouee(index, 'NIV-0003', 'bbbbbb'); // lot 210 : NIV-0003 a six questions (les trois dernières justes)
   const m = modeleDeLaFin({ fin: j.fin, etat: j.etat, contexte: { niveau: 'NIV-0003', titre: 'Niveau fictif' }, source: source(j.etat) });
   assert.equal(m.etoiles, 3);
   assert.equal(m.score, '100 %');
-  assert.equal(m.detail, '3 bonnes réponses sur 3');
+  assert.equal(m.detail, '6 bonnes réponses sur 6');
   assert.equal(m.scotch, 'Monde 1 · Niveau 1');
   assert.equal(m.reTest, null);
   assert.equal(m.deblocage, null);
@@ -149,7 +149,7 @@ test('10. modeleDeLaFin : étoiles, détail, boss, mode test, bilan, déblocage,
   assert.ok(Object.isFrozen(m));
   assert.equal(modeleDeLaFin({ fin: null, etat: j.etat }), null);
   // 2 étoiles, 0 étoile, score arrondi, singulier.
-  const deux = partieJouee(index, 'NIV-0003', 'bbf');
+  const deux = partieJouee(index, 'NIV-0003', 'bbfbbb');
   const m2 = modeleDeLaFin({ fin: { ...deux.fin, score: 0.8 }, etat: deux.etat, contexte: {}, source: source(deux.etat) });
   assert.equal(m2.etoiles, deux.fin.etoiles);
   const arrondi = modeleDeLaFin({ fin: { ...deux.fin, score: 0.6667 }, etat: deux.etat, contexte: {}, source: null });
@@ -158,12 +158,12 @@ test('10. modeleDeLaFin : étoiles, détail, boss, mode test, bilan, déblocage,
   assert.equal(arrondi.milieu, 'neutre');
   assert.equal(arrondi.objet, null);
   assert.equal(arrondi.revue, false, 'sans source, pas de revue');
-  const zero = partieJouee(index, 'NIV-0003', 'fff');
+  const zero = partieJouee(index, 'NIV-0003', 'ffffff');
   const m0 = modeleDeLaFin({ fin: zero.fin, etat: zero.etat, contexte: {}, source: source(zero.etat) });
   assert.equal(m0.etoiles, 0);
-  assert.equal(m0.detail, '0 bonne réponse sur 3');
-  const une = partieJouee(index, 'NIV-0003', 'bff');
-  assert.equal(modeleDeLaFin({ fin: une.fin, etat: une.etat, contexte: {}, source: source(une.etat) }).detail, '1 bonne réponse sur 3');
+  assert.equal(m0.detail, '0 bonne réponse sur 6');
+  const une = partieJouee(index, 'NIV-0003', 'bfffff');
+  assert.equal(modeleDeLaFin({ fin: une.fin, etat: une.etat, contexte: {}, source: source(une.etat) }).detail, '1 bonne réponse sur 6');
   // Boss réussi et pas encore : pas d'étoiles.
   const boss = partieJouee(index, 'NIV-0004', 'bbbbbb');
   const mb = modeleDeLaFin({ fin: boss.fin, etat: boss.etat, contexte: { niveau: 'NIV-0004' }, source: source(boss.etat) });
@@ -173,7 +173,7 @@ test('10. modeleDeLaFin : étoiles, détail, boss, mode test, bilan, déblocage,
   const rate = partieJouee(index, 'NIV-0004', 'ffffff');
   assert.equal(modeleDeLaFin({ fin: rate.fin, etat: rate.etat, contexte: {}, source: null }).detail, 'Pas encore');
   // Mode test : pas d'étoiles.
-  const test = partieJouee(index, 'NIV-0003', 'bbb', { modeTest: true });
+  const test = partieJouee(index, 'NIV-0003', 'bbbbbb', { modeTest: true });
   assert.equal(modeleDeLaFin({ fin: test.fin, etat: test.etat, contexte: {}, source: null }).etoiles, null);
   // Bilan, déblocage.
   const mr = modeleDeLaFin({ fin: j.fin, etat: j.etat, contexte: {}, source: null, bilan: { justes: 2, total: 3 }, deblocage: 'Niveau suivant débloqué' });
@@ -226,15 +226,15 @@ test('11. etapesDeLaFin : ordre des étoiles, étapes omises, plafond, propriét
 });
 
 test('12. modeleDeLaRevue : questions avec explication, titre, marques', () => {
-  const j = partieJouee(index, 'NIV-0003', 'fbf');
+  const j = partieJouee(index, 'NIV-0003', 'fbfbbb'); // lot 210 : NIV-0003 a six questions (les trois dernières justes)
   const revue = modeleDeLaRevue({ etat: j.etat, index, resultats: j.fin.resultats });
-  assert.deepEqual(revue.map((e) => [e.rang, e.marque]), [[1, 'faux'], [2, 'juste'], [3, 'faux']]);
+  assert.deepEqual(revue.map((e) => [e.rang, e.marque]), [[1, 'faux'], [2, 'juste'], [3, 'faux'], [4, 'juste'], [5, 'juste'], [6, 'juste']]);
   assert.ok(revue.every((e) => e.explication.length > 0 && e.titre.length > 0));
   assert.equal(revue[0].titre, texte(index.questionsParId.get('Q-000008')['Énoncé']));
   // Sans explication : absente.
   const idx = indexInternes();
   idx.questionsParId.get('Q-000009').Explication = '';
-  assert.deepEqual(modeleDeLaRevue({ etat: j.etat, index: idx, resultats: j.fin.resultats }).map((e) => e.rang), [1, 3]);
+  assert.deepEqual(modeleDeLaRevue({ etat: j.etat, index: idx, resultats: j.fin.resultats }).map((e) => e.rang), [1, 3, 4, 5, 6]);
   // Sans énoncé : « Question N ».
   idx.questionsParId.get('Q-000008')['Énoncé'] = '';
   assert.equal(modeleDeLaRevue({ etat: j.etat, index: idx, resultats: j.fin.resultats })[0].titre, 'Question 1');

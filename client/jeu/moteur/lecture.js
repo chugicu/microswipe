@@ -124,6 +124,12 @@ export function indexerPaquet(paquet) {
     const id = texte(ligne.ID);
     if (!sourcesParId.has(id)) sourcesParId.set(id, ligne);
   }
+  // Lot 210 : les espèces du bestiaire (section `especes`), par identifiant, la première gardée.
+  const especesParId = new Map();
+  for (const ligne of lignes(paquet.especes)) {
+    const id = texte(ligne.ID);
+    if (!especesParId.has(id)) especesParId.set(id, ligne);
+  }
   const compositionParNiveau = new Map();
   for (const ligne of lignes(paquet.composition)) {
     const niveau = texte(ligne.Niveau);
@@ -148,6 +154,8 @@ export function indexerPaquet(paquet) {
     niveauxParId,
     questionsParId,
     sourcesParId,
+    especes: lignes(paquet.especes),
+    especesParId,
     compositionParNiveau,
     faitsParCle,
     compositionPrevue: estObjetSimple(paquet.compositionPrevue) ? paquet.compositionPrevue : {},
