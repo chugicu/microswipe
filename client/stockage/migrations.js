@@ -32,4 +32,10 @@ export const MIGRATIONS = [
     description: 'Progression',
     etapes: [{ etape: 'creerMagasin', magasin: 'progression', cle: ['compte', 'niveau'] }],
   },
+  {
+    version: 4,
+    lot: '209',
+    description: 'Reprise',
+    etapes: [{ etape: 'creerMagasin', magasin: 'reprise', cle: 'compte' }],
+  },
 ];

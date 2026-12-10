@@ -108,3 +108,18 @@ test('12. definirFournisseurDOptions remplace le fournisseur', () => {
     definirFournisseurDOptions(({ index, idPartie }) => optionsDuNiveau(index, idPartie));
   }
 });
+
+// Test 31 du lot 209 : l'option `intercalaire` de ouvrirLaPartie est transmise ; sans elle, elle vaut null.
+test('31. ouvrirLaPartie transmet intercalaire à ouvrirEcranDeJeu', async () => {
+  const { etatApres } = await import('../../reprise/aide.js');
+  const { journal, deps } = doublures();
+  const lancement = creerLancement(deps);
+  const intercalaire = { titre: 'Titre d’essai', texte: 'Texte d’essai', bouton: 'Bouton d’essai' };
+  const contexte = { niveau: 'NIV-0001', monde: 'MON-01', type: 'normal', titre: 'Niveau d’essai' };
+  lancement.ouvrirLaPartie({ etat: etatApres(1), index: indexFictif(), contexte, sansEntree: true, intercalaire });
+  lancement.ouvrirLaPartie({ etat: etatApres(1), index: indexFictif(), contexte });
+  assert.deepEqual(journal.ecrans[0].intercalaire, intercalaire);
+  assert.equal(journal.ecrans[0].sansEntree, true);
+  assert.equal(journal.ecrans[1].intercalaire, null);
+  assert.equal(journal.ecrans[1].sansEntree, false);
+});

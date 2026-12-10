@@ -10,7 +10,7 @@ import { creerDepotMemoire } from './depot-memoire.js';
 
 test('48. migration 3 : le magasin progression, les deux premières migrations inchangées', () => {
   assert.doesNotThrow(() => validerMigrations(MIGRATIONS));
-  assert.equal(MIGRATIONS.length, 3);
+  assert.equal(MIGRATIONS.length, 4); // lot 209 : migration 4
   assert.deepEqual(MIGRATIONS[0], { version: 1, lot: '104', description: 'Création de la base', etapes: [] });
   assert.deepEqual(MIGRATIONS[1], { version: 2, lot: '107', description: 'Paquets de contenu', etapes: [{ etape: 'creerMagasin', magasin: 'contenu', cle: 'type' }] });
   assert.deepEqual(MIGRATIONS[2].etapes, [{ etape: 'creerMagasin', magasin: 'progression', cle: ['compte', 'niveau'] }]);

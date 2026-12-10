@@ -50,7 +50,7 @@ export function creerLancement(dependances = {}) {
     d.fermerLaFiche(() => d.annoncer(TEXTES_DU_JEU.niveauPasPret));
   };
 
-  function ouvrirLaPartie({ etat, index, contexte, sansEntree = false }) {
+  function ouvrirLaPartie({ etat, index, contexte, sansEntree = false, intercalaire = null }) {
     enCours = true;
     let libere = false;
     const liberer = () => {
@@ -66,6 +66,7 @@ export function creerLancement(dependances = {}) {
       modeTest: etat.modeTest,
       correction: 'immediate',
       sansEntree,
+      intercalaire,
       aleatoire: d.aleatoire,
       liberer,
     });

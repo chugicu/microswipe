@@ -9,18 +9,18 @@ const sansJs = (f) => retirerCommentairesJs(lire(f));
 // Commit de `dev` au début du lot (après les retouches du § 6.11, qui ne touchent aucun dossier surveillé ici) ; noté dans PROGRESS.md.
 const COMMIT_DE_DEPART = 'fe9f3430cf1a59c78e57a3e2026d651f247c4074';
 
-test('21. structure : fin.css après tri.css, demarrerFin après demarrerJeu, coquille, versions à 71', () => {
+test('21. structure : fin.css après tri.css, demarrerFin après demarrerJeu, coquille, versions à 72', () => {
   const html = lire('index.html');
   assert.ok(html.indexOf('href="client/jeu/fin/fin.css"') > html.indexOf('href="client/jeu/tri/tri.css"'));
   assert.ok(html.indexOf('href="client/jeu/tri/tri.css"') > 0);
   const demarrage = lire('client/demarrage.js');
-  assert.match(demarrage, /demarrerJeu, demarrerFin, demarrerProgression\]/ /* lot 208 */);
+  assert.match(demarrage, /demarrerJeu, demarrerFin, demarrerProgression, demarrerReprise\]/ /* lots 208 et 209 */);
   assert.match(demarrage, /import \{ demarrerFin \} from '\.\/jeu\/fin\/fin\.js'/);
   const coquille = lire('client/coquille/sw/regles-sw.js');
   for (const f of FICHIERS) assert.ok(coquille.includes(`'${f}'`), `${f} absent de FICHIERS_DE_LA_COQUILLE`);
   const client = Number(/VERSION_CLIENT = (\d+)/.exec(lire('client/version.js'))[1]);
   const coq = Number(/VERSION_DE_LA_COQUILLE = (\d+)/.exec(lire('sw.js'))[1]);
-  assert.equal(client, 71); // lot 208
+  assert.equal(client, 72); // lot 209
   assert.equal(coq, client);
 });
 
@@ -57,6 +57,7 @@ test('22. fichiers hors lot inchangés depuis le commit de départ', () => {
   assert.deepEqual(modifies.sort(), [
     'client/jeu/ecran/ecran-de-jeu.css',
     'client/jeu/ecran/ecran-de-jeu.js',
+    'client/jeu/ecran/lancement.js', // lot 209 : option intercalaire
     'client/jeu/ecran/regles-ecran.js',
     'client/jeu/moteur/lecture.js',
   ]);
