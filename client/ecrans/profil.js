@@ -9,8 +9,9 @@ let invitationOuverte = false;
 let dependances = null;
 const ID_INSTALLATION = 'installation';
 
-export function ajouterLigneProfil({ id, ordre, lire }) {
-  lignes = ordonnerLignes([...lignes, { id, ordre, lire }]);
+// `fabriquer(valeur)` (lot 213, facultatif) dessine la lame à la place de creerLame (la ligne « Admin » y pose son icône).
+export function ajouterLigneProfil({ id, ordre, lire, fabriquer = null }) {
+  lignes = ordonnerLignes([...lignes, { id, ordre, lire, fabriquer }]);
   rafraichirProfil();
 }
 
@@ -24,7 +25,7 @@ export function rafraichirProfil() {
     }
     const valeur = ligne.lire();
     if (!valeur) continue;
-    const lame = creerLame(valeur);
+    const lame = (ligne.fabriquer ?? creerLame)(valeur);
     lame.dataset.ligne = ligne.id;
     elements.push(lame);
   }

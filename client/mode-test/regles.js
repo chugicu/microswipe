@@ -13,6 +13,7 @@ export const TEXTES_DU_MODE_TEST = Object.freeze({
   droitRefuse: "Ce compte n'a pas le droit de contenu.",
   paquetIndisponible: 'Mode test indisponible : le contenu admin n\'a pas pu être chargé.',
   titreBlocAdmin: 'Admin',
+  fermer: 'Fermer',
 });
 
 const AUCUN_DROIT = Object.freeze({ contenu: false, resultats: false });

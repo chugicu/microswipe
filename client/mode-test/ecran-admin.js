@@ -1,9 +1,12 @@
-// Écran Admin du lot 213 (§ 6.4 ; design system § 13.1) : réduit au bouton d'entrée dans le mode test, et l'icône de son entrée de navigation.
+// Écran Admin du lot 213 (§ 6.4 ; design system § 13.1) : réduit au bouton d'entrée dans le mode test, ouvert depuis la ligne « Admin » de Profil, et l'icône de cette ligne.
 // Les lots 315, 316 et 501 le complètent.
+import { creerIcone } from '../design/icones.js';
 import { lireLongueur } from '../design/mouvement.js';
 import { TEXTES_DU_MODE_TEST } from './regles.js';
 
 const NS = 'http://www.w3.org/2000/svg';
+// Même taille que la croix de l'écran de jeu.
+const TAILLE_ICONE_FERMER = 18;
 
 // Clé de labo, trait 1,8 px comme les autres icônes de la navigation (choix de l'auteur du 11 décembre 2026 ; tracé « (proposé) », le lot 501 peut le remplacer).
 export const TRACE_ICONE_ADMIN = '<circle cx="7.5" cy="12" r="4.3"/><circle cx="7.5" cy="12" r="1.5" opacity=".55"/><path d="M11.8 12H21M17 12v3.2M20 12v2.4"/>';
@@ -24,8 +27,21 @@ export function messageDuRefus(code) {
 }
 
 // entrer() → promesse ; rejet portant `code`. La réussite est traitée par l'appelant (la carte du mode test s'affiche).
-export function creerEcranAdmin({ entrer }) {
+// `surFermer` (facultatif) : l'écran, ouvert par-dessus Profil, n'a pas de barre ; un bouton « Fermer » en haut, comme celui de l'écran de jeu.
+export function creerEcranAdmin({ entrer, surFermer = null }) {
   return (conteneur) => {
+    if (typeof surFermer === 'function') {
+      const barre = document.createElement('div');
+      barre.className = 'ecran-admin-barre';
+      const fermer = document.createElement('button');
+      fermer.type = 'button';
+      fermer.className = 'bouton-icone';
+      fermer.setAttribute('aria-label', TEXTES_DU_MODE_TEST.fermer);
+      fermer.append(creerIcone('fermer', TAILLE_ICONE_FERMER));
+      fermer.addEventListener('click', () => surFermer());
+      barre.append(fermer);
+      conteneur.append(barre);
+    }
     const colonne = document.createElement('div');
     colonne.className = 'colonne-de-lecture ecran-admin';
     const bouton = document.createElement('button');

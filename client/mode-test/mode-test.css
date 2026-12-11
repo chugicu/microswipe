@@ -117,10 +117,20 @@
 
 /* ---------- Écran Admin (design system § 13.1) ---------- */
 
+/* Barre de l'écran Admin ouvert depuis Profil : la croix de fermeture, placée comme celle de l'écran de jeu. */
+.ecran-admin-barre {
+  display: flex;
+  align-items: center;
+  height: var(--hauteur-barre-de-partie);
+  padding: 0 var(--esp-4);
+}
+
 .ecran-admin {
   display: flex;
   flex-direction: column;
   gap: var(--esp-4);
+  /* Écran enfant sans marges de page : les marges de la colonne sont les siennes. */
+  padding: var(--esp-2) var(--esp-4) var(--esp-6);
 }
 
 .ecran-admin .bouton-principal {

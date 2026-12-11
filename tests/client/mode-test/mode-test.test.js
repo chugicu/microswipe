@@ -95,3 +95,9 @@ test('14. aucun stockage dans mode-test.js', () => {
   const texte = readFileSync(new URL('../../../client/mode-test/mode-test.js', import.meta.url), 'utf8');
   assert.ok(!/indexedDB|localStorage|sessionStorage/.test(texte));
 });
+
+test('14 bis. « Admin » est une ligne de Profil, pas une entrée de la navigation du bas (décision de l\'auteur du 11 décembre 2026)', () => {
+  const texte = readFileSync(new URL('../../../client/mode-test/demarrage.js', import.meta.url), 'utf8');
+  assert.ok(/ajouterLigneProfil\(/.test(texte));
+  assert.ok(!/ajouterEntree/.test(texte));
+});

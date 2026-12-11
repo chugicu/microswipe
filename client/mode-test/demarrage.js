@@ -1,4 +1,4 @@
-// Démarrage du mode test (lot 213) : entrée « Admin », carte du mode test, options de partie, bannière, bloc Admin de la fiche, sortie.
+// Démarrage du mode test (lot 213) : ligne « Admin » de Profil, carte du mode test, options de partie, bannière, bloc Admin de la fiche, sortie.
 // Les droits viennent du fournisseur remplaçable (acces.js) ; ce fichier n'en vérifie aucun autrement.
 import { definirSourceDeLaCarte } from '../carte/source.js';
 import { definirComplementDeFiche, fermerLaFiche } from '../fiche/fiche-du-niveau.js';
@@ -7,7 +7,10 @@ import { definirFournisseurDOptions } from '../jeu/ecran/lancement.js';
 import { registreDesMecaniques } from '../jeu/ecran/mecaniques.js';
 import { preparerNiveauPourLeJeu } from '../jeu/ecran/regles-ecran.js';
 import { optionsDuNiveau } from '../jeu/moteur/partie.js';
-import { ajouterEntree, fermerLEcranEnfant, ouvrirOnglet } from '../navigation/routeur.js';
+import { creerLame } from '../design/lame.js';
+import { lireLongueur } from '../design/mouvement.js';
+import { ajouterLigneProfil } from '../ecrans/profil.js';
+import { fermerLEcranEnfant, ouvrirEcranEnfant, ouvrirOnglet } from '../navigation/routeur.js';
 import { demarrerProgression } from '../progression/demarrage.js';
 import { construireChemin, mondeDuNiveau } from '../progression/regles.js';
 import { preparerPourLeChemin } from '../progression/suivi.js';
@@ -22,6 +25,8 @@ import {
 } from './regles.js';
 
 export const ID_ENTREE_ADMIN = 'admin';
+// Place de la ligne « Admin » dans Profil (proposé) : après les lignes 10, 20 et 30 (installation, 309, 402), avant la ligne de vérification (90).
+export const ORDRE_LIGNE_ADMIN = 80;
 
 // Source de la carte en mode test (lot 202 § 6.7) : paquet « admin », tout ouvert, apparence « test », sans étoiles.
 export function creerSourceDeTest({ modeTest, preparer }) {
@@ -113,6 +118,8 @@ export async function demarrerModeTest() {
 
   modeTest.evenements.addEventListener('mode-test-change', () => {
     if (modeTest.estActif()) {
+      // L'écran Admin, ouvert par-dessus Profil, cède la place à la carte du mode test.
+      fermerLEcranEnfant();
       banniere.montrer();
       definirSourceDeLaCarte(sourceDeTest);
     } else {
@@ -129,13 +136,26 @@ export async function demarrerModeTest() {
   });
   evenementsDuJeu.addEventListener('partie-fermee', () => banniere.definirEtat(''));
 
-  // L'entrée « Admin » n'apparaît qu'une fois le droit « contenu » confirmé (lot 303 : refait à chaque connexion).
+  // La ligne « Admin » de Profil n'apparaît qu'une fois le droit « contenu » confirmé (lot 303 : refait à chaque connexion).
+  // Décision de l'auteur du 11 décembre 2026 : un sous-menu de Profil, pas une entrée de la navigation du bas.
   const droits = await lireDroits();
   if (droits.contenu !== true) return;
-  ajouterEntree({
+  const ouvrirLEcranAdmin = () => {
+    let ecran = null;
+    const contenu = document.createElement('div');
+    creerEcranAdmin({ entrer: () => modeTest.entrer(), surFermer: () => ecran?.fermer() })(contenu);
+    ecran = ouvrirEcranEnfant({ libelle: TEXTES_DU_MODE_TEST.entree, contenu });
+  };
+  ajouterLigneProfil({
     id: ID_ENTREE_ADMIN,
-    libelle: TEXTES_DU_MODE_TEST.entree,
-    icone: creerIconeAdmin(),
-    fabrique: creerEcranAdmin({ entrer: () => modeTest.entrer() }),
+    ordre: ORDRE_LIGNE_ADMIN,
+    lire: () => ({ icone: 'chevron', texte: TEXTES_DU_MODE_TEST.entree, surAppui: ouvrirLEcranAdmin }),
+    fabriquer: (valeur) => {
+      const lame = creerLame(valeur);
+      // La clé de labo n'est pas dans le jeu d'icônes commun : elle remplace l'icône posée par la lame.
+      const icone = lame.querySelector('.lame-depoli svg');
+      if (icone) icone.replaceWith(creerIconeAdmin(lireLongueur('--taille-icone-lame')));
+      return lame;
+    },
   });
 }
