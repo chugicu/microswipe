@@ -93,6 +93,12 @@ export function jetonsDuLot212() {
   return lireTableauDeJetons(spec, spec.indexOf('### 6.1 Jetons'), spec.indexOf('### 6.2 Textes'));
 }
 
+// Tableau du § 6.1 de docs/specs/lot-215.md (même forme ; borné par « **Icône** »).
+export function jetonsDuLot215() {
+  const spec = lire('docs/specs/lot-215.md');
+  return lireTableauDeJetons(spec, spec.indexOf('### 6.1 Jeton et icône'), spec.indexOf('**Icône**'));
+}
+
 function lireTableauDeJetons(spec, debut, fin) {
   const jetons = [];
   for (const ligne of spec.slice(debut, fin).split('\n')) {

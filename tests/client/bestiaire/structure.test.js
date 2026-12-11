@@ -27,7 +27,7 @@ test('29. structure', () => {
     assert.ok(!/#[0-9a-fA-F]{3,8}\b/.test(sans(`client/bestiaire/${f}`)), f);
     assert.ok(!/\b(rgb|hsl)a?\(/.test(sans(`client/bestiaire/${f}`)), f);
   }
-  assert.match(lire('client/demarrage.js'), /DEMARRAGES_BRANCHES = \[[^\]]*, demarrerBestiaire(, demarrerRevelation(, demarrerAnimationsDeLaCarte)?)?\];/); // lot 211 : demarrerRevelation après ; lot 212
+  assert.match(lire('client/demarrage.js'), /DEMARRAGES_BRANCHES = \[[^\]]*, demarrerBestiaire(, demarrerRevelation(, demarrerAnimationsDeLaCarte(, demarrerVibration)?)?)?\];/); // lot 211 : demarrerRevelation après ; lot 212
   for (const f of FICHIERS) assert.ok(FICHIERS_DE_LA_COQUILLE.includes(f), f);
 });
 

@@ -14,7 +14,7 @@ test('32. structure : règles pures, un seul accès à la base, démarrage en de
     assert.equal(importeLaBase, f.endsWith('depot-indexeddb.js'), f);
   }
   assert.ok(!/\bdocument\b|\bwindow\b/.test(sans('client/reprise/suivi.js')));
-  assert.match(lire('client/demarrage.js'), /DEMARRAGES_BRANCHES = \[[^\]]*, demarrerReprise, demarrerBestiaire(, demarrerRevelation(, demarrerAnimationsDeLaCarte)?)?\];/); // lot 210 : demarrerBestiaire après ; lot 211 : demarrerRevelation ; lot 212
+  assert.match(lire('client/demarrage.js'), /DEMARRAGES_BRANCHES = \[[^\]]*, demarrerReprise, demarrerBestiaire(, demarrerRevelation(, demarrerAnimationsDeLaCarte(, demarrerVibration)?)?)?\];/); // lot 210 : demarrerBestiaire après ; lot 211 : demarrerRevelation ; lot 212
   const coquille = lire('client/coquille/sw/regles-sw.js');
   for (const f of ['regles', 'depot-indexeddb', 'suivi', 'demarrage']) assert.ok(coquille.includes(`'client/reprise/${f}.js'`), f);
   // Seuls lancement.js et le moteur créent une partie.

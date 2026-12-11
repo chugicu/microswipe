@@ -10,6 +10,7 @@ export const ICONES = Object.freeze({
   partager: '<path d="M12 15V3M8 7l4-4 4 4"/><path d="M8 11H6.5A1.5 1.5 0 0 0 5 12.5v7A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5H16"/>',
   ajouter: '<rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M12 8.5v7M8.5 12h7"/>',
   chevron: '<path d="M9 6l6 6-6 6"/>',
+  vibration: '<rect x="8" y="4" width="8" height="16" rx="1.6"/><path d="M5 9v6M2.5 10.5v3M19 9v6M21.5 10.5v3"/>',
   fleche: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   'telephone-tourne': '<rect x="8" y="3" width="8" height="15" rx="1.8"/><path d="M10.8 15.5h2.4"/><path d="M4.5 15a8.5 8.5 0 0 1 1-8"/><path d="M3.6 8.6l1.9-1.6 1.6 1.9"/><path d="M19.5 9a8.5 8.5 0 0 1-1 8"/><path d="M20.4 15.4l-1.9 1.6-1.6-1.9"/>',
   'tous-les-mondes': '<ellipse cx="12" cy="6.5" rx="7.5" ry="2.7"/><path d="M4.5 11.6c0 1.5 3.4 2.7 7.5 2.7s7.5-1.2 7.5-2.7M4.5 16.7c0 1.5 3.4 2.7 7.5 2.7s7.5-1.2 7.5-2.7"/>',

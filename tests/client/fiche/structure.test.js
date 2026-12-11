@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { balisageDesMatieres, FILTRES_DE_MATIERE } from '../../../client/design/matieres.js';
 import { ICONES } from '../../../client/design/icones.js';
-import { contraste, fichiersDe, jetonsDuCss, jetonsDuLot203, jetonsDuLot204, jetonsDuLot205, jetonsDuLot206, jetonsDuLot207, jetonsDuLot210, jetonsDuLot212, lire, normaliser, retirerCommentairesCss, retirerCommentairesJs } from '../design/aides-css.js';
+import { contraste, fichiersDe, jetonsDuCss, jetonsDuLot203, jetonsDuLot204, jetonsDuLot205, jetonsDuLot206, jetonsDuLot207, jetonsDuLot210, jetonsDuLot212, jetonsDuLot215, lire, normaliser, retirerCommentairesCss, retirerCommentairesJs } from '../design/aides-css.js';
 
 const css = jetonsDuCss();
 const valeur = (nom) => css.find(([n]) => n === nom)[1];
@@ -12,7 +12,7 @@ test('1. jetons du lot 203 : à la fin de jetons.css, dans l’ordre du tableau'
   const attendu = jetonsDuLot203();
   assert.ok(attendu.length >= 60);
   // Le lot 204 ajoute ses jetons après ceux du lot 203 : les nôtres sont juste avant les siens.
-  const suivants = jetonsDuLot204().length + jetonsDuLot205().length + jetonsDuLot206().length + jetonsDuLot207().length + jetonsDuLot210().length + jetonsDuLot212().length; // lots 204 à 207 et 210
+  const suivants = jetonsDuLot204().length + jetonsDuLot205().length + jetonsDuLot206().length + jetonsDuLot207().length + jetonsDuLot210().length + jetonsDuLot212().length + jetonsDuLot215().length; // lots 204 à 207 et 210
   assert.deepEqual(css.slice(-attendu.length - suivants, -suivants).map(([n]) => n), attendu.map(([n]) => n));
   for (const [nom, v] of attendu) assert.equal(normaliser(valeur(nom)), normaliser(v), nom);
 });
@@ -28,7 +28,7 @@ test('2. icônes fermer, cadenas, coche', () => {
     assert.equal(ICONES[nom], cellules[1].replace(/^`|`$/g, ''), nom);
   }
   for (const nom of ['fermer', 'cadenas', 'coche']) assert.ok(ICONES[nom], nom);
-  assert.equal(Object.keys(ICONES).length, 18);
+  assert.equal(Object.keys(ICONES).length, 19); // lot 215 : vibration
 });
 
 test('3. contrastes de la fiche du boss et du tampon', () => {
@@ -76,7 +76,7 @@ test('14. structure du lot', () => {
   const demarrage = lire('client/demarrage.js');
   assert.match(demarrage, /DEMARRAGES_BRANCHES = \[installerMatieres, demarrerOrientation,/);
   // Le lot 204 ajoute demarrerJeu à la suite de demarrerFiche.
-  assert.match(demarrage, /demarrerCarte, demarrerFiche(, demarrerJeu(, demarrerFin(, demarrerProgression(, demarrerReprise(, demarrerBestiaire(, demarrerRevelation(, demarrerAnimationsDeLaCarte)?)?)?)?)?)?)?\]/); // lots 207 à 212
+  assert.match(demarrage, /demarrerCarte, demarrerFiche(, demarrerJeu(, demarrerFin(, demarrerProgression(, demarrerReprise(, demarrerBestiaire(, demarrerRevelation(, demarrerAnimationsDeLaCarte(, demarrerVibration)?)?)?)?)?)?)?)?\]/); // lots 207 à 212
   // Seule retouche de source.js : lireLaSource ; les exports du lot 202 sont tous là.
   const source = lire('client/carte/source.js');
   for (const nom of ['evenements', 'definirSourceDeLaCarte', 'sourceDeLaCarte', 'definirActionDuNiveau', 'actionDuNiveau', 'lireLaSource']) {

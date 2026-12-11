@@ -166,7 +166,7 @@ test('14. structure : règles pures, aucun appel réseau, contenu-local cité un
   assert.ok(!FICHIERS_DE_LA_COQUILLE.some((f) => f.startsWith('contenu-local')));
   const sw = readFileSync(join(RACINE, 'sw.js'), 'utf8');
   assert.equal(Number(/VERSION_DE_LA_COQUILLE = (\d+);/.exec(sw)[1]), VERSION_CLIENT);
-  assert.equal(VERSION_CLIENT, 79);
+  assert.equal(VERSION_CLIENT, 80); // lot 215
 
   for (const dossier of ['outils', 'serveur']) {
     for (const fichier of fichiersJs(join(RACINE, dossier))) {

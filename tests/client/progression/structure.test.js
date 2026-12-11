@@ -33,13 +33,13 @@ test('53. état provisoire retiré, démarrage et coquille', () => {
   assert.ok(!existsSync(join(RACINE, 'client/carte/etat-provisoire.js')));
   for (const f of fichiersDe('client')) assert.ok(!/sourceProvisoire/.test(lire(f)), f);
   const demarrage = lire('client/demarrage.js');
-  assert.match(demarrage, /DEMARRAGES_BRANCHES = \[[^\]]*, demarrerProgression(, demarrerReprise(, demarrerBestiaire(, demarrerRevelation(, demarrerAnimationsDeLaCarte)?)?)?)?\];/); // lots 209 à 212
+  assert.match(demarrage, /DEMARRAGES_BRANCHES = \[[^\]]*, demarrerProgression(, demarrerReprise(, demarrerBestiaire(, demarrerRevelation(, demarrerAnimationsDeLaCarte(, demarrerVibration)?)?)?)?)?\];/); // lots 209 à 212
   assert.match(demarrage, /import \{ demarrerProgression \} from '\.\/progression\/demarrage\.js'/);
   const coquille = lire('client/coquille/sw/regles-sw.js');
   for (const f of ['regles', 'depot-indexeddb', 'suivi', 'demarrage']) assert.ok(coquille.includes(`'client/progression/${f}.js'`), f);
   assert.ok(!coquille.includes('etat-provisoire'));
   const client = Number(/VERSION_CLIENT = (\d+)/.exec(lire('client/version.js'))[1]);
-  assert.equal(client, 79); // lot 214 (paquets locaux)
+  assert.equal(client, 80); // lot 215
   assert.equal(Number(/VERSION_DE_LA_COQUILLE = (\d+)/.exec(lire('sw.js'))[1]), client);
 });
 
@@ -52,12 +52,12 @@ test('54. fichiers hors lot inchangés depuis le commit de départ', (t) => {
     return;
   }
   assert.deepEqual(sortie.split('\n').map((l) => l.trim()).filter(Boolean), [
-    'client/contenu/demarrage.js', 'client/contenu/forme-du-paquet.js', 'client/contenu/regles-source-locale.js', 'client/contenu/source-locale.js', 'client/design/composants.css', 'client/design/jetons.css', 'client/design/medaillon.js', 'client/design/regles-sequence.js',
+    'client/contenu/demarrage.js', 'client/contenu/forme-du-paquet.js', 'client/contenu/regles-source-locale.js', 'client/contenu/source-locale.js', 'client/design/composants.css', 'client/design/icones.js', 'client/design/jetons.css', 'client/design/medaillon.js', 'client/design/regles-sequence.js',
     'client/fiche/dessin-fiche.js', 'client/fiche/fiche-du-niveau.js', 'client/fiche/fiche.css', 'client/fiche/regles-fiche.js',
     'client/jeu/ecran/lancement.js',
     'client/jeu/fin/ecran-de-fin.js', 'client/jeu/fin/fin.css', 'client/jeu/fin/fin.js', 'client/jeu/fin/invitation-fin.js', 'client/jeu/fin/regles-fin.js',
     'client/jeu/moteur/constantes.js', 'client/jeu/moteur/lecture.js',
-  ]); // lot 209 : option intercalaire ; lot 210 : section `especes`, index, jetons ; lot 211 : moteur, fiche et fin (§ 6.5 à § 6.8) ; ménage du lot 212 (§ 0) : médaillon `revelation`, `.medaillon-loupe`, `.fiche-mention-revelation` ; lot 212 : option `trace` (§ 6.8) ; lot 214 : bascule vers les paquets locaux (§ 6.9)
+  ]); // lot 209 : option intercalaire ; lot 210 : section `especes`, index, jetons ; lot 211 : moteur, fiche et fin (§ 6.5 à § 6.8) ; ménage du lot 212 (§ 0) : médaillon `revelation`, `.medaillon-loupe`, `.fiche-mention-revelation` ; lot 212 : option `trace` (§ 6.8) ; lot 214 : bascule vers les paquets locaux (§ 6.9) ; lot 215 : icône vibration
 });
 
 test('55. annonce des points de la carte', () => {

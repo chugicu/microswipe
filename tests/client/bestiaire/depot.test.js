@@ -9,8 +9,8 @@ import { ligneBestiaire } from './aide.js';
 
 test('18. migration 5 : dernière, magasins bestiaire et bestiaire-niveaux ; migrations 1 à 4 inchangées', () => {
   assert.deepEqual(validerMigrations(MIGRATIONS), []);
-  assert.equal(MIGRATIONS.length, 5);
-  assert.deepEqual(MIGRATIONS.at(-1), { version: 5, lot: '210', description: 'Bestiaire', etapes: [
+  assert.equal(MIGRATIONS.length, 6); // lot 215 : migration 6
+  assert.deepEqual(MIGRATIONS[4], { version: 5, lot: '210', description: 'Bestiaire', etapes: [
     { etape: 'creerMagasin', magasin: 'bestiaire', cle: ['compte', 'espece'] },
     { etape: 'creerMagasin', magasin: 'bestiaire-niveaux', cle: 'compte' },
   ] });

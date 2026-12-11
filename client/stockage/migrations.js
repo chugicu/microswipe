@@ -47,4 +47,10 @@ export const MIGRATIONS = [
       { etape: 'creerMagasin', magasin: 'bestiaire-niveaux', cle: 'compte' },
     ],
   },
+  {
+    version: 6,
+    lot: '215',
+    description: 'Préférences du téléphone',
+    etapes: [{ etape: 'creerMagasin', magasin: 'preferences', cle: 'cle' }],
+  },
 ];

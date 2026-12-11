@@ -207,13 +207,13 @@ test('15. structure', async () => {
   }
   assert.ok(!/annoncer\([^)]*(Niveau réussi|Boss réussi)/.test(lire('client/jeu/fin/fin.js')));
   const demarrage = lire('client/demarrage.js');
-  assert.match(demarrage, /DEMARRAGES_BRANCHES = \[[^\]]*, demarrerRevelation, demarrerAnimationsDeLaCarte\];/);
+  assert.match(demarrage, /DEMARRAGES_BRANCHES = \[[^\]]*, demarrerRevelation, demarrerAnimationsDeLaCarte(, demarrerVibration)?\];/);
   assert.match(demarrage, /import \{ demarrerAnimationsDeLaCarte \} from '\.\/carte\/animations\.js'/);
   const liens = [...lire('index.html').matchAll(/<link rel="stylesheet" href="([^"]+)">/g)].map((m) => m[1]);
   assert.equal(liens.at(-1), 'client/carte/animations.css');
   const coquille = lire('client/coquille/sw/regles-sw.js');
   for (const f of DU_LOT) assert.ok(coquille.includes(`'${f}'`), `${f} absent de FICHIERS_DE_LA_COQUILLE`);
   const client = Number(/VERSION_CLIENT = (\d+)/.exec(lire('client/version.js'))[1]);
-  assert.equal(client, 79); // lot 214 (paquets locaux)
+  assert.equal(client, 80); // lot 215
   assert.equal(Number(/VERSION_DE_LA_COQUILLE = (\d+)/.exec(lire('sw.js'))[1]), client);
 });

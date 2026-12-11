@@ -17,6 +17,8 @@ export function ajouterLigneProfil({ id, ordre, lire, fabriquer = null }) {
 
 export function rafraichirProfil() {
   if (!colonne) return;
+  // Lot 215 : une lame d'action qui avait le focus le garde quand les lames sont recréées.
+  const focus = colonne.contains(document.activeElement) ? document.activeElement.dataset?.ligne : undefined;
   const elements = [];
   for (const ligne of lignes) {
     if (ligne.id === ID_INSTALLATION && invitationOuverte) {
@@ -30,6 +32,7 @@ export function rafraichirProfil() {
     elements.push(lame);
   }
   colonne.replaceChildren(...elements);
+  if (focus && focus !== ID_INSTALLATION) colonne.querySelector(`[data-ligne="${focus}"]`)?.focus();
 }
 
 function carteDInvitation() {

@@ -4,7 +4,7 @@
 
 **Sortes** : *logique* = le seul cadre 390 × 844 ; *mise en page* = 320 × 640, 390 × 844 et 768 × 1024 (600 × 960 et 1180 × 820 en plus seulement pour le passage à 600 px ou la colonne en paysage) ; *regard* = rien de vérifié automatiquement, à regarder.
 
-**Lancer un seul contrôle** : `?seulement=` existe dans `bestiaire.html`, `progression.html`, `reprise.html`, `revelation.html`, `carte-animations.html` (nom exact, avec `&taille=390x844`), `jeu.html` (texte contenu dans le nom, avec `&taille=390`), `carte.html` (numéros séparés par des virgules, `?seulement=16,19,21,23,25`, chacun dans les cadres de sa sorte ; `&taille=390x844` pour un seul cadre), `navigation.html` (`?seulement=26`) et `design.html` (`?seulement=L106-19` pour ceux du lot 106, `?seulement=19` pour les autres). Ces trois derniers depuis le lot 212. Les autres pages se lancent en entier par leur bouton : une spec qui y nomme un contrôle fait ajouter ce paramètre à la page.
+**Lancer un seul contrôle** : `?seulement=` existe dans `bestiaire.html`, `progression.html`, `reprise.html`, `vibration.html`, `revelation.html`, `carte-animations.html` (nom exact, avec `&taille=390x844`), `jeu.html` (texte contenu dans le nom, avec `&taille=390`), `carte.html` (numéros séparés par des virgules, `?seulement=16,19,21,23,25`, chacun dans les cadres de sa sorte ; `&taille=390x844` pour un seul cadre), `navigation.html` (`?seulement=26`) et `design.html` (`?seulement=L106-19` pour ceux du lot 106, `?seulement=19` pour les autres). Ces trois derniers depuis le lot 212. Les autres pages se lancent en entier par leur bouton : une spec qui y nomme un contrôle fait ajouter ce paramètre à la page.
 
 **Avant de jouer une page sur un port local où l'appli a été ouverte** : désinscrire son service worker. Ouvrir `jeu.html`, `design.html` et l'appli dans un onglet neuf.
 
@@ -263,3 +263,16 @@ Pas de page : l'appli elle-même, servie localement (`http://localhost:<port>/`)
 | L5 | logique | outil relancé : version plus grande ; rechargement : magasin `contenu` à la nouvelle version |
 | L6 | logique | `etoiles.seuil_2` vidé → sortie 1 ; `paquets-locaux.js` inchangé ; rapport `reglage_invalide` ; l'appli garde la version de L5 |
 | L7 | logique | `contenu-local/` supprimé, données effacées : jeu fictif |
+
+## `vibration.html` — lot 215
+
+Boutons « Avec vibration », « Sans vibration » et « Émettre une réponse fausse » ; `?seulement=V4`, `&taille=390x844`, `?auto=1` pour tout lancer. Les contrôles se jouent dans l'ordre V3, V1, V2, V4, V5, V6 (« sans vibration » ne pose aucune lame, il passe donc d'abord).
+
+| N° | Sorte | Objet |
+|---|---|---|
+| V1 | mise en page | « Avec vibration » : lame activée, dernière de Profil, texte dans la lame |
+| V2 | mise en page | après un appui : lame désactivée, même lame |
+| V3 | logique | « Sans vibration » : aucune lame de vibration |
+| V4 | logique | réponse fausse → un appel `vibrate(30)` ; bascule ; second appui |
+| V5 | logique | focus gardé sur la lame après Entrée ou Espace (clic natif du bouton) |
+| V6 | logique | console : aucune erreur |

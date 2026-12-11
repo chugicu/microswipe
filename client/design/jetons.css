@@ -555,4 +555,7 @@
   --carte-reflet: linear-gradient(105deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.75) 50%, rgba(255, 255, 255, 0) 70%);
   --carte-reflet-depart: -100%;
   --carte-reflet-arrivee: 100%;
+
+  /* Lot 215 : vibration (lot-215.md § 6.1). */
+  --duree-vibration: 30ms;
 }
