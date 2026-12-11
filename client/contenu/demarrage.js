@@ -5,6 +5,7 @@ import { ouvrirBaseDuJeu } from '../stockage/base-locale.js';
 import { creerChargeurDeContenu } from './chargeur.js';
 import { propositionDeRechargement } from './rechargement.js';
 import { sourceFictive } from './source-fictive.js';
+import { chargerPaquetsLocaux, creerSourceDuJeu } from './source-locale.js';
 
 let chargeur = null;
 
@@ -12,7 +13,7 @@ export function demarrerContenu() {
   if (chargeur) return chargeur;
   chargeur = creerChargeurDeContenu({
     obtenirBase: ouvrirBaseDuJeu,
-    source: sourceFictive,
+    source: creerSourceDuJeu({ chargerLocaux: chargerPaquetsLocaux, sourceFictive }),
     maintenant: () => new Date().toISOString(),
   });
   // Le logo suit le paquet rangé, pas celui qui arrive pendant l'ouverture.

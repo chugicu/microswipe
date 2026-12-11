@@ -20,7 +20,7 @@ test('21. structure : fin.css après tri.css, demarrerFin après demarrerJeu, co
   for (const f of FICHIERS) assert.ok(coquille.includes(`'${f}'`), `${f} absent de FICHIERS_DE_LA_COQUILLE`);
   const client = Number(/VERSION_CLIENT = (\d+)/.exec(lire('client/version.js'))[1]);
   const coq = Number(/VERSION_DE_LA_COQUILLE = (\d+)/.exec(lire('sw.js'))[1]);
-  assert.equal(client, 78); // lot 213 (mode test, Admin dans Profil)
+  assert.equal(client, 79); // lot 214 (paquets locaux)
   assert.equal(coq, client);
 });
 

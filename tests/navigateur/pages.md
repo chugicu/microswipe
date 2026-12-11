@@ -249,3 +249,17 @@ Situations fictives de `tests/client/carte/situations-animations.js` (premier, t
 | A9 | logique | toucher à 500 ms : état final, une annonce, la fiche s'ouvre ; glissement pendant la descente : la caméra suit le doigt |
 | A10 | logique | `&reduit=1` : état final tout de suite pour chaque situation, seule la dernière annonce |
 | A11 | logique | fantômes et calques : `aria-hidden`, `inert`, pas de focus, le toucher passe dessous |
+
+## Appli entière avec les paquets locaux — lot 214
+
+Pas de page : l'appli elle-même, servie localement (`http://localhost:<port>/`), à 390 × 844, données du site effacées. **Seulement si `contenu-local/` n'existe pas au début** (sinon ces contrôles reviennent à l'auteur : la session n'ouvre ni ne modifie ce dossier). Classeur de vérification : `node tests/outils/ecrire-classeur-fictif.js`. À la fin, `contenu-local/` n'existe plus et `git status` est propre. Tout autre passage dans l'appli entière, de tout lot, se fait avec `?contenu=fictif`.
+
+| N° | Sorte | Objet |
+|---|---|---|
+| L1 | logique | sans `contenu-local/` : jeu fictif ; console : au plus l'échec du chargement du module local |
+| L2 | logique | classeur de vérification, outil → sortie 0 ; rechargement : « Monde local 1 », magasin `contenu` à la version de l'outil |
+| L3 | logique | `?contenu=fictif` : jeu fictif, aucune demande de `paquets-locaux.js` |
+| L4 | logique | mode test : « Monde local 2 · invisible » ; paquet « admin » local (questions non servies et motifs) |
+| L5 | logique | outil relancé : version plus grande ; rechargement : magasin `contenu` à la nouvelle version |
+| L6 | logique | `etoiles.seuil_2` vidé → sortie 1 ; `paquets-locaux.js` inchangé ; rapport `reglage_invalide` ; l'appli garde la version de L5 |
+| L7 | logique | `contenu-local/` supprimé, données effacées : jeu fictif |

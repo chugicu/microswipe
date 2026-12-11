@@ -214,6 +214,6 @@ test('15. structure', async () => {
   const coquille = lire('client/coquille/sw/regles-sw.js');
   for (const f of DU_LOT) assert.ok(coquille.includes(`'${f}'`), `${f} absent de FICHIERS_DE_LA_COQUILLE`);
   const client = Number(/VERSION_CLIENT = (\d+)/.exec(lire('client/version.js'))[1]);
-  assert.equal(client, 78); // lot 213 (mode test, Admin dans Profil)
+  assert.equal(client, 79); // lot 214 (paquets locaux)
   assert.equal(Number(/VERSION_DE_LA_COQUILLE = (\d+)/.exec(lire('sw.js'))[1]), client);
 });

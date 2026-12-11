@@ -148,6 +148,8 @@ const FICHIERS_DE_LA_COQUILLE = [
   'client/contenu/rechargement.js',
   'client/contenu/regles.js',
   'client/contenu/source-fictive.js',
+  'client/contenu/regles-source-locale.js',
+  'client/contenu/source-locale.js',
   'client/jeu/moteur/conduite.js',
   'client/jeu/moteur/constantes.js',
   'client/jeu/moteur/evenements.js',

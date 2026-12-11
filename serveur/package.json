@@ -1,0 +1,4 @@
+{
+  "type": "commonjs",
+  "description": "Code Apps Script du serveur Microbio, chargé en CommonJS par Node pour les tests."
+}
