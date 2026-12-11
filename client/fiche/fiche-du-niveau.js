@@ -81,7 +81,7 @@ export function ouvrirFicheDuPoint({ niveau, monde, type, element } = {}) {
       jouer: () => lancement({ niveau, monde, type: modele.type }),
       nuance: !modele.sombre && lienNuance.libelle !== '' && lienNuance.disponible(niveau) ? { libelle: lienNuance.libelle, ouvrir: () => lienNuance.ouvrir(niveau) } : null,
       fichesEspeces: !modele.sombre && fichesEspeces.disponible(niveau) ? () => fichesEspeces.ouvrir(niveau) : null,
-      complement: () => complement({ modele, etat: source.etat, index: source.index }),
+      complement: () => complement({ modele, etat: source.etat, index: source.index, idNiveau: niveau, apparence: source.apparence }),
     };
     dessin = creerContenuDeFiche(modele, rappels);
   } catch (erreur) {

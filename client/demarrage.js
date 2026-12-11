@@ -16,6 +16,8 @@ import { demarrerAnimationsDeLaCarte } from './carte/animations.js';
 import { installerMatieres } from './design/matieres.js';
 import { demarrerOrientation } from './coquille/orientation.js';
 import { afficherLaNavigation } from './navigation/demarrage.js';
+import { brancherAccesProvisoire } from './mode-test/acces-provisoire.js';
+import { demarrerModeTest } from './mode-test/demarrage.js';
 
 // Chaque lot suivant ajoute ici son propre démarrage (lot 105 : installerMatieres, en tête ; lot 109 : demarrerOrientation ; lot 107 : demarrerContenu ; lot 202 : demarrerIndexEnCours puis demarrerCarte ; lot 203 : demarrerFiche ; lot 204 : demarrerJeu, juste après ; lot 207 : demarrerFin, juste après demarrerJeu ; lot 208 : demarrerProgression ; lot 209 : demarrerReprise ; lot 210 : demarrerBestiaire ; lot 211 : demarrerRevelation ; lot 212 : demarrerAnimationsDeLaCarte, en dernier), sans l'attendre.
 const DEMARRAGES_BRANCHES = [installerMatieres, demarrerOrientation, demarrerContenu, demarrerIndexEnCours, demarrerCarte, demarrerFiche, demarrerJeu, demarrerFin, demarrerProgression, demarrerReprise, demarrerBestiaire, demarrerRevelation, demarrerAnimationsDeLaCarte];
@@ -36,6 +38,9 @@ document.addEventListener('gesturestart', (evenement) => evenement.preventDefaul
 lancer(demarrerInstallation);
 lancer(() => demarrerMiseAJour({ pendantLAccueil: true }));
 DEMARRAGES_BRANCHES.forEach(lancer);
+// Lot 213 : fournisseurs provisoires du droit et du paquet « admin » (phase 2 ; lots 303 et 307 : remplacés), puis le mode test, après la progression dont il reprend la source et les options.
+lancer(brancherAccesProvisoire);
+lancer(demarrerModeTest);
 // Page de vérification du lot 108 (réservée à l'auteur, retirée à la recette, lot 319) : l'ancre exacte l'affiche à la place de la navigation.
 if (location.hash === '#verifications-108') {
   import('./verifications/page-108.js')

@@ -143,6 +143,11 @@ export function retirerEntree(id) {
   if (racine) majNavigation();
 }
 
+// Lot 213 : ferme l'écran enfant ouvert, d'un coup, sans demander (sortie du mode test) ; sans écran enfant, ne fait rien.
+export function fermerLEcranEnfant() {
+  if (enfant) enfant.imposerLaFermeture();
+}
+
 // `sansEntree` : l'écran est là d'un coup, sans montée ni fondu (quand il prend la place d'une fiche retirée, pour ne rien laisser voir derrière).
 export function ouvrirEcranEnfant({ libelle, contenu, surRetour, sansEntree = false } = {}) {
   const avant = carteEstVisible();
@@ -210,7 +215,13 @@ export function ouvrirEcranEnfant({ libelle, contenu, surRetour, sansEntree = fa
     );
   }
   element.focus();
-  enfant = { element, fermerDUnCoup: () => { if (!ferme) { ferme = true; retirerDuRetour(); } sortir(); } };
+  const fermerDUnCoup = () => { if (!ferme) { ferme = true; retirerDuRetour(); } sortir(); };
+  // Lot 213 : fermeture imposée (sortie du mode test) ; `surRetour` est appelé pour que l'écran se libère, sa réponse est ignorée.
+  const imposerLaFermeture = () => {
+    try { if (typeof surRetour === 'function' && !ferme) surRetour(); } catch (e) { console.error(e); }
+    fermerDUnCoup();
+  };
+  enfant = { element, fermerDUnCoup, imposerLaFermeture };
   evenements.dispatchEvent(new CustomEvent('ecran-enfant-change', { detail: { ouvert: true } }));
   signalerLaCarte(avant);
   return { element, corps, fermer };

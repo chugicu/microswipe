@@ -1,0 +1,164 @@
+/* Mode test (lot 213 ; design system § 12.1, § 12.4, § 13.1) : bannière, décalage des écrans, écran Admin, bloc Admin de la fiche. Seules transform et opacity s'animent. */
+
+/* Hauteurs de la bannière, celles du design system § 12.1 : 44 + 28 px, fixes pour que rien ne saute quand la seconde ligne se remplit. */
+/* ---------- Bannière : en haut de la colonne, sous la marge de sécurité, au plan 70 ---------- */
+
+/* banniere.js recopie --hauteur-banniere-test dans --decalage-bandeau-test (lot 106) quand elle s'affiche. */
+.banniere-test,
+.bloc-admin {
+  --hauteur-banniere-ligne-1: 44px;
+  --hauteur-banniere-ligne-2: 28px;
+  --hauteur-banniere-test: calc(var(--hauteur-banniere-ligne-1) + var(--hauteur-banniere-ligne-2));
+  --trait-banniere-test: 1.5px;
+}
+
+.banniere-test {
+  box-sizing: border-box;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: var(--plan-bandeau-test);
+  width: 100%;
+  max-width: var(--largeur-colonne-max);
+  min-height: calc(var(--hauteur-banniere-test) + env(safe-area-inset-top));
+  margin: 0 auto;
+  padding: env(safe-area-inset-top) var(--esp-4) 0;
+  background: var(--orange-fonce);
+  color: var(--surface);
+}
+
+@media (orientation: portrait) {
+  .banniere-test {
+    max-width: none;
+  }
+}
+
+.banniere-test-ligne {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-3);
+  height: var(--hauteur-banniere-ligne-1);
+}
+
+.banniere-test-titre {
+  font: 700 0.9375rem/1 var(--police-texte);
+}
+
+.banniere-test-quitter {
+  box-sizing: border-box;
+  height: var(--hauteur-banniere-ligne-1);
+  margin: 0;
+  padding: 0 var(--esp-4);
+  border: var(--trait-banniere-test) solid var(--surface);
+  border-radius: var(--rayon-pastille);
+  background: transparent;
+  color: var(--surface);
+  font: var(--texte-bouton-2);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: transform var(--duree-contact) var(--courbe-standard);
+}
+
+.banniere-test-quitter:active {
+  transform: scale(var(--echelle-appui));
+}
+
+.banniere-test-quitter:focus-visible,
+.banniere-test-etat:focus-visible {
+  outline: var(--anneau-focus) solid var(--surface);
+  outline-offset: var(--decalage-focus);
+}
+
+/* Seconde ligne : chasse fixe 13 px, sur une ligne, coupée par des points de suspension ; dépliée au toucher. */
+.banniere-test-etat {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--hauteur-banniere-ligne-2);
+  margin: 0;
+  padding: 0 0 var(--esp-1);
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+  color: var(--surface);
+  font: 400 0.8125rem/1.4 var(--police-chasse-fixe);
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.banniere-test-etat[aria-expanded="true"] {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  background: var(--orange-fonce);
+}
+
+.banniere-test-etat[hidden] {
+  display: none;
+}
+
+/* ---------- Les écrans se décalent de la hauteur de la bannière (jeton à 0 hors du mode test) ---------- */
+
+.ecran-carte {
+  top: var(--decalage-bandeau-test);
+}
+
+.ecran-enfant {
+  padding-top: calc(var(--decalage-bandeau-test) + env(safe-area-inset-top));
+}
+
+.mode-test-actif .fiche {
+  max-height: calc(100dvh - var(--decalage-bandeau-test) - env(safe-area-inset-top));
+}
+
+/* ---------- Écran Admin (design system § 13.1) ---------- */
+
+.ecran-admin {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+}
+
+.ecran-admin .bouton-principal {
+  width: 100%;
+}
+
+/* Encadré d'erreur (design system § 9.7, § 12.2) */
+.encadre-erreur {
+  padding: var(--esp-3) var(--esp-4);
+  border-radius: var(--rayon-2);
+  background: var(--faux-clair);
+  color: var(--faux-clair-texte);
+  font: var(--texte-petit);
+}
+
+.encadre-erreur[hidden] {
+  display: none;
+}
+
+/* ---------- Bloc Admin de la fiche (design system § 12.4) ---------- */
+
+.bloc-admin {
+  margin-top: var(--esp-4);
+  padding: var(--esp-3) var(--esp-4);
+  border: var(--trait-banniere-test) dashed var(--orange-fonce);
+  border-radius: var(--rayon-2);
+  background: var(--surface-2);
+  color: var(--texte);
+}
+
+.bloc-admin-titre {
+  margin: 0 0 var(--esp-1);
+  color: var(--orange-fonce);
+  font: 700 0.75rem/1.2 var(--police-texte);
+}
+
+.bloc-admin-ligne {
+  margin: 0;
+  font: 400 0.8125rem/1.4 var(--police-chasse-fixe);
+  overflow-wrap: anywhere;
+}

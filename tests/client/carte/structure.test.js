@@ -23,10 +23,10 @@ test('14. structure', () => {
   const demarrage = lire('client/demarrage.js');
   assert.match(demarrage, /DEMARRAGES_BRANCHES = \[installerMatieres, demarrerOrientation,/);
   assert.ok(demarrage.indexOf('demarrerIndexEnCours,') < demarrage.indexOf('demarrerCarte,'));
-  // seul index-en-cours.js appelle indexerPaquet (hors du moteur)
+  // seul index-en-cours.js appelle indexerPaquet (hors du moteur) ; lot 213 : le mode test indexe le paquet « admin » (lot-213.md § 6.3)
   for (const f of fichiersDe('client').filter((x) => x.endsWith('.js') && !x.startsWith('client/jeu/moteur/'))) {
     const appelle = /\bindexerPaquet\(/.test(sans(f));
-    assert.equal(appelle, f === 'client/contenu/index-en-cours.js', f);
+    assert.equal(appelle, f === 'client/contenu/index-en-cours.js' || f === 'client/mode-test/mode-test.js', f);
   }
 });
 

@@ -39,7 +39,7 @@ test('53. état provisoire retiré, démarrage et coquille', () => {
   for (const f of ['regles', 'depot-indexeddb', 'suivi', 'demarrage']) assert.ok(coquille.includes(`'client/progression/${f}.js'`), f);
   assert.ok(!coquille.includes('etat-provisoire'));
   const client = Number(/VERSION_CLIENT = (\d+)/.exec(lire('client/version.js'))[1]);
-  assert.equal(client, 76); // lot 212 (ralenti du 10 décembre)
+  assert.equal(client, 77); // lot 213 (mode test)
   assert.equal(Number(/VERSION_DE_LA_COQUILLE = (\d+)/.exec(lire('sw.js'))[1]), client);
 });
 
