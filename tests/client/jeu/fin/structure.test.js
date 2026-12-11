@@ -14,13 +14,13 @@ test('21. structure : fin.css après tri.css, demarrerFin après demarrerJeu, co
   assert.ok(html.indexOf('href="client/jeu/fin/fin.css"') > html.indexOf('href="client/jeu/tri/tri.css"'));
   assert.ok(html.indexOf('href="client/jeu/tri/tri.css"') > 0);
   const demarrage = lire('client/demarrage.js');
-  assert.match(demarrage, /demarrerJeu, demarrerFin, demarrerProgression, demarrerReprise, demarrerBestiaire, demarrerRevelation\]/ /* lots 208 à 211 */);
+  assert.match(demarrage, /demarrerJeu, demarrerFin, demarrerProgression, demarrerReprise, demarrerBestiaire, demarrerRevelation, demarrerAnimationsDeLaCarte\]/ /* lots 208 à 212 */);
   assert.match(demarrage, /import \{ demarrerFin \} from '\.\/jeu\/fin\/fin\.js'/);
   const coquille = lire('client/coquille/sw/regles-sw.js');
   for (const f of FICHIERS) assert.ok(coquille.includes(`'${f}'`), `${f} absent de FICHIERS_DE_LA_COQUILLE`);
   const client = Number(/VERSION_CLIENT = (\d+)/.exec(lire('client/version.js'))[1]);
   const coq = Number(/VERSION_DE_LA_COQUILLE = (\d+)/.exec(lire('sw.js'))[1]);
-  assert.equal(client, 74); // lot 211
+  assert.equal(client, 75); // lot 212
   assert.equal(coq, client);
 });
 

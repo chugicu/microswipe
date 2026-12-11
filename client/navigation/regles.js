@@ -58,3 +58,14 @@ export function ligneDInstallation(etat) {
   if (!etat || etat.installee || etat.moyen === 'aucun') return null;
   return Object.freeze({ icone: 'installer', texte: TEXTES_INSTALLATION.ligneProfil });
 }
+
+// Lot 212 § 6.10 : la carte est visible quand son onglet est affiché et qu'aucun écran enfant ne la couvre (une feuille ou un dialogue ne la cachent pas).
+export function carteVisible({ onglet, enfantOuvert }) {
+  return onglet === ONGLET_D_ACCUEIL && !enfantOuvert;
+}
+
+// → 'carte-visible', 'carte-cachee' ou null, selon la visibilité avant et après un changement de la navigation.
+export function signalDeLaCarte(avant, apres) {
+  if (avant === apres) return null;
+  return apres ? 'carte-visible' : 'carte-cachee';
+}

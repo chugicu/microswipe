@@ -90,17 +90,29 @@ function dessinerUnPoint({ point, monde, parent, tailleCible }) {
   nombre(bouton, '--y', point.y);
   bouton.style.setProperty('--cible', `${tailleCible}px`);
 
+  const corps = dessinerLeCorpsDuPoint(point);
+  if (point.jouer && point.dessin !== 'boss-ouvert-test') {
+    const jouer = element('span', 'point-jouer etiquette-zoom', corps);
+    jouer.textContent = TEXTES_DE_LA_CARTE.jouer;
+  }
+  bouton.append(corps);
+  return bouton;
+}
+
+// Le corps d'un point (colonie, anneau, verrou, bouclier) ; `fantome` (lot 212 § 6.9) : le dessin seul, sans étoiles, étiquette ni pastille,
+// pour un ancien dessin posé au-dessus du nouveau le temps qu'il s'efface.
+export function dessinerLeCorpsDuPoint(point, { fantome = false } = {}) {
   const test = point.dessin.endsWith('-test');
   let corps;
   switch (point.dessin) {
     case 'colonie': {
       corps = corpsDeColonie(point);
-      if (point.etoiles !== null && point.etoiles !== undefined) {
+      if (!fantome && point.etoiles !== null && point.etoiles !== undefined) {
         const rangee = creerRangeeDEtoiles({ nombre: point.etoiles });
         rangee.classList.add('point-etoiles', 'etiquette-zoom');
         corps.append(rangee);
       }
-      if (point.etiquette) etiquetteDeMecanique(corps, point.etiquette.texte);
+      if (!fantome && point.etiquette) etiquetteDeMecanique(corps, point.etiquette.texte);
       break;
     }
     case 'courant':
@@ -126,31 +138,28 @@ function dessinerUnPoint({ point, monde, parent, tailleCible }) {
     case 'boss-reussi':
       corps = element('span', 'point-corps colonie colonie-boss colonie-or');
       corps.append(creerIcone('bouclier', 18));
-      if (point.score) pastilleDeScore(corps, point.score);
+      if (!fantome && point.score) pastilleDeScore(corps, point.score);
       break;
     case 'boss-verrou':
       corps = element('span', 'point-corps verrou verrou-boss');
       corps.append(creerIcone('bouclier', 18));
-      if (point.pastille) pastilleDeScore(corps, point.pastille.texte);
+      if (!fantome && point.pastille) pastilleDeScore(corps, point.pastille.texte);
       break;
     default:
       corps = element('span', 'point-corps');
   }
-  if (point.jouer && point.dessin !== 'boss-ouvert-test') {
-    const jouer = element('span', 'point-jouer etiquette-zoom', corps);
-    jouer.textContent = TEXTES_DE_LA_CARTE.jouer;
-  }
-  bouton.append(corps);
-  return bouton;
+  return corps;
 }
 
-function dessinerLeCouvercle(boite, monde) {
+// Exporté pour le fantôme du couvercle (lot 212 § 6.9) : le même dessin, rendu à l'appelant.
+export function dessinerLeCouvercle(boite, monde) {
   const couvercle = element('div', 'carte-couvercle', boite);
   couvercle.dataset.monde = monde.monde;
   element('div', 'couvercle-reflet', couvercle);
   element('div', 'couvercle-ruban', couvercle);
   const message = element('div', 'couvercle-message', couvercle);
   message.append(creerScotch({ texte: monde.couvercle, angle: -4, lu: true }));
+  return couvercle;
 }
 
 // Une boîte (de Pétri) avec tout ce qu'elle porte.

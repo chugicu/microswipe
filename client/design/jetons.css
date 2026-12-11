@@ -530,4 +530,26 @@
   --gram-positif-trait: #45277A;
   --gram-negatif: #D9608C;
   --gram-negatif-trait: #8A2F55;
+  --carte-colonie-echelle-depart: 0.05;
+  --carte-colonie-echelle-rebond: 1.08;
+  --carte-etoile-debut: 300ms;
+  --carte-etoile-pas: 350ms;
+  --carte-etoile-duree: 420ms;
+  --carte-etoile-echelle-rebond: 1.18;
+  --carte-etoile-rotation-depart: -35deg;
+  --carte-annonce-debut: 300ms;
+  --carte-strie-debut: 700ms;
+  --carte-strie-duree: 600ms;
+  --carte-point-suivant-debut: 1300ms;
+  --carte-descente-debut: 300ms;
+  --carte-couvercle-levee: 14px;
+  --carte-couvercle-levee-duree: 160ms;
+  --carte-couvercle-depart-duree: 340ms;
+  --carte-couvercle-rotation: 16deg;
+  --carte-couvercle-depart-x: 120px;
+  --carte-couvercle-depart-y: -150px;
+  --carte-reflet-duree: 1200ms;
+  --carte-reflet: linear-gradient(105deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.75) 50%, rgba(255, 255, 255, 0) 70%);
+  --carte-reflet-depart: -100%;
+  --carte-reflet-arrivee: 100%;
 }

@@ -395,21 +395,34 @@ if (params.has('cadre')) {
     } catch (e) { return ligne(`26 · redimensionnement : ${e.message}`, false); } finally { f.fig.remove(); }
   }
 
-  document.getElementById('lancer').addEventListener('click', async () => {
+  // ?seulement=16,19,21,23,25 (lot 212) : ces contrôles seuls, dans les cadres de leur sorte (logique : 390 × 844 ; mise en page : 320 × 640, 390 × 844, 768 × 1024) ; &taille=390x844 : ce cadre seul.
+  const seulement = params.has('seulement') ? new Set(params.get('seulement').split(',').map(Number)) : null;
+  const LOGIQUE = new Set([18, 20, 21, 22]);
+  const tailleDonnee = params.get('taille')?.split('x').map(Number) ?? null;
+  const taillesDe = (numero) => (tailleDonnee ? [tailleDonnee] : LOGIQUE.has(numero) ? [[390, 844]] : [[390, 844], [320, 640], [768, 1024]]);
+  async function lancer() {
     resultats.replaceChildren();
     document.getElementById('cadres').replaceChildren();
     let ok = 0; let total = 0;
     const etat = select.value;
     const reduit = document.getElementById('reduit').checked;
     for (const taille of TAILLES) {
+      const choisis = CONTROLES.filter(([numero]) => !seulement || (seulement.has(numero) && taillesDe(numero).some(([l, h]) => l === taille[0] && h === taille[1])));
+      if (!choisis.length) continue;
       const f = await charger(etat, taille, { reduit });
-      for (const [numero, titre, essai] of CONTROLES) {
+      for (const [numero, titre, essai] of choisis) {
         total += 1;
         f.fig.scrollIntoView({ block: 'center' }); await pause(150); // hors de l'écran, le navigateur ne rend pas le cadre : ses transitions ne démarrent pas
         try { await essai(f); ok += ligne(`${numero} · ${titre} · ${taille.join(' × ')}`, true) ? 1 : 0; } catch (e) { ligne(`${numero} · ${titre} · ${taille.join(' × ')} : ${e.message}`, false); }
       }
     }
-    for (const essai of [controles23, controles24, controles25, controles26]) { total += 1; ok += (await essai()) ? 1 : 0; }
+    for (const [numero, essai] of [[23, controles23], [24, controles24], [25, controles25], [26, controles26]]) {
+      if (seulement && !seulement.has(numero)) continue;
+      total += 1; ok += (await essai()) ? 1 : 0;
+    }
     document.getElementById('resume').textContent = `${ok} contrôles réussis sur ${total}`;
-  });
+    document.title = `${ok}/${total}`;
+  }
+  document.getElementById('lancer').addEventListener('click', lancer);
+  if (seulement) lancer();
 }

@@ -3,7 +3,7 @@ import { lireDuree, lireJeton, mouvementReduit } from '../design/mouvement.js';
 import { memoriserLeFocus } from '../design/piege-focus.js';
 import { pileDeRetour } from '../design/retour.js';
 import { mettreAJourLaNavigation, retirerLesBarres, remettreLesBarres } from './barres.js';
-import { listeDesOnglets, effetDuChangementDOnglet, ONGLET_D_ACCUEIL, ONGLETS_DE_BASE } from './regles.js';
+import { carteVisible, listeDesOnglets, effetDuChangementDOnglet, ONGLET_D_ACCUEIL, ONGLETS_DE_BASE, signalDeLaCarte } from './regles.js';
 
 export const evenements = new EventTarget();
 
@@ -20,6 +20,14 @@ let racine = null;
 let courant = ONGLET_D_ACCUEIL;
 let retirerLOnglet = null; // entrée de la pile du Retour qui ramène à la carte
 let enfant = null; // { fermerDUnCoup }
+let enRemplacement = false; // un écran enfant en remplace un autre : la carte reste cachée, rien n'est émis
+
+// Lot 212 § 6.10 : « carte-visible » et « carte-cachee » partent d'ici seulement.
+const carteEstVisible = () => carteVisible({ onglet: courant, enfantOuvert: enfant !== null });
+function signalerLaCarte(avant) {
+  const signal = signalDeLaCarte(avant, carteEstVisible());
+  if (signal) evenements.dispatchEvent(new Event(signal));
+}
 
 const onglets = () => listeDesOnglets(entrees);
 const existe = (id) => onglets().some((o) => o.id === id);
@@ -47,6 +55,7 @@ function majNavigation() {
 }
 
 function afficher(id, { fondu = true } = {}) {
+  const avant = carteEstVisible();
   courant = id;
   if (!racine) return;
   if (!ecrans.has(id)) creerConteneur(id);
@@ -62,6 +71,7 @@ function afficher(id, { fondu = true } = {}) {
   }
   majNavigation();
   evenements.dispatchEvent(new CustomEvent('onglet-change', { detail: { id } }));
+  signalerLaCarte(avant);
 }
 
 // --- Démarrage (client/navigation/demarrage.js) ---
@@ -135,7 +145,11 @@ export function retirerEntree(id) {
 
 // `sansEntree` : l'écran est là d'un coup, sans montée ni fondu (quand il prend la place d'une fiche retirée, pour ne rien laisser voir derrière).
 export function ouvrirEcranEnfant({ libelle, contenu, surRetour, sansEntree = false } = {}) {
-  if (enfant) enfant.fermerDUnCoup();
+  const avant = carteEstVisible();
+  if (enfant) {
+    enRemplacement = true;
+    try { enfant.fermerDUnCoup(); } finally { enRemplacement = false; }
+  }
   const rendreLeFocus = memoriserLeFocus();
   const element = document.createElement('section');
   element.className = 'ecran-enfant';
@@ -152,12 +166,14 @@ export function ouvrirEcranEnfant({ libelle, contenu, surRetour, sansEntree = fa
   const sortir = () => {
     if (retire) return;
     retire = true;
+    const carteAvant = carteEstVisible();
     element.remove();
     if (enfant && enfant.element === element) enfant = null;
     for (const { element: e } of ecrans.values()) e.inert = e.classList.contains('ecran-cache');
     remettreLesBarres();
     rendreLeFocus();
     evenements.dispatchEvent(new CustomEvent('ecran-enfant-change', { detail: { ouvert: false } }));
+    if (!enRemplacement) signalerLaCarte(carteAvant);
   };
 
   const retirerDuRetour = pileDeRetour().ajouter(() => {
@@ -196,5 +212,6 @@ export function ouvrirEcranEnfant({ libelle, contenu, surRetour, sansEntree = fa
   element.focus();
   enfant = { element, fermerDUnCoup: () => { if (!ferme) { ferme = true; retirerDuRetour(); } sortir(); } };
   evenements.dispatchEvent(new CustomEvent('ecran-enfant-change', { detail: { ouvert: true } }));
+  signalerLaCarte(avant);
   return { element, corps, fermer };
 }

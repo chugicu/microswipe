@@ -76,14 +76,14 @@ test('15. structure : règles pures, aucun nom de faits, aucune valeur en dur, d
     assert.ok(!/innerHTML/.test(js), `${f} : HTML brut`);
   }
   const demarrage = lire('client/demarrage.js');
-  assert.match(demarrage, /DEMARRAGES_BRANCHES = \[[^\]]*, demarrerBestiaire, demarrerRevelation\];/);
+  assert.match(demarrage, /DEMARRAGES_BRANCHES = \[[^\]]*, demarrerBestiaire, demarrerRevelation(, demarrerAnimationsDeLaCarte)?\];/); // lot 212 : demarrerAnimationsDeLaCarte en dernier
   assert.match(demarrage, /import \{ demarrerRevelation \} from '\.\/revelation\/demarrage\.js'/);
   const html = lire('index.html');
   const liens = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)">/g)].map((m) => m[1]);
-  assert.equal(liens.at(-1), 'client/revelation/revelation.css');
+  assert.equal(liens.at(-2), 'client/revelation/revelation.css'); // lot 212 : animations.css après
   const coquille = lire('client/coquille/sw/regles-sw.js');
   for (const f of FICHIERS) assert.ok(coquille.includes(`'${f}'`), `${f} absent de FICHIERS_DE_LA_COQUILLE`);
   const client = Number(/VERSION_CLIENT = (\d+)/.exec(lire('client/version.js'))[1]);
-  assert.equal(client, 74);
+  assert.equal(client, 75); // lot 212
   assert.equal(Number(/VERSION_DE_LA_COQUILLE = (\d+)/.exec(lire('sw.js'))[1]), client);
 });

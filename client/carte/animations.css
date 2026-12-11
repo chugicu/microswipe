@@ -1,0 +1,36 @@
+/* Animations de la carte après une partie (lot 212 § 6.9) : fantômes des anciens dessins et calque du reflet, posés le temps d'un enchaînement. */
+
+/* Fantôme d'un point : l'ancien dessin, exactement à la place du point, au-dessus de lui ; ni toucher ni focus. */
+.carte-fantome {
+  position: absolute;
+  top: calc(var(--y) * 1px - var(--cible) / 2);
+  left: calc(var(--x) * 1px - var(--cible) / 2);
+  display: grid;
+  place-items: center;
+  width: var(--cible);
+  height: var(--cible);
+  pointer-events: none;
+}
+
+/* Fantôme du couvercle : une couche à la taille de la boîte, qui porte le couvercle d'avant ; elle part, le couvercle se lève. */
+.carte-fantome-couvercle {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Reflet d'un monde maîtrisé : un calque à la forme de la colonie, qui découpe une bande claire. */
+.carte-reflet-calque {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.carte-reflet-bande {
+  position: absolute;
+  inset: 0;
+  background: var(--carte-reflet);
+  transform: translateX(var(--carte-reflet-depart));
+}

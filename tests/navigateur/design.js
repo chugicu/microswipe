@@ -593,10 +593,14 @@ const CONTROLES = [
   }],
 ];
 
-lancer.addEventListener('click', async () => {
+// ?seulement=L106-19 (lot 212) : ce contrôle seul (« L106-N » pour ceux du lot 106, « N » pour les autres), lancé à l'ouverture.
+const seulement = new URLSearchParams(location.search).get('seulement');
+const nomDuControle = (numero, titre) => (titre.startsWith('L106') ? `L106-${numero}` : String(numero));
+async function lancerLesControles() {
   resultats.replaceChildren();
   let reussis = 0;
-  for (const [numero, titre, executer] of CONTROLES) {
+  const choisis = CONTROLES.filter(([numero, titre]) => !seulement || nomDuControle(numero, titre) === seulement);
+  for (const [numero, titre, executer] of choisis) {
     const li = el('li', '', '', resultats);
     try {
       await executer();
@@ -609,5 +613,8 @@ lancer.addEventListener('click', async () => {
     }
     await fermerTout();
   }
-  resume.textContent = `${reussis} contrôles réussis sur ${CONTROLES.length}`;
-});
+  resume.textContent = `${reussis} contrôles réussis sur ${choisis.length}`;
+  document.title = `${reussis}/${choisis.length}`;
+}
+lancer.addEventListener('click', lancerLesControles);
+if (seulement) lancerLesControles();

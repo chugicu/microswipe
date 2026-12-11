@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vérification des animations de la carte (lot 212)</title>
+  <link rel="stylesheet" href="../../client/design/polices.css">
+  <link rel="stylesheet" href="../../client/design/jetons.css">
+  <link rel="stylesheet" href="../../client/design/composants.css">
+  <link rel="stylesheet" href="../../client/coquille/coquille.css">
+  <link rel="stylesheet" href="../../client/navigation/navigation.css">
+  <link rel="stylesheet" href="../../client/carte/carte.css">
+  <link rel="stylesheet" href="../../client/carte/animations.css">
+  <style>
+    body.controle { margin: 0; padding: 8px; font: 13px/1.4 system-ui; background: #ddd; overflow: auto; }
+    body.controle #appli { display: none; }
+    body.cadre .commandes, body.cadre #resultats, body.cadre #cadres { display: none; }
+    #cadres { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
+    figure { margin: 0; }
+    figcaption { font-weight: 700; }
+    .vitrine { overflow: hidden; background: #fff; }
+    iframe { border: 0; transform-origin: 0 0; background: #fff; }
+    #resultats { list-style: none; padding: 0; }
+    #resultats li.ok::before { content: "● "; color: green; }
+    #resultats li.ko::before { content: "● "; color: red; }
+    #rejouer { position: fixed; right: 8px; bottom: 8px; z-index: 99; font: 13px system-ui; }
+  </style>
+</head>
+<body>
+  <div class="commandes">
+    <p>
+      <label>Contrôle <select id="choix"><option value="">tous</option></select></label>
+      <label>Cadre <select id="taille"><option value="">selon la sorte</option></select></label>
+      <button id="lancer" type="button">Lancer</button> <strong id="resume"></strong>
+    </p>
+    <p>Pour regarder une situation : <code>?situation=premier</code> (premier, trois, rejoue, rien, boss, boss-dernier, maitrise-boss, maitrise-rejoue, test), <code>&amp;reduit=1</code>.</p>
+  </div>
+  <ul id="resultats"></ul>
+  <div id="cadres"></div>
+  <div id="appli"></div>
+  <script type="module" src="carte-animations.js"></script>
+</body>
+</html>

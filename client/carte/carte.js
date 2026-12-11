@@ -6,7 +6,7 @@ import { barresVisibles as barresVisiblesParDefaut, basculerBarres, definirTitre
 import { definirEcran } from '../navigation/routeur.js';
 import { actionDuNiveau, definirSourceDeLaCarte, evenements as evenementsDeSource, sourceDeLaCarte } from './source.js';
 import { bornesDeLaPile, cameraPile, cameraZoomee, centreDuMonde, defilementCentreSur, defilementDuMonde, dispositionDeLaPile, echelles, hauteurDuDefilement, mondeApresGlissement, mondeLePlusProche, rangDuDefilement } from './camera.js';
-import { construireLaScene, construireLeBoutonTousLesMondes, construireLeDefilement } from './dessin.js';
+import { construireLaScene, construireLeBoutonTousLesMondes, construireLeDefilement, dessinerLeCorpsDuPoint, dessinerLeCouvercle } from './dessin.js';
 import { installerLesGestes } from './gestes.js';
 import { modeleDeLaCarte, TEXTES_DE_LA_CARTE } from './regles-carte.js';
 
@@ -55,6 +55,7 @@ export function creerCarte(conteneur, dependances = {}) {
   conteneur.append(racine);
 
   let lecture = null;
+  let ajouts = []; // fantômes et calques posés par les animations (lot 212), retirés à la fin ou au redessin
   let modele = modeleDeLaCarte({});
   let scene = null;
   let bas = null;
@@ -220,6 +221,19 @@ export function creerCarte(conteneur, dependances = {}) {
     else minuteurDeZoom = setTimeout(passerEnNatif, reglages.dureeCamera + 30);
   }
 
+  // Lot 212 § 6.9 : la caméra va au monde d'un coup, sans transition (avant un enchaînement, ou à sa fin s'il a été passé).
+  function zoomerDUnCoup(rang) {
+    if (!modele.mondes[rang - 1] || !scene) return;
+    clearTimeout(minuteurDeZoom);
+    arreterLaSouris();
+    vue = 'zoom';
+    mondeAffiche = modele.mondes[rang - 1].monde;
+    defilementProgramme = false;
+    couperLesTransitions();
+    appliquerLaVue();
+    passerEnNatif();
+  }
+
   function dezoomer() {
     if (vue === 'pile' || nombreDeMondes() === 0) return;
     clearTimeout(minuteurDeZoom);
@@ -293,6 +307,7 @@ export function creerCarte(conteneur, dependances = {}) {
     modele = lecture ? modeleDeLaCarte({ etat: lecture.etat, index: lecture.index, apparence: lecture.apparence, etoilesVisibles: lecture.etoilesVisibles }) : modeleDeLaCarte({});
     mesurer();
     racine.replaceChildren();
+    ajouts = [];
     scene = null;
     bas = null;
     defile = null;
@@ -449,10 +464,68 @@ export function creerCarte(conteneur, dependances = {}) {
   abonnerLaSource();
   dessiner();
 
+  const boutonDuPoint = (idNiveau) => {
+    for (const m of scene?.mondes.values() ?? []) {
+      const bouton = m.boutons.get(idNiveau);
+      if (bouton) return bouton;
+    }
+    return null;
+  };
+  // Un ajout ne reçoit ni le focus ni le toucher, et n'est pas lu par les lecteurs d'écran.
+  const ajouter = (e) => {
+    e.setAttribute('aria-hidden', 'true');
+    e.inert = true;
+    ajouts.push(e);
+    return e;
+  };
+
   return {
-    zoomerSur(idMonde) {
+    zoomerSur(idMonde, { transition = true } = {}) {
       const monde = modele.mondes.find((m) => m.monde === idMonde);
-      if (monde) zoomerSur(monde.rang);
+      if (!monde) return;
+      if (transition === false) zoomerDUnCoup(monde.rang);
+      else zoomerSur(monde.rang);
+    },
+    // Lot 212 § 6.9 : ce qui sert aux animations après une partie.
+    instantane: () => (lecture ? { modele, index: lecture.index ?? null } : { modele: null, index: null }),
+    elementDeLaColonie: (idNiveau) => boutonDuPoint(idNiveau)?.querySelector('.point-corps') ?? null,
+    elementsDesEtoiles: (idNiveau) => [...(boutonDuPoint(idNiveau)?.querySelectorAll('.point-etoiles .etoile') ?? [])],
+    elementDeLaStrie: (idMonde) => scene?.mondes.get(idMonde)?.boite.querySelector('.strie-tracee') ?? null,
+    poserFantomeDuPoint(idNiveau, pointAvant) {
+      const bouton = boutonDuPoint(idNiveau);
+      if (!bouton || !pointAvant) return null;
+      const fantome = ajouter(document.createElement('div'));
+      fantome.className = 'carte-fantome';
+      fantome.dataset.niveau = idNiveau;
+      for (const cle of ['--x', '--y', '--cible']) fantome.style.setProperty(cle, bouton.style.getPropertyValue(cle));
+      fantome.append(dessinerLeCorpsDuPoint(pointAvant, { fantome: true }));
+      bouton.after(fantome);
+      return fantome;
+    },
+    poserFantomeDuCouvercle(idMonde, mondeAvant) {
+      const boite = scene?.mondes.get(idMonde)?.boite;
+      if (!boite || !mondeAvant || !mondeAvant.couvercle) return null;
+      // Deux couches : la couche (qui part) et le couvercle dessiné comme au lot 202 (qui se lève).
+      const couche = ajouter(document.createElement('div'));
+      couche.className = 'carte-fantome-couvercle';
+      boite.append(couche);
+      dessinerLeCouvercle(couche, mondeAvant);
+      return couche;
+    },
+    poserCalqueDeReflet(idNiveau) {
+      const corps = boutonDuPoint(idNiveau)?.querySelector('.point-corps');
+      if (!corps) return null;
+      const calque = ajouter(document.createElement('span'));
+      calque.className = 'carte-reflet-calque';
+      const bande = document.createElement('span');
+      bande.className = 'carte-reflet-bande';
+      calque.append(bande);
+      corps.append(calque);
+      return bande;
+    },
+    retirerAjouts() {
+      for (const e of ajouts) e.remove();
+      ajouts = [];
     },
     dezoomer,
     vue: () => vue,

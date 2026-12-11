@@ -4,7 +4,7 @@
 
 **Sortes** : *logique* = le seul cadre 390 × 844 ; *mise en page* = 320 × 640, 390 × 844 et 768 × 1024 (600 × 960 et 1180 × 820 en plus seulement pour le passage à 600 px ou la colonne en paysage) ; *regard* = rien de vérifié automatiquement, à regarder.
 
-**Lancer un seul contrôle** : `?seulement=` existe dans `bestiaire.html`, `progression.html`, `reprise.html`, `revelation.html` (nom exact, avec `&taille=390x844`) et `jeu.html` (texte contenu dans le nom, avec `&taille=390`). Les autres pages se lancent en entier par leur bouton : une spec qui y nomme un contrôle fait ajouter ce paramètre à la page.
+**Lancer un seul contrôle** : `?seulement=` existe dans `bestiaire.html`, `progression.html`, `reprise.html`, `revelation.html`, `carte-animations.html` (nom exact, avec `&taille=390x844`), `jeu.html` (texte contenu dans le nom, avec `&taille=390`), `carte.html` (numéros séparés par des virgules, `?seulement=16,19,21,23,25`, chacun dans les cadres de sa sorte ; `&taille=390x844` pour un seul cadre), `navigation.html` (`?seulement=26`) et `design.html` (`?seulement=L106-19` pour ceux du lot 106, `?seulement=19` pour les autres). Ces trois derniers depuis le lot 212. Les autres pages se lancent en entier par leur bouton : une spec qui y nomme un contrôle fait ajouter ce paramètre à la page.
 
 **Avant de jouer une page sur un port local où l'appli a été ouverte** : désinscrire son service worker. Ouvrir `jeu.html`, `design.html` et l'appli dans un onglet neuf.
 
@@ -107,7 +107,7 @@ Le 15 (relancer `design.html` et `navigation.html` à 390 et 1180 px) est retir�
 | 25 | logique | mouvement réduit : plus d'ondes, plateau sans transition, fondus courts |
 | 26 | mise en page | redimensionnement : monde gardé et centré |
 
-Les contrôles 16 à 22 tournent dans les cinq cadres pour l'état choisi ; 23 à 26 à 390 × 844. Le 27 (« lots précédents : à relancer ») est retiré au lot 212.
+Les contrôles 16 à 22 tournent dans les cinq cadres pour l'état choisi (avec `?seulement=`, dans les cadres de leur sorte) ; 23 à 26 à 390 × 844. Le 27 (« lots précédents : à relancer ») est retiré au lot 212.
 
 ## `fiche.html` — lot 203
 
@@ -231,3 +231,21 @@ Les contrôles 16 à 22 tournent dans les cinq cadres pour l'état choisi ; 23 �
 | R7 | logique | invitation demandée : attend la fermeture de la feuille |
 | R8 | logique | mode test : lien sans jouer, deux nuances, bouton, rien d'enregistré |
 | R9 | logique | feuille de la nuance dans le cadre |
+
+## `carte-animations.html` — lot 212
+
+Situations fictives de `tests/client/carte/situations-animations.js` (premier, trois, rejoue, rien, boss, boss-dernier, maitrise-boss, maitrise-rejoue, test). `?situation=<nom>` montre la carte seule qui joue toute seule (bouton « Rejouer », `&reduit=1`), pour regarder.
+
+| N° | Sorte | Objet |
+|---|---|---|
+| A1 | logique | `premier` : débuts (colonie 0, étoile 300, strie 700, point suivant 1 300), annonce, fin avant 2 500 ms, aucun fantôme |
+| A2 | mise en page | `premier` et `trois` à 800 ms et à la fin : rien hors de la gélose, colonie et étoiles à leur place, strie arrêtée sur le point suivant |
+| A3 | logique | `rejoue` : deux étoiles de gauche à droite, ni annonce ni strie |
+| A4 | logique | `rien` et `test` : aucune animation, aucune annonce |
+| A5 | logique | `boss` : bouclier, annonce, caméra sur le monde 2, couvercle ; monde 2 ouvert avec ses ondes |
+| A6 | mise en page | `boss` : départ du couvercle dans la colonne ; plus de couvercle ni de ruban |
+| A7 | logique | `maitrise-boss` : reflets à 0, annonces, descente à 1 200, fin vers 2 400 ; `boss-dernier` : « Boss réussi », pas de descente |
+| A8 | mise en page | `maitrise-rejoue` : colonies en or, calque du reflet à la taille et à la forme de chaque colonie |
+| A9 | logique | toucher à 500 ms : état final, une annonce, la fiche s'ouvre ; glissement pendant la descente : la caméra suit le doigt |
+| A10 | logique | `&reduit=1` : état final tout de suite pour chaque situation, seule la dernière annonce |
+| A11 | logique | fantômes et calques : `aria-hidden`, `inert`, pas de focus, le toucher passe dessous |

@@ -164,11 +164,14 @@ const CONTROLES = [
   }],
 ];
 
-document.getElementById('lancer').addEventListener('click', async () => {
+// ?seulement=26 (lot 212) : ce contrôle seul, lancé à l'ouverture.
+const seulement = new URLSearchParams(location.search).get('seulement');
+async function lancer() {
   const resultats = document.getElementById('resultats');
   resultats.replaceChildren();
   let reussis = 0;
-  for (const [numero, titre, executer] of CONTROLES) {
+  const choisis = CONTROLES.filter(([numero]) => !seulement || String(numero) === seulement);
+  for (const [numero, titre, executer] of choisis) {
     const li = document.createElement('li');
     resultats.append(li);
     try {
@@ -181,5 +184,9 @@ document.getElementById('lancer').addEventListener('click', async () => {
       li.textContent = `${numero}. ${titre} : échoué (${erreur.message})`;
     }
   }
-  document.getElementById('resume').textContent = `${reussis} contrôles réussis sur ${CONTROLES.length}`;
-});
+  document.getElementById('resume').textContent = `${reussis} contrôles réussis sur ${choisis.length}`;
+  document.title = `${reussis}/${choisis.length}`;
+}
+document.getElementById('lancer').addEventListener('click', lancer);
+// Lancé à l'ouverture : la navigation se dessine après l'accueil, on attend ses quatre entrées.
+if (seulement) attendre(() => entrees().length === 4, 3000).then(lancer, lancer);
