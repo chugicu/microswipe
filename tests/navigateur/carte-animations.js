@@ -112,7 +112,7 @@ if (nomDuCadre) {
   const estCorps = (e) => e.classList.contains('point-corps');
   const fantomes = (f) => f.d.querySelectorAll('.carte-fantome, .carte-fantome-couvercle, .carte-reflet-calque');
   const textes = (f) => f.c.journal.annonces.map((a) => a.texte);
-  async function attendreLaFin(f, delai = 4000) {
+  async function attendreLaFin(f, delai = 6500) {
     const t = performance.now();
     while (enCours(f).length || fantomes(f).length) {
       if (performance.now() - t > delai) throw new Error('enchaînement pas fini');
@@ -152,14 +152,14 @@ if (nomDuCadre) {
       f.c.jouer();
       await pause(50);
       verifier(departs(f, (e) => estCorps(e) && dansLePoint('NIV-0001')(e)).join() === '0', 'colonie à 0');
-      verifier(departs(f, (e) => e.classList.contains('etoile')).join() === '300', 'étoile à 300');
-      verifier(departs(f, (e) => e.classList.contains('strie-tracee')).join() === '700', 'strie à 700');
-      verifier(departs(f, (e) => estCorps(e) && dansLePoint('NIV-0002')(e)).join() === '1300', 'point suivant à 1 300');
-      verifier(departs(f, (e) => e.classList.contains('carte-fantome')).join() === '1300', 'fantôme du point suivant à 1 300');
+      verifier(departs(f, (e) => e.classList.contains('etoile')).join() === '525', 'étoile à 525');
+      verifier(departs(f, (e) => e.classList.contains('strie-tracee')).join() === '1225', 'strie à 1 225');
+      verifier(departs(f, (e) => estCorps(e) && dansLePoint('NIV-0002')(e)).join() === '2275', 'point suivant à 2 275');
+      verifier(departs(f, (e) => e.classList.contains('carte-fantome')).join() === '2275', 'fantôme du point suivant à 2 275');
       const duree = await attendreLaFin(f) + 50;
-      verifier(duree < 2500, `fini à ${Math.round(duree)} ms`);
+      verifier(duree < 3000, `fini à ${Math.round(duree)} ms`);
       verifier(textes(f).join('|') === 'Niveau réussi · 1 étoile', `annonces : ${textes(f).join('|')}`);
-      verifier(proche(f.c.journal.annonces[0].t, 300, 120), `annonce à ${Math.round(f.c.journal.annonces[0].t)} ms`);
+      verifier(proche(f.c.journal.annonces[0].t, 525, 120), `annonce à ${Math.round(f.c.journal.annonces[0].t)} ms`);
       verifier(fantomes(f).length === 0, 'fantôme resté');
     }],
     A2: ['premier et trois : à 800 ms et à la fin', 'page', async (taille) => {
@@ -188,7 +188,7 @@ if (nomDuCadre) {
       verifier(etoiles.length === 2 && etoiles.every((e) => e.classList.contains('etoile')), `${etoiles.length} animations`);
       const rangee = [...f.d.querySelectorAll('.carte-point[data-niveau="NIV-0001"] .etoile')];
       verifier(rangee.indexOf(etoiles[0]) === 1 && rangee.indexOf(etoiles[1]) === 2, 'étoiles 2 et 3');
-      verifier(departs(f, () => true).join() === '300,650', 'de gauche à droite');
+      verifier(departs(f, () => true).join() === '525,1138', 'de gauche à droite');
       await attendreLaFin(f);
       verifier(textes(f).length === 0, 'aucune annonce');
     }],
@@ -241,9 +241,9 @@ if (nomDuCadre) {
       verifier(textes(f).join('|') === 'Monde 1 maîtrisé', 'annonce de la maîtrise à 0');
       const fin = await attendreLaFin(f) + 50;
       verifier(textes(f).join('|') === "Monde 1 maîtrisé|Boss réussi · le monde 2 s'ouvre", `annonces : ${textes(f).join('|')}`);
-      verifier(proche(f.c.journal.annonces[1].t, 1200, 150), `annonce du boss à ${Math.round(f.c.journal.annonces[1].t)} ms`);
+      verifier(proche(f.c.journal.annonces[1].t, 2100, 150), `annonce du boss à ${Math.round(f.c.journal.annonces[1].t)} ms`);
       verifier(f.c.carte.mondeAffiche() === 'MON-02', 'descente');
-      verifier(proche(fin, 2400, 250), `fin à ${Math.round(fin)} ms`);
+      verifier(proche(fin, 4200, 250), `fin à ${Math.round(fin)} ms`);
       const g = await charger('boss-dernier', taille);
       g.c.jouer();
       await attendreLaFin(g);
@@ -253,7 +253,7 @@ if (nomDuCadre) {
     A8: ['maîtrise rejouée : or et reflet découpé', 'page', async (taille) => {
       const f = await charger('maitrise-rejoue', taille);
       f.c.jouer();
-      await figerA(f, 1500);
+      await figerA(f, 2600); // reflet en cours (de 1 873 à 3 973 ms)
       const calques = [...f.d.querySelectorAll('.carte-reflet-calque')];
       verifier(calques.length === 3, `${calques.length} calques`);
       for (const calque of calques) {
@@ -266,7 +266,7 @@ if (nomDuCadre) {
       for (const a of animationsDe(f)) a.play();
       await attendreLaFin(f);
     }],
-    A9: ['toucher à 500 ms ; glissement pendant la descente', 'logique', async (taille) => {
+    A9: ['toucher à 500 ms ; toucher puis glissement pendant la descente', 'logique', async (taille) => {
       const f = await charger('premier', taille);
       f.c.jouer();
       await pause(500);
@@ -278,11 +278,14 @@ if (nomDuCadre) {
       verifier(f.c.journal.actions.at(-1)?.niveau === 'NIV-0001', 'la fiche s\'ouvre');
       const g = await charger('boss', taille);
       g.c.jouer();
-      await pause(450);
+      await pause(1100); // descente en cours (de 525 à 1 750 ms)
       const x0 = g.l / 2; const y0 = g.h / 2;
+      const arrivee = () => { const r = rect(boite(g, 'MON-02')); return proche(r.top + r.height / 2, g.h / 2, 2); };
+      verifier(!arrivee(), 'la caméra descend encore');
       // Vue zoomée : la caméra est le défilement natif ; à la souris, le script le conduit au doigt près.
       const defile = g.d.querySelector('.carte-defilement');
       pointeur(g, 'pointerdown', 1, x0, y0, 'mouse');
+      verifier(arrivee(), 'toucher pendant la descente : la caméra arrive d\'un coup');
       const depart = defile.scrollTop;
       for (let i = 1; i <= 8; i += 1) { pointeur(g, 'pointermove', 1, x0, y0 - 10 * i, 'mouse'); await pause(12); }
       pointeur(g, 'pointermove', 1, x0, y0 - 100, 'mouse'); await pause(20);
@@ -312,7 +315,7 @@ if (nomDuCadre) {
       for (const [situation, choix] of [['premier', '.carte-fantome'], ['boss', '.carte-fantome-couvercle'], ['maitrise-rejoue', '.carte-reflet-calque']]) {
         const f = await charger(situation, taille);
         f.c.jouer();
-        await pause(situation === 'maitrise-rejoue' ? 1200 : 60);
+        await pause(situation === 'maitrise-rejoue' ? 2200 : 60);
         const ajouts = [...f.d.querySelectorAll(choix)];
         verifier(ajouts.length > 0, `${situation} : ${choix} absent`);
         for (const e of ajouts) {

@@ -1,7 +1,7 @@
 // La carte (lot 202 § 6.12) : dessine l'état d'une source dans un conteneur, gère la caméra (vue zoomée, pile) et branche les gestes.
 // Elle ne décide rien : ouverture, étoiles et niveau courant viennent de l'état de la source.
 import { annoncer as annoncerParDefaut } from '../design/annonce.js';
-import { lireDuree, lireLongueur, lireNombre, mouvementReduit, surMouvementReduit } from '../design/mouvement.js';
+import { lireDuree, lireJeton, lireLongueur, lireNombre, mouvementReduit, surMouvementReduit } from '../design/mouvement.js';
 import { barresVisibles as barresVisiblesParDefaut, basculerBarres, definirTitreDeLaCarte, definirTotalEtoiles, evenements as evenementsDesBarresParDefaut } from '../navigation/barres.js';
 import { definirEcran } from '../navigation/routeur.js';
 import { actionDuNiveau, definirSourceDeLaCarte, evenements as evenementsDeSource, sourceDeLaCarte } from './source.js';
@@ -9,6 +9,7 @@ import { bornesDeLaPile, cameraPile, cameraZoomee, centreDuMonde, defilementCent
 import { construireLaScene, construireLeBoutonTousLesMondes, construireLeDefilement, dessinerLeCorpsDuPoint, dessinerLeCouvercle } from './dessin.js';
 import { installerLesGestes } from './gestes.js';
 import { modeleDeLaCarte, TEXTES_DE_LA_CARTE } from './regles-carte.js';
+import { positionSurLaCourbe } from './regles-animations.js';
 
 function lireLesReglages() {
   return {
@@ -87,6 +88,7 @@ export function creerCarte(conteneur, dependances = {}) {
   // Jamais d'attribut sur la racine pendant un mouvement (recalcul de toute la scène).
   let defile = null;
   let natif = false; // le conteneur défile (vue zoomée posée)
+  let descente = null; // lot 212 : descente de la caméra conduite par le script { image, arrivee }
   let pilotee = false;
   let minuteurDeTransition = 0;
   let minuteurDeZoom = 0;
@@ -209,6 +211,7 @@ export function creerCarte(conteneur, dependances = {}) {
 
   function zoomerSur(rang) {
     if (!modele.mondes[rang - 1]) return;
+    arreterLaDescente();
     if (vue === 'zoom' && natif) { allerAuMonde(rang); return; }
     vue = 'zoom';
     mondeAffiche = modele.mondes[rang - 1].monde;
@@ -221,9 +224,42 @@ export function creerCarte(conteneur, dependances = {}) {
     else minuteurDeZoom = setTimeout(passerEnNatif, reglages.dureeCamera + 30);
   }
 
+  // Lot 212 : descente de la caméra après un boss, à la durée donnée (le défilement doux du navigateur a sa propre durée, trop rapide).
+  // Le script conduit le défilement, sans aimant ; un toucher la termine d'un coup (comme il passe l'enchaînement).
+  function arreterLaDescente({ jusquAuBout = false } = {}) {
+    if (!descente) return;
+    cancelAnimationFrame(descente.image);
+    if (jusquAuBout) defile.scrollTop = descente.arrivee;
+    descente = null;
+    if (jusquAuBout) arret();
+  }
+  function descendreVers(rang, duree) {
+    const monde = modele.mondes[rang - 1];
+    if (!monde || !scene) return;
+    if (vue !== 'zoom' || !natif || mouvementReduit()) { zoomerSur(rang); return; }
+    arreterLaDescente();
+    arreterLaSouris();
+    clearTimeout(minuteurDArret);
+    mondeAffiche = monde.monde;
+    defilementProgramme = true;
+    defile.style.scrollSnapType = 'none';
+    const depart = defile.scrollTop;
+    const arrivee = defilementDuMonde(dimensions, rang, nombreDeMondes(), reglages);
+    const courbe = lireJeton('--courbe-standard');
+    const t0 = performance.now();
+    const image = (t) => {
+      const p = Math.min(1, Math.max(0, (t - t0) / duree));
+      defile.scrollTop = depart + (arrivee - depart) * positionSurLaCourbe(courbe, p);
+      if (p < 1) descente.image = requestAnimationFrame(image);
+      else arreterLaDescente({ jusquAuBout: true });
+    };
+    descente = { image: requestAnimationFrame(image), arrivee };
+  }
+
   // Lot 212 § 6.9 : la caméra va au monde d'un coup, sans transition (avant un enchaînement, ou à sa fin s'il a été passé).
   function zoomerDUnCoup(rang) {
     if (!modele.mondes[rang - 1] || !scene) return;
+    arreterLaDescente();
     clearTimeout(minuteurDeZoom);
     arreterLaSouris();
     vue = 'zoom';
@@ -236,6 +272,7 @@ export function creerCarte(conteneur, dependances = {}) {
 
   function dezoomer() {
     if (vue === 'pile' || nombreDeMondes() === 0) return;
+    arreterLaDescente();
     clearTimeout(minuteurDeZoom);
     arreterLaSouris();
     quitterLeNatif();
@@ -268,7 +305,7 @@ export function creerCarte(conteneur, dependances = {}) {
 
   function arret() {
     clearTimeout(minuteurDArret);
-    if (souris || !natif || vue !== 'zoom') return;
+    if (souris || descente || !natif || vue !== 'zoom') return;
     defilementProgramme = false;
     const monde = modele.mondes[rangDuDefilement(defile.scrollTop, dimensions, nombreDeMondes(), reglages) - 1];
     if (monde) mondeAffiche = monde.monde;
@@ -300,6 +337,7 @@ export function creerCarte(conteneur, dependances = {}) {
     const fermesAvant = new Set((modele?.mondes ?? []).filter((m) => !m.ouvert).map((m) => m.monde));
     if (imageEnAttente) { cancelAnimationFrame(imageEnAttente); imageEnAttente = 0; }
     arreterLaSouris();
+    if (descente) { cancelAnimationFrame(descente.image); descente = null; }
     clearTimeout(minuteurDeZoom);
     clearTimeout(minuteurDArret);
     defilementProgramme = false;
@@ -325,6 +363,8 @@ export function creerCarte(conteneur, dependances = {}) {
       });
       defile.addEventListener('scroll', surDefilement, { passive: true });
       defile.addEventListener('scrollend', arret);
+      // Un toucher, un clic ou la molette pendant la descente (lot 212) : la caméra arrive d'un coup, le geste part de là.
+      for (const type of ['pointerdown', 'wheel']) defile.addEventListener(type, () => arreterLaDescente({ jusquAuBout: true }), { capture: true, passive: true });
       racine.append(defile, scene.resumes, bas.bas);
     }
     // Le monde affiché est gardé s'il existe encore ; sinon (ou au premier dessin) la carte s'ouvre sur le monde à ouvrir.
@@ -480,10 +520,11 @@ export function creerCarte(conteneur, dependances = {}) {
   };
 
   return {
-    zoomerSur(idMonde, { transition = true } = {}) {
+    zoomerSur(idMonde, { transition = true, duree = null } = {}) {
       const monde = modele.mondes.find((m) => m.monde === idMonde);
       if (!monde) return;
       if (transition === false) zoomerDUnCoup(monde.rang);
+      else if (duree !== null) descendreVers(monde.rang, duree);
       else zoomerSur(monde.rang);
     },
     // Lot 212 § 6.9 : ce qui sert aux animations après une partie.

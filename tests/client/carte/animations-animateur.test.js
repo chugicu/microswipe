@@ -37,7 +37,7 @@ function carteDoublee(etat) {
     instantane: () => c.courant,
     vue: () => c.vueCourante,
     mondeAffiche: () => c.monde,
-    zoomerSur: (id, options) => { c.journal.push(['zoomerSur', id, options?.transition ?? true]); c.monde = id; },
+    zoomerSur: (id, options) => { c.journal.push(['zoomerSur', id, options?.transition ?? true, ...(options?.duree ? [options.duree] : [])]); c.monde = id; },
     elementDeLaColonie: (n) => element(`colonie ${n}`),
     elementsDesEtoiles: (n) => [0, 1, 2].map((i) => element(`etoile ${n} ${i}`)),
     elementDeLaStrie: (m) => element(`strie ${m}`),
@@ -92,9 +92,9 @@ test('13. animateur : fin de campagne puis carte-visible → une séquence, anno
   assert.deepEqual(roles, ['colonie NIV-0001', 'etoile NIV-0001 0', 'strie MON-01', 'fantome NIV-0002', 'colonie NIV-0002']);
   assert.equal(m.sequence.appels[0].etapes.find((e) => e.trace)?.element.nom, 'strie MON-01');
   assert.deepEqual(m.carte.journal.filter((x) => x[0] === 'fantome'), [['fantome', 'NIV-0002', 'verrou']]);
-  m.minuterie.avancer(299);
+  m.minuterie.avancer(524);
   assert.deepEqual(m.annonces, []);
-  m.minuterie.avancer(300);
+  m.minuterie.avancer(525);
   assert.deepEqual(m.annonces, ['Niveau réussi · 1 étoile']);
   m.sequence.appels[0].finir();
   await attendre();
@@ -158,8 +158,8 @@ test('13. animateur : descente à son heure ; mouvement réduit → caméra comm
   const m = monter('boss');
   m.finir();
   m.revenir();
-  m.minuterie.avancer(300);
-  assert.deepEqual(m.carte.journal.filter((x) => x[0] === 'zoomerSur'), [['zoomerSur', 'MON-02', true]]);
+  m.minuterie.avancer(525);
+  assert.deepEqual(m.carte.journal.filter((x) => x[0] === 'zoomerSur'), [['zoomerSur', 'MON-02', true, J.descenteDuree]]);
   m.sequence.appels[0].finir();
   await attendre();
   assert.equal(m.carte.journal.filter((x) => x[0] === 'zoomerSur').length, 1, 'pas de seconde descente');

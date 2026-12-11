@@ -117,7 +117,7 @@ export function etapesApresPartie(t, jetons) {
         { transform: `scale(${j.colonieEchelleDepart})` },
         { transform: `scale(${j.colonieEchelleRebond})`, offset: 0.7 },
         { transform: 'scale(1)' },
-      ], 0, j.dureeLongue, 'courbe-rebond'));
+      ], 0, j.colonieDuree, 'courbe-rebond'));
     }
     t.etoiles.forEach((indice, k) => {
       etapes.push(etape('etoile', { niveau: t.niveau, indice }, [
@@ -133,16 +133,16 @@ export function etapesApresPartie(t, jetons) {
       ], j.strieDebut, j.strieDuree, 'courbe-standard', true));
     }
     for (const niveau of t.pointsAllumes) {
-      etapes.push(etape('fantome-point', { niveau }, [{ opacity: 1 }, { opacity: 0 }], j.pointSuivantDebut, j.dureeMoyenne, 'courbe-standard'));
-      etapes.push(etape('point', { niveau }, [{ opacity: 0 }, { opacity: 1 }], j.pointSuivantDebut, j.dureeMoyenne, 'courbe-standard'));
+      etapes.push(etape('fantome-point', { niveau }, [{ opacity: 1 }, { opacity: 0 }], j.pointSuivantDebut, j.fonduDuree, 'courbe-standard'));
+      etapes.push(etape('point', { niveau }, [{ opacity: 0 }, { opacity: 1 }], j.pointSuivantDebut, j.fonduDuree, 'courbe-standard'));
     }
   } else {
-    etapes.push(etape('fantome-point', { niveau: t.niveau }, [{ opacity: 1 }, { opacity: 0 }], 0, j.dureeMoyenne, 'courbe-standard'));
+    etapes.push(etape('fantome-point', { niveau: t.niveau }, [{ opacity: 1 }, { opacity: 0 }], 0, j.fonduDuree, 'courbe-standard'));
     const suivant = t.boss?.mondeSuivant ?? null;
     if (suivant) {
       D = t.maitrise ? Math.max(j.descenteDebut, R + j.refletDuree) : j.descenteDebut;
-      etapes.push(etape('descente', { monde: suivant }, null, D, j.dureeCamera, 'courbe-standard'));
-      const levee = D + j.dureeCamera;
+      etapes.push(etape('descente', { monde: suivant }, null, D, j.descenteDuree, 'courbe-standard'));
+      const levee = D + j.descenteDuree;
       etapes.push(etape('couvercle-levee', { monde: suivant }, [
         { transform: 'translateY(0px)' },
         { transform: `translateY(${-j.couvercleLevee}px)` },
@@ -159,7 +159,7 @@ export function etapesApresPartie(t, jetons) {
     for (const niveau of t.colonies) {
       // Le boss d'une transition « boss » a déjà son fantôme ; une colonie qui pousse naît en or (pas d'ancien dessin à effacer).
       const dejaCouvert = (t.type === 'boss' && niveau === t.niveau) || (t.colonie && niveau === t.niveau);
-      if (!dejaCouvert) etapes.push(etape('fantome-or', { niveau }, [{ opacity: 1 }, { opacity: 0 }], R, j.dureeMoyenne, 'courbe-standard'));
+      if (!dejaCouvert) etapes.push(etape('fantome-or', { niveau }, [{ opacity: 1 }, { opacity: 0 }], R, j.fonduDuree, 'courbe-standard'));
     }
     for (const niveau of t.colonies) {
       etapes.push(etape('reflet', { niveau }, [
@@ -191,4 +191,23 @@ export function annoncesApresPartie(t, debuts) {
   if (t.maitrise) annonces.push({ texte: remplir(TEXTES_DES_ANIMATIONS.mondeMaitrise, { n: t.numeros.monde }), debut: debuts.reflet });
   annonces.sort((a, b) => a.debut - b.debut);
   return geler(annonces.map(geler));
+}
+
+// Avancement sur une courbe CSS `cubic-bezier(x1, y1, x2, y2)` (lue dans jetons.css) : p de 0 à 1 → position de 0 à 1.
+// Sert à la descente de la caméra, conduite par le script (le défilement doux du navigateur a sa propre durée).
+export function positionSurLaCourbe(courbe, p) {
+  if (p <= 0) return 0;
+  if (p >= 1) return 1;
+  const m = /cubic-bezier\(([^)]+)\)/.exec(courbe ?? '');
+  if (!m) return p;
+  const [x1, y1, x2, y2] = m[1].split(',').map(Number);
+  const bezier = (a, b, t) => 3 * a * t * (1 - t) ** 2 + 3 * b * t * t * (1 - t) + t ** 3;
+  let bas = 0;
+  let haut = 1;
+  for (let i = 0; i < 30; i += 1) {
+    const milieu = (bas + haut) / 2;
+    if (bezier(x1, x2, milieu) < p) bas = milieu;
+    else haut = milieu;
+  }
+  return bezier(y1, y2, (bas + haut) / 2);
 }

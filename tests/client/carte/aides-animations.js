@@ -22,6 +22,7 @@ export function jetonsNumeriques() {
   return {
     colonieEchelleDepart: n('--carte-colonie-echelle-depart'),
     colonieEchelleRebond: n('--carte-colonie-echelle-rebond'),
+    colonieDuree: n('--carte-colonie-duree'),
     etoileDebut: n('--carte-etoile-debut'),
     etoilePas: n('--carte-etoile-pas'),
     etoileDuree: n('--carte-etoile-duree'),
@@ -31,7 +32,9 @@ export function jetonsNumeriques() {
     strieDebut: n('--carte-strie-debut'),
     strieDuree: n('--carte-strie-duree'),
     pointSuivantDebut: n('--carte-point-suivant-debut'),
+    fonduDuree: n('--carte-fondu-duree'),
     descenteDebut: n('--carte-descente-debut'),
+    descenteDuree: n('--carte-descente-duree'),
     couvercleLevee: n('--carte-couvercle-levee'),
     couvercleLeveeDuree: n('--carte-couvercle-levee-duree'),
     couvercleDepartDuree: n('--carte-couvercle-depart-duree'),
@@ -41,9 +44,7 @@ export function jetonsNumeriques() {
     refletDuree: n('--carte-reflet-duree'),
     refletDepart: n('--carte-reflet-depart'),
     refletArrivee: n('--carte-reflet-arrivee'),
-    dureeMoyenne: n('--duree-moyenne'),
-    dureeLongue: n('--duree-longue'),
-    dureeCamera: n('--duree-camera'),
+    dureeLongue: n('--duree-longue'), // seuil « passable » de jouerSequence
     max: n('--duree-celebration-max'),
   };
 }

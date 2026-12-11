@@ -1,7 +1,7 @@
 // Tests 2 à 12 du lot 212 : textes, transitions, étapes, annonces, images, option `trace` de preparerSequence. Données fictives uniquement.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { annoncesApresPartie, etapesApresPartie, TEXTES_DES_ANIMATIONS, transitionsEntre } from '../../../client/carte/regles-animations.js';
+import { annoncesApresPartie, etapesApresPartie, positionSurLaCourbe, TEXTES_DES_ANIMATIONS, transitionsEntre } from '../../../client/carte/regles-animations.js';
 import { preparerSequence } from '../../../client/design/regles-sequence.js';
 import { BOSS_1, etatDeLaCarte, index, instantane, jetonsNumeriques, SITUATIONS, transitionDe } from './aides-animations.js';
 
@@ -86,51 +86,52 @@ test('8. etapesApresPartie : plafond', () => {
     const r = etapesApresPartie(tr, J);
     assert.ok(r.dureeTotale <= J.max, `${nom} : ${r.dureeTotale} > ${J.max}`);
   }
-  assert.equal(etapes('boss').dureeTotale, 1500);
-  assert.equal(etapes('maitriseBoss').dureeTotale, 2400);
-  assert.equal(etapes('trois').dureeTotale, 1540);
-  assert.equal(etapes('maitriseRejoue').dureeTotale, 2270);
+  assert.equal(etapes('boss').dureeTotale, 2625);
+  assert.equal(etapes('maitriseBoss').dureeTotale, 4200);
+  assert.equal(etapes('trois').dureeTotale, 2695);
+  assert.equal(etapes('maitriseRejoue').dureeTotale, 3973);
+  assert.equal(etapes('maitriseRejoueTrois').dureeTotale, J.max, 'reflet avancé pour tenir sous le plafond');
 });
 
 test('9. ordre et débuts', () => {
   const trois = etapes('trois');
-  assert.deepEqual(trois.etapes.filter((e) => e.role === 'etoile').map((e) => [e.cible.indice, e.debut]), [[0, 300], [1, 650], [2, 1000]]);
+  assert.deepEqual(trois.etapes.filter((e) => e.role === 'etoile').map((e) => [e.cible.indice, e.debut]), [[0, 525], [1, 1138], [2, 1751]]);
   assert.deepEqual(debutsDe(trois, 'colonie'), [0]);
-  assert.deepEqual(debutsDe(trois, 'strie'), [700]);
-  assert.deepEqual(debutsDe(trois, 'point'), [1300]);
-  assert.deepEqual(debutsDe(trois, 'fantome-point'), [1300]);
+  assert.deepEqual(debutsDe(trois, 'strie'), [1225]);
+  assert.deepEqual(debutsDe(trois, 'point'), [2275]);
+  assert.deepEqual(debutsDe(trois, 'fantome-point'), [2275]);
   const mb = etapes('maitriseBoss');
   assert.deepEqual([...new Set(debutsDe(mb, 'reflet'))], [0]);
-  assert.deepEqual(debutsDe(mb, 'descente'), [1200]);
-  assert.deepEqual(debutsDe(mb, 'couvercle-levee'), [1900]);
-  assert.deepEqual(debutsDe(mb, 'couvercle-depart'), [2060]);
+  assert.deepEqual(debutsDe(mb, 'descente'), [2100]);
+  assert.deepEqual(debutsDe(mb, 'couvercle-levee'), [3325]);
+  assert.deepEqual(debutsDe(mb, 'couvercle-depart'), [3605]);
   assert.equal(mb.debuts.reflet, 0);
-  assert.equal(mb.debuts.descente, 1200);
+  assert.equal(mb.debuts.descente, 2100);
   // le boss a son fantôme ; seules les trois colonies ont un fantôme d'or
   assert.deepEqual(mb.etapes.filter((e) => e.role === 'fantome-or').map((e) => e.cible.niveau), ['NIV-0001', 'NIV-0002', 'NIV-0003']);
   const b = etapes('boss');
-  assert.deepEqual(debutsDe(b, 'descente'), [300]);
-  assert.deepEqual(debutsDe(b, 'couvercle-levee'), [1000]);
+  assert.deepEqual(debutsDe(b, 'descente'), [525]);
+  assert.deepEqual(debutsDe(b, 'couvercle-levee'), [1750]);
   assert.deepEqual(debutsDe(b, 'fantome-point'), [0]);
   assert.equal(b.debuts.reflet, null);
   // une rangée rejouée : seules les étoiles gagnées, de gauche à droite
-  assert.deepEqual(etapes('rejoue').etapes.map((e) => [e.role, e.cible.indice, e.debut]), [['etoile', 1, 300], ['etoile', 2, 650]]);
+  assert.deepEqual(etapes('rejoue').etapes.map((e) => [e.role, e.cible.indice, e.debut]), [['etoile', 1, 525], ['etoile', 2, 1138]]);
 });
 
 test('10. annoncesApresPartie', () => {
   const a = (nom) => { const tr = t(nom); return annoncesApresPartie(tr, etapesApresPartie(tr, J).debuts).map((x) => [x.texte, x.debut]); };
-  assert.deepEqual(a('premier'), [['Niveau réussi · 1 étoile', 300]]);
-  assert.deepEqual(a('trois'), [['Niveau réussi · 3 étoiles', 300]]);
+  assert.deepEqual(a('premier'), [['Niveau réussi · 1 étoile', 525]]);
+  assert.deepEqual(a('trois'), [['Niveau réussi · 3 étoiles', 525]]);
   assert.deepEqual(a('rejoue'), []);
-  assert.deepEqual(a('boss'), [["Boss réussi · le monde 2 s'ouvre", 300]]);
+  assert.deepEqual(a('boss'), [["Boss réussi · le monde 2 s'ouvre", 525]]);
   assert.deepEqual(a('bossDernier'), [['Boss réussi', 0]]);
   assert.deepEqual(a('bossMondeDejaOuvert'), [['Boss réussi', 0]]);
-  assert.deepEqual(a('maitriseRejoue'), [['Monde 1 maîtrisé', 1070]]);
-  assert.deepEqual(a('maitriseBoss'), [['Monde 1 maîtrisé', 0], ["Boss réussi · le monde 2 s'ouvre", 1200]]);
+  assert.deepEqual(a('maitriseRejoue'), [['Monde 1 maîtrisé', 1873]]);
+  assert.deepEqual(a('maitriseBoss'), [['Monde 1 maîtrisé', 0], ["Boss réussi · le monde 2 s'ouvre", 2100]]);
   assert.deepEqual(a('maitriseBossDernier'), [['Monde 1 maîtrisé', 0]]);
   // 33 caractères, gardé tel quel (décision 2)
   const douze = { ...t('boss'), numeros: { monde: 11, suivant: 12 } };
-  const texte = annoncesApresPartie(douze, { descente: 300 })[0].texte;
+  const texte = annoncesApresPartie(douze, { descente: 525 })[0].texte;
   assert.equal(texte, "Boss réussi · le monde 12 s'ouvre");
   assert.equal(texte.length, 33);
 });
@@ -155,6 +156,16 @@ test('11. images : transform et opacity, sauf la strie (strokeDasharray, `trace`
   const strie = etapes('premier').etapes.find((e) => e.role === 'strie');
   assert.equal(strie.trace, true);
   assert.deepEqual(strie.images.map((i) => i.strokeDasharray), ['0 1', '0.333 1']);
+});
+
+test('12 bis. positionSurLaCourbe : courbe CSS lue dans jetons.css', () => {
+  const courbe = 'cubic-bezier(0.4, 0, 0.2, 1)';
+  assert.equal(positionSurLaCourbe(courbe, 0), 0);
+  assert.equal(positionSurLaCourbe(courbe, 1), 1);
+  assert.ok(Math.abs(positionSurLaCourbe(courbe, 0.5) - 0.7752) < 0.002);
+  let avant = 0;
+  for (let p = 0.05; p < 1; p += 0.05) { const y = positionSurLaCourbe(courbe, p); assert.ok(y >= avant); avant = y; }
+  assert.equal(positionSurLaCourbe('ease', 0.3), 0.3, 'autre forme : linéaire');
 });
 
 test('12. preparerSequence : option `trace`', () => {
@@ -203,6 +214,6 @@ test('15. structure', async () => {
   const coquille = lire('client/coquille/sw/regles-sw.js');
   for (const f of DU_LOT) assert.ok(coquille.includes(`'${f}'`), `${f} absent de FICHIERS_DE_LA_COQUILLE`);
   const client = Number(/VERSION_CLIENT = (\d+)/.exec(lire('client/version.js'))[1]);
-  assert.equal(client, 75);
+  assert.equal(client, 76); // ralenti du 10 décembre
   assert.equal(Number(/VERSION_DE_LA_COQUILLE = (\d+)/.exec(lire('sw.js'))[1]), client);
 });

@@ -23,6 +23,7 @@ export function lireJetonsDesAnimations() {
   return {
     colonieEchelleDepart: lireNombre('--carte-colonie-echelle-depart'),
     colonieEchelleRebond: lireNombre('--carte-colonie-echelle-rebond'),
+    colonieDuree: lireDuree('--carte-colonie-duree'),
     etoileDebut: lireDuree('--carte-etoile-debut'),
     etoilePas: lireDuree('--carte-etoile-pas'),
     etoileDuree: lireDuree('--carte-etoile-duree'),
@@ -32,7 +33,9 @@ export function lireJetonsDesAnimations() {
     strieDebut: lireDuree('--carte-strie-debut'),
     strieDuree: lireDuree('--carte-strie-duree'),
     pointSuivantDebut: lireDuree('--carte-point-suivant-debut'),
+    fonduDuree: lireDuree('--carte-fondu-duree'),
     descenteDebut: lireDuree('--carte-descente-debut'),
+    descenteDuree: lireDuree('--carte-descente-duree'),
     couvercleLevee: lireLongueur('--carte-couvercle-levee'),
     couvercleLeveeDuree: lireDuree('--carte-couvercle-levee-duree'),
     couvercleDepartDuree: lireDuree('--carte-couvercle-depart-duree'),
@@ -42,9 +45,6 @@ export function lireJetonsDesAnimations() {
     refletDuree: lireDuree('--carte-reflet-duree'),
     refletDepart: lireValeur('--carte-reflet-depart', '%'),
     refletArrivee: lireValeur('--carte-reflet-arrivee', '%'),
-    dureeMoyenne: lireDuree('--duree-moyenne'),
-    dureeLongue: lireDuree('--duree-longue'),
-    dureeCamera: lireDuree('--duree-camera'),
     max: lireDuree('--duree-celebration-max'),
   };
 }
@@ -148,7 +148,7 @@ export function creerAnimateurDeLaCarte(dependances = {}) {
     const lancerAnnonce = (i) => { parties.add(i); d.annoncer(annonces[i].texte); };
     // Mouvement réduit : rien de daté ; la fin montre l'état final et la dernière annonce.
     if (!reduit) {
-      if (descente) annulations.push(d.minuterie.apres(descente.debut, () => { descendu = true; carte.zoomerSur(descente.cible.monde); }));
+      if (descente) annulations.push(d.minuterie.apres(descente.debut, () => { descendu = true; carte.zoomerSur(descente.cible.monde, { duree: descente.duree }); }));
       annonces.forEach((a, i) => {
         if (a.debut <= 0) lancerAnnonce(i);
         else annulations.push(d.minuterie.apres(a.debut, () => lancerAnnonce(i)));

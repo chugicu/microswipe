@@ -84,6 +84,6 @@ test('15. structure : règles pures, aucun nom de faits, aucune valeur en dur, d
   const coquille = lire('client/coquille/sw/regles-sw.js');
   for (const f of FICHIERS) assert.ok(coquille.includes(`'${f}'`), `${f} absent de FICHIERS_DE_LA_COQUILLE`);
   const client = Number(/VERSION_CLIENT = (\d+)/.exec(lire('client/version.js'))[1]);
-  assert.equal(client, 75); // lot 212
+  assert.equal(client, 76); // lot 212 (ralenti du 10 décembre)
   assert.equal(Number(/VERSION_DE_LA_COQUILLE = (\d+)/.exec(lire('sw.js'))[1]), client);
 });
