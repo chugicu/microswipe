@@ -116,10 +116,6 @@ function dessinerUnPoint({ point, monde, parent, tailleCible }) {
     case 'verrou':
       corps = element('span', 'point-corps verrou');
       break;
-    case 'verrou-loupe':
-      corps = element('span', 'point-corps verrou verrou-grand');
-      corps.append(creerIcone('loupe', 16, 2.4));
-      break;
     case 'boss-ouvert':
     case 'boss-ouvert-test':
       corps = element('span', 'point-corps colonie colonie-boss');

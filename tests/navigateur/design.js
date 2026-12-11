@@ -241,7 +241,7 @@ const zoneMedaillons = el('div', 'zone paillasse-claire');
 const medaillons = [];
 for (const milieu of ['sang', 'bcp']) {
   const r = rangee(zoneMedaillons);
-  for (const [cas, aspect] of [['colonie', 'lisse'], ['colonie', 'muqueuse'], ['colonie', 'rugueuse'], ['jamais-joue'], ['revelation'], ['boss-ouvert'], ['boss-verrouille']]) {
+  for (const [cas, aspect] of [['colonie', 'lisse'], ['colonie', 'muqueuse'], ['colonie', 'rugueuse'], ['jamais-joue'], ['boss-ouvert'], ['boss-verrouille']]) {
     const m = creerMedaillon({ cas, milieu, aspect });
     r.append(m.element);
     medaillons.push(m);

@@ -35,7 +35,8 @@ test('12. creerPartie, lancement, index.html', () => {
 // lecture.js : `sourcesParId`, lot 207.
 const MOTEUR_ETENDU_PAR_LE_QCM = ['client/jeu/moteur/constantes.js', 'client/jeu/moteur/reponses.js', 'client/jeu/moteur/lecture.js'];
 // Lot 211 (§ 6.7) : la fiche traite la révélation comme un niveau et reçoit `definirLienNuance`.
-const FICHE_DU_LOT_211 = ['client/fiche/dessin-fiche.js', 'client/fiche/fiche-du-niveau.js', 'client/fiche/regles-fiche.js'];
+// Ménage du lot 212 (§ 0) : règle `.fiche-mention-revelation` retirée de fiche.css (code mort du lot 211).
+const FICHE_DU_LOT_211 = ['client/fiche/dessin-fiche.js', 'client/fiche/fiche-du-niveau.js', 'client/fiche/regles-fiche.js', 'client/fiche/fiche.css'];
 
 test('12. fichiers inchangés depuis le début du lot (moteur, fiche, swipe) ; écran : seuls ceux du § 6.6', () => {
   const git = (...chemins) => execFileSync('git', ['diff', '--name-only', '358f6cb', '--', ...chemins], { cwd: RACINE, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).split('\n').map((l) => l.trim()).filter(Boolean);

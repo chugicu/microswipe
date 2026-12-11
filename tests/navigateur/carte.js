@@ -11,7 +11,7 @@ if (params.has('cadre')) {
     const natif = window.matchMedia.bind(window);
     window.matchMedia = (q) => (q.includes('prefers-reduced-motion') ? { matches: true, media: q, addEventListener() {}, removeEventListener() {} } : natif(q));
   }
-  // Essai de saccade sur téléphone : ?sans=flous,ombres,... coupe une famille d'effets pour trouver laquelle pèse (voir la page carte-essai.html).
+  // Essai de saccade sur téléphone : ?sans=flous,ombres,... coupe une famille d'effets pour trouver laquelle pèse.
   const FAMILLES = {
     flous: '.carte *, .carte *::before, .carte *::after { filter: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }',
     ombres: '.carte *, .carte *::before, .carte *::after { box-shadow: none !important; text-shadow: none !important; }',
@@ -27,25 +27,6 @@ if (params.has('cadre')) {
     gelose: '.boite-reflet, .boite-bord, .goutte, .boite-scotch { display: none !important; }',
     raster: '.carte-plateau { will-change: auto !important; }',
   };
-  // Variantes du grain de la gélose (?grain=1|4|5|6|7) : contraste réduit et grain adouci par un léger flou.
-  const VARIANTES_DE_GRAIN = {
-    1: { frequence: '.9', force: 0.7, flou: 0 },
-    4: { frequence: '.9', force: 0.55, flou: 0 },
-    5: { frequence: '.9', force: 0.7, flou: 0.45 },
-    6: { frequence: '.9', force: 0.55, flou: 0.45 },
-    7: { frequence: '.9', force: 0.85, flou: 0.6 },
-  };
-  const variante = VARIANTES_DE_GRAIN[params.get('grain')];
-  const grainEssai = (() => {
-    if (!variante) return '';
-    const f = variante.force;
-    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"><filter id="f" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">'
-      + `<feTurbulence type="fractalNoise" baseFrequency="${variante.frequence}" numOctaves="2" seed="3" stitchTiles="stitch" result="b"/>`
-      + `<feColorMatrix in="b" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  ${1.1 * f} 0 0 0 ${-0.5 * f}" result="clair"/>`
-      + `<feColorMatrix in="b" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  ${-1.1 * f} 0 0 0 ${0.46 * f}" result="fonce"/>`
-      + `<feMerge result="m"><feMergeNode in="clair"/><feMergeNode in="fonce"/></feMerge>${variante.flou ? `<feGaussianBlur in="m" stdDeviation="${variante.flou}"/>` : ''}</filter><rect width="256" height="256" filter="url(#f)"/></svg>`;
-    return `.carte .gelose::before { background: url("data:image/svg+xml,${encodeURIComponent(svg)}") 0 0 / 256px 256px !important; }`;
-  })();
   // ?avec=… : ajoute des couches composées (une texture par monde ou par objet) pour alléger le déplacement de la caméra.
   const AJOUTS = {
     mondes: '.carte-monde { will-change: transform; }',
@@ -56,7 +37,7 @@ if (params.has('cadre')) {
   const avec = (params.get('avec') || '').split(',').filter(Boolean).map((nom) => AJOUTS[nom]).filter(Boolean).join('\n');
   const sans = (params.get('sans') || '').split(',').filter(Boolean);
   const feuille = document.createElement('style');
-  feuille.textContent = grainEssai + '\n' + avec + '\n' + sans.flatMap((nom) => (nom === 'tout' ? Object.values(FAMILLES) : FAMILLES[nom] ? [FAMILLES[nom]] : [])).join('\n');
+  feuille.textContent = avec + '\n' + sans.flatMap((nom) => (nom === 'tout' ? Object.values(FAMILLES) : FAMILLES[nom] ? [FAMILLES[nom]] : [])).join('\n');
   document.head.append(feuille);
   const { installerMatieres } = await import('../../client/design/matieres.js');
   const { creerCarte } = await import('../../client/carte/carte.js');
@@ -429,7 +410,6 @@ if (params.has('cadre')) {
       }
     }
     for (const essai of [controles23, controles24, controles25, controles26]) { total += 1; ok += (await essai()) ? 1 : 0; }
-    ligne('27 · lots précédents : à relancer dans design.html, navigation.html et grands-ecrans.html', true);
     document.getElementById('resume').textContent = `${ok} contrôles réussis sur ${total}`;
   });
 }

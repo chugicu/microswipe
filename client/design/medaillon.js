@@ -3,7 +3,7 @@ import { creerIcone } from './icones.js';
 import { poserMilieu } from './milieux.js';
 import { lireDuree, lireJeton, lireNombre, mouvementReduit } from './mouvement.js';
 
-export const CAS_DE_MEDAILLON = Object.freeze(['colonie', 'jamais-joue', 'revelation', 'boss-ouvert', 'boss-verrouille']);
+export const CAS_DE_MEDAILLON = Object.freeze(['colonie', 'jamais-joue', 'boss-ouvert', 'boss-verrouille']);
 
 function noeud(classe, parent, nom = 'span') {
   const e = document.createElement(nom);
@@ -24,7 +24,6 @@ function creerCentre(cas, aspect) {
   switch (cas) {
     case 'colonie': return noeud(`medaillon-centre point-corps colonie colonie-${aspect ?? 'lisse'}`);
     case 'jamais-joue': return noeud('medaillon-centre point-corps verrou');
-    case 'revelation': return centreIcone('medaillon-loupe', 'loupe', 36, 2.4);
     case 'boss-ouvert': return centreIcone('medaillon-bouclier', 'bouclier', 40, 2);
     default: return centreIcone('medaillon-cadenas', 'cadenas', 36, 2);
   }

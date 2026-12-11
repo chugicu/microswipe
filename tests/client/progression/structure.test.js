@@ -52,12 +52,12 @@ test('54. fichiers hors lot inchangés depuis le commit de départ', (t) => {
     return;
   }
   assert.deepEqual(sortie.split('\n').map((l) => l.trim()).filter(Boolean), [
-    'client/contenu/forme-du-paquet.js', 'client/design/jetons.css',
-    'client/fiche/dessin-fiche.js', 'client/fiche/fiche-du-niveau.js', 'client/fiche/regles-fiche.js',
+    'client/contenu/forme-du-paquet.js', 'client/design/composants.css', 'client/design/jetons.css', 'client/design/medaillon.js',
+    'client/fiche/dessin-fiche.js', 'client/fiche/fiche-du-niveau.js', 'client/fiche/fiche.css', 'client/fiche/regles-fiche.js',
     'client/jeu/ecran/lancement.js',
     'client/jeu/fin/ecran-de-fin.js', 'client/jeu/fin/fin.css', 'client/jeu/fin/fin.js', 'client/jeu/fin/invitation-fin.js', 'client/jeu/fin/regles-fin.js',
     'client/jeu/moteur/constantes.js', 'client/jeu/moteur/lecture.js',
-  ]); // lot 209 : option intercalaire ; lot 210 : section `especes`, index, jetons ; lot 211 : moteur, fiche et fin (§ 6.5 à § 6.8)
+  ]); // lot 209 : option intercalaire ; lot 210 : section `especes`, index, jetons ; lot 211 : moteur, fiche et fin (§ 6.5 à § 6.8) ; ménage du lot 212 (§ 0) : médaillon `revelation`, `.medaillon-loupe`, `.fiche-mention-revelation`
 });
 
 test('55. annonce des points de la carte', () => {

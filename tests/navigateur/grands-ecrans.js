@@ -1,4 +1,4 @@
-// Page de vérification du lot 109 (contrôles 9 à 16) : l'appli et le catalogue dans quatre cadres (390, 600, 768 × 1024, 1180 × 820),
+// Page de vérification du lot 109 (contrôles 9 à 14 et 16 ; le 15, qui relançait les pages des lots 105 et 106, est retiré au lot 212) : l'appli et le catalogue dans quatre cadres (390, 600, 768 × 1024, 1180 × 820),
 // plus un cinquième de 820 × 1180 pour l'appli seule (contrôle 16, retour d'essai du 6 décembre), réduits à l'affichage.
 const TAILLES = [[390, 844], [600, 960], [768, 1024], [1180, 820]];
 const TAILLE_PORTRAIT_LARGE = [820, 1180];
@@ -171,29 +171,12 @@ async function controle16(f) {
   }
 }
 
-async function sousPage(page, taille, fn) {
-  // Taille réelle : les contrôles des lots 105 et 106 mesurent des points à l'écran, ce que la réduction fausserait.
-  const f = await charger(page, taille, 1);
-  try { return await fn(f); } finally { f.cadre.closest('figure').remove(); }
-}
-
-// 15 : les contrôles des lots 105 (16 à 22) et 106 (14 à 26) dans leurs pages, à 390 et à 1180 px.
-async function lancerLesPages(page, taille) {
-  return sousPage(page, taille, async (f) => {
-    f.d.getElementById('lancer').click();
-    await attendre(() => /contrôles réussis sur/.test(f.d.getElementById('resume')?.textContent ?? ''), 60000);
-    const [, reussis, total] = /(\d+) contrôles réussis sur (\d+)/.exec(f.d.getElementById('resume').textContent);
-    verifier(reussis === total, `${page} ${taille[0]} px : ${reussis}/${total}`);
-  });
-}
-
 document.getElementById('lancer').addEventListener('click', async () => {
   const resultats = document.getElementById('resultats');
   resultats.replaceChildren();
   document.getElementById('cadres').replaceChildren();
   let reussis = 0;
   let total = 0;
-  const gardes = [];
   const noter = (li, ok, texte) => { li.className = ok ? 'ok' : 'ko'; li.textContent = texte; total += 1; if (ok) reussis += 1; };
   for (const taille of TAILLES) {
     const f = await charger('grands-ecrans-appli.html', taille);
@@ -204,8 +187,6 @@ document.getElementById('lancer').addEventListener('click', async () => {
       catch (e) { noter(li, false, `${numero}. ${titre} à ${taille[0]} px : échoué (${e.message})`); }
       await fermerTout(f);
     }
-    // Le cadre reste visible pour le regard de l'auteur jusqu'à la fin de la liste ; les pages du contrôle 15 attendent qu'il soit parti.
-    gardes.push(f.cadre.closest('figure'));
   }
   {
     const li = document.createElement('li');
@@ -215,13 +196,6 @@ document.getElementById('lancer').addEventListener('click', async () => {
       await controle16(f);
       noter(li, true, `16. colonne en portrait à ${TAILLE_PORTRAIT_LARGE[0]} × ${TAILLE_PORTRAIT_LARGE[1]} : réussi`);
     } catch (e) { noter(li, false, `16. colonne en portrait à ${TAILLE_PORTRAIT_LARGE[0]} × ${TAILLE_PORTRAIT_LARGE[1]} : échoué (${e.message})`); }
-  }
-  document.getElementById('cadres').replaceChildren();
-  for (const [page, taille] of [['design.html', [390, 844]], ['design.html', [1180, 820]], ['navigation.html', [390, 844]], ['navigation.html', [1180, 820]]]) {
-    const li = document.createElement('li');
-    resultats.append(li);
-    try { await lancerLesPages(page, taille); noter(li, true, `15. ${page} à ${taille[0]} px : réussi`); }
-    catch (e) { noter(li, false, `15. ${page} à ${taille[0]} px : échoué (${e.message})`); }
   }
   document.getElementById('resume').textContent = `${reussis} contrôles réussis sur ${total}`;
 });

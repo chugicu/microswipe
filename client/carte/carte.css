@@ -430,11 +430,6 @@
   color: var(--surface);
 }
 
-.verrou-grand {
-  width: var(--taille-colonie-muqueuse);
-  height: var(--taille-colonie-muqueuse);
-}
-
 .verrou-boss {
   width: var(--taille-colonie-boss);
   height: var(--taille-colonie-boss);

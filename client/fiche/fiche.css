@@ -115,10 +115,6 @@
   color: var(--orange-texte);
 }
 
-.fiche-mention-revelation {
-  color: var(--texte-2);
-}
-
 .fiche-trio {
   display: flex;
   justify-content: center;

@@ -35,7 +35,8 @@ test('14. structure : un seul creerPartie, le hasard dans lancement.js seulement
 });
 
 // Lot 211 (§ 6.7) : la fiche traite la révélation comme un niveau et reçoit `definirLienNuance`.
-const FICHE_DU_LOT_211 = ['client/fiche/dessin-fiche.js', 'client/fiche/regles-fiche.js'];
+// Ménage du lot 212 (§ 0) : règle `.fiche-mention-revelation` retirée de fiche.css (code mort du lot 211).
+const FICHE_DU_LOT_211 = ['client/fiche/dessin-fiche.js', 'client/fiche/regles-fiche.js', 'client/fiche/fiche.css'];
 
 test('14. structure : feuilles de style, démarrage, fichiers des lots 201 et 203 inchangés', () => {
   const index = lire('index.html');

@@ -35,6 +35,7 @@ test('13. fichiers hors lot inchangés depuis le commit de départ', () => {
   assert.deepEqual(modifies.sort(), [
     'client/fiche/dessin-fiche.js', // lot 211 (§ 6.7)
     'client/fiche/fiche-du-niveau.js', // lot 211 : `definirLienNuance`
+    'client/fiche/fiche.css', // ménage du lot 212 (§ 0)
     'client/fiche/regles-fiche.js', // lot 211
     'client/jeu/ecran/ecran-de-jeu.css', // lot 207
     'client/jeu/ecran/ecran-de-jeu.js',

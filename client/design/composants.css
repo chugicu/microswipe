@@ -679,10 +679,6 @@ body {
   place-items: center;
 }
 
-.medaillon-loupe {
-  color: var(--surface);
-}
-
 .medaillon-bouclier {
   color: var(--or-2);
 }

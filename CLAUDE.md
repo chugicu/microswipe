@@ -1,4 +1,4 @@
-<!-- Application Microbio — CLAUDE.md, écrit en phase 0, lot 4a (15 novembre 2026) ; règle d'architecture 14 ajoutée au lot 4b ; règles relues et complétées avec l'auteur le 17 novembre (conversation de remise à jour) ; point 3 du rituel (tests en deux temps) décidé par l'auteur le 8 décembre. À copier à la racine du dépôt.
+<!-- Application Microbio — CLAUDE.md, écrit en phase 0, lot 4a (15 novembre 2026) ; règle d'architecture 14 ajoutée au lot 4b ; règles relues et complétées avec l'auteur le 17 novembre (conversation de remise à jour) ; point 3 du rituel (tests en deux temps) décidé par l'auteur le 8 décembre, complété le 10 décembre (tests ciblés, à partir du lot 212). À copier à la racine du dépôt.
 Pour qui modifie ce fichier : rester sous 200 lignes ; n'y mettre que des règles valables à chaque session ; ne jamais écrire un chemin précédé d'une arobase, le fichier visé serait chargé à chaque session. -->
 
 # Application Microbio — règles du projet
@@ -32,8 +32,10 @@ Ce fichier ne contient que les règles permanentes. Le détail est dans `docs/` 
 2. Ne fais que ce lot. La spec vaut accord de l'auteur ; rien hors spec sans le demander. Une idée d'amélioration se note dans `PROGRESS.md`, elle ne se code pas.
 3. Teste en deux temps. Cette règle l'emporte sur une spec qui dirait autrement.
    - **Pendant le travail** : seulement les tests du lot (`node --test` sur ses fichiers) et, dans le navigateur, le contrôle qui a échoué, dans le cadre où il a échoué. Ne relance pas tout après chaque correction.
-   - **Une seule fois, avant d'enregistrer** : `node --test` en entier, puis le passage complet de la page du lot, puis les pages des lots précédents que la spec cite. Si une correction est nécessaire à ce moment, rejoue le contrôle corrigé et `node --test` en entier ; ne refais le passage complet que si la correction touche un fichier partagé par d'autres lots.
-   - **Cadres** : un contrôle de logique (geste, réponse, clavier, pause, événements) se joue dans le seul cadre 390 × 844 ; seuls les contrôles de mise en page se jouent dans tous les cadres. Une page de vérification peut toujours recevoir un moyen de lancer un seul contrôle dans un seul cadre.
+   - **Une seule fois, avant d'enregistrer** : `node --test` en entier, puis le passage complet de la page du lot, puis, dans les pages des lots précédents, **seulement les contrôles que la spec nomme** (`?seulement=`), jamais une page entière. Si une correction est nécessaire à ce moment, rejoue le contrôle corrigé et `node --test` en entier.
+   - **Cadres** : un contrôle de logique (geste, réponse, clavier, pause, événements) se joue dans le seul cadre 390 × 844. Un contrôle de mise en page se joue à 320 × 640, 390 × 844 et 768 × 1024 ; 600 × 960 et 1180 × 820 s'y ajoutent seulement s'il porte sur le passage à 600 px ou sur la colonne en paysage. Une page de vérification peut toujours recevoir un moyen de lancer un seul contrôle dans un seul cadre.
+   - **Jeu fictif** : un ajout qui ne change ni le sens ni l'identifiant d'une ligne existante se vérifie par `node --test` seul ; il ne fait rejouer aucune page.
+   - **Comportement abandonné** : quand la spec abandonne un comportement, le lot retire le code qui ne sert plus, ses tests Node et ses contrôles de navigateur. Aucun code mort ne reste testé.
 4. Mets à jour `PROGRESS.md` : fait, reste, décisions prises, points à vérifier.
 5. Enregistre : commit en français sur la branche `dev`, puis push. Jamais sur `main`.
 
@@ -91,7 +93,7 @@ Ce fichier ne contient que les règles permanentes. Le détail est dans `docs/` 
   - synchronisation (doublons, renvoi après coupure, refus des réponses du mode test) ;
   - filtre des questions non validées (aucune dans le paquet « internes »).
 - Un lot qui touche l'un de ces domaines ajoute ou adapte ses tests.
-- Tous les tests passent avant d'enregistrer. Ne modifie, ne désactive ni ne supprime jamais un test pour le faire passer.
+- Tous les tests passent avant d'enregistrer. Ne modifie, ne désactive ni ne supprime jamais un test pour le faire passer. **Seule exception** : un test ou un contrôle d'un comportement que la spec abandonne se retire (rituel, point 3).
 
 ## Arrête-toi et demande
 
