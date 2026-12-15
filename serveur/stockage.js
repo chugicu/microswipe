@@ -49,6 +49,19 @@ function lireOnglet(idFichier, onglet) {
   return { enTete, lignes: lignesEnObjets(enTete, matrice, 2) };
 }
 
+// Noms des onglets, dans l'ordre du classeur (lot-305.md § 6.9). Refusée sur le fichier de comptes de Carnet Réa.
+function listerOnglets(idFichier) {
+  controlerLecture(idFichier, { fonction: 'listerOnglets' });
+  return classeurOuvert(idFichier).getSheets().map((feuille) => feuille.getName());
+}
+
+// Toutes les cellules, de A1 à la dernière ligne et à la dernière colonne remplies, telles que Sheets les rend (lot-305.md § 6.9).
+// Refusée sur le fichier de comptes de Carnet Réa.
+function lireValeursBrutes(idFichier, onglet) {
+  controlerLecture(idFichier, { fonction: 'lireValeursBrutes', onglet });
+  return feuilleOuverte(idFichier, onglet).getDataRange().getValues();
+}
+
 // Une lecture par colonne demandée : les autres colonnes de la feuille ne sont jamais lues.
 function lireColonnes(idFichier, onglet, colonnes) {
   controlerLecture(idFichier, { fonction: 'lireColonnes', onglet, colonnes });
