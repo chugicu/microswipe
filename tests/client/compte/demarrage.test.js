@@ -205,3 +205,30 @@ test('18 bis. perte de session : le message survit au rechargement par la préf�
   await attendre();
   assert.equal(encore.ecrans.connexions[0].message, '');
 });
+
+test('22 bis. verrou affiché : la partie en cours est mise en pause, reprise quand le verrou se retire', async () => {
+  const stockage = stockageEnMemoire({
+    'cr:session': JSON.stringify({ token: 'j'.repeat(45), user: { id: 'compte-A', username: 'prenom.a' } }),
+    'cr:unlock': JSON.stringify({ uid: 'compte-A', id: 'x' }),
+    'cr:unlockAt': String(Date.now() - 10 * 60 * 1000),
+  });
+  globalThis.localStorage = stockage;
+  const session = creerSession({
+    appelerCarnetRea: async () => ({ ok: true }),
+    lire: () => lireSessionPartagee(stockage.getItem('cr:session')),
+    ecrire: () => {}, effacer: () => {}, ecouter: () => () => {}, touchUnlock, disableUnlock,
+  });
+  const etats = [];
+  const ecrans = { afficherConnexion() {}, afficherProvisoire() {}, afficherVerrou() { etats.push('verrou'); }, retirer() {} };
+  const { verrou } = demarrerCompte({
+    secondTemps: () => {}, session, ecrans, accueilTermine: Promise.resolve(),
+    appelerCarnetRea: async () => ({ ok: true }),
+    preferences: { lire: async () => undefined, ecrire: async () => {} },
+    pauseDuVerrou: { definir: (actif) => etats.push(actif ? 'pause' : 'reprise') },
+    partieEnCours: () => false, recharger: () => {}, ouvrirDialogue: () => {}, annoncer: () => {}, ajouterLigneProfil: () => {}, rafraichirProfil: () => {}, cible: null, fenetre: null,
+  });
+  await attendre();
+  assert.deepEqual(etats, ['pause', 'verrou']);
+  await verrou.tenter(); // verifyUnlock réel : indisponible hors navigateur → le verrou reste
+  assert.deepEqual(etats, ['pause', 'verrou']);
+});

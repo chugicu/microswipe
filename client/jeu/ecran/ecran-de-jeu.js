@@ -25,6 +25,17 @@ export const EVENEMENTS_DU_JEU = Object.freeze({
 
 export const evenementsDuJeu = new EventTarget();
 
+// Pause demandée de l'extérieur pendant que l'écran de verrou recouvre la partie (lot 303 § 6.8) : le temps de réponse ne compte pas.
+export const pauseDuVerrou = {
+  actif: false,
+  evenements: new EventTarget(),
+  definir(actif) {
+    if (this.actif === actif) return;
+    this.actif = actif;
+    this.evenements.dispatchEvent(new Event('change'));
+  },
+};
+
 function emettre(nom, detail) {
   evenementsDuJeu.dispatchEvent(new CustomEvent(nom, { detail: Object.freeze(detail) }));
 }
@@ -664,6 +675,10 @@ export function ouvrirEcranDeJeu({
   const surVisibilite = () => (document.hidden ? pause('visibilite') : chrono.reprise('visibilite'));
   document.addEventListener('visibilitychange', surVisibilite);
   ecouteurs.push(() => document.removeEventListener('visibilitychange', surVisibilite));
+  const surVerrou = () => (pauseDuVerrou.actif ? pause('verrou') : chrono.reprise('verrou'));
+  pauseDuVerrou.evenements.addEventListener('change', surVerrou);
+  ecouteurs.push(() => pauseDuVerrou.evenements.removeEventListener('change', surVerrou));
+  if (pauseDuVerrou.actif) chrono.pause('verrou');
   if (orientationBloquee()) chrono.pause('orientation');
   if (document.hidden) chrono.pause('visibilite');
 

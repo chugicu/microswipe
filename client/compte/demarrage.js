@@ -7,6 +7,7 @@ import { creerDepotIndexedDB } from '../progression/depot-indexeddb.js';
 import { creerDepotDeReprise } from '../reprise/depot-indexeddb.js';
 import { creerDepotDuBestiaire } from '../bestiaire/depot-indexeddb.js';
 import { partieEnCours } from '../jeu/ecran/lancement.js';
+import { pauseDuVerrou } from '../jeu/ecran/ecran-de-jeu.js';
 import { ouvrirDialogue } from '../design/dialogue.js';
 import { annoncer } from '../design/annonce.js';
 import { ajouterLigneProfil, rafraichirProfil } from '../ecrans/profil.js';
@@ -96,6 +97,7 @@ function dependancesReelles() {
     preferences,
     depots: { progression: creerDepotIndexedDB(), reprise: creerDepotDeReprise(), bestiaire: creerDepotDuBestiaire() },
     partieEnCours,
+    pauseDuVerrou,
     recharger: () => location.reload(),
     ouvrirDialogue,
     annoncer,
@@ -134,13 +136,18 @@ export function demarrerCompte({ secondTemps, ...dependances } = {}) {
     annoncer: d.annoncer,
     ecran: {
       afficherLeVerrou: () => {
+        // La partie en cours reste en pause tant que le verrou est affiché.
+        d.pauseDuVerrou.definir(true);
         Promise.resolve(accueil()).then(() => {
           const courante = session.sessionCourante();
           if (!courante || !verrou.verrouAffiche()) return;
           ecrans.afficherVerrou({ compte: courante.compte, tenter: verrou.tenter, surMotDePasse: () => session.deconnecter() });
         });
       },
-      retirerLeVerrou: () => ecrans.retirer(),
+      retirerLeVerrou: () => {
+        ecrans.retirer();
+        d.pauseDuVerrou.definir(false);
+      },
     },
   });
 
