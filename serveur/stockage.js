@@ -145,6 +145,23 @@ function creerDossier(nom) {
   return DriveApp.createFolder(nom).getId();
 }
 
+// Fichiers texte du dossier des données (paquets de contenu, lot-306.md § 6.8) : jamais partagés, privés au compte du serveur.
+function creerFichierTexte(nom, texte) {
+  const dossier = DriveApp.getFolderById(lirePropriete('ID_DOSSIER_DONNEES'));
+  return dossier.createFile(nom, texte, MimeType.PLAIN_TEXT).getId();
+}
+
+function ecrireFichierTexte(idFichier, texte) {
+  controlerEcriture(idFichier);
+  DriveApp.getFileById(idFichier).setContent(texte);
+}
+
+// Refusée sur le fichier de comptes : la demande n'a ni onglet, donc aucune lecture de la liste fermée ne la couvre.
+function lireFichierTexte(idFichier) {
+  controlerLecture(idFichier, { fonction: 'lireFichierTexte' });
+  return DriveApp.getFileById(idFichier).getBlob().getDataAsString('UTF-8');
+}
+
 function forcerEcriture() {
   SpreadsheetApp.flush();
 }

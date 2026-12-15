@@ -4,6 +4,7 @@ function tableDesActions() {
   return {
     ping: { executer: actionPing, publique: true },
     profil: { executer: actionProfil, publique: false },
+    contenu: { executer: actionContenu, publique: false },
   };
 }
 
