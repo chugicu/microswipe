@@ -1,0 +1,113 @@
+/* Écrans de connexion, de mot de passe provisoire et de verrou, et champs (lot-303.md § 6.9 ; design system § 9.12). */
+
+.calque-compte {
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0;
+  z-index: var(--plan-compte);
+  width: 100%;
+  max-width: var(--largeur-colonne-max);
+  margin: 0 auto;
+  overflow-y: auto;
+  display: flex;
+  align-items: center;
+  padding: var(--esp-6) var(--esp-4);
+}
+
+@media (orientation: portrait) {
+  .calque-compte {
+    max-width: none;
+  }
+}
+
+.compte-colonne {
+  margin: auto;
+}
+
+.compte-bloc {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--ecart-formulaire);
+  width: 100%;
+  max-width: var(--largeur-formulaire);
+  margin: 0 auto;
+}
+
+.compte-logo {
+  align-self: center;
+  width: var(--taille-logo-compte);
+  height: var(--taille-logo-compte);
+  border-radius: var(--rayon-3);
+}
+
+.compte-titre {
+  margin: 0;
+  font: var(--texte-titre-1);
+  color: var(--texte);
+  text-align: center;
+}
+
+.compte-titre:focus {
+  outline: none;
+}
+
+.compte-sous-titre {
+  margin: 0;
+  font: var(--texte-corps);
+  color: var(--texte-2);
+  text-align: center;
+}
+
+.compte-formulaire {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ecart-formulaire);
+}
+
+.champ-compte {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-1);
+}
+
+.champ-libelle {
+  font: var(--texte-libelle-champ);
+  color: var(--texte);
+}
+
+.champ-saisie {
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--hauteur-champ);
+  padding: 0 var(--esp-3);
+  border: var(--trait-champ) solid var(--bordure-forte);
+  border-radius: var(--rayon-champ);
+  background: var(--surface);
+  color: var(--texte);
+  font: var(--texte-champ);
+}
+
+.champ-saisie:focus {
+  outline: var(--trait-focus-champ) solid var(--bleu);
+  outline-offset: 0;
+}
+
+.compte-bouton {
+  width: 100%;
+}
+
+.compte-message {
+  min-height: 1.4em;
+  margin: 0;
+  font: var(--texte-petit);
+  color: var(--faux);
+  text-align: center;
+}
+
+.compte-liens {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--esp-1);
+}

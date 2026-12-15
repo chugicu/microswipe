@@ -6,7 +6,7 @@ import { paquetInternesFictif } from '../../../client/donnees-fictives/paquets-f
 import { creerEmetteur } from '../../../client/jeu/moteur/evenements.js';
 import { indexerPaquet } from '../../../client/jeu/moteur/lecture.js';
 import { registreDesMecaniques } from '../../../client/jeu/ecran/mecaniques.js';
-import { COMPTE_LOCAL, creerProgression, preparerPourLeChemin } from '../../../client/progression/suivi.js';
+import { creerProgression, preparerPourLeChemin } from '../../../client/progression/suivi.js';
 import '../../../client/jeu/swipe/swipe.js';
 import '../../../client/jeu/qcu/qcu.js';
 import '../../../client/jeu/qcm/qcm.js';
@@ -17,6 +17,9 @@ import { creerDepotMemoire } from './depot-memoire.js';
 const attendre = () => new Promise((resolve) => setImmediate(resolve));
 
 // INDEX_FICTIF n'a pas de réglages d'étoiles : l'index du paquet fictif sert au fournisseur d'options.
+// Compte fictif des essais de ce fichier (lot 303 : la progression n'a plus de compte par défaut).
+const COMPTE_LOCAL = 'local';
+
 function monter({ depot = creerDepotMemoire(), index = INDEX_FICTIF, installation = { installee: true, moyen: 'aucun' }, invitations = [], preparer = (i, id) => preparerFictif()(id), compte = () => COMPTE_LOCAL, ...autres } = {}) {
   const emetteur = creerEmetteur();
   const reperes = { index, ecouteurs: new Set() };

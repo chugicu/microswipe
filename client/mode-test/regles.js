@@ -1,8 +1,5 @@
-// Règles pures du mode test (lot 213 § 6.2, § 6.5, § 6.6, § 6.8) : droit provisoire, carte où tout est ouvert, options de partie, textes réservés à l'admin.
+// Règles pures du mode test (lot 213 § 6.2, § 6.5, § 6.6, § 6.8) : carte où tout est ouvert, options de partie, textes réservés à l'admin.
 // Ni page, ni adresse, ni stockage, ni heure, ni hasard : tout arrive par les paramètres.
-
-export const ORIGINE_PUBLIQUE = 'https://chugicu.github.io';
-export const CHEMIN_PUBLIC = '/microswipe/';
 
 // Textes confirmés par l'auteur le 16 novembre (design system § 12.2).
 export const TEXTES_DU_MODE_TEST = Object.freeze({
@@ -15,16 +12,6 @@ export const TEXTES_DU_MODE_TEST = Object.freeze({
   titreBlocAdmin: 'Admin',
   fermer: 'Fermer',
 });
-
-const AUCUN_DROIT = Object.freeze({ contenu: false, resultats: false });
-
-// Phase 2 : le droit « contenu » est refusé sur l'adresse publique de production, accordé partout ailleurs (lot 303 : supprimé).
-export function droitProvisoire(emplacement) {
-  const origine = typeof emplacement?.origin === 'string' ? emplacement.origin : '';
-  const chemin = typeof emplacement?.pathname === 'string' ? emplacement.pathname : '';
-  if (origine === ORIGINE_PUBLIQUE && chemin.startsWith(CHEMIN_PUBLIC)) return { ...AUCUN_DROIT };
-  return { contenu: true, resultats: false };
-}
 
 // État de la carte du mode test, de la forme de calculerEtatDeLaCarte (lot 208 § 6.4) ; aucune ligne de progression n'est lue.
 export function calculerEtatDeLaCarteDeTest(chemin) {

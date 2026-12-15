@@ -1,7 +1,7 @@
 // Suivi de la reprise (lot 209 § 6.4) : écoute les événements de l'écran de jeu, garde la partie en attente en mémoire et dans le dépôt. Aucun accès à la page.
 import { indexEnCours } from '../contenu/index-en-cours.js';
 import { evenementsDuJeu } from '../jeu/ecran/ecran-de-jeu.js';
-import { COMPTE_LOCAL } from '../progression/suivi.js';
+import { compteCourant } from '../compte/session.js';
 import { creerEnregistrement, sortDeLEvenement } from './regles.js';
 
 const EVENEMENTS_SUIVIS = ['partie-ouverte', 'reponse-appliquee', 'partie-fermee'];
@@ -9,7 +9,7 @@ const EVENEMENTS_SUIVIS = ['partie-ouverte', 'reponse-appliquee', 'partie-fermee
 export function creerReprise(dependances = {}) {
   const d = {
     evenements: evenementsDuJeu,
-    compteCourant: () => COMPTE_LOCAL,
+    compteCourant,
     lireIndex: indexEnCours,
     maintenant: () => new Date().toISOString(),
     ...dependances,

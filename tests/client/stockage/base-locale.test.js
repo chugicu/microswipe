@@ -60,7 +60,9 @@ test('14. critère 2 : indexedDB seulement dans base-locale.js ; la suppression 
   for (const fichier of fichiersDe('tests').filter((f) => /\.(js|html)$/.test(f))) {
     const texte = readFileSync(join(RACINE, fichier), 'utf8');
     if (fichier.startsWith('tests/navigateur/')) continue;
-    if (fichier === 'tests/client/stockage/base-locale.test.js') continue; // ce test nomme les mots qu'il cherche
+    if (fichier === 'tests/client/stockage/base-locale.test.js') continue;
+    // Lot 303 : la page du compte pose un localStorage d'essai en mémoire (jamais les vraies clés), pour les doublures du verrou.
+    if (fichier === 'tests/navigateur/compte.js') continue; // ce test nomme les mots qu'il cherche
     if (fichier === 'tests/client/verifications/regles.test.js') continue; // idem (lot 108, exception accordée par l'auteur)
     assert.ok(!texte.includes('deleteDatabase'), `${fichier} contient deleteDatabase`);
   }
@@ -69,6 +71,8 @@ test('14. critère 2 : indexedDB seulement dans base-locale.js ; la suppression 
 test('15. critères 3 et 4 : aucun stockage de page ; regles.js est pur', () => {
   for (const fichier of [...fichiersDe('client/stockage'), ...fichiersDe('tests/client/stockage'), ...fichiersDe('tests/navigateur')]) {
     if (fichier === 'tests/client/stockage/base-locale.test.js') continue;
+    // Lot 303 : la page du compte pose un localStorage d'essai en mémoire (jamais les vraies clés), pour les doublures du verrou.
+    if (fichier === 'tests/navigateur/compte.js') continue;
     const texte = readFileSync(join(RACINE, fichier), 'utf8');
     assert.ok(!texte.includes('localStorage'), `${fichier} contient localStorage`);
     assert.ok(!texte.includes('sessionStorage'), `${fichier} contient sessionStorage`);

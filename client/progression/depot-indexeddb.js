@@ -13,7 +13,7 @@ export function creerDepotIndexedDB({ obtenirBase = ouvrirBaseDuJeu } = {}) {
       const base = await obtenirBase();
       await base.ecrire(MAGASIN, enregistrement);
     },
-    // Seule la page de vérification de l'auteur s'en sert.
+    // La page de vérification de l'auteur et l'effacement des lignes `local` (lot 303).
     async effacerLignes(compte) {
       const base = await obtenirBase();
       const lignes = await base.lireTout(MAGASIN, { prefixe: [compte] });

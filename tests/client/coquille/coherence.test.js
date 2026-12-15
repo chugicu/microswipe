@@ -74,11 +74,14 @@ test('11. aucun stockage local interdit, caches seulement dans sw.js, aucun appe
   const fichiersDuLot = ['index.html', 'manifest.webmanifest', 'sw.js', ...fichiersDe('client').filter((f) => /\.(js|css|html|webmanifest)$/.test(f))];
   for (const fichier of fichiersDuLot) {
     const texte = lire(fichier);
-    assert.ok(!texte.includes('localStorage'), `${fichier} contient localStorage`);
+    // Lot 303 : la session et le verrou communs aux trois applis (règle d'architecture 13, amendée) ; test 23 du lot.
+    const AUTORISES_LOCALSTORAGE = ['client/compte/session-partagee.js', 'client/compte/unlock.js'];
+    if (!AUTORISES_LOCALSTORAGE.includes(fichier)) assert.ok(!texte.includes('localStorage'), `${fichier} contient localStorage`);
     assert.ok(!texte.includes('sessionStorage'), `${fichier} contient sessionStorage`);
     if (fichier !== 'sw.js') assert.ok(!/\bcaches\s*[.[]/.test(texte), `${fichier} appelle caches`);
     // Lot 301 : le module d'appel du serveur est le seul fichier du client à appeler fetch.
-    if (fichier.startsWith('client/') && fichier !== 'client/reseau/appel-serveur.js') assert.ok(!texte.includes('fetch('), `${fichier} contient fetch(`);
+    // Lot 303 : un second module d'appel, celui de Carnet Réa.
+    if (fichier.startsWith('client/') && !['client/reseau/appel-serveur.js', 'client/reseau/appel-carnet-rea.js'].includes(fichier)) assert.ok(!texte.includes('fetch('), `${fichier} contient fetch(`);
   }
   assert.ok(/\bcaches\s*\./.test(lire('sw.js')));
 });

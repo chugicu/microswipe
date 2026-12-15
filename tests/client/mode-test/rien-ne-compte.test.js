@@ -104,7 +104,7 @@ test('20. reprise : la partie réelle en attente n\'est ni effacée ni remplacé
   const reelle = repondreA(partieNormale(index, 'NIV-0001', 'preelleaaa'), 1, creerEmetteur());
   const enregistrement = { compte: 'local', partie: reelle.partie, niveau: reelle.niveau, versionContenu: 1, enregistreLe: '2026-12-11T10:00:00.000Z', etat: reelle };
   const depot = depotDeReprise({ lignes: [enregistrement] });
-  const reprise = creerReprise({ depot, evenements, lireIndex: () => index, maintenant: () => '2026-12-11T12:00:00.000Z' });
+  const reprise = creerReprise({ depot, evenements, compteCourant: () => 'local', lireIndex: () => index, maintenant: () => '2026-12-11T12:00:00.000Z' });
   await reprise.pret;
   const avant = structuredClone(depot.magasin.get('local'));
   // Partie de test ouverte, deux réponses, puis abandonnée, comme l'émet l'écran de jeu.
@@ -203,5 +203,5 @@ test('structure : règles pures, aucun stockage, aucun réseau, aucun outil de c
     assert.ok(!/\bfetch\b|XMLHttpRequest/.test(t), `${f} : réseau`);
     assert.ok(!/Corriger|Suggérer|Archiver|Valider|Outils/.test(t), `${f} : outil de correction`);
   }
-  assert.ok(readFileSync(new URL('acces-provisoire.js', dossier), 'utf8').startsWith('// Provisoire, phase 2 : pas de serveur.'));
+  assert.ok(readFileSync(new URL('acces-provisoire.js', dossier), 'utf8').startsWith('// Provisoire, phase 2 : le chargeur du paquet « admin ».'));
 });

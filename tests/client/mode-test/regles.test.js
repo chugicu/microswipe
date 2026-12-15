@@ -2,21 +2,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  calculerEtatDeLaCarteDeTest, droitProvisoire, lignesDuBlocAdmin, optionsDePartieDeTest, resumeDuNiveauPourAdmin, texteEtatDeLaQuestion,
+  calculerEtatDeLaCarteDeTest, lignesDuBlocAdmin, optionsDePartieDeTest, resumeDuNiveauPourAdmin, texteEtatDeLaQuestion,
 } from '../../../client/mode-test/regles.js';
 import { cheminDeTest, indexAdminDeTest } from './aide.js';
 
 const noeud = (etat, id) => etat.mondes.flatMap((m) => [...m.niveaux, ...(m.boss ? [m.boss] : [])]).find((n) => n.niveau === id);
-
-test('1. droitProvisoire : refusé seulement sur l\'adresse publique de production', () => {
-  assert.deepEqual(droitProvisoire({ origin: 'https://chugicu.github.io', pathname: '/microswipe/' }), { contenu: false, resultats: false });
-  assert.deepEqual(droitProvisoire({ origin: 'https://chugicu.github.io', pathname: '/microswipe/index.html' }), { contenu: false, resultats: false });
-  assert.deepEqual(droitProvisoire({ origin: 'http://localhost:8080', pathname: '/' }), { contenu: true, resultats: false });
-  assert.deepEqual(droitProvisoire({ origin: 'https://chugicu.github.io', pathname: '/autre/' }), { contenu: true, resultats: false });
-  for (const e of [{ origin: 'https://chugicu.github.io', pathname: '/microswipe/' }, { origin: 'http://localhost:8080', pathname: '/' }, {}]) {
-    assert.equal(droitProvisoire(e).resultats, false);
-  }
-});
 
 test('2. carte de test : tous les mondes ouverts, étoiles à 0, aucun niveau courant', () => {
   const etat = calculerEtatDeLaCarteDeTest(cheminDeTest());

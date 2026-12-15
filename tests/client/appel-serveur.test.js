@@ -106,3 +106,28 @@ test('36. délai par défaut, délai choisi, minuterie arrêtée', async () => {
   await m.appeler('ping', {}, { delaiMaxMs: 45000 });
   assert.equal(m.etat.minuteries[0].ms, 45000);
 });
+
+test('9 (lot 303). session_invalide : surSessionInvalide appelée une fois, la promesse est résolue ; autre erreur : non appelée ; fn qui lève : résolue quand même', async () => {
+  let appels = 0;
+  const monterAvec = (reponse, fn) => creerAppelServeur({
+    adresse: 'https://serveur.exemple/exec',
+    fetch: async () => ({ text: async () => JSON.stringify(reponse) }),
+    fournirSession: () => 'jeton-fictif-A',
+    demarrerMinuterie: () => 1,
+    arreterMinuterie: () => {},
+    surSessionInvalide: fn,
+  });
+  const invalide = { ok: false, erreur: 'session_invalide' };
+  assert.deepEqual(await monterAvec(invalide, () => { appels += 1; })('profil'), invalide);
+  assert.equal(appels, 1);
+  assert.deepEqual(await monterAvec({ ok: false, erreur: 'occupe' }, () => { appels += 1; })('profil'), { ok: false, erreur: 'occupe' });
+  assert.deepEqual(await monterAvec({ ok: true, erreur: 'session_invalide' }, () => { appels += 1; })('profil'), { ok: true, erreur: 'session_invalide' });
+  assert.equal(appels, 1);
+  const sauve = console.error;
+  console.error = () => {};
+  try {
+    assert.deepEqual(await monterAvec(invalide, () => { throw new Error('boum'); })('profil'), invalide);
+  } finally {
+    console.error = sauve;
+  }
+});

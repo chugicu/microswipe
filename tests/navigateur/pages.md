@@ -276,3 +276,23 @@ Boutons « Avec vibration », « Sans vibration » et « Émettre une réponse f
 | V4 | logique | réponse fausse → un appel `vibrate(30)` ; bascule ; second appui |
 | V5 | logique | focus gardé sur la lame après Entrée ou Espace (clic natif du bouton) |
 | V6 | logique | console : aucune erreur |
+
+## `compte.html` — lot 303
+
+Écrans du compte réels, doublure de Carnet Réa, doublure de `navigator.credentials`, stockage d'essai en mémoire (jamais les vraies clés `cr:`) ; `?seulement=C4`, `&taille=390x844`, `?auto=1` pour tout lancer. **Service worker à désinscrire** avant (sinon la page répond l'accueil). C11 appelle le serveur de test avec la vraie session du navigateur, s'il y en a une, et affiche l'`ID compte`. C10 monte Profil une seule fois : ses trois cadres reprennent la même mise en place.
+
+| N° | Sorte | Objet |
+|---|---|---|
+| C1 | mise en page | connexion : logo, titre, champs de 44 px à 16 px, bouton, liens, rien ne déborde |
+| C2 | mise en page | mot de passe provisoire |
+| C3 | mise en page | verrou « Bonjour Prénom fictif » |
+| C4 | logique | champs vides ; réussite : l'écran se retire, `connexion`, second temps |
+| C5 | logique | refus : message tel quel, mot de passe vidé, focus ; réseau coupé |
+| C6 | logique | `mustChange` : écran, `pasIdentiques`, changement |
+| C7 | logique | ordre au clavier, Entrée, calque inerte |
+| C8 | logique | verrou : tentative silencieuse réussie, refusée, appui raté |
+| C9 | logique | proposition une fois, « Plus tard », « Activer » |
+| C10 | mise en page | Profil : « Compte » en tête, ligne du verrou (deux états) |
+| C11 | logique | serveur de test, vraie session : `profil` ok, `ID compte` affiché |
+| C12 | logique | console : aucune erreur, aucun secret |
+

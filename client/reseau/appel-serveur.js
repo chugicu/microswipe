@@ -9,7 +9,7 @@ function creerRejet(code) {
   return erreur;
 }
 
-export function creerAppelServeur({ adresse, fetch, fournirSession, demarrerMinuterie, arreterMinuterie }) {
+export function creerAppelServeur({ adresse, fetch, fournirSession, demarrerMinuterie, arreterMinuterie, surSessionInvalide = () => {} }) {
   return async function appelerServeur(action, corps, options) {
     if (typeof adresse !== 'string' || adresse === '') throw creerRejet('adresse_absente');
 
@@ -49,6 +49,14 @@ export function creerAppelServeur({ adresse, fetch, fournirSession, demarrerMinu
       if (decode === null || typeof decode !== 'object' || Array.isArray(decode) || typeof decode.ok !== 'boolean') {
         throw creerRejet('reponse_illisible');
       }
+      // Lot 303 : une session refusée par le serveur est signalée ; la réponse n'en est pas changée.
+      if (decode.ok === false && decode.erreur === 'session_invalide') {
+        try {
+          surSessionInvalide();
+        } catch (erreur) {
+          console.error(erreur);
+        }
+      }
       return decode;
     } finally {
       arreterMinuterie(minuterie);
@@ -57,6 +65,12 @@ export function creerAppelServeur({ adresse, fetch, fournirSession, demarrerMinu
 }
 
 let fournisseurDeSession = () => null;
+let signalDeSessionInvalide = () => {};
+
+// fn() est appelée quand une réponse porte ok: false et erreur: 'session_invalide' (lot 303 § 6.3).
+export function definirSurSessionInvalide(fn) {
+  signalDeSessionInvalide = typeof fn === 'function' ? fn : () => {};
+}
 
 export function definirFournisseurDeSession(fn) {
   fournisseurDeSession = fn;
@@ -70,5 +84,6 @@ export function appelerServeur(action, corps, options) {
     fournirSession: () => fournisseurDeSession(),
     demarrerMinuterie: (fn, ms) => setTimeout(fn, ms),
     arreterMinuterie: (jeton) => clearTimeout(jeton),
+    surSessionInvalide: () => signalDeSessionInvalide(),
   })(action, corps, options);
 }

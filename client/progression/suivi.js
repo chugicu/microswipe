@@ -7,10 +7,8 @@ import { preparerNiveauPourLeJeu } from '../jeu/ecran/regles-ecran.js';
 import { emetteurDuJeu } from '../jeu/moteur/evenements.js';
 import { optionsDuNiveau } from '../jeu/moteur/partie.js';
 import { creerErreurDeJeu } from '../jeu/moteur/lecture.js';
+import { compteCourant } from '../compte/session.js';
 import { appliquerFinDePartie, calculerEtatDeLaCarte, ceQueLaPartieDebloque, construireChemin, mondeDuNiveau, optionsDePartie, peutJouer } from './regles.js';
-
-// Avant le lot 303 (connexion), un seul compte : le téléphone.
-export const COMPTE_LOCAL = 'local';
 
 // « Jouable » pour le chemin = ce que le lancement accepterait : une mécanique sans écran rend le niveau non jouable (décision 16).
 export function preparerPourLeChemin(index, idNiveau, registre) {
@@ -25,7 +23,7 @@ export function preparerPourLeChemin(index, idNiveau, registre) {
 export function creerProgression(dependances = {}) {
   const d = {
     emetteur: emetteurDuJeu,
-    compteCourant: () => COMPTE_LOCAL,
+    compteCourant,
     maintenant: () => new Date().toISOString(),
     lireIndex: indexEnCours,
     ecouterIndex: (fn) => {

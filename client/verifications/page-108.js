@@ -5,7 +5,7 @@ import { etatDeLInstallation } from '../coquille/installation.js';
 import { VERSION_CLIENT } from '../version.js';
 import { creerMarqueur, comparerMarqueurs, resumerMesures } from './regles.js';
 import { creerDepotIndexedDB } from '../progression/depot-indexeddb.js';
-import { COMPTE_LOCAL } from '../progression/suivi.js';
+import { compteCourant } from '../compte/session.js';
 
 const NOM_ESSAI = 'microbio-essai-108'; // jamais « microbio »
 const MIGRATIONS_ESSAI = [
@@ -160,14 +160,15 @@ export function afficherLaPageDeVerification(conteneur) {
   // Progression (lot 208 § 6.10) : voir et effacer les lignes de ce téléphone ; ne touche que le magasin `progression`.
   const p208 = section('P208', 'Progression (lot 208)');
   p208.bouton('Voir les lignes', async () => {
-    const lignes = await creerDepotIndexedDB().lireLignes(COMPTE_LOCAL);
+    // Sans session (la page s'ouvre aussi sans compte) : aucune ligne à voir.
+    const lignes = compteCourant() === null ? [] : await creerDepotIndexedDB().lireLignes(compteCourant());
     if (lignes.length === 0) return p208.noter(0, 'aucune ligne');
     const texte = lignes.map((l) => `${l.niveau} · ${l.etoiles} étoile(s) · ${Math.round(l.meilleurScore * 100)} % · ${l.tentatives} tentative(s) · ${l.reussites} réussite(s)`);
     p208.noter(0, `${texte.join('\n')}\ntotal des tentatives : ${lignes.reduce((n, l) => n + l.tentatives, 0)}`);
   });
   p208.bouton('Effacer la progression', async () => {
-    if (!window.confirm('Effacer toute la progression de ce téléphone ?')) return;
-    await creerDepotIndexedDB().effacerLignes(COMPTE_LOCAL);
+    if (!window.confirm('Effacer toute la progression de ce compte sur ce téléphone ?')) return;
+    if (compteCourant() !== null) await creerDepotIndexedDB().effacerLignes(compteCourant());
     p208.noter(0, 'Progression effacée. Recharge l\'appli.');
   });
 

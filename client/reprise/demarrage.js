@@ -3,7 +3,7 @@ import { evenementsDeLIndex, indexEnCours } from '../contenu/index-en-cours.js';
 import { evenementsDuJeu } from '../jeu/ecran/ecran-de-jeu.js';
 import { ouvrirLaPartie, partieEnCours } from '../jeu/ecran/lancement.js';
 import { registreDesMecaniques } from '../jeu/ecran/mecaniques.js';
-import { COMPTE_LOCAL } from '../progression/suivi.js';
+import { compteCourant } from '../compte/session.js';
 import { creerDepotDeReprise } from './depot-indexeddb.js';
 import { decisionALOuverture } from './regles.js';
 import { creerReprise } from './suivi.js';
@@ -29,7 +29,7 @@ export function demarrerReprise(dependances = {}) {
   const d = {
     // Le module de l'accueil touche la page dès son import : il n'est chargé que si le test ne fournit pas sa propre promesse.
     accueilTermine: undefined, indexEnCours, evenementsDeLIndex, partieEnCours, ouvrirLaPartie, registreDesMecaniques,
-    creerDepotDeReprise, compteCourant: () => COMPTE_LOCAL, evenements: evenementsDuJeu,
+    creerDepotDeReprise, compteCourant, evenements: evenementsDuJeu,
     ...dependances,
   };
   const reprise = creerReprise({ depot: d.creerDepotDeReprise(), compteCourant: d.compteCourant, evenements: d.evenements, lireIndex: d.indexEnCours });

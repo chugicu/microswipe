@@ -19,9 +19,13 @@ import { demarrerOrientation } from './coquille/orientation.js';
 import { afficherLaNavigation } from './navigation/demarrage.js';
 import { brancherAccesProvisoire } from './mode-test/acces-provisoire.js';
 import { demarrerModeTest } from './mode-test/demarrage.js';
+import { brancherLesDroits, creerSecondTemps, demarrerCompte, effacerLesLignesLocalesReelles } from './compte/demarrage.js';
 
 // Chaque lot suivant ajoute ici son propre démarrage (lot 105 : installerMatieres, en tête ; lot 109 : demarrerOrientation ; lot 107 : demarrerContenu ; lot 202 : demarrerIndexEnCours puis demarrerCarte ; lot 203 : demarrerFiche ; lot 204 : demarrerJeu, juste après ; lot 207 : demarrerFin, juste après demarrerJeu ; lot 208 : demarrerProgression ; lot 209 : demarrerReprise ; lot 210 : demarrerBestiaire ; lot 211 : demarrerRevelation ; lot 212 : demarrerAnimationsDeLaCarte ; lot 215 : demarrerVibration, en dernier), sans l'attendre.
 const DEMARRAGES_BRANCHES = [installerMatieres, demarrerOrientation, demarrerContenu, demarrerIndexEnCours, demarrerCarte, demarrerFiche, demarrerJeu, demarrerFin, demarrerProgression, demarrerReprise, demarrerBestiaire, demarrerRevelation, demarrerAnimationsDeLaCarte, demarrerVibration];
+// Lot 303 : les deux premiers se font sans compte (premier temps) ; tout le reste attend la session (second temps), dans le même ordre.
+const DEMARRAGES_DU_PREMIER_TEMPS = DEMARRAGES_BRANCHES.slice(0, 2);
+const DEMARRAGES_DU_SECOND_TEMPS = DEMARRAGES_BRANCHES.slice(2);
 
 // Une erreur d'un démarrage est écrite et n'empêche ni les autres ni l'affichage.
 function lancer(demarrage) {
@@ -38,18 +42,32 @@ document.addEventListener('gesturestart', (evenement) => evenement.preventDefaul
 
 lancer(demarrerInstallation);
 lancer(() => demarrerMiseAJour({ pendantLAccueil: true }));
-DEMARRAGES_BRANCHES.forEach(lancer);
-// Lot 213 : fournisseurs provisoires du droit et du paquet « admin » (phase 2 ; lots 303 et 307 : remplacés), puis le mode test, après la progression dont il reprend la source et les options.
-lancer(brancherAccesProvisoire);
-lancer(demarrerModeTest);
-// Page de vérification du lot 108 (réservée à l'auteur, retirée à la recette, lot 319) : l'ancre exacte l'affiche à la place de la navigation.
-if (location.hash === '#verifications-108') {
+DEMARRAGES_DU_PREMIER_TEMPS.forEach(lancer);
+
+const surLaPageDeVerification = location.hash === '#verifications-108';
+
+// Après la session (lot 303) : les démarrages ci-dessus, puis le chargeur provisoire du paquet « admin » (lot 307 : remplacé) et le mode test, après la progression dont il reprend la source et les options, puis la navigation.
+const secondTemps = creerSecondTemps({
+  demarrages: DEMARRAGES_DU_SECOND_TEMPS,
+  lancer,
+  effacerLesLignesLocales: effacerLesLignesLocalesReelles,
+  brancherLesDroits,
+  suite: () => {
+    lancer(brancherAccesProvisoire);
+    lancer(demarrerModeTest);
+    if (!surLaPageDeVerification) {
+      lancer(() => afficherLaNavigation(document.getElementById('appli')));
+      // Ligne de Profil qui ouvre la page du lot 108 dans l'appli installée ; import dynamique : hors ligne, elle manque sans rien casser.
+      lancer(() => import('./verifications/ligne-profil.js').then((ligne) => ligne.ajouterLigneDeVerification()));
+    }
+  },
+});
+lancer(() => demarrerCompte({ secondTemps }));
+
+// Page de vérification du lot 108 (réservée à l'auteur, retirée à la recette, lot 319) : l'ancre exacte l'affiche à la place de la navigation, avec ou sans session.
+if (surLaPageDeVerification) {
   import('./verifications/page-108.js')
     .then((page) => page.afficherLaPageDeVerification(document.getElementById('appli')))
     .catch((erreur) => console.error(erreur));
-} else {
-  lancer(() => afficherLaNavigation(document.getElementById('appli')));
-  // Ligne de Profil qui ouvre cette page dans l'appli installée ; import dynamique : hors ligne, elle manque sans rien casser.
-  lancer(() => import('./verifications/ligne-profil.js').then((ligne) => ligne.ajouterLigneDeVerification()));
 }
 annoncerAppliPrete();

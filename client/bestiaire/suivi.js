@@ -2,13 +2,13 @@
 import { indexEnCours } from '../contenu/index-en-cours.js';
 import { emetteurDuJeu } from '../jeu/moteur/evenements.js';
 import { texte } from '../jeu/moteur/lecture.js';
-import { COMPTE_LOCAL } from '../progression/suivi.js';
+import { compteCourant } from '../compte/session.js';
 import { ajouterNiveauJoue, especesDeLaQuestion, familleEstConnue, fusionnerRencontre, lireConfigurationDuBestiaire, MODES_DU_BESTIAIRE } from './regles.js';
 
 export function creerBestiaire(dependances = {}) {
   const d = {
     emetteur: emetteurDuJeu,
-    compteCourant: () => COMPTE_LOCAL,
+    compteCourant,
     lireIndex: indexEnCours,
     maintenant: () => new Date().toISOString(),
     ...dependances,
