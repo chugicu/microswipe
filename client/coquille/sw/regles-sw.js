@@ -11,6 +11,8 @@ const FICHIERS_DE_LA_COQUILLE = [
   'index.html',
   'manifest.webmanifest',
   'client/version.js',
+  'client/config.js',
+  'client/reseau/appel-serveur.js',
   'client/demarrage.js',
   'client/coquille/coquille.css',
   'client/coquille/accueil.js',

@@ -1,0 +1,164 @@
+// Module de stockage unique : seul fichier du serveur à appeler SpreadsheetApp, DriveApp, PropertiesService et CacheService (lot-301.md § 6.6).
+// Une opération qui manque s'ajoute ici, jamais à côté.
+
+// Classeurs déjà ouverts, pour la durée de l'exécution.
+const CLASSEURS_OUVERTS = {};
+
+function classeurOuvert(idFichier) {
+  if (!CLASSEURS_OUVERTS[idFichier]) CLASSEURS_OUVERTS[idFichier] = SpreadsheetApp.openById(idFichier);
+  return CLASSEURS_OUVERTS[idFichier];
+}
+
+function feuilleOuverte(idFichier, onglet) {
+  const feuille = classeurOuvert(idFichier).getSheetByName(onglet);
+  if (!feuille) throw creerErreur('onglet_introuvable');
+  return feuille;
+}
+
+function controlerEcriture(idFichier) {
+  verifierEcritureAutorisee(idFichier, lirePropriete('ID_CARNET_REA'));
+}
+
+// ---- Lecture ----
+
+function ongletExiste(idFichier, onglet) {
+  return classeurOuvert(idFichier).getSheetByName(onglet) !== null;
+}
+
+function lireEnTete(idFichier, onglet) {
+  const feuille = feuilleOuverte(idFichier, onglet);
+  const largeur = feuille.getLastColumn();
+  if (largeur < 1) return [];
+  return feuille.getRange(1, 1, 1, largeur).getValues()[0].map(texteDeCellule);
+}
+
+function lireOnglet(idFichier, onglet) {
+  const feuille = feuilleOuverte(idFichier, onglet);
+  const enTete = lireEnTete(idFichier, onglet);
+  indexDesColonnes(enTete, enTete);
+  const derniere = feuille.getLastRow();
+  if (derniere < 2 || enTete.length === 0) return { enTete, lignes: [] };
+  const matrice = feuille.getRange(2, 1, derniere - 1, enTete.length).getValues();
+  return { enTete, lignes: lignesEnObjets(enTete, matrice, 2) };
+}
+
+// Une lecture par colonne demandée : les autres colonnes de la feuille ne sont jamais lues.
+function lireColonnes(idFichier, onglet, colonnes) {
+  const feuille = feuilleOuverte(idFichier, onglet);
+  const positions = indexDesColonnes(lireEnTete(idFichier, onglet), colonnes);
+  const derniere = feuille.getLastRow();
+  if (derniere < 2) return [];
+  const lectures = positions.map((position) => feuille.getRange(2, position + 1, derniere - 1, 1).getValues());
+  const matrice = [];
+  for (let i = 0; i < derniere - 1; i++) matrice.push(lectures.map((colonne) => colonne[i][0]));
+  return lignesEnObjets(colonnes, matrice, 2);
+}
+
+function trouverLigne(idFichier, onglet, colonneCle, valeurCle) {
+  const feuille = feuilleOuverte(idFichier, onglet);
+  const enTete = lireEnTete(idFichier, onglet);
+  const position = indexDesColonnes(enTete, [colonneCle])[0];
+  const derniere = feuille.getLastRow();
+  if (derniere < 2) return null;
+  const cles = feuille.getRange(2, position + 1, derniere - 1, 1).getValues();
+  const cherchee = String(valeurCle);
+  for (let i = 0; i < cles.length; i++) {
+    if (String(cles[i][0]) === cherchee) {
+      const numero = i + 2;
+      const ligne = feuille.getRange(numero, 1, 1, enTete.length).getValues();
+      return lignesEnObjets(enTete, ligne, numero)[0];
+    }
+  }
+  return null;
+}
+
+// ---- Écriture ----
+
+function ecrireLigne(idFichier, onglet, numero, valeurs) {
+  controlerEcriture(idFichier);
+  if (!Number.isInteger(numero) || numero < 2) throw creerErreur('ligne_invalide');
+  const feuille = feuilleOuverte(idFichier, onglet);
+  const enTete = lireEnTete(idFichier, onglet);
+  const noms = Object.keys(valeurs);
+  const positions = indexDesColonnes(enTete, noms);
+  noms.forEach((nom, i) => {
+    feuille.getRange(numero, positions[i] + 1).setValue(valeurs[nom]);
+  });
+}
+
+function ajouterLignes(idFichier, onglet, lignes) {
+  controlerEcriture(idFichier);
+  const feuille = feuilleOuverte(idFichier, onglet);
+  const largeur = lireEnTete(idFichier, onglet).length;
+  verifierLignesAAjouter(lignes, largeur);
+  const premiere = feuille.getLastRow() + 1;
+  if (lignes.length === 0) return premiere;
+  const manquantes = premiere + lignes.length - 1 - feuille.getMaxRows();
+  if (manquantes > 0) feuille.insertRowsAfter(feuille.getMaxRows(), manquantes);
+  feuille.getRange(premiere, 1, lignes.length, largeur).setValues(lignes);
+  return premiere;
+}
+
+function creerOnglet(idFichier, onglet, enTete) {
+  controlerEcriture(idFichier);
+  const classeur = classeurOuvert(idFichier);
+  if (classeur.getSheetByName(onglet) !== null) throw creerErreur('onglet_existant');
+  const feuille = classeur.insertSheet(onglet);
+  feuille.getRange(1, 1, feuille.getMaxRows(), feuille.getMaxColumns()).setNumberFormat('@');
+  feuille.getRange(1, 1, 1, enTete.length).setValues([enTete]);
+}
+
+function creerClasseur(nom, premierOnglet, enTete) {
+  const classeur = SpreadsheetApp.create(nom);
+  const fichier = DriveApp.getFileById(classeur.getId());
+  fichier.moveTo(DriveApp.getFolderById(lirePropriete('ID_DOSSIER_DONNEES')));
+  const feuille = classeur.getSheets()[0];
+  feuille.setName(premierOnglet);
+  feuille.getRange(1, 1, 1, enTete.length).setValues([enTete]);
+  CLASSEURS_OUVERTS[classeur.getId()] = classeur;
+  return classeur.getId();
+}
+
+function mettreAuFormatTexte(idFichier, onglet, colonnes) {
+  controlerEcriture(idFichier);
+  const feuille = feuilleOuverte(idFichier, onglet);
+  if (colonnes === 'toutes') {
+    feuille.getRange(1, 1, feuille.getMaxRows(), feuille.getMaxColumns()).setNumberFormat('@');
+    return;
+  }
+  const positions = indexDesColonnes(lireEnTete(idFichier, onglet), colonnes);
+  positions.forEach((position) => {
+    feuille.getRange(1, position + 1, feuille.getMaxRows(), 1).setNumberFormat('@');
+  });
+}
+
+function creerDossier(nom) {
+  return DriveApp.createFolder(nom).getId();
+}
+
+function forcerEcriture() {
+  SpreadsheetApp.flush();
+}
+
+// ---- Propriétés et cache ----
+
+// Relit le service à chaque appel : une autre exécution a pu écrire la propriété.
+function lirePropriete(nom) {
+  return PropertiesService.getScriptProperties().getProperty(nom);
+}
+
+function ecrirePropriete(nom, valeur) {
+  PropertiesService.getScriptProperties().setProperty(nom, valeur);
+}
+
+function lireCache(cle) {
+  return CacheService.getScriptCache().get(cle);
+}
+
+function ecrireCache(cle, valeur, dureeSecondes) {
+  CacheService.getScriptCache().put(cle, valeur, dureeSecondes);
+}
+
+function effacerCache(cle) {
+  CacheService.getScriptCache().remove(cle);
+}

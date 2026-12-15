@@ -70,14 +70,15 @@ test('10. le manifeste est conforme', () => {
   assert.deepEqual(manifeste.icons.map((i) => i.sizes).sort(), ['192x192', '512x512']);
 });
 
-test('11. aucun stockage local interdit, caches seulement dans sw.js, aucun appel réseau dans client/', () => {
+test('11. aucun stockage local interdit, caches seulement dans sw.js, aucun appel réseau dans client/ hors du module d\'appel du serveur', () => {
   const fichiersDuLot = ['index.html', 'manifest.webmanifest', 'sw.js', ...fichiersDe('client').filter((f) => /\.(js|css|html|webmanifest)$/.test(f))];
   for (const fichier of fichiersDuLot) {
     const texte = lire(fichier);
     assert.ok(!texte.includes('localStorage'), `${fichier} contient localStorage`);
     assert.ok(!texte.includes('sessionStorage'), `${fichier} contient sessionStorage`);
     if (fichier !== 'sw.js') assert.ok(!/\bcaches\s*[.[]/.test(texte), `${fichier} appelle caches`);
-    if (fichier.startsWith('client/')) assert.ok(!texte.includes('fetch('), `${fichier} contient fetch(`);
+    // Lot 301 : le module d'appel du serveur est le seul fichier du client à appeler fetch.
+    if (fichier.startsWith('client/') && fichier !== 'client/reseau/appel-serveur.js') assert.ok(!texte.includes('fetch('), `${fichier} contient fetch(`);
   }
   assert.ok(/\bcaches\s*\./.test(lire('sw.js')));
 });
