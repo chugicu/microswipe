@@ -39,6 +39,32 @@ function verifierEcritureAutorisee(idFichier, idCarnetRea) {
   }
 }
 
+// Liste fermée des seules lectures permises dans le fichier de comptes de Carnet Réa (lot-302.md § 6.3).
+// Elle ne s'élargit qu'avec l'accord de l'auteur.
+const LECTURES_CARNET_REA = {
+  onglets: ['Sessions', 'Utilisateurs', 'Config'],
+  colonnesUtilisateurs: ['id', 'del', 'actif', 'anon'],
+  cleSessions: 'jeton (empreinte)',
+  cleConfig: { colonne: 'id', valeur: 'securite' },
+};
+
+// demande : { fonction, onglet, colonnes, colonneCle, valeurCle } ; les champs sans objet sont absents.
+function verifierLectureAutorisee(idFichier, idCarnetRea, demande) {
+  if (typeof idCarnetRea !== 'string' || idCarnetRea === '' || idCarnetRea !== idFichier) return;
+  const { fonction, onglet, colonnes, colonneCle, valeurCle } = demande;
+  const L = LECTURES_CARNET_REA;
+  let permise = false;
+  if (!L.onglets.includes(onglet)) permise = false;
+  else if (fonction === 'ongletExiste' || fonction === 'lireEnTete') permise = true;
+  else if (fonction === 'trouverLigne' && onglet === 'Sessions') permise = colonneCle === L.cleSessions;
+  else if (fonction === 'lireColonnes' && onglet === 'Utilisateurs') {
+    permise = Array.isArray(colonnes) && colonnes.every((c) => L.colonnesUtilisateurs.includes(c));
+  } else if (fonction === 'trouverLigne' && onglet === 'Config') {
+    permise = colonneCle === L.cleConfig.colonne && valeurCle === L.cleConfig.valeur;
+  }
+  if (!permise) throw creerErreur('lecture_interdite');
+}
+
 function verifierLignesAAjouter(lignes, largeur) {
   const valide = Array.isArray(lignes)
     && lignes.every((ligne) => Array.isArray(ligne) && ligne.length === largeur);
@@ -51,6 +77,8 @@ if (typeof module !== 'undefined') {
     indexDesColonnes,
     lignesEnObjets,
     verifierEcritureAutorisee,
+    LECTURES_CARNET_REA,
+    verifierLectureAutorisee,
     verifierLignesAAjouter,
   };
 }

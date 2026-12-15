@@ -15,7 +15,7 @@ function doPost(e) {
   const reponse = traiterRequete(texteRecu, {
     lireConfiguration: lireConfigurationDuScript,
     actions: tableDesActions(),
-    verifierSession: refuserToutesLesSessions,
+    verifierSession: verifierSession,
     journaliserErreur: journaliserErreur,
   });
   return ContentService.createTextOutput(JSON.stringify(reponse)).setMimeType(ContentService.MimeType.JSON);

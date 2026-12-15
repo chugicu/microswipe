@@ -19,13 +19,19 @@ function controlerEcriture(idFichier) {
   verifierEcritureAutorisee(idFichier, lirePropriete('ID_CARNET_REA'));
 }
 
+function controlerLecture(idFichier, demande) {
+  verifierLectureAutorisee(idFichier, lirePropriete('ID_CARNET_REA'), demande);
+}
+
 // ---- Lecture ----
 
 function ongletExiste(idFichier, onglet) {
+  controlerLecture(idFichier, { fonction: 'ongletExiste', onglet });
   return classeurOuvert(idFichier).getSheetByName(onglet) !== null;
 }
 
 function lireEnTete(idFichier, onglet) {
+  controlerLecture(idFichier, { fonction: 'lireEnTete', onglet });
   const feuille = feuilleOuverte(idFichier, onglet);
   const largeur = feuille.getLastColumn();
   if (largeur < 1) return [];
@@ -33,6 +39,7 @@ function lireEnTete(idFichier, onglet) {
 }
 
 function lireOnglet(idFichier, onglet) {
+  controlerLecture(idFichier, { fonction: 'lireOnglet', onglet });
   const feuille = feuilleOuverte(idFichier, onglet);
   const enTete = lireEnTete(idFichier, onglet);
   indexDesColonnes(enTete, enTete);
@@ -44,6 +51,7 @@ function lireOnglet(idFichier, onglet) {
 
 // Une lecture par colonne demandée : les autres colonnes de la feuille ne sont jamais lues.
 function lireColonnes(idFichier, onglet, colonnes) {
+  controlerLecture(idFichier, { fonction: 'lireColonnes', onglet, colonnes });
   const feuille = feuilleOuverte(idFichier, onglet);
   const positions = indexDesColonnes(lireEnTete(idFichier, onglet), colonnes);
   const derniere = feuille.getLastRow();
@@ -55,6 +63,7 @@ function lireColonnes(idFichier, onglet, colonnes) {
 }
 
 function trouverLigne(idFichier, onglet, colonneCle, valeurCle) {
+  controlerLecture(idFichier, { fonction: 'trouverLigne', onglet, colonneCle, valeurCle });
   const feuille = feuilleOuverte(idFichier, onglet);
   const enTete = lireEnTete(idFichier, onglet);
   const position = indexDesColonnes(enTete, [colonneCle])[0];
@@ -149,6 +158,10 @@ function lirePropriete(nom) {
 
 function ecrirePropriete(nom, valeur) {
   PropertiesService.getScriptProperties().setProperty(nom, valeur);
+}
+
+function effacerPropriete(nom) {
+  PropertiesService.getScriptProperties().deleteProperty(nom);
 }
 
 function lireCache(cle) {
