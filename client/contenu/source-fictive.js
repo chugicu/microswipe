@@ -1,13 +1,14 @@
-// Provisoire, phases 1 et 2 : pas de serveur. Le lot 307 remplace cette source par l'action contenu du serveur, qui répond sous la même forme. Ce fichier est alors supprimé.
-import { paquetInternesFictif } from '../donnees-fictives/paquets-fictifs.js';
+// Jeu fictif, servi seulement sur une adresse locale avec ?contenu=fictif (lot 307), pour les sessions de développement. Ne jamais l'utiliser ailleurs.
+import { paquetAdminFictif, paquetInternesFictif } from '../donnees-fictives/paquets-fictifs.js';
+
+const PAQUETS = Object.freeze({ internes: paquetInternesFictif, admin: paquetAdminFictif });
 
 export function sourceFictive(type, versionLocale) {
-  if (type === 'internes') {
-    const paquet = paquetInternesFictif();
-    if (versionLocale === paquet.versionContenu) {
-      return Promise.resolve({ ok: true, aJour: true, versionContenu: paquet.versionContenu });
-    }
-    return Promise.resolve({ ok: true, aJour: false, versionContenu: paquet.versionContenu, paquet });
+  const fabrique = PAQUETS[type];
+  if (!fabrique) return Promise.resolve({ ok: false, erreur: 'paquet_indisponible' });
+  const paquet = fabrique();
+  if (versionLocale === paquet.versionContenu) {
+    return Promise.resolve({ ok: true, aJour: true, versionContenu: paquet.versionContenu });
   }
-  return Promise.resolve({ ok: false, erreur: 'paquet_indisponible' });
+  return Promise.resolve({ ok: true, aJour: false, versionContenu: paquet.versionContenu, paquet });
 }

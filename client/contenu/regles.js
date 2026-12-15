@@ -1,7 +1,7 @@
 // Fonctions pures du chargement du contenu : lecture d'un enregistrement rangé, décision après la réponse de la source, gel du paquet.
 import { controlerFormeDuPaquet } from './forme-du-paquet.js';
 
-export const TYPES_RANGES = Object.freeze(['internes']);
+export const TYPES_RANGES = Object.freeze(['internes', 'admin']);
 export const TYPES_DE_PAQUET_DEMANDABLES = Object.freeze(['internes', 'admin']);
 export const MAGASIN_CONTENU = 'contenu';
 
@@ -15,16 +15,28 @@ function estEntierPositifOuNul(valeur) {
   return Number.isInteger(valeur) && valeur >= 0;
 }
 
-// L'enregistrement s'il est utilisable, sinon null : un enregistrement d'une forme ancienne n'est jamais lu de travers.
-export function lireEnregistrement(valeur, type) {
-  if (!estObjetSimple(valeur)) return null;
-  if (valeur.type !== type) return null;
-  if (!estEntierPositifOuNul(valeur.versionContenu)) return null;
-  if (typeof valeur.recuLe !== 'string') return null;
-  if (controlerFormeDuPaquet(valeur.paquet).length > 0) return null;
-  if (valeur.paquet.type !== type) return null;
-  if (valeur.paquet.versionContenu !== valeur.versionContenu) return null;
-  return valeur;
+function estTexteNonVide(valeur) {
+  return typeof valeur === 'string' && valeur !== '';
+}
+
+// Cause de l'inutilisabilité d'un enregistrement : sert au chargeur à décider de le supprimer (autre compte) ou de l'ignorer.
+// null si l'enregistrement est utilisable ; « illisible » si sa forme est mauvaise.
+export function motifDInutilisabilite(valeur, type, { origine, compte } = {}) {
+  if (!estObjetSimple(valeur)) return 'illisible';
+  if (valeur.type !== type) return 'illisible';
+  if (!estEntierPositifOuNul(valeur.versionContenu)) return 'illisible';
+  if (typeof valeur.recuLe !== 'string') return 'illisible';
+  if (controlerFormeDuPaquet(valeur.paquet).length > 0) return 'illisible';
+  if (valeur.paquet.type !== type) return 'illisible';
+  if (valeur.paquet.versionContenu !== valeur.versionContenu) return 'illisible';
+  if (type === 'admin' && !(estTexteNonVide(valeur.compte) && valeur.compte === compte)) return 'autre_compte';
+  if (valeur.origine !== origine) return 'autre_origine';
+  return null;
+}
+
+// L'enregistrement s'il est utilisable, sinon null : un enregistrement d'une forme ancienne, d'une autre origine ou d'un autre compte n'est jamais lu de travers.
+export function lireEnregistrement(valeur, type, contexte) {
+  return motifDInutilisabilite(valeur, type, contexte) === null ? valeur : null;
 }
 
 // Ne connaît pas la version locale, exprès : une version reçue plus petite remplace quand même (le serveur est la référence).
@@ -42,8 +54,11 @@ export function deciderApresReponse(reponse, type) {
   return { action: 'remplacer', motif: 'nouvelle_version', erreur: null };
 }
 
-export function creerEnregistrement(paquet, recuLe) {
-  return { type: paquet.type, versionContenu: paquet.versionContenu, recuLe, paquet };
+// Le compte n'est rangé que pour le paquet « admin » : le paquet « internes » est le même pour tous.
+export function creerEnregistrement(paquet, recuLe, { origine, compte } = {}) {
+  const enregistrement = { type: paquet.type, versionContenu: paquet.versionContenu, recuLe, origine, paquet };
+  if (paquet.type === 'admin') enregistrement.compte = compte;
+  return enregistrement;
 }
 
 // Gèle l'objet et tout ce qu'il contient : aucun module ne peut modifier le paquet en cours.

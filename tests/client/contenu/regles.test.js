@@ -1,4 +1,4 @@
-// Tests 1 à 5 du lot 107 : fonctions pures du chargement du contenu et source fictive.
+// Tests 1 à 5 du lot 107 (adaptés au lot 307) et tests 5 et 6 du lot 307 : fonctions pures du chargement du contenu et source fictive.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { paquetInternesFictif, paquetAdminFictif } from '../../../client/donnees-fictives/paquets-fictifs.js';
@@ -8,26 +8,28 @@ import {
   deciderApresReponse,
   gelerEnProfondeur,
   lireEnregistrement,
+  motifDInutilisabilite,
 } from '../../../client/contenu/regles.js';
 
 const RECU_LE = '2026-11-24T08:00:00.000Z';
+const CTX = { origine: 'serveur', compte: 'compte-A' };
 
 test('1. lireEnregistrement : rend l\'enregistrement utilisable, null sinon', () => {
   const paquet = paquetInternesFictif();
-  const enregistrement = creerEnregistrement(paquet, RECU_LE);
-  assert.equal(lireEnregistrement(enregistrement, 'internes'), enregistrement);
-  assert.equal(lireEnregistrement(null, 'internes'), null);
-  assert.equal(lireEnregistrement('texte', 'internes'), null);
-  assert.equal(lireEnregistrement([], 'internes'), null);
-  assert.equal(lireEnregistrement(enregistrement, 'admin'), null);
-  assert.equal(lireEnregistrement({ ...enregistrement, type: 'admin' }, 'internes'), null);
-  assert.equal(lireEnregistrement({ ...enregistrement, versionContenu: '1' }, 'internes'), null);
-  assert.equal(lireEnregistrement({ ...enregistrement, versionContenu: -1 }, 'internes'), null);
-  assert.equal(lireEnregistrement({ ...enregistrement, recuLe: 5 }, 'internes'), null);
-  assert.equal(lireEnregistrement({ ...enregistrement, paquet: { ...paquet, mondes: 'x' } }, 'internes'), null);
-  assert.equal(lireEnregistrement({ ...enregistrement, paquet: { ...paquet, type: 'admin' } }, 'internes'), null);
+  const enregistrement = creerEnregistrement(paquet, RECU_LE, CTX);
+  assert.equal(lireEnregistrement(enregistrement, 'internes', CTX), enregistrement);
+  assert.equal(lireEnregistrement(null, 'internes', CTX), null);
+  assert.equal(lireEnregistrement('texte', 'internes', CTX), null);
+  assert.equal(lireEnregistrement([], 'internes', CTX), null);
+  assert.equal(lireEnregistrement(enregistrement, 'admin', CTX), null);
+  assert.equal(lireEnregistrement({ ...enregistrement, type: 'admin' }, 'internes', CTX), null);
+  assert.equal(lireEnregistrement({ ...enregistrement, versionContenu: '1' }, 'internes', CTX), null);
+  assert.equal(lireEnregistrement({ ...enregistrement, versionContenu: -1 }, 'internes', CTX), null);
+  assert.equal(lireEnregistrement({ ...enregistrement, recuLe: 5 }, 'internes', CTX), null);
+  assert.equal(lireEnregistrement({ ...enregistrement, paquet: { ...paquet, mondes: 'x' } }, 'internes', CTX), null);
+  assert.equal(lireEnregistrement({ ...enregistrement, paquet: { ...paquet, type: 'admin' } }, 'internes', CTX), null);
   assert.equal(
-    lireEnregistrement({ ...enregistrement, paquet: { ...paquet, versionContenu: paquet.versionContenu + 1 } }, 'internes'),
+    lireEnregistrement({ ...enregistrement, paquet: { ...paquet, versionContenu: paquet.versionContenu + 1 } }, 'internes', CTX),
     null
   );
 });
@@ -85,5 +87,45 @@ test('5. sourceFictive', async () => {
   const aJour = await sourceFictive('internes', modele.versionContenu);
   assert.deepEqual(aJour, { ok: true, aJour: true, versionContenu: modele.versionContenu });
   assert.equal('paquet' in aJour, false);
-  assert.deepEqual(await sourceFictive('admin', null), { ok: false, erreur: 'paquet_indisponible' });
+  const admin = paquetAdminFictif();
+  const premiereAdmin = await sourceFictive('admin', null);
+  assert.deepEqual(premiereAdmin.paquet, admin);
+  assert.deepEqual(await sourceFictive('admin', admin.versionContenu), { ok: true, aJour: true, versionContenu: admin.versionContenu });
+  assert.deepEqual(await sourceFictive('autre', null), { ok: false, erreur: 'paquet_indisponible' });
+});
+
+test('5 (307). lireEnregistrement et motifDInutilisabilite', () => {
+  const internes = creerEnregistrement(paquetInternesFictif(), RECU_LE, CTX);
+  const admin = creerEnregistrement(paquetAdminFictif(), RECU_LE, CTX);
+  assert.equal(lireEnregistrement(internes, 'internes', CTX), internes);
+  assert.equal(motifDInutilisabilite(internes, 'internes', CTX), null);
+  assert.equal(lireEnregistrement(admin, 'admin', CTX), admin);
+  // origine absente ou autre
+  const { origine, ...sansOrigine } = internes;
+  assert.equal(lireEnregistrement(sansOrigine, 'internes', CTX), null);
+  assert.equal(motifDInutilisabilite(sansOrigine, 'internes', CTX), 'autre_origine');
+  assert.equal(lireEnregistrement({ ...internes, origine: 'fictif' }, 'internes', CTX), null);
+  assert.equal(motifDInutilisabilite({ ...internes, origine: 'fictif' }, 'internes', CTX), 'autre_origine');
+  // admin : compte absent ou autre
+  const { compte, ...sansCompte } = admin;
+  assert.equal(lireEnregistrement(sansCompte, 'admin', CTX), null);
+  assert.equal(motifDInutilisabilite(sansCompte, 'admin', CTX), 'autre_compte');
+  assert.equal(motifDInutilisabilite({ ...admin, compte: 'compte-B' }, 'admin', CTX), 'autre_compte');
+  assert.equal(motifDInutilisabilite({ ...admin, compte: '' }, 'admin', { ...CTX, compte: '' }), 'autre_compte');
+  assert.equal(motifDInutilisabilite({ ...admin, origine: 'fictif' }, 'admin', CTX), 'autre_origine');
+  // internes : le compte n'est pas regardé
+  assert.equal(motifDInutilisabilite(internes, 'internes', { origine: 'serveur', compte: 'compte-B' }), null);
+  // illisible
+  assert.equal(motifDInutilisabilite(null, 'internes', CTX), 'illisible');
+  assert.equal(motifDInutilisabilite({ ...internes, versionContenu: '1' }, 'internes', CTX), 'illisible');
+  assert.equal(motifDInutilisabilite(internes, 'admin', CTX), 'illisible');
+});
+
+test('6 (307). creerEnregistrement : compte pour admin seulement, origine toujours', () => {
+  const internes = creerEnregistrement(paquetInternesFictif(), RECU_LE, CTX);
+  const admin = creerEnregistrement(paquetAdminFictif(), RECU_LE, CTX);
+  assert.equal('compte' in internes, false);
+  assert.equal(internes.origine, 'serveur');
+  assert.equal(admin.compte, 'compte-A');
+  assert.equal(admin.origine, 'serveur');
 });

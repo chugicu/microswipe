@@ -1,4 +1,4 @@
-// Règles de l'outil des paquets locaux (lot-214.md § 6.7, § 6.8) : classeur → paquets « internes » et « admin », rapport, texte du module.
+// Règles de l'outil des paquets locaux (lot-214.md § 6.7, § 6.8) : classeur → paquets « internes » et « admin », rapport.
 // Pur : ni fichier, ni horloge, ni réseau. Le rapport et le résumé ne portent aucune valeur de cellule (décision 11).
 import { controlerFormeDuPaquet } from '../client/contenu/forme-du-paquet.js';
 import { indexerPaquet } from '../client/jeu/moteur/lecture.js';
@@ -9,8 +9,6 @@ import { lireClasseur } from './xlsx.js';
 
 const { construirePaquet, resumerPaquet, codeDeLErreur } = chargerServeur();
 
-export const COMMENTAIRE_DU_MODULE = '// Généré par outils/paquets-locaux.js : ne pas modifier, ne jamais versionner.';
-export const RAPPEL_DES_DONNEES_DU_SITE = 'Premier passage au contenu local, ou retour au jeu fictif : efface les données du site dans le navigateur.';
 export const TYPES_DES_PAQUETS_LOCAUX = Object.freeze(['internes', 'admin']);
 
 // Codes dont le rapport nomme l'onglet en cause.
@@ -163,8 +161,4 @@ export function ecrireRapport({ genereLe, nomDuClasseur, version, ok, code, ongl
     lignes.push('');
   }
   return `${lignes.join('\n').trimEnd()}\n`;
-}
-
-export function texteDuModule(paquets) {
-  return `${COMMENTAIRE_DU_MODULE}\nexport const PAQUETS_LOCAUX = ${JSON.stringify({ internes: paquets.internes, admin: paquets.admin })};\n`;
 }

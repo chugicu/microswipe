@@ -17,7 +17,6 @@ import { demarrerVibration } from './vibration/demarrage.js';
 import { installerMatieres } from './design/matieres.js';
 import { demarrerOrientation } from './coquille/orientation.js';
 import { afficherLaNavigation } from './navigation/demarrage.js';
-import { brancherAccesProvisoire } from './mode-test/acces-provisoire.js';
 import { demarrerModeTest } from './mode-test/demarrage.js';
 import { brancherLesDroits, creerSecondTemps, demarrerCompte, effacerLesLignesLocalesReelles } from './compte/demarrage.js';
 
@@ -46,14 +45,13 @@ DEMARRAGES_DU_PREMIER_TEMPS.forEach(lancer);
 
 const surLaPageDeVerification = location.hash === '#verifications-108';
 
-// Après la session (lot 303) : les démarrages ci-dessus, puis le chargeur provisoire du paquet « admin » (lot 307 : remplacé) et le mode test, après la progression dont il reprend la source et les options, puis la navigation.
+// Après la session (lot 303) : les démarrages ci-dessus, puis le mode test, après la progression dont il reprend la source et les options, puis la navigation.
 const secondTemps = creerSecondTemps({
   demarrages: DEMARRAGES_DU_SECOND_TEMPS,
   lancer,
   effacerLesLignesLocales: effacerLesLignesLocalesReelles,
   brancherLesDroits,
   suite: () => {
-    lancer(brancherAccesProvisoire);
     lancer(demarrerModeTest);
     if (!surLaPageDeVerification) {
       lancer(() => afficherLaNavigation(document.getElementById('appli')));

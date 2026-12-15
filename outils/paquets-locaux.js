@@ -1,9 +1,9 @@
-// Commande « node outils/paquets-locaux.js » (lot-214.md § 6.7) : lit le classeur local, écrit le rapport et, s'il n'y a pas d'échec, les paquets locaux.
+// Commande « node outils/paquets-locaux.js » (lot-214.md § 6.7) : lit le classeur local et écrit le rapport (lot 307 : l'appli ne lit plus de paquets locaux).
 // N'écrit que dans contenu-local/, ne fait aucun appel réseau, et n'affiche que des nombres et des codes.
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { RAPPEL_DES_DONNEES_DU_SITE, genererPaquetsLocaux, texteDuModule } from './paquets-locaux-regles.js';
+import { genererPaquetsLocaux } from './paquets-locaux-regles.js';
 
 // Racine du dépôt ; les tests la remplacent par un dossier temporaire (jamais contenu-local/ du dépôt).
 const RACINE = process.env.PAQUETS_LOCAUX_RACINE
@@ -55,17 +55,9 @@ function principal() {
 
   if (!resultat.ok) {
     console.error(`Échec : ${resultat.code}`);
-    console.error('Aucun paquet écrit : les paquets précédents restent tels quels.');
     console.error('Détail : contenu-local/rapport.md');
-    console.error(RAPPEL_DES_DONNEES_DU_SITE);
     return 1;
   }
-
-  // Fichier temporaire du même dossier, puis renommage : l'appli ne lit jamais un module à moitié écrit.
-  const definitif = join(DOSSIER_LOCAL, 'paquets-locaux.js');
-  const temporaire = join(DOSSIER_LOCAL, `.paquets-locaux-${process.pid}.tmp`);
-  writeFileSync(temporaire, texteDuModule(resultat.paquets));
-  renameSync(temporaire, definitif);
 
   const { resume } = resultat;
   console.log(`Version produite : ${resume.version}`);
@@ -77,7 +69,6 @@ function principal() {
   console.log(`Niveaux non jouables : ${resume.niveauxNonJouables.internes} (internes), ${resume.niveauxNonJouables.admin} (admin)`);
   console.log(`Anomalies du classeur : ${resume.anomalies}`);
   console.log('Détail : contenu-local/rapport.md');
-  console.log(RAPPEL_DES_DONNEES_DU_SITE);
   return 0;
 }
 

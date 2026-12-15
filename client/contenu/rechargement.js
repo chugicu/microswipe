@@ -45,14 +45,40 @@ export function definirGardeDeRechargement(fn) {
   garde = fn;
 }
 
+// Lot 307 : la valeur courante de la garde (le chargeur de contenu n'applique un paquet reçu qu'hors partie).
+export function gardeDeRechargement() {
+  return garde();
+}
+
+const abonnes = [];
+
+// fn() est appelée à chaque reprendre() de la proposition, c'est-à-dire en quittant l'écran de fin d'une partie ; une erreur de fn est écrite, jamais propagée.
+export function surLiberation(fn) {
+  if (typeof fn === 'function') abonnes.push(fn);
+}
+
 let instance = null;
 
 export function propositionDeRechargement() {
   if (instance === null) {
-    instance = creerPropositionDeRechargement({
+    const proposition = creerPropositionDeRechargement({
       afficher: () => afficherDialogueDeRechargement({ plusTard: () => instance.refuser() }),
       peutInterrompre: () => garde(),
     });
+    const reprendreLaProposition = proposition.reprendre;
+    instance = {
+      ...proposition,
+      reprendre() {
+        reprendreLaProposition();
+        for (const fn of abonnes) {
+          try {
+            fn();
+          } catch (erreur) {
+            console.error(erreur);
+          }
+        }
+      },
+    };
   }
   return instance;
 }

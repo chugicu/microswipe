@@ -4,7 +4,9 @@
 
 **Sortes** : *logique* = le seul cadre 390 × 844 ; *mise en page* = 320 × 640, 390 × 844 et 768 × 1024 (600 × 960 et 1180 × 820 en plus seulement pour le passage à 600 px ou la colonne en paysage) ; *regard* = rien de vérifié automatiquement, à regarder.
 
-**Lancer un seul contrôle** : `?seulement=` existe dans `bestiaire.html`, `progression.html`, `reprise.html`, `vibration.html`, `revelation.html`, `carte-animations.html` (nom exact, avec `&taille=390x844`), `jeu.html` (texte contenu dans le nom, avec `&taille=390`), `carte.html` (numéros séparés par des virgules, `?seulement=16,19,21,23,25`, chacun dans les cadres de sa sorte ; `&taille=390x844` pour un seul cadre), `navigation.html` (`?seulement=26`) et `design.html` (`?seulement=L106-19` pour ceux du lot 106, `?seulement=19` pour les autres). Ces trois derniers depuis le lot 212. Les autres pages se lancent en entier par leur bouton : une spec qui y nomme un contrôle fait ajouter ce paramètre à la page.
+**Passage dans l'appli entière** (lot 307) : toujours avec `?contenu=fictif`, sur une adresse locale. Sans le paramètre, l'appli joue le contenu réel du serveur de test : seul l'auteur fait ce passage.
+
+**Lancer un seul contrôle** : `?seulement=` existe dans `bestiaire.html`, `progression.html`, `reprise.html`, `vibration.html`, `revelation.html`, `carte-animations.html` (nom exact, avec `&taille=390x844`), `jeu.html` (texte contenu dans le nom, avec `&taille=390`), `contenu.html` (`?seulement=K3`, numéro exact ; `&taille=390x844` pour K5), `carte.html` (numéros séparés par des virgules, `?seulement=16,19,21,23,25`, chacun dans les cadres de sa sorte ; `&taille=390x844` pour un seul cadre), `navigation.html` (`?seulement=26`) et `design.html` (`?seulement=L106-19` pour ceux du lot 106, `?seulement=19` pour les autres). Ces trois derniers depuis le lot 212. Les autres pages se lancent en entier par leur bouton : une spec qui y nomme un contrôle fait ajouter ce paramètre à la page.
 
 **Avant de jouer une page sur un port local où l'appli a été ouverte** : désinscrire son service worker. Ouvrir `jeu.html`, `design.html` et l'appli dans un onglet neuf.
 
@@ -30,9 +32,9 @@ Vraie base IndexedDB, base d'essai `microbio-essai-104`. Scénarios de `tests/cl
 | 14 | logique | attendre une minuterie dans une transaction |
 | 15 | logique | migration invalide : refusée avant toute ouverture |
 
-## `contenu.html` — lot 107
+## `contenu.html` — lots 107 et 307
 
-Vraie base IndexedDB, base d'essai.
+Vraie base IndexedDB, base d'essai `microbio-essai-307`. `?seulement=K3` (numéro exact), `&taille=390x844` pour K5.
 
 | N° | Sorte | Objet |
 |---|---|---|
@@ -40,6 +42,13 @@ Vraie base IndexedDB, base d'essai.
 | 21 | logique | second chargeur : paquet relu avant tout appel à la source |
 | 22 | logique | source qui rejette : paquet gardé |
 | 25 | logique | seconde ouverture avec une migration de plus : `base-perimee` |
+| K1 | logique | enregistrement `internes` d'origine `fictif` : paquet du serveur rangé à l'origine `serveur`, effacement puis rechargement une fois |
+| K2 | logique | garde fausse : `en_attente`, base à la nouvelle version, paquet en cours inchangé ; garde vraie et `reprendre()` : appliqué |
+| K3 | logique | enregistrement `admin` de `compte-B` : supprimé de la vraie base après `pret` |
+| K4 | logique | `droit_refuse` à `charger('admin')` : enregistrement `admin` supprimé |
+| K5 | mise en page | message sans contenu sur `--paillasse`, trois états, 320 × 640, 390 × 844, 768 × 1024 |
+| K6 | logique | « Réessayer » : clavier, toucher, désactivé pendant le chargement, message disparu au succès |
+| K7 | logique | vrai module d'appel et serveur de test, session de l'auteur requise (sinon « SAUTÉ ») |
 
 ## `design.html` — lots 105 et 106 (catalogue)
 
@@ -249,20 +258,6 @@ Situations fictives de `tests/client/carte/situations-animations.js` (premier, t
 | A9 | logique | toucher à 500 ms : état final, une annonce, la fiche s'ouvre ; glissement pendant la descente : la caméra suit le doigt |
 | A10 | logique | `&reduit=1` : état final tout de suite pour chaque situation, seule la dernière annonce |
 | A11 | logique | fantômes et calques : `aria-hidden`, `inert`, pas de focus, le toucher passe dessous |
-
-## Appli entière avec les paquets locaux — lot 214
-
-Pas de page : l'appli elle-même, servie localement (`http://localhost:<port>/`), à 390 × 844, données du site effacées. **Seulement si `contenu-local/` n'existe pas au début** (sinon ces contrôles reviennent à l'auteur : la session n'ouvre ni ne modifie ce dossier). Classeur de vérification : `node tests/outils/ecrire-classeur-fictif.js`. À la fin, `contenu-local/` n'existe plus et `git status` est propre. Tout autre passage dans l'appli entière, de tout lot, se fait avec `?contenu=fictif`.
-
-| N° | Sorte | Objet |
-|---|---|---|
-| L1 | logique | sans `contenu-local/` : jeu fictif ; console : au plus l'échec du chargement du module local |
-| L2 | logique | classeur de vérification, outil → sortie 0 ; rechargement : « Monde local 1 », magasin `contenu` à la version de l'outil |
-| L3 | logique | `?contenu=fictif` : jeu fictif, aucune demande de `paquets-locaux.js` |
-| L4 | logique | mode test : « Monde local 2 · invisible » ; paquet « admin » local (questions non servies et motifs) |
-| L5 | logique | outil relancé : version plus grande ; rechargement : magasin `contenu` à la nouvelle version |
-| L6 | logique | `etoiles.seuil_2` vidé → sortie 1 ; `paquets-locaux.js` inchangé ; rapport `reglage_invalide` ; l'appli garde la version de L5 |
-| L7 | logique | `contenu-local/` supprimé, données effacées : jeu fictif |
 
 ## `vibration.html` — lot 215
 

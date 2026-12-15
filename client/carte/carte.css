@@ -485,6 +485,12 @@
   white-space: normal;
 }
 
+/* Lot 307 : message sans contenu, au centre de la paillasse tant que le paquet n'est pas là. */
+.carte-sans-contenu {
+  position: absolute;
+  inset: 0;
+}
+
 /* ---------- Objets de paillasse ---------- */
 
 /* Vue zoomée : sous la boîte, qui le cache à moitié ; le bord de l'écran fait le reste. */

@@ -203,5 +203,4 @@ test('structure : règles pures, aucun stockage, aucun réseau, aucun outil de c
     assert.ok(!/\bfetch\b|XMLHttpRequest/.test(t), `${f} : réseau`);
     assert.ok(!/Corriger|Suggérer|Archiver|Valider|Outils/.test(t), `${f} : outil de correction`);
   }
-  assert.ok(readFileSync(new URL('acces-provisoire.js', dossier), 'utf8').startsWith('// Provisoire, phase 2 : le chargeur du paquet « admin ».'));
 });

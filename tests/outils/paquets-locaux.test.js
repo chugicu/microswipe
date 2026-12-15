@@ -1,14 +1,13 @@
-// Tests du lot 214 : génération des paquets locaux, rapport, module, commande (tests 6 à 10). Données fictives, dossiers temporaires du système.
+// Tests du lot 214 : génération des paquets locaux, rapport, commande (le test 9, module, retiré au lot 307) (tests 6 à 10). Données fictives, dossiers temporaires du système.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { controlerFormeDuPaquet } from '../../client/contenu/forme-du-paquet.js';
-import { paquetsLocauxValides } from '../../client/contenu/regles-source-locale.js';
-import { genererPaquetsLocaux, texteDuModule } from '../../outils/paquets-locaux-regles.js';
+import { genererPaquetsLocaux } from '../../outils/paquets-locaux-regles.js';
 import { chargerServeur } from '../serveur/charger-serveur.js';
 import { fabriquerXlsx, ongletsDepuisContenu } from './fabrique-classeur.js';
 
@@ -82,21 +81,6 @@ test('8. rapport : questions non servies, moteur, anomalies ; aucune valeur de c
   for (const texte of [...TEXTES_INTERDITS, 'Énoncé fictif secret']) assert.ok(!rapport.includes(texte), texte);
 });
 
-test('9. module : texteDuModule importé rend les paquets, acceptés par paquetsLocauxValides', async () => {
-  const { paquets } = genererPaquetsLocaux({ octets: classeur(), maintenant: MAINTENANT });
-  const dossier = mkdtempSync(join(tmpdir(), 'microswipe-module-'));
-  try {
-    const fichier = join(dossier, 'paquets-locaux.mjs');
-    writeFileSync(fichier, texteDuModule(paquets));
-    assert.ok(readFileSync(fichier, 'utf8').startsWith('// Généré par outils/paquets-locaux.js : ne pas modifier, ne jamais versionner.\n'));
-    const module = await import(pathToFileURL(fichier).href);
-    assert.deepEqual(module.PAQUETS_LOCAUX, { internes: paquets.internes, admin: paquets.admin });
-    assert.deepEqual(paquetsLocauxValides(module, controlerFormeDuPaquet), { internes: paquets.internes, admin: paquets.admin });
-  } finally {
-    rmSync(dossier, { recursive: true, force: true });
-  }
-});
-
 test('10. commande : réussite, classeur absent, classeur cassé, option inconnue ; console sans valeur', () => {
   const racine = mkdtempSync(join(tmpdir(), 'microswipe-racine-'));
   const lancer = (...args) => spawnSync(process.execPath, [join(RACINE, 'outils', 'paquets-locaux.js'), ...args], {
@@ -111,13 +95,14 @@ test('10. commande : réussite, classeur absent, classeur cassé, option inconnu
 
     mkdirSync(local);
     writeFileSync(join(local, 'contenu.xlsx'), classeur());
+    // Lot 307 : un ancien module de paquets n'est ni lu, ni supprimé, ni modifié.
+    writeFileSync(join(local, 'paquets-locaux.js'), '// ancien module\n');
+    const avant = readFileSync(join(local, 'paquets-locaux.js'));
     const reussite = lancer();
     assert.equal(reussite.status, 0, reussite.stderr);
-    assert.ok(existsSync(join(local, 'paquets-locaux.js')));
-    assert.ok(existsSync(join(local, 'rapport.md')));
+    assert.deepEqual(readdirSync(local).sort(), ['contenu.xlsx', 'paquets-locaux.js', 'rapport.md']);
     assert.ok(reussite.stdout.includes('Détail : contenu-local/rapport.md'));
-    assert.ok(reussite.stdout.includes('efface les données du site'));
-    const avant = readFileSync(join(local, 'paquets-locaux.js'));
+    assert.ok(!reussite.stdout.includes('efface les données du site'));
 
     writeFileSync(join(racine, 'casse.xlsx'), classeur(sansReglage('etoiles.seuil_2')));
     const casse = lancer('--classeur', join(racine, 'casse.xlsx'));
@@ -132,6 +117,7 @@ test('10. commande : réussite, classeur absent, classeur cassé, option inconnu
     assert.equal(lancer('--aide').status, 0);
 
     for (const sortie of [absent, reussite, casse, inconnue]) {
+      assert.ok(!`${sortie.stdout}${sortie.stderr}`.includes('efface les données du site'));
       for (const texte of TEXTES_INTERDITS) assert.ok(!`${sortie.stdout}${sortie.stderr}`.includes(texte), texte);
     }
   } finally {

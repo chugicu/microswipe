@@ -5,7 +5,7 @@ import {
   creerEnregistrement,
   deciderApresReponse,
   gelerEnProfondeur,
-  lireEnregistrement,
+  motifDInutilisabilite,
 } from './regles.js';
 
 // Jamais une valeur du paquet dans un message : seulement le code de l'erreur.
@@ -14,12 +14,24 @@ function journaliser(contexte, erreur) {
   console.error(`contenu : ${contexte} (${code})`);
 }
 
-export function creerChargeurDeContenu({ obtenirBase, source, maintenant }) {
+// origine : « serveur » ou « fictif » (lot 307) ; peutRemplacer() est faux pendant une partie ; effacerLesDonneesDeJeu() et recharger() ne servent qu'au changement d'origine.
+export function creerChargeurDeContenu({
+  obtenirBase,
+  source,
+  maintenant,
+  origine = 'serveur',
+  compteCourant = () => null,
+  peutRemplacer = () => true,
+  effacerLesDonneesDeJeu = async () => {},
+  recharger = () => {},
+}) {
   const evenements = new EventTarget();
   const etats = new Map(TYPES_RANGES.map((type) => [type, { paquet: null, range: false, dernierResultat: null }]));
   const chargementsEnCours = new Map();
   let base = null;
   let perimee = false;
+  let origineChangee = false; // un paquet « internes » d'une autre origine, ou sans origine, était rangé
+  let enAttente = null; // paquet « internes » reçu pendant une partie, déjà rangé, pas encore appliqué
 
   function emettreChangement(type, paquet) {
     evenements.dispatchEvent(new CustomEvent('contenu-change', { detail: { type, versionContenu: paquet.versionContenu } }));
@@ -31,6 +43,15 @@ export function creerChargeurDeContenu({ obtenirBase, source, maintenant }) {
     base = null; // la base est déjà fermée : plus aucune écriture n'est tentée
     for (const etat of etats.values()) etat.range = false;
     evenements.dispatchEvent(new Event('base-perimee'));
+  }
+
+  async function supprimerEnregistrement(type) {
+    if (!base) return;
+    try {
+      await base.supprimer(MAGASIN_CONTENU, type);
+    } catch (erreur) {
+      journaliser('suppression du paquet rangé impossible', erreur);
+    }
   }
 
   const pret = (async () => {
@@ -45,12 +66,19 @@ export function creerChargeurDeContenu({ obtenirBase, source, maintenant }) {
     }
     for (const type of TYPES_RANGES) {
       try {
-        const enregistrement = lireEnregistrement(await base.lire(MAGASIN_CONTENU, type), type);
-        if (enregistrement) {
+        const valeur = await base.lire(MAGASIN_CONTENU, type);
+        const contexte = { origine, compte: compteCourant() };
+        if (valeur === undefined || valeur === null) continue;
+        const motif = motifDInutilisabilite(valeur, type, contexte);
+        if (motif === null) {
           const etat = etats.get(type);
-          etat.paquet = gelerEnProfondeur(enregistrement.paquet);
+          etat.paquet = gelerEnProfondeur(valeur.paquet);
           etat.range = base !== null;
           emettreChangement(type, etat.paquet);
+        } else if (motif === 'autre_compte') {
+          await supprimerEnregistrement(type); // un paquet « admin » d'un autre compte ne reste jamais
+        } else if (motif === 'autre_origine' && type === 'internes') {
+          origineChangee = true;
         }
       } catch (erreur) {
         journaliser('lecture du paquet rangé impossible', erreur);
@@ -92,12 +120,25 @@ export function creerChargeurDeContenu({ obtenirBase, source, maintenant }) {
     return false;
   }
 
+  async function effacerPaquetAdmin() {
+    await pret;
+    try {
+      await supprimerEnregistrement('admin');
+    } catch (erreur) {
+      journaliser('effacement du paquet « admin »', erreur);
+    }
+    const e = etats.get('admin');
+    e.paquet = null;
+    e.range = false;
+  }
+
   async function chargerUneFois(type) {
     await pret;
     let resultat;
     let reponse;
+    const versionEnvoyee = type === 'internes' && enAttente ? enAttente.versionContenu : versionContenuLocale(type);
     try {
-      reponse = await source(type, versionContenuLocale(type));
+      reponse = await source(type, versionEnvoyee);
     } catch (ignoree) {
       resultat = { resultat: 'garde', motif: 'source_indisponible' };
     }
@@ -105,29 +146,82 @@ export function creerChargeurDeContenu({ obtenirBase, source, maintenant }) {
       const decision = deciderApresReponse(reponse, type);
       if (decision.action === 'garder') {
         resultat = { resultat: decision.motif === 'a_jour' ? 'a_jour' : 'garde', motif: decision.motif };
-        if (decision.motif === 'refus') resultat.erreur = decision.erreur;
+        if (decision.motif === 'refus') {
+          resultat.erreur = decision.erreur;
+          if (type === 'admin' && decision.erreur === 'droit_refuse') await effacerPaquetAdmin();
+        }
       } else {
-        const paquet = gelerEnProfondeur(reponse.paquet);
-        const enregistrement = creerEnregistrement(paquet, maintenant());
-        const ecrit = base ? await ecrireAvecUnSecondEssai(enregistrement) : false;
-        const e = etats.get(type);
-        e.paquet = paquet;
-        e.range = ecrit && !perimee;
-        emettreChangement(type, paquet);
-        resultat = { resultat: 'remplace', motif: 'nouvelle_version' };
+        resultat = await remplacer(type, reponse);
       }
     }
     etats.get(type).dernierResultat = resultat;
     return resultat;
   }
 
+  async function remplacer(type, reponse) {
+    const paquet = gelerEnProfondeur(reponse.paquet);
+    const enregistrement = creerEnregistrement(paquet, maintenant(), { origine, compte: compteCourant() });
+    const ecrit = base ? await ecrireAvecUnSecondEssai(enregistrement) : false;
+    if (type === 'internes' && origineChangee && ecrit) {
+      // Les données de jeu d'une autre origine ne valent plus rien : on les efface, puis la page repart sur le bon paquet.
+      origineChangee = false;
+      try {
+        await effacerLesDonneesDeJeu();
+      } catch (erreur) {
+        journaliser('effacement des données de jeu', erreur);
+      }
+      recharger();
+      return { resultat: 'remplace', motif: 'origine_changee' };
+    }
+    if (type === 'internes' && !peutRemplacer()) {
+      enAttente = paquet;
+      return { resultat: 'en_attente', motif: 'nouvelle_version' };
+    }
+    appliquer(type, paquet, ecrit);
+    return { resultat: 'remplace', motif: 'nouvelle_version' };
+  }
+
+  function appliquer(type, paquet, ecrit) {
+    const e = etats.get(type);
+    if (type === 'internes') enAttente = null;
+    e.paquet = paquet;
+    e.range = ecrit && !perimee;
+    emettreChangement(type, paquet);
+  }
+
+  function reprendre() {
+    if (!enAttente || !peutRemplacer()) return;
+    const paquet = enAttente;
+    appliquer('internes', paquet, true);
+  }
+
+  function signalerChargement(type, enCours) {
+    evenements.dispatchEvent(new CustomEvent('chargement-change', { detail: { type, enCours, dernierResultat: etats.get(type).dernierResultat } }));
+  }
+
   function charger(type = 'internes') {
     if (!TYPES_RANGES.includes(type)) return Promise.reject(Object.assign(new Error('type_non_range'), { code: 'type_non_range' }));
     if (chargementsEnCours.has(type)) return chargementsEnCours.get(type);
-    const promesse = chargerUneFois(type).finally(() => chargementsEnCours.delete(type));
+    const promesse = chargerUneFois(type).finally(() => {
+      chargementsEnCours.delete(type);
+      signalerChargement(type, false);
+    });
     chargementsEnCours.set(type, promesse);
+    signalerChargement(type, true);
     return promesse;
   }
 
-  return { pret, lirePaquet, versionContenuLocale, etat, charger, basePerimee: () => perimee, evenements };
+  return {
+    pret,
+    lirePaquet,
+    versionContenuLocale,
+    etat,
+    charger,
+    enCours: (type = 'internes') => chargementsEnCours.has(type),
+    enAttente: () => enAttente !== null,
+    reprendre,
+    effacerPaquetAdmin,
+    basePerimee: () => perimee,
+    evenements,
+  };
 }

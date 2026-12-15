@@ -36,6 +36,23 @@ function lireLesReglages() {
   };
 }
 
+// Lot 307 : le message « sans contenu » vient du chargeur du jeu ; les modules sont chargés à la demande (ils touchent la page).
+// Rend (surReessayer) → message | null, une fois le chargeur prêt ; une page de vérification peut fournir la sienne.
+let fabriqueDuMessageChargee = null;
+function fabriqueDuMessageParDefaut() {
+  if (!fabriqueDuMessageChargee) {
+    fabriqueDuMessageChargee = Promise.all([import('../contenu/demarrage.js'), import('../contenu/message-sans-contenu.js')]).then(
+      async ([demarrage, message]) => {
+        const chargeur = demarrage.contenuDuJeu();
+        if (!chargeur) return null;
+        await chargeur.pret;
+        return () => message.creerMessageSansContenu({ chargeur, surReessayer: () => demarrage.reessayerLeContenu() });
+      }
+    ).catch((erreur) => { console.error(erreur); return null; });
+  }
+  return fabriqueDuMessageChargee;
+}
+
 export function creerCarte(conteneur, dependances = {}) {
   const deps = {
     basculerBarres,
@@ -44,6 +61,7 @@ export function creerCarte(conteneur, dependances = {}) {
     evenementsDesBarres: evenementsDesBarresParDefaut,
     barresVisibles: barresVisiblesParDefaut,
     annoncer: annoncerParDefaut,
+    fabriqueDuMessage: dependances.source ? () => null : fabriqueDuMessageParDefaut,
     ...dependances,
   };
   const reglages = lireLesReglages();
@@ -373,6 +391,7 @@ export function creerCarte(conteneur, dependances = {}) {
     const vientDOuvrir = existe && precedent !== modele.mondeAOuvrir && fermesAvant.has(modele.mondeAOuvrir);
     mondeAffiche = existe && !vientDOuvrir ? precedent : modele.mondeAOuvrir;
     if (!existe || vientDOuvrir) vue = 'zoom';
+    poserLeMessage();
     deps.definirTotalEtoiles(lecture && modele.etoilesVisibles ? lecture.etat.totalEtoiles : null);
     // Aucune animation au redessin : la transition est coupée le temps de poser la caméra.
     pilotee = false;
@@ -381,6 +400,26 @@ export function creerCarte(conteneur, dependances = {}) {
     if (vue === 'zoom') passerEnNatif();
     else { poserLeDefilement(false); appliquerLaCamera(); }
   }
+
+  // Sans paquet, la paillasse porte le message du lot 307 en son centre ; dès que l'index existe, il est retiré.
+  let message = null;
+  let fabriqueDuMessage = null;
+  function poserLeMessage() {
+    if (lecture && lecture.index) {
+      if (message) { message.detruire(); message = null; }
+      return;
+    }
+    if (!fabriqueDuMessage) return;
+    if (!message) message = fabriqueDuMessage();
+    message.element.classList.add('carte-sans-contenu');
+    racine.append(message.element);
+    message.mettreAJour();
+  }
+  Promise.resolve(deps.fabriqueDuMessage()).then((fabrique) => {
+    if (typeof fabrique !== 'function') return;
+    fabriqueDuMessage = fabrique;
+    poserLeMessage();
+  });
 
   function abonnerLaSource() {
     desabonnerLaSource();

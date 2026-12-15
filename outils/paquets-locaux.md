@@ -1,6 +1,6 @@
-# Jouer ton vrai contenu sur ton ordinateur (lot 214)
+# Vérifier ton classeur hors ligne (lot 214)
 
-Ce mode d'emploi sert jusqu'à l'arrivée du serveur (lot 307). Ton contenu reste sur ton ordinateur : il n'entre jamais dans le dépôt ni sur GitHub Pages.
+L'appli ne lit plus ces paquets (lot 307) : la commande sert à vérifier un classeur hors ligne. Le contenu joué vient du fichier Contenu, par le serveur. Ton contenu reste sur ton ordinateur : il n'entre jamais dans le dépôt ni sur GitHub Pages.
 
 ## 1. Ranger le classeur
 
@@ -34,7 +34,7 @@ node outils/paquets-locaux.js
 
 ou, pour un autre classeur : `node outils/paquets-locaux.js --classeur <chemin>`. `--aide` affiche l'usage.
 
-L'outil construit le paquet « internes » (seulement ce qui est validé : le vrai filtre du serveur) et le paquet « admin » (tout), et les écrit dans `contenu-local/paquets-locaux.js`. La console ne montre que des nombres et des codes. En cas d'échec (code affiché), **rien n'est écrit** : les paquets précédents restent tels quels.
+L'outil construit le paquet « internes » (seulement ce qui est validé : le vrai filtre du serveur) et le paquet « admin » (tout), pour en faire le rapport. Il n'écrit rien d'autre que `contenu-local/rapport.md`. La console ne montre que des nombres et des codes. Sortie 0 si le classeur est accepté, 1 sinon.
 
 ## 4. Lire le rapport
 
@@ -44,19 +44,3 @@ L'outil construit le paquet « internes » (seulement ce qui est validé : le vr
 - les questions non servies aux internes, et pourquoi (`question_non_validee`, `fait_non_valide`, `monde_invisible`…) ;
 - pour chaque niveau : questions prévues, jouables, et celles que le moteur écarte (mécanique, réglages, leurres…) ;
 - les anomalies du classeur (onglet ignoré, ligne sans identifiant, identifiant inattendu, référence inconnue, formule, cellule booléenne…).
-
-## 5. Ouvrir l'appli
-
-1. Sers l'appli depuis la racine du dépôt, en écoutant sur le réseau : `python3 -m http.server 8000 --bind 0.0.0.0` (commande notée aussi dans `PROGRESS.md`, section « Environnement »).
-2. Sur l'ordinateur : `http://localhost:8000/`.
-3. Sur ton téléphone, sur le même Wi-Fi : `http://<adresse de l'ordinateur>:8000/` (par exemple `http://192.168.1.20:8000/`). Sans installation ni hors-ligne : en `http`, le téléphone n'a pas de service worker.
-4. En jeu normal, tu joues ce qui est validé. En mode test (Profil → Admin → « Entrer en mode test »), tu vois tout, validé ou non.
-
-**Efface les données du site** dans le navigateur au premier passage au contenu local, et au retour au jeu fictif. Sinon la progression du jeu fictif reste attachée à des identifiants que ton contenu réutilise (`MON-01`, `NIV-0001`…).
-
-Après une modification du classeur : relance l'outil, puis recharge la page. La nouvelle version remplace l'ancienne.
-
-## 6. Revoir le jeu fictif
-
-- Ajoute `?contenu=fictif` à l'adresse (par exemple `http://localhost:8000/?contenu=fictif`), ou supprime `contenu-local/`.
-- Sur GitHub Pages, l'appli joue toujours le jeu fictif.
