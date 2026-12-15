@@ -7,8 +7,8 @@ import { sourceFictive } from '../../client/contenu/source-fictive.js';
 import { creerEnregistrement } from '../../client/contenu/regles.js';
 import { paquetAdminFictif, paquetInternesFictif } from '../../client/donnees-fictives/paquets-fictifs.js';
 import { controlerFormeDuPaquet } from '../../client/contenu/forme-du-paquet.js';
-import { appelerServeur } from '../../client/reseau/appel-serveur.js';
-import { compteCourant } from '../../client/compte/session.js';
+import { appelerServeur, definirFournisseurDeSession } from '../../client/reseau/appel-serveur.js';
+import { compteCourant, restaurer, sessionCourante } from '../../client/compte/session.js';
 import { ouvrirBase } from '../../client/stockage/base-locale.js';
 import { MIGRATIONS } from '../../client/stockage/migrations.js';
 
@@ -244,6 +244,9 @@ const SCENARIOS_307 = [
     numero: 'K7',
     titre: 'vrai module d\'appel et serveur de test (session de l\'auteur requise)',
     async executer() {
+      // La page ne passe pas par le démarrage du compte : elle relit la session partagée et la confie au module d'appel, comme client/compte/demarrage.js.
+      restaurer();
+      definirFournisseurDeSession(() => sessionCourante()?.jeton ?? null);
       if (!compteCourant()) throw new Error('aucune session : contrôle sauté');
       const source = creerSourceServeur({ appelerServeur });
       const debut = performance.now();
