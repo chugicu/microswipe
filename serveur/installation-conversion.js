@@ -10,12 +10,13 @@ function convertirTableur() {
 }
 
 // Tout est écrit en texte : dans la Sheet fictive, il n'y a ni cellule nombre ni cellule date.
+// `protegerTexte` est nécessaire ici aussi : sans lui, Sheets prend `=Valeur` pour une formule (#NAME?).
 function lignesTexteDuTableurFictif(matrice) {
   const largeur = matrice.reduce((plusGrande, ligne) => Math.max(plusGrande, ligne.length), 0);
   const titres = [];
   for (let i = 1; i <= largeur; i++) titres.push('Titre fictif ' + i);
   const autres = matrice.slice(1).map((ligne) => {
-    const texte = ligne.map((valeur) => texteDeCellule(valeur));
+    const texte = ligne.map((valeur) => protegerTexte(texteDeCellule(valeur)));
     while (texte.length < largeur) texte.push('');
     return texte;
   });
