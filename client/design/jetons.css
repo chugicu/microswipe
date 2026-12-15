@@ -558,4 +558,16 @@
 
   /* Lot 215 : vibration (lot-215.md § 6.1). */
   --duree-vibration: 30ms;
+
+  /* Lot 303 : écrans du compte et champs (lot-303.md § 6.1). */
+  --plan-compte: 75;
+  --hauteur-champ: 44px;
+  --trait-champ: 1.5px;
+  --rayon-champ: 8px;
+  --trait-focus-champ: 2px;
+  --texte-champ: 400 1rem/1.3 var(--police-texte);
+  --texte-libelle-champ: 600 0.8125rem/1.2 var(--police-texte);
+  --largeur-formulaire: 400px;
+  --taille-logo-compte: 96px;
+  --ecart-formulaire: 16px;
 }
