@@ -482,6 +482,7 @@ const CONTROLES = {
     const r = d.getBoundingClientRect();
     attend(r.left >= -1 && r.right <= window.innerWidth + 1, 'le dialogue déborde');
     attend(document.querySelector('.dialogue-titre').textContent === T.titreCompteCree, 'titre');
+    attend(d.querySelectorAll('.dialogue-boutons button').length === 1, 'un seul bouton attendu');
   }],
   I9: ['Vrai module d\'appel : pub du vrai Carnet Réa, sans jamais envoyer register (à lancer par l\'auteur, réseau et correctif)', async () => {
     const { appelerCarnetRea } = await import('../../client/reseau/appel-carnet-rea.js');

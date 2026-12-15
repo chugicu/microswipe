@@ -98,3 +98,11 @@ test('15. index.html et démarrage', () => {
   assert.equal((html.match(/<script/g) ?? []).length, 1);
   assert.match(lire('client/demarrage.js'), /const DEMARRAGES_BRANCHES = \[installerMatieres,/);
 });
+
+test('11 bis (lot 304). preparerDialogue sansSecondaire : un seul bouton, voile sans effet, secondaire refusé', () => {
+  const surAppui = () => {};
+  const r = preparerDialogue({ titre: 'T', texte: 'x', action: { libelle: 'Continuer', surAppui }, sansSecondaire: true });
+  assert.deepEqual(r, { titre: 'T', texte: 'x', boutons: [{ role: 'action', libelle: 'Continuer' }], fermerSurVoile: false, fermerSurEchap: true });
+  assert.throws(() => preparerDialogue({ titre: 'T', texte: 'x', action: { libelle: 'Ok', surAppui }, sansSecondaire: true, secondaire: { libelle: 'Non', surAppui } }), { code: 'dialogue_mal_forme' });
+  assert.throws(() => preparerDialogue({ titre: 'T', texte: 'x', action: { libelle: 'Ok', surAppui }, sansSecondaire: 'oui' }), { code: 'dialogue_mal_forme' });
+});

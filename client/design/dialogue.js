@@ -39,13 +39,14 @@ function ouvrirVraiment(entree, enchaine = false, focusHerite = null) {
   texte.className = 'dialogue-texte';
   texte.textContent = prepare.texte;
 
-  const secondaire = options.secondaire ?? { libelle: prepare.boutons[1].libelle, surAppui: () => {} };
+  // Sans bouton secondaire : Échap et Retour déclenchent l'action.
+  const secondaire = options.sansSecondaire === true ? options.action : options.secondaire ?? { libelle: prepare.boutons[1].libelle, surAppui: () => {} };
   const boutons = document.createElement('div');
   boutons.className = 'dialogue-boutons';
   const faire = (source) => () => fermer(source.surAppui);
   const action = bouton(options.irreversible === true ? 'bouton-danger' : 'bouton-principal', prepare.boutons[0].libelle, faire(options.action));
-  const autre = bouton('bouton-secondaire', prepare.boutons[1].libelle, faire(secondaire));
-  boutons.append(action, autre);
+  boutons.append(action);
+  if (prepare.boutons.length > 1) boutons.append(bouton('bouton-secondaire', prepare.boutons[1].libelle, faire(secondaire)));
   dialogue.append(enveloppe, texte, boutons);
   voile.append(dialogue);
 

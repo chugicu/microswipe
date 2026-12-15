@@ -173,7 +173,7 @@ export function demarrerCompte({ secondTemps, ...dependances } = {}) {
     });
   }
 
-  // Dialogue « Compte créé » ; le verrou n'est proposé qu'après sa fermeture, jamais deux dialogues ensemble. Le dialogue commun a toujours deux boutons : les deux mènent à la suite.
+  // Dialogue « Compte créé » ; le verrou n'est proposé qu'après sa fermeture, jamais deux dialogues ensemble. Une seule action, sans bouton secondaire ni fermeture par le voile.
   function ouvrirCompteCree() {
     const courante = session.sessionCourante();
     let suite = false;
@@ -186,8 +186,7 @@ export function demarrerCompte({ secondTemps, ...dependances } = {}) {
       titre: TEXTES_DU_COMPTE.titreCompteCree,
       texte: texteCompteCree({ username: courante?.compte.identifiant ?? '' }),
       action: { libelle: TEXTES_DU_COMPTE.boutonContinuer, surAppui: continuer },
-      secondaire: { libelle: TEXTES_DU_COMPTE.boutonContinuer, surAppui: continuer },
-      irreversible: false,
+      sansSecondaire: true,
     });
   }
 
