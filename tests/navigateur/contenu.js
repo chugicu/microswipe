@@ -5,7 +5,7 @@ import { creerMessageSansContenu } from '../../client/contenu/message-sans-conte
 import { creerSourceServeur } from '../../client/contenu/source-serveur.js';
 import { sourceFictive } from '../../client/contenu/source-fictive.js';
 import { creerEnregistrement } from '../../client/contenu/regles.js';
-import { paquetInternesFictif } from '../../client/donnees-fictives/paquets-fictifs.js';
+import { paquetAdminFictif, paquetInternesFictif } from '../../client/donnees-fictives/paquets-fictifs.js';
 import { controlerFormeDuPaquet } from '../../client/contenu/forme-du-paquet.js';
 import { appelerServeur } from '../../client/reseau/appel-serveur.js';
 import { compteCourant } from '../../client/compte/session.js';
@@ -100,7 +100,7 @@ const SCENARIOS = [
 
 const CTX = { origine: 'serveur', compte: 'compte-A' };
 const sourceDeVersion = (version) => async (type) => {
-  const paquet = { ...paquetInternesFictif(), type, versionContenu: version };
+  const paquet = { ...(type === 'admin' ? paquetAdminFictif() : paquetInternesFictif()), versionContenu: version };
   return { ok: true, aJour: false, versionContenu: version, paquet };
 };
 
@@ -148,10 +148,10 @@ const SCENARIOS_307 = [
     titre: 'paquet « admin » d\'un autre compte : supprimé après pret',
     async executer({ ouvrir }) {
       const base = await ouvrir(MIGRATIONS);
-      await base.ecrire('contenu', creerEnregistrement({ ...paquetInternesFictif(), type: 'admin' }, maintenant(), { origine: 'serveur', compte: 'compte-B' }));
+      await base.ecrire('contenu', creerEnregistrement(paquetAdminFictif(), maintenant(), { origine: 'serveur', compte: 'compte-B' }));
       const chargeur = creerChargeurDeContenu({ obtenirBase: async () => base, source: sourceDeVersion(1), maintenant, origine: 'serveur', compteCourant: () => 'compte-A' });
       await chargeur.pret;
-      verifier((await base.lire('contenu', 'admin')) === undefined, 'enregistrement encore là');
+      verifier((await base.lire('contenu', 'admin')) == null, 'enregistrement encore là');
     },
   },
   {
@@ -163,10 +163,10 @@ const SCENARIOS_307 = [
       const source = async (type, v) => (refus ? { ok: false, erreur: 'droit_refuse' } : sourceDeVersion(1)(type, v));
       const chargeur = creerChargeurDeContenu({ obtenirBase: async () => base, source, maintenant, origine: 'serveur', compteCourant: () => 'compte-A' });
       await chargeur.charger('admin');
-      verifier((await base.lire('contenu', 'admin')) !== undefined, 'paquet « admin » rangé attendu');
+      verifier((await base.lire('contenu', 'admin')) != null, 'paquet « admin » rangé attendu');
       refus = true;
       await chargeur.charger('admin');
-      verifier((await base.lire('contenu', 'admin')) === undefined, 'enregistrement encore là');
+      verifier((await base.lire('contenu', 'admin')) == null, 'enregistrement encore là');
     },
   },
   {
