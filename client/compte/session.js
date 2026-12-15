@@ -2,9 +2,12 @@
 import { appelerCarnetRea } from '../reseau/appel-carnet-rea.js';
 import { disableUnlock, touchUnlock } from './unlock.js';
 import { ecouterLaSessionPartagee, effacerLaSessionPartagee, ecrireLaSessionPartagee, lireLaSessionPartagee } from './session-partagee.js';
-import { TEXTES_DU_COMPTE, estPerteDeSessionCarnetRea, normaliserIdentifiant } from './regles.js';
+import {
+  TEXTES_DU_COMPTE, controlerInscription, estPerteDeSessionCarnetRea, lireReglagesPublics as lireLesReglages, nettoyerInscription, normaliserIdentifiant, requeteInscription,
+} from './regles.js';
 
 const DELAI_DE_LA_DECONNEXION_MS = 8000;
+const DELAI_DES_REGLAGES_PUBLICS_MS = 12000;
 
 function rejet(message) {
   return new Error(message);
@@ -44,7 +47,7 @@ export function creerSession(dependances = {}) {
   };
   nouvellePromesse();
 
-  const signaler = (nom) => evenements.dispatchEvent(new Event(nom));
+  const signaler = (nom, detail) => evenements.dispatchEvent(detail === undefined ? new Event(nom) : new CustomEvent(nom, { detail }));
   const resoudreSiPret = () => {
     if (session && !provisoire) {
       resolue = true;
@@ -73,16 +76,11 @@ export function creerSession(dependances = {}) {
     return session;
   }
 
-  async function connecter(identifiant, motDePasse) {
-    let reponse;
-    try {
-      reponse = await d.appelerCarnetRea({ a: 'login', username: normaliserIdentifiant(identifiant), password: motDePasse });
-    } catch (erreur) {
-      throw rejet(erreur?.code === 'reseau' || erreur?.code === 'delai' ? TEXTES_DU_COMPTE.pasDeReseau : TEXTES_DU_COMPTE.connexionImpossible);
-    }
+  // Fin commune d'une connexion et d'une inscription réussies : session partagée, verrou, événement. Rend l'utilisateur.
+  function terminerLaConnexion(reponse, texteEchec, detail) {
     const utilisateur = reponse.user;
     if (!reponse.ok || typeof reponse.token !== 'string' || reponse.token === '' || !utilisateur || typeof utilisateur.id !== 'string' || utilisateur.id === '') {
-      throw rejet(!reponse.ok && typeof reponse.err === 'string' && reponse.err !== '' ? reponse.err : TEXTES_DU_COMPTE.connexionImpossible);
+      throw rejet(!reponse.ok && typeof reponse.err === 'string' && reponse.err !== '' ? reponse.err : texteEchec);
     }
     d.ecrire(reponse.token, utilisateur);
     session = { jeton: reponse.token, compte: compteDe(utilisateur) };
@@ -90,8 +88,49 @@ export function creerSession(dependances = {}) {
     messageDePerte = '';
     // Le mot de passe vient d'être saisi : le verrou repart de zéro.
     d.touchUnlock();
-    signaler('connexion');
+    signaler('connexion', detail);
     resoudreSiPret();
+    return utilisateur;
+  }
+
+  async function connecter(identifiant, motDePasse) {
+    let reponse;
+    try {
+      reponse = await d.appelerCarnetRea({ a: 'login', username: normaliserIdentifiant(identifiant), password: motDePasse });
+    } catch (erreur) {
+      throw rejet(erreur?.code === 'reseau' || erreur?.code === 'delai' ? TEXTES_DU_COMPTE.pasDeReseau : TEXTES_DU_COMPTE.connexionImpossible);
+    }
+    terminerLaConnexion(reponse, TEXTES_DU_COMPTE.connexionImpossible);
+  }
+
+  // Réglages publics de Carnet Réa pour le formulaire d'inscription ; rien n'est gardé.
+  async function lireReglagesPublics() {
+    let reglages;
+    try {
+      reglages = lireLesReglages(await d.appelerCarnetRea({ a: 'pub' }, { delaiMaxMs: DELAI_DES_REGLAGES_PUBLICS_MS }));
+    } catch {
+      reglages = null;
+    }
+    if (reglages === null) throw rejet(TEXTES_DU_COMPTE.pasDeReseau);
+    return reglages;
+  }
+
+  // `specialites` : la liste lue dans `pub` à l'ouverture de l'écran, pour le contrôle du DES choisi.
+  async function inscrire(champs, specialites) {
+    const nettoyes = nettoyerInscription(champs);
+    const cle = controlerInscription(nettoyes, specialites);
+    if (cle !== null) {
+      const refus = rejet(TEXTES_DU_COMPTE[cle]);
+      refus.cle = cle;
+      throw refus;
+    }
+    let reponse;
+    try {
+      reponse = await d.appelerCarnetRea(requeteInscription(nettoyes));
+    } catch (erreur) {
+      throw rejet(erreur?.code === 'reseau' || erreur?.code === 'delai' ? TEXTES_DU_COMPTE.pasDeReseau : TEXTES_DU_COMPTE.inscriptionImpossible);
+    }
+    return terminerLaConnexion(reponse, TEXTES_DU_COMPTE.inscriptionImpossible, { inscription: true });
   }
 
   async function changerMotDePasse(ancien, nouveau) {
@@ -152,6 +191,8 @@ export function creerSession(dependances = {}) {
     },
     restaurer,
     connecter,
+    lireReglagesPublics,
+    inscrire,
     changerMotDePasse,
     deconnecter,
     perdreLaSession,
@@ -169,6 +210,8 @@ export const messageDePerte = instance.messageDePerte;
 export const effacerLeMessage = instance.effacerLeMessage;
 export const restaurer = instance.restaurer;
 export const connecter = instance.connecter;
+export const lireReglagesPublics = instance.lireReglagesPublics;
+export const inscrire = instance.inscrire;
 export const changerMotDePasse = instance.changerMotDePasse;
 export const deconnecter = instance.deconnecter;
 export const perdreLaSession = instance.perdreLaSession;

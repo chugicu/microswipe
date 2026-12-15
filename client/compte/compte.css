@@ -111,3 +111,66 @@
   align-items: center;
   gap: var(--esp-1);
 }
+
+/* Inscription (lot-304.md § 6.5) : listes, ligne prénom / nom, aide, notice, case. Aucune valeur nouvelle. */
+
+select.champ-saisie {
+  appearance: auto;
+}
+
+.compte-ligne-double {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ecart-formulaire);
+}
+
+@media (min-width: 600px) {
+  .compte-ligne-double {
+    flex-direction: row;
+  }
+
+  .compte-ligne-double > .champ-compte {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
+
+.compte-aide {
+  margin: 0;
+  font: var(--texte-petit);
+  color: var(--texte-2);
+}
+
+.compte-notice {
+  font: var(--texte-petit);
+  color: var(--texte-2);
+}
+
+.compte-notice-titre {
+  min-height: var(--hauteur-champ);
+  display: flex;
+  align-items: center;
+  color: var(--texte);
+  font: var(--texte-libelle-champ);
+  cursor: pointer;
+}
+
+.compte-notice-texte {
+  margin: 0 0 var(--esp-2);
+}
+
+.compte-case {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-3);
+  min-height: var(--hauteur-champ);
+  font: var(--texte-corps);
+  color: var(--texte);
+}
+
+.compte-case input {
+  flex: none;
+  width: var(--esp-5);
+  height: var(--esp-5);
+  accent-color: var(--bleu);
+}

@@ -12,7 +12,38 @@ export const TEXTES_DU_COMPTE = Object.freeze({
   champsVides: 'Saisis ton identifiant (prenom.nom) et ton mot de passe.',
   pasDeReseau: 'Pas de connexion au serveur. Vérifie ton réseau puis réessaie.',
   connexionImpossible: 'Connexion impossible.',
-  lienCompte: 'Pas encore de compte ? Crée-le dans Carnet Réa',
+  lienInscription: 'Pas encore de compte ? Crée-le ici',
+  titreInscription: 'Créer mon compte',
+  sousTitreInscription: 'Ton identifiant sera de la forme prenom.nom. Il servira aussi pour Carnet Réa et EchoLearn.',
+  chargementInscription: 'Chargement…',
+  inscriptionsFermees: 'Les inscriptions sont fermées pour le moment.',
+  libellePrenom: 'Prénom',
+  libelleNom: 'Nom',
+  libelleEmail: 'E-mail',
+  aideEmail: 'Sert uniquement à réinitialiser ton mot de passe.',
+  libelleDes: 'DES d’origine',
+  libelleSemestre: 'Semestre de DES en cours',
+  choixVide: 'Choisir…',
+  optionSemestre: 'Semestre {n}',
+  libelleMotDePasseInscription: 'Mot de passe',
+  aideMotDePasse: '{n} caractères minimum.',
+  libelleMotDePasse2: 'Encore une fois',
+  titreNotice: 'Notice d’information (données personnelles)',
+  texteNotice: 'Ton compte est créé dans la base de comptes du service de réanimation, commune à MicroSwipe, Carnet Réa et EchoLearn. Elle enregistre ton prénom, ton nom, ton e-mail, ton DES d’origine et ton semestre de DES. L’e-mail sert uniquement à réinitialiser ton mot de passe. Les administrateurs de Carnet Réa peuvent voir ces informations. Ce compte n’est rattaché à aucun stage du service : tu n’apparais ni dans la promo, ni dans les défis, ni dans les classements de Carnet Réa et d’EchoLearn. Ce que MicroSwipe enregistre de ton jeu t’est présenté à ta première connexion.',
+  caseNotice: 'J’ai lu la notice d’information et je l’accepte.',
+  boutonInscription: 'Créer mon compte',
+  boutonInscriptionEnCours: 'Création…',
+  lienRetourConnexion: 'Retour à la connexion',
+  prenomNomVides: 'Saisis ton prénom et ton nom.',
+  emailVide: 'Saisis ton e-mail.',
+  desVide: 'Choisis ton DES d’origine.',
+  semestreVide: 'Choisis ton semestre de DES.',
+  motDePasseVide: 'Choisis un mot de passe.',
+  noticeNonAcceptee: 'Coche la case pour accepter la notice d’information.',
+  inscriptionImpossible: 'Inscription impossible.',
+  titreCompteCree: 'Compte créé',
+  texteCompteCree: 'Ton identifiant est {identifiant}. Note-le : il sert aussi pour Carnet Réa et EchoLearn.',
+  boutonContinuer: 'Continuer',
   lienMotDePasseOublie: 'Mot de passe oublié ? Carnet Réa',
   sessionExpiree: 'Ta session a expiré, reconnecte-toi.',
   titreProvisoire: 'Choisis ton mot de passe',
@@ -42,6 +73,9 @@ export const TEXTES_DU_COMPTE = Object.freeze({
   ligneVerrouActive: 'Déverrouillage par Face ID : activé',
   ligneVerrouInactive: 'Déverrouillage par Face ID : désactivé',
 });
+
+// Texte du bouton d'un écran d'inscription sans réseau : absent du design system, à confirmer par l'auteur (lot-304.md § 6.5).
+export const TEXTE_REESSAYER = 'Réessayer';
 
 export const CLE_SESSION = 'cr:session';
 export const CLE_MAINTIEN = 'maintien-session';
@@ -114,4 +148,67 @@ export function ligneDuCompte(compte, surAppui) {
 export function ligneDuVerrou({ disponible, active }, surAppui) {
   if (!disponible) return null;
   return { icone: 'cadenas', texte: active ? TEXTES_DU_COMPTE.ligneVerrouActive : TEXTES_DU_COMPTE.ligneVerrouInactive, surAppui };
+}
+
+// ---- Inscription autonome (lot-304.md § 6.3) ----
+
+export const SEMESTRES_DE_DES = Object.freeze(Array.from({ length: 12 }, (_, i) => i + 1));
+
+// Réglages publics de Carnet Réa : `ouverte` seulement si les inscriptions sont ouvertes ET que le correctif du lot 304 est en place (sinon `autonome` serait ignoré et le compte rattaché à un semestre).
+export function lireReglagesPublics(reponse) {
+  if (reponse === null || typeof reponse !== 'object' || reponse.ok !== true) return null;
+  const specialites = [];
+  if (Array.isArray(reponse.specialites)) {
+    for (const s of reponse.specialites) {
+      if (typeof s === 'string' && s !== '' && !specialites.includes(s)) specialites.push(s);
+    }
+  }
+  const mdpMin = Number.isInteger(reponse.mdpMin) && reponse.mdpMin >= 1 && reponse.mdpMin <= 100 ? reponse.mdpMin : null;
+  const ouverte = reponse.inscription !== false && reponse.inscriptionAutonome === true && specialites.length > 0;
+  return { ouverte, specialites, mdpMin };
+}
+
+export function nettoyerInscription(champs) {
+  const rang = Number.parseInt(champs?.rang, 10);
+  return {
+    prenom: String(champs?.prenom ?? '').trim(),
+    nom: String(champs?.nom ?? '').trim(),
+    email: String(champs?.email ?? '').trim(),
+    specialite: champs?.specialite ?? '',
+    rang: Number.isInteger(rang) ? rang : null,
+    motDePasse: String(champs?.motDePasse ?? ''),
+    motDePasse2: String(champs?.motDePasse2 ?? ''),
+    accepte: champs?.accepte === true,
+  };
+}
+
+// Premier texte d'erreur (clé de TEXTES_DU_COMPTE) ou null. Aucune longueur ni format sur le téléphone : Carnet Réa refuse et son message s'affiche.
+export function controlerInscription(champs, specialites) {
+  if (champs.prenom === '' || champs.nom === '') return 'prenomNomVides';
+  if (champs.email === '') return 'emailVide';
+  if (champs.specialite === '' || !specialites.includes(champs.specialite)) return 'desVide';
+  if (!SEMESTRES_DE_DES.includes(champs.rang)) return 'semestreVide';
+  if (champs.motDePasse === '') return 'motDePasseVide';
+  if (champs.motDePasse !== champs.motDePasse2) return 'pasIdentiques';
+  if (!champs.accepte) return 'noticeNonAcceptee';
+  return null;
+}
+
+// Ni KT, ni établissement, ni service (décision 3) ; `autonome: true` demande un compte sans semestre de stage.
+export function requeteInscription(champs) {
+  return {
+    a: 'register',
+    prenom: champs.prenom,
+    nom: champs.nom,
+    email: champs.email,
+    specialite: champs.specialite,
+    rang: champs.rang,
+    password: champs.motDePasse,
+    accept: true,
+    autonome: true,
+  };
+}
+
+export function texteCompteCree(utilisateur) {
+  return TEXTES_DU_COMPTE.texteCompteCree.replace('{identifiant}', typeof utilisateur?.username === 'string' ? utilisateur.username : '');
 }

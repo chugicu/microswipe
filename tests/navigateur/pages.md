@@ -277,7 +277,7 @@ Boutons « Avec vibration », « Sans vibration » et « Émettre une réponse f
 | V5 | logique | focus gardé sur la lame après Entrée ou Espace (clic natif du bouton) |
 | V6 | logique | console : aucune erreur |
 
-## `compte.html` — lot 303
+## `compte.html` — lots 303 et 304
 
 Écrans du compte réels, doublure de Carnet Réa, doublure de `navigator.credentials`, stockage d'essai en mémoire (jamais les vraies clés `cr:`) ; `?seulement=C4`, `&taille=390x844`, `?auto=1` pour tout lancer. **Service worker à désinscrire** avant (sinon la page répond l'accueil). C11 appelle le serveur de test avec la vraie session du navigateur, s'il y en a une, et affiche l'`ID compte`. C10 monte Profil une seule fois : ses trois cadres reprennent la même mise en place.
 
@@ -295,4 +295,13 @@ Boutons « Avec vibration », « Sans vibration » et « Émettre une réponse f
 | C10 | mise en page | Profil : « Compte » en tête, ligne du verrou (deux états) |
 | C11 | logique | serveur de test, vraie session : `profil` ok, `ID compte` affiché |
 | C12 | logique | console : aucune erreur, aucun secret |
+| I1 | mise en page | connexion avec `lienInscription` (lot 304) |
+| I2 | mise en page | formulaire d'inscription : prénom et nom côte à côte dès 600 px, listes, notice, défilement (quatre cadres, dont 600 × 960) |
+| I3 | mise en page | « Chargement… », « inscriptions fermées », « pas de réseau » |
+| I4 | logique | `pub` sans `inscriptionAutonome` → fermées ; réseau coupé → `Réessayer` relance `pub` |
+| I5 | logique | chaque contrôle du § 6.3 : texte, focus, aucun `register` |
+| I6 | logique | refus de Carnet Réa (mots de passe vidés, autres champs gardés) ; double toucher ; hors ligne |
+| I7 | logique | succès : « Compte créé », puis proposition du verrou ; jamais deux dialogues ; ordre au clavier |
+| I8 | mise en page | dialogue « Compte créé » |
+| I9 | logique | vrai module d'appel : `pub` du vrai Carnet Réa, jamais `register` (lancé par l'auteur ; sauté sans réseau) |
 

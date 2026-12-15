@@ -14,17 +14,26 @@ test('1. normaliserIdentifiant ; textes gelés et égaux au § 6.2', () => {
   assert.equal(normaliserIdentifiant(null), '');
   assert.equal(normaliserIdentifiant(undefined), '');
   assert.ok(Object.isFrozen(TEXTES_DU_COMPTE));
-  const spec = readFileSync(new URL('../../../docs/specs/lot-303.md', import.meta.url), 'utf8');
-  const section = spec.slice(spec.indexOf('### 6.2 Textes'), spec.indexOf('Un message d\'erreur rendu'));
-  const attendu = {};
-  for (const ligne of section.split('\n')) {
-    if (!ligne.startsWith('| `')) continue;
-    const c = ligne.trim().slice(1, -1).split('|').map((x) => x.trim());
-    const cles = [...c[0].matchAll(/`([A-Za-z0-9]+)`/g)].map((m) => m[1]);
-    const textes = c[1].split(' / ');
-    cles.forEach((cle, i) => { attendu[cle] = textes[i]; });
-  }
-  assert.deepEqual({ ...TEXTES_DU_COMPTE }, attendu);
+  // Test 10 du lot 304 : textes du lot 303 sans `lienCompte` (comportement abandonné), plus ceux du lot 304.
+  const lireTextes = (fichier, debut, fin) => {
+    const spec = readFileSync(new URL(`../../../docs/specs/${fichier}`, import.meta.url), 'utf8');
+    const section = spec.slice(spec.indexOf(debut), spec.indexOf(fin));
+    const attendu = {};
+    for (const ligne of section.split('\n')) {
+      if (!ligne.startsWith('| `')) continue;
+      const c = ligne.trim().slice(1, -1).split('|').map((x) => x.trim());
+      const cles = [...c[0].matchAll(/`([A-Za-z0-9]+)`/g)].map((m) => m[1]);
+      const textes = c[1].split(' / ');
+      cles.forEach((cle, i) => { attendu[cle] = textes[i]; });
+    }
+    return attendu;
+  };
+  const du303 = lireTextes('lot-303.md', '### 6.2 Textes', "Un message d'erreur rendu");
+  assert.ok('lienCompte' in du303);
+  delete du303.lienCompte;
+  const du304 = lireTextes('lot-304.md', '### 6.2 Textes', '`pasIdentiques` et `pasDeReseau`');
+  assert.deepEqual({ ...TEXTES_DU_COMPTE }, { ...du303, ...du304 });
+  assert.ok(!('lienCompte' in TEXTES_DU_COMPTE));
   assert.equal(CLE_SESSION, 'cr:session');
   assert.equal(CLE_MAINTIEN, 'maintien-session');
   assert.equal(INTERVALLE_MAINTIEN_MS, 86400000);

@@ -1,6 +1,6 @@
 // Écrans du compte (lot-303.md § 6.9) : connexion, mot de passe provisoire, verrou. Un seul calque à la fois, au-dessus de la page ; ils ne touchent ni la session ni le verrou : les actions arrivent par les paramètres.
 import { ADRESSE_CARNET_REA_WEB } from '../config.js';
-import { TEXTES_DU_COMPTE, texteBonjour } from './regles.js';
+import { SEMESTRES_DE_DES, TEXTES_DU_COMPTE, TEXTE_REESSAYER, texteBonjour } from './regles.js';
 
 const DELAI_DE_LA_TENTATIVE_SILENCIEUSE_MS = 250;
 
@@ -28,6 +28,23 @@ function creerChamp({ id, libelle, type = 'text', autocomplete, exemple, texte =
   if (exemple) champ.placeholder = exemple;
   bloc.append(etiquette, champ);
   return { bloc, champ };
+}
+
+function creerListe({ id, libelle, autocomplete, options }) {
+  const bloc = element('div', 'champ-compte');
+  const etiquette = element('label', 'champ-libelle', libelle);
+  etiquette.htmlFor = id;
+  const liste = element('select', 'champ-saisie');
+  liste.id = id;
+  liste.name = id;
+  if (autocomplete) liste.setAttribute('autocomplete', autocomplete);
+  for (const { valeur, texte } of [{ valeur: '', texte: TEXTES_DU_COMPTE.choixVide }, ...options]) {
+    const option = element('option', '', texte);
+    option.value = String(valeur);
+    liste.append(option);
+  }
+  bloc.append(etiquette, liste);
+  return { bloc, champ: liste };
 }
 
 function creerLogo(adresse) {
@@ -93,7 +110,7 @@ export function creerEcransDuCompte({ conteneur = null, logo = 'client/images/lo
     return bouton;
   }
 
-  function afficherConnexion({ surConnexion, message = '' }) {
+  function afficherConnexion({ surConnexion, surInscription, message = '' }) {
     const titre = element('h1', 'compte-titre', TEXTES_DU_COMPTE.titreConnexion);
     const sousTitre = element('p', 'compte-sous-titre', TEXTES_DU_COMPTE.sousTitreConnexion);
     const formulaire = element('form', 'compte-formulaire');
@@ -133,10 +150,132 @@ export function creerEcransDuCompte({ conteneur = null, logo = 'client/images/lo
     });
     const liens = element('div', 'compte-liens');
     liens.append(
-      creerLien(TEXTES_DU_COMPTE.lienCompte, { href: ADRESSE_CARNET_REA_WEB }),
+      creerLien(TEXTES_DU_COMPTE.lienInscription, { surAppui: () => surInscription() }),
       creerLien(TEXTES_DU_COMPTE.lienMotDePasseOublie, { href: ADRESSE_CARNET_REA_WEB }),
     );
     monter([creerLogo(logo), titre, sousTitre, formulaire, liens], titre);
+  }
+
+  // Inscription autonome (lot-304.md § 6.5) : même calque que la connexion. Les réglages publics se relisent à chaque ouverture ; rien n'est gardé.
+  function afficherInscription({ lireReglages, surInscription, surRetour }) {
+    const titre = element('h1', 'compte-titre', TEXTES_DU_COMPTE.titreInscription);
+    let jeton = 0;
+    // Une réponse de `pub` arrivée après le retour est ignorée.
+    const retour = () => creerLien(TEXTES_DU_COMPTE.lienRetourConnexion, { surAppui: () => { jeton += 1; surRetour(); } });
+    const afficherLeMessage = (texte, avecReessayer) => {
+      const message = element('p', 'compte-sous-titre', texte);
+      message.setAttribute('role', 'status');
+      const liens = element('div', 'compte-liens');
+      const contenu = [titre, message];
+      if (avecReessayer) {
+        const bouton = element('button', 'bouton-secondaire compte-bouton', TEXTE_REESSAYER);
+        bouton.type = 'button';
+        bouton.addEventListener('click', () => chargerLesReglages());
+        contenu.push(bouton);
+      }
+      liens.append(retour());
+      monter([...contenu, liens], titre);
+    };
+    const chargerLesReglages = () => {
+      const ce = ++jeton;
+      afficherLeMessage(TEXTES_DU_COMPTE.chargementInscription, false);
+      Promise.resolve()
+        .then(() => lireReglages())
+        .then(
+          (reglages) => {
+            // Une réponse arrivée après le retour à la connexion, ou après une relance, est ignorée.
+            if (ce !== jeton || ferme) return;
+            if (!reglages.ouverte) afficherLeMessage(TEXTES_DU_COMPTE.inscriptionsFermees, false);
+            else afficherLeFormulaire(reglages);
+          },
+          () => {
+            if (ce !== jeton || ferme) return;
+            afficherLeMessage(TEXTES_DU_COMPTE.pasDeReseau, true);
+          },
+        );
+    };
+
+    function afficherLeFormulaire({ specialites, mdpMin }) {
+      const sousTitre = element('p', 'compte-sous-titre', TEXTES_DU_COMPTE.sousTitreInscription);
+      const formulaire = element('form', 'compte-formulaire');
+      formulaire.noValidate = true;
+      const prenom = creerChamp({ id: 'inscription-prenom', libelle: TEXTES_DU_COMPTE.libellePrenom, autocomplete: 'given-name' });
+      const nom = creerChamp({ id: 'inscription-nom', libelle: TEXTES_DU_COMPTE.libelleNom, autocomplete: 'family-name' });
+      for (const c of [prenom, nom]) c.champ.setAttribute('autocapitalize', 'words');
+      const identite = element('div', 'compte-ligne-double');
+      identite.append(prenom.bloc, nom.bloc);
+      const email = creerChamp({ id: 'inscription-email', libelle: TEXTES_DU_COMPTE.libelleEmail, type: 'email', autocomplete: 'email', texte: true });
+      email.bloc.append(element('p', 'compte-aide', TEXTES_DU_COMPTE.aideEmail));
+      const des = creerListe({ id: 'inscription-des', libelle: TEXTES_DU_COMPTE.libelleDes, options: specialites.map((x) => ({ valeur: x, texte: x })) });
+      const semestre = creerListe({
+        id: 'inscription-semestre',
+        libelle: TEXTES_DU_COMPTE.libelleSemestre,
+        options: SEMESTRES_DE_DES.map((n) => ({ valeur: n, texte: TEXTES_DU_COMPTE.optionSemestre.replace('{n}', String(n)) })),
+      });
+      const motDePasse = creerChamp({ id: 'inscription-mot-de-passe', libelle: TEXTES_DU_COMPTE.libelleMotDePasseInscription, type: 'password', autocomplete: 'new-password' });
+      if (mdpMin !== null) motDePasse.bloc.append(element('p', 'compte-aide', TEXTES_DU_COMPTE.aideMotDePasse.replace('{n}', String(mdpMin))));
+      const motDePasse2 = creerChamp({ id: 'inscription-mot-de-passe-2', libelle: TEXTES_DU_COMPTE.libelleMotDePasse2, type: 'password', autocomplete: 'new-password' });
+      const notice = element('details', 'compte-notice');
+      notice.append(element('summary', 'compte-notice-titre', TEXTES_DU_COMPTE.titreNotice), element('p', 'compte-notice-texte', TEXTES_DU_COMPTE.texteNotice));
+      const caseNotice = element('label', 'compte-case');
+      const coche = element('input');
+      coche.type = 'checkbox';
+      coche.id = 'inscription-notice';
+      caseNotice.append(coche, element('span', '', TEXTES_DU_COMPTE.caseNotice));
+      const bouton = creerBouton(TEXTES_DU_COMPTE.boutonInscription);
+      const zone = creerMessage();
+      formulaire.append(identite, email.bloc, des.bloc, semestre.bloc, motDePasse.bloc, motDePasse2.bloc, notice, caseNotice, bouton, zone);
+      let occupe = false;
+      const premierChampEnCause = (cle) => ({
+        prenomNomVides: prenom.champ.value.trim() === '' ? prenom.champ : nom.champ,
+        emailVide: email.champ,
+        desVide: des.champ,
+        semestreVide: semestre.champ,
+        motDePasseVide: motDePasse.champ,
+        pasIdentiques: motDePasse2.champ,
+        noticeNonAcceptee: coche,
+      })[cle];
+      formulaire.addEventListener('submit', async (evenement) => {
+        evenement.preventDefault();
+        if (occupe) return;
+        occupe = true;
+        bouton.disabled = true;
+        bouton.textContent = TEXTES_DU_COMPTE.boutonInscriptionEnCours;
+        zone.textContent = '';
+        const champs = {
+          prenom: prenom.champ.value,
+          nom: nom.champ.value,
+          email: email.champ.value,
+          specialite: des.champ.value,
+          rang: semestre.champ.value,
+          motDePasse: motDePasse.champ.value,
+          motDePasse2: motDePasse2.champ.value,
+          accepte: coche.checked,
+        };
+        try {
+          await surInscription(champs, specialites);
+        } catch (erreur) {
+          if (ferme) return;
+          zone.textContent = erreur?.message ?? TEXTES_DU_COMPTE.inscriptionImpossible;
+          // Un contrôle garde les champs et met le focus sur le premier en cause ; un refus de Carnet Réa ou une coupure vide les deux mots de passe.
+          const enCause = premierChampEnCause(erreur?.cle);
+          if (!enCause) {
+            motDePasse.champ.value = '';
+            motDePasse2.champ.value = '';
+          }
+          (enCause ?? motDePasse.champ).focus();
+        } finally {
+          occupe = false;
+          bouton.disabled = false;
+          bouton.textContent = TEXTES_DU_COMPTE.boutonInscription;
+        }
+      });
+      const liens = element('div', 'compte-liens');
+      liens.append(retour());
+      monter([titre, sousTitre, formulaire, liens], titre);
+    }
+
+    chargerLesReglages();
   }
 
   function afficherProvisoire({ surEnregistrer, surDeconnexion }) {
@@ -217,5 +356,5 @@ export function creerEcransDuCompte({ conteneur = null, logo = 'client/images/lo
     }, DELAI_DE_LA_TENTATIVE_SILENCIEUSE_MS);
   }
 
-  return { afficherConnexion, afficherProvisoire, afficherVerrou, retirer, estAffiche: () => calque !== null };
+  return { afficherConnexion, afficherInscription, afficherProvisoire, afficherVerrou, retirer, estAffiche: () => calque !== null };
 }

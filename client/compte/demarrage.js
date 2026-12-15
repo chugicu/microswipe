@@ -15,7 +15,7 @@ import * as sessionReelle from './session.js';
 import { creerEcransDuCompte } from './ecrans.js';
 import { creerMaintien } from './maintien.js';
 import { creerVerrou } from './verrou.js';
-import { ORDRE_LIGNE_COMPTE, ORDRE_LIGNE_VERROU, TEXTES_DU_COMPTE, ligneDuCompte, ligneDuVerrou } from './regles.js';
+import { ORDRE_LIGNE_COMPTE, ORDRE_LIGNE_VERROU, TEXTES_DU_COMPTE, ligneDuCompte, ligneDuVerrou, texteCompteCree } from './regles.js';
 
 const AUCUN_DROIT = Object.freeze({ contenu: false, resultats: false });
 const CLE_SESSION_EXPIREE = 'session-expiree';
@@ -161,6 +161,36 @@ export function demarrerCompte({ secondTemps, ...dependances } = {}) {
     });
   }
 
+  // Inscription autonome (lot 304) : le même calque, ouvert par le lien de la connexion ; le retour rouvre la connexion.
+  function afficherInscription() {
+    ecrans.afficherInscription({
+      lireReglages: () => session.lireReglagesPublics(),
+      surInscription: async (champs, specialites) => {
+        await session.inscrire(champs, specialites);
+        ecrans.retirer();
+      },
+      surRetour: () => afficherConnexion(),
+    });
+  }
+
+  // Dialogue « Compte créé » ; le verrou n'est proposé qu'après sa fermeture, jamais deux dialogues ensemble. Le dialogue commun a toujours deux boutons : les deux mènent à la suite.
+  function ouvrirCompteCree() {
+    const courante = session.sessionCourante();
+    let suite = false;
+    const continuer = () => {
+      if (suite) return;
+      suite = true;
+      verrou.proposer();
+    };
+    d.ouvrirDialogue({
+      titre: TEXTES_DU_COMPTE.titreCompteCree,
+      texte: texteCompteCree({ username: courante?.compte.identifiant ?? '' }),
+      action: { libelle: TEXTES_DU_COMPTE.boutonContinuer, surAppui: continuer },
+      secondaire: { libelle: TEXTES_DU_COMPTE.boutonContinuer, surAppui: continuer },
+      irreversible: false,
+    });
+  }
+
   async function afficherConnexion() {
     let message = session.messageDePerte();
     try {
@@ -176,6 +206,7 @@ export function demarrerCompte({ secondTemps, ...dependances } = {}) {
     await accueil();
     ecrans.afficherConnexion({
       message,
+      surInscription: afficherInscription,
       surConnexion: async (identifiant, motDePasse) => {
         await session.connecter(identifiant, motDePasse);
         if (session.motDePasseProvisoire()) afficherProvisoire();
@@ -260,13 +291,14 @@ export function demarrerCompte({ secondTemps, ...dependances } = {}) {
     if (session.sessionCourante()) ecrans.retirer();
     else afficherConnexion();
   });
-  session.evenements.addEventListener('connexion', () => {
+  session.evenements.addEventListener('connexion', (evenement) => {
     if (secondTempsLance) {
       rechargement.demander();
       return;
     }
-    // Première connexion : le verrou est proposé une fois l'écran de connexion fermé et la session prête.
-    session.sessionPrete().then(() => setTimeout(() => verrou.proposer(), 0));
+    // Première connexion : le verrou est proposé une fois l'écran de connexion fermé et la session prête ; après une inscription, une fois le dialogue « Compte créé » fermé.
+    const inscription = evenement?.detail?.inscription === true;
+    session.sessionPrete().then(() => setTimeout(() => (inscription ? ouvrirCompteCree() : verrou.proposer()), 0));
   });
 
   session.restaurer();

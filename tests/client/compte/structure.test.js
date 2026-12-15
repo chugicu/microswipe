@@ -59,3 +59,22 @@ test('27. aucun jeton, mot de passe ni réponse dans la console ; fichiers dans 
   assert.equal(Number(sw), VERSION_CLIENT);
   assert.ok(existsSync(new URL('../../../client/compte/compte.css', import.meta.url)));
 });
+
+test('11 (lot 304). inscription : rien de personnel dans la console ; `autonome` et `register` seulement dans regles.js ; lien d\'inscription sans Carnet Réa Web', () => {
+  for (const f of fichiersDe('client/compte').filter((x) => x.endsWith('.js'))) {
+    for (const appel of sans(f).matchAll(/console\.[a-z]+\(([^)]*)\)/g)) {
+      assert.ok(!/prenom|nom\b|email|password|requeteInscription/i.test(appel[1]), `${f} : ${appel[0]}`);
+    }
+  }
+  const avecAutonome = JS.filter((f) => /autonome/.test(sans(f))).sort();
+  assert.deepEqual(avecAutonome, ['client/compte/regles.js']);
+  const avecRegister = JS.filter((f) => /['"`]register['"`]/.test(sans(f))).sort();
+  assert.deepEqual(avecRegister, ['client/compte/regles.js']);
+  // Le lien « Mot de passe oublié » garde l'adresse web ; l'inscription ne s'en sert plus.
+  const ecrans = sans('client/compte/ecrans.js');
+  assert.equal([...ecrans.matchAll(/ADRESSE_CARNET_REA_WEB/g)].length, 2); // import + lien du mot de passe oublié
+  assert.ok(!/lienInscription[^\n]*ADRESSE_CARNET_REA_WEB/.test(ecrans));
+  assert.ok(!/lienCompte/.test(JS.map((f) => sans(f)).join('\n')));
+  const sw = lire('sw.js').match(/VERSION_DE_LA_COQUILLE = (\d+);/)[1];
+  assert.equal(Number(sw), VERSION_CLIENT);
+});
