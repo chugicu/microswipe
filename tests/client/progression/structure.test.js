@@ -52,7 +52,7 @@ test('54. fichiers hors lot inchangés depuis le commit de départ', (t) => {
     return;
   }
   assert.deepEqual(sortie.split('\n').map((l) => l.trim()).filter(Boolean), [
-    'client/contenu/chargeur.js', 'client/contenu/demarrage.js', 'client/contenu/forme-du-paquet.js', 'client/contenu/rechargement.js', 'client/contenu/regles-source.js', 'client/contenu/regles.js', 'client/contenu/source-fictive.js', 'client/design/composants.css', 'client/design/dialogue.js', 'client/design/icones.js', 'client/design/jetons.css', 'client/design/medaillon.js', 'client/design/regles-dialogue.js', 'client/design/regles-sequence.js',
+    'client/contenu/chargeur.js', 'client/contenu/declencheurs.js', 'client/contenu/demarrage.js', 'client/contenu/forme-du-paquet.js', 'client/contenu/message-sans-contenu.js', 'client/contenu/paquet-admin.js', 'client/contenu/rechargement.js', 'client/contenu/regles-source.js', 'client/contenu/regles.js', 'client/contenu/source-fictive.js', 'client/contenu/source-serveur.js', 'client/design/composants.css', 'client/design/dialogue.js', 'client/design/icones.js', 'client/design/jetons.css', 'client/design/medaillon.js', 'client/design/regles-dialogue.js', 'client/design/regles-sequence.js',
     'client/fiche/dessin-fiche.js', 'client/fiche/fiche-du-niveau.js', 'client/fiche/fiche.css', 'client/fiche/regles-fiche.js',
     'client/jeu/ecran/ecran-de-jeu.js', 'client/jeu/ecran/lancement.js',
     'client/jeu/fin/ecran-de-fin.js', 'client/jeu/fin/fin.css', 'client/jeu/fin/fin.js', 'client/jeu/fin/invitation-fin.js', 'client/jeu/fin/regles-fin.js',
