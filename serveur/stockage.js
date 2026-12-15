@@ -154,6 +154,25 @@ function mettreAuFormatTexte(idFichier, onglet, colonnes) {
   });
 }
 
+// Supprime les colonnes au-delà de `derniere` (rang à partir de 1) ; sans effet s'il n'y en a pas (lot-308.md § 6.8).
+function supprimerColonnesApres(idFichier, onglet, derniere) {
+  controlerEcriture(idFichier);
+  const feuille = feuilleOuverte(idFichier, onglet);
+  const reste = feuille.getMaxColumns() - derniere;
+  if (reste > 0) feuille.deleteColumns(derniere + 1, reste);
+}
+
+// Ajoute des en-têtes à la suite de ceux de l'onglet, au format texte (lot-308.md § 6.5).
+function ajouterEnTetes(idFichier, onglet, noms) {
+  controlerEcriture(idFichier);
+  const feuille = feuilleOuverte(idFichier, onglet);
+  const debut = lireEnTete(idFichier, onglet).length + 1;
+  const manquantes = debut + noms.length - 1 - feuille.getMaxColumns();
+  if (manquantes > 0) feuille.insertColumnsAfter(feuille.getMaxColumns(), manquantes);
+  feuille.getRange(1, debut, feuille.getMaxRows(), noms.length).setNumberFormat('@');
+  feuille.getRange(1, debut, 1, noms.length).setValues([noms]);
+}
+
 function creerDossier(nom) {
   return DriveApp.createFolder(nom).getId();
 }
