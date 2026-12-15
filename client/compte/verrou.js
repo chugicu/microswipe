@@ -44,9 +44,10 @@ export function creerVerrou(dependances = {}) {
     return reussi;
   }
 
-  // « Garder déverrouillé » : repousse l'échéance, sauf pendant que le verrou est affiché.
+  // « Garder déverrouillé » : repousse l'échéance, sauf pendant que le verrou est affiché et sauf sans session
+  // (sinon le `pagehide` du rechargement qui suit la déconnexion réécrit `cr:unlockAt` juste après son effacement).
   function garder() {
-    if (!verrouAffiche) d.unlock.touchUnlock();
+    if (!verrouAffiche && d.session.sessionCourante()) d.unlock.touchUnlock();
   }
 
   function surVisibilite(etat) {

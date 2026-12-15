@@ -91,3 +91,16 @@ test('22. proposition : une fois, cr:unlockAsked écrit ; déjà proposée ou ap
   assert.equal(plusTard.appels.creer, 0);
   assert.equal(await plusTard.verrou.proposer(), false, 'plus jamais pour ce compte');
 });
+
+test('21 bis. sans session, la mise en arrière-plan ne pose pas cr:unlockAt (déconnexion faite)', () => {
+  const { verrou, stockage } = monter({ valeurs: ACTIF });
+  verrou.surVisibilite('hidden');
+  assert.notEqual(stockage.getItem('cr:unlockAt'), null, 'avec une session : posé');
+  const sans = monter({ valeurs: {} });
+  const verrouSansSession = creerVerrou({
+    session: { compteCourant: () => null, sessionCourante: () => null },
+    unlock: unlockReel, ecran: { afficherLeVerrou() {}, retirerLeVerrou() {} }, ouvrirDialogue() {}, annoncer() {},
+  });
+  verrouSansSession.surVisibilite('hidden');
+  assert.equal(sans.stockage.getItem('cr:unlockAt'), null);
+});

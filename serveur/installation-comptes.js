@@ -32,3 +32,30 @@ function appliquerDroitsDemandes() {
   effacerPropriete('DROITS_A_ACCORDER');
   console.log('Droits écrits pour ' + demande.idCompte + ' : contenu = ' + demande.contenu + ', résultats = ' + demande.resultats);
 }
+
+// Fonction lancée à la main depuis l'éditeur : dit quelle étape de la lecture de Carnet Réa échoue, sans rien écrire ni afficher de donnée ni d'identifiant.
+function diagnostiquerCarnetRea() {
+  const id = lirePropriete('ID_CARNET_REA');
+  if (id === null || id === '') {
+    console.log('ID_CARNET_REA : absent ou vide');
+    return;
+  }
+  console.log('ID_CARNET_REA : présent, ' + id.length + ' caractères' + (id !== id.trim() ? ', ESPACE ou retour à la ligne en trop' : ''));
+  const etapes = [
+    ['ouverture et onglet Sessions', () => ongletExiste(id, 'Sessions')],
+    ['en-tête de Sessions', () => lireEnTete(id, 'Sessions').length + ' colonnes'],
+    ['onglet Utilisateurs', () => ongletExiste(id, 'Utilisateurs')],
+    ['colonnes id, del, actif, anon de Utilisateurs', () => lireColonnes(id, 'Utilisateurs', ['id', 'del', 'actif', 'anon']).length + ' lignes'],
+    ['onglet Config', () => ongletExiste(id, 'Config')],
+    ['ligne securite de Config', () => (trouverLigne(id, 'Config', 'id', 'securite') !== null ? 'trouvée' : 'absente')],
+  ];
+  etapes.forEach((etape) => {
+    try {
+      console.log(etape[0] + ' : ok (' + etape[1]() + ')');
+    } catch (erreur) {
+      // Le message est tronqué et les longues suites de caractères (identifiants) sont masquées.
+      const message = String(erreur && erreur.message ? erreur.message : erreur).replace(/[A-Za-z0-9_-]{25,}/g, '…').slice(0, 200);
+      console.log(etape[0] + ' : ÉCHEC — ' + message);
+    }
+  });
+}
