@@ -128,3 +128,61 @@ test('6. pile du Retour', () => {
   assert.doesNotThrow(() => j.retours());
   assert.equal(pile.nombre(), 0);
 });
+
+// Navigateur simulé : le recul arrive plus tard, et un cran posé avant son arrivée est perdu avec lui (observé dans Chromium).
+test('6 bis. un écran en remplace un autre : aucun cran perdu', () => {
+  const faire = () => {
+    const nav = { position: 0, cible: null, poses: 0, retours: null };
+    const pile = creerPileDeRetour({
+      empiler: () => { nav.position += 1; nav.poses += 1; },
+      reculer: () => { nav.cible = nav.position - 1; },
+      ecouter: (fn) => { nav.retours = fn; },
+    });
+    const arriver = () => {
+      while (nav.cible !== null) {
+        nav.position = nav.cible;
+        nav.cible = null;
+        nav.retours();
+      }
+    };
+    const retourDeLInterne = () => { nav.position -= 1; nav.retours(); arriver(); };
+    return { nav, pile, arriver, retourDeLInterne };
+  };
+  // jeu → re-test → écran de fin, puis « Continuer » : on est revenu au départ, pas avant
+  let { nav, pile, arriver, retourDeLInterne } = faire();
+  let retirer = pile.ajouter(() => {});
+  for (let i = 0; i < 2; i += 1) {
+    retirer();
+    retirer = pile.ajouter(() => {});
+    arriver();
+    assert.equal(nav.position, 1);
+    assert.equal(pile.nombre(), 1);
+  }
+  retirer();
+  arriver();
+  assert.equal(nav.position, 0);
+  // même remplacement, puis Retour : l'écran se ferme, une seule fois
+  ({ nav, pile, arriver, retourDeLInterne } = faire());
+  let fermetures = 0;
+  pile.ajouter(() => {})();
+  pile.ajouter(() => { fermetures += 1; });
+  arriver();
+  retourDeLInterne();
+  assert.equal(fermetures, 1);
+  assert.equal(nav.position, 0);
+  // ouvert puis fermé avant l'arrivée du recul : ni cran posé, ni recul de trop
+  ({ nav, pile, arriver, retourDeLInterne } = faire());
+  pile.ajouter(() => {})();
+  pile.ajouter(() => {})();
+  arriver();
+  assert.equal(nav.position, 0);
+  assert.equal(nav.poses, 1);
+  // Retour sur un cran resté d'avant un rechargement : pile vide, rien n'est reposé
+  ({ nav, pile, arriver, retourDeLInterne } = faire());
+  nav.position = 2;
+  retourDeLInterne();
+  assert.equal(nav.poses, 0);
+  assert.equal(nav.position, 1);
+  pile.ajouter(() => {});
+  assert.equal(nav.position, 2);
+});

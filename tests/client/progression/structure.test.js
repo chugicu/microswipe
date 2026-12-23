@@ -39,7 +39,7 @@ test('53. état provisoire retiré, démarrage et coquille', () => {
   for (const f of ['regles', 'depot-indexeddb', 'suivi', 'demarrage']) assert.ok(coquille.includes(`'client/progression/${f}.js'`), f);
   assert.ok(!coquille.includes('etat-provisoire'));
   const client = Number(/VERSION_CLIENT = (\d+)/.exec(lire('client/version.js'))[1]);
-  assert.equal(client, 85); // lot 216
+  assert.equal(client, 86); // correction du bouton Retour
   assert.equal(Number(/VERSION_DE_LA_COQUILLE = (\d+)/.exec(lire('sw.js'))[1]), client);
 });
 
@@ -52,7 +52,7 @@ test('54. fichiers hors lot inchangés depuis le commit de départ', (t) => {
     return;
   }
   assert.deepEqual(sortie.split('\n').map((l) => l.trim()).filter(Boolean), [
-    'client/contenu/chargeur.js', 'client/contenu/declencheurs.js', 'client/contenu/demarrage.js', 'client/contenu/forme-du-paquet.js', 'client/contenu/message-sans-contenu.js', 'client/contenu/paquet-admin.js', 'client/contenu/rechargement.js', 'client/contenu/regles-source.js', 'client/contenu/regles.js', 'client/contenu/source-fictive.js', 'client/contenu/source-serveur.js', 'client/design/composants.css', 'client/design/dialogue.js', 'client/design/icones.js', 'client/design/jetons.css', 'client/design/medaillon.js', 'client/design/objets-cartoon.js', 'client/design/objets.js', 'client/design/regles-dialogue.js', 'client/design/regles-sequence.js', 'client/design/style-des-dessins.js',
+    'client/contenu/chargeur.js', 'client/contenu/declencheurs.js', 'client/contenu/demarrage.js', 'client/contenu/forme-du-paquet.js', 'client/contenu/message-sans-contenu.js', 'client/contenu/paquet-admin.js', 'client/contenu/rechargement.js', 'client/contenu/regles-source.js', 'client/contenu/regles.js', 'client/contenu/source-fictive.js', 'client/contenu/source-serveur.js', 'client/design/composants.css', 'client/design/dialogue.js', 'client/design/icones.js', 'client/design/jetons.css', 'client/design/medaillon.js', 'client/design/objets-cartoon.js', 'client/design/objets.js', 'client/design/regles-dialogue.js', 'client/design/regles-sequence.js', 'client/design/retour.js', 'client/design/style-des-dessins.js',
     'client/fiche/dessin-fiche.js', 'client/fiche/fiche-du-niveau.js', 'client/fiche/fiche.css', 'client/fiche/regles-fiche.js',
     'client/jeu/ecran/ecran-de-jeu.js', 'client/jeu/ecran/lancement.js',
     'client/jeu/fin/ecran-de-fin.js', 'client/jeu/fin/fin.css', 'client/jeu/fin/fin.js', 'client/jeu/fin/invitation-fin.js', 'client/jeu/fin/regles-fin.js',
