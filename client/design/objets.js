@@ -1,5 +1,7 @@
 // Objets de paillasse (lot 202 § 6.9, design system § 9.18) : quinze dessins vectoriels, un par monde ; chaque couleur est un jeton.
 // Les tracés sont des données de dessin en unités propres à chaque objet. Les onze nouveaux attendent la validation de l'auteur (spec 202 § 4, étape 2).
+import { OBJETS_CARTOON } from './objets-cartoon.js';
+import { STYLE_CARTOON, STYLE_SERIEUX, styleDesDessins } from './style-des-dessins.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 
@@ -230,24 +232,25 @@ function erreur(code) {
   return e;
 }
 
-export function objetParNom(nom) {
-  const objet = OBJETS_DE_PAILLASSE.find((o) => o.nom === nom);
+// Lot 216 : chaque style a sa liste, aux mêmes noms ; un style inconnu rend l'objet sérieux.
+export function objetParNom(nom, style = STYLE_SERIEUX) {
+  const objet = (style === STYLE_CARTOON ? OBJETS_CARTOON : OBJETS_DE_PAILLASSE).find((o) => o.nom === nom);
   if (!objet) throw erreur('objet_inconnu');
   return objet;
 }
 
 // Partie pure de creerObjet (testable sans DOM) : les attributs du <svg> et son contenu.
-export function balisageDeLObjet(nom) {
-  const objet = objetParNom(nom);
+export function balisageDeLObjet(nom, style = STYLE_SERIEUX) {
+  const objet = objetParNom(nom, style);
   return {
-    attributs: Object.freeze({ viewBox: `0 0 ${objet.largeur} ${objet.hauteur}`, width: objet.largeur, height: objet.hauteur, 'aria-hidden': 'true', focusable: 'false', class: 'objet-de-paillasse' }),
+    attributs: Object.freeze({ viewBox: objet.vue ?? `0 0 ${objet.largeur} ${objet.hauteur}`, width: objet.largeur, height: objet.hauteur, 'aria-hidden': 'true', focusable: 'false', class: 'objet-de-paillasse' }),
     contenu: objet.trace,
   };
 }
 
-// Les lots 203 et 207 le reprennent sur la fiche et l'écran de fin.
-export function creerObjet(nom) {
-  const { attributs, contenu } = balisageDeLObjet(nom);
+// Les lots 203 et 207 le reprennent sur la fiche et l'écran de fin. Sans style donné, suit celui en cours (lot 216).
+export function creerObjet(nom, style = styleDesDessins()) {
+  const { attributs, contenu } = balisageDeLObjet(nom, style);
   const svg = document.createElementNS(NS, 'svg');
   for (const [cle, valeur] of Object.entries(attributs)) svg.setAttribute(cle, String(valeur));
   svg.innerHTML = contenu;

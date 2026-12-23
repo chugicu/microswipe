@@ -27,9 +27,10 @@ async function toucherLeNiveau(f, idNiveau) {
 const premierNiveau = (f, type = 'normal') => f.c.carte.modele().mondes.flatMap((m) => m.points).find((p) => p.type === type && p.toucher === 'action');
 const fiche = (f) => f.d.querySelector('.fiche');
 
-export async function controler({ charger, noter, TAILLES, etat, reduit, pause: attente }) {
+export async function controler({ charger, noter, TAILLES, etat, reduit, pause: attente, seulement = null }) {
   void attente;
   const controle = async (nom, tailles, fn) => {
+    if (seulement && !seulement.has(nom.split('.')[0])) return;
     for (const taille of tailles) {
       let f;
       try {

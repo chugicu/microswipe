@@ -16,7 +16,7 @@ test('11. structure du lot 215', () => {
   }
   assert.ok(!/\bdocument\b|\bwindow\b|\bnavigator\b|\bindexedDB\b/.test(sans('client/vibration/regles.js')));
   assert.ok(!/\bdocument\b|\bwindow\b/.test(sans('client/vibration/vibration.js')));
-  assert.match(lire('client/demarrage.js'), /DEMARRAGES_BRANCHES = \[[^\]]*, demarrerAnimationsDeLaCarte, demarrerVibration\];/);
+  assert.match(lire('client/demarrage.js'), /DEMARRAGES_BRANCHES = \[[^\]]*, demarrerAnimationsDeLaCarte, demarrerVibration(, demarrerStyle)?\];/);
   const coquille = lire('client/coquille/sw/regles-sw.js');
   for (const f of ['regles', 'depot-indexeddb', 'vibration', 'demarrage']) assert.ok(coquille.includes(`'client/vibration/${f}.js'`), f);
   const sw = /VERSION_DE_LA_COQUILLE = (\d+)/.exec(lire('sw.js'));

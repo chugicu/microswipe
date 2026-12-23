@@ -14,14 +14,15 @@ import { demarrerBestiaire } from './bestiaire/demarrage.js';
 import { demarrerRevelation } from './revelation/demarrage.js';
 import { demarrerAnimationsDeLaCarte } from './carte/animations.js';
 import { demarrerVibration } from './vibration/demarrage.js';
+import { demarrerStyle } from './style/demarrage.js';
 import { installerMatieres } from './design/matieres.js';
 import { demarrerOrientation } from './coquille/orientation.js';
 import { afficherLaNavigation } from './navigation/demarrage.js';
 import { demarrerModeTest } from './mode-test/demarrage.js';
 import { brancherLesDroits, creerSecondTemps, demarrerCompte, effacerLesLignesLocalesReelles } from './compte/demarrage.js';
 
-// Chaque lot suivant ajoute ici son propre démarrage (lot 105 : installerMatieres, en tête ; lot 109 : demarrerOrientation ; lot 107 : demarrerContenu ; lot 202 : demarrerIndexEnCours puis demarrerCarte ; lot 203 : demarrerFiche ; lot 204 : demarrerJeu, juste après ; lot 207 : demarrerFin, juste après demarrerJeu ; lot 208 : demarrerProgression ; lot 209 : demarrerReprise ; lot 210 : demarrerBestiaire ; lot 211 : demarrerRevelation ; lot 212 : demarrerAnimationsDeLaCarte ; lot 215 : demarrerVibration, en dernier), sans l'attendre.
-const DEMARRAGES_BRANCHES = [installerMatieres, demarrerOrientation, demarrerContenu, demarrerIndexEnCours, demarrerCarte, demarrerFiche, demarrerJeu, demarrerFin, demarrerProgression, demarrerReprise, demarrerBestiaire, demarrerRevelation, demarrerAnimationsDeLaCarte, demarrerVibration];
+// Chaque lot suivant ajoute ici son propre démarrage (lot 105 : installerMatieres, en tête ; lot 109 : demarrerOrientation ; lot 107 : demarrerContenu ; lot 202 : demarrerIndexEnCours puis demarrerCarte ; lot 203 : demarrerFiche ; lot 204 : demarrerJeu, juste après ; lot 207 : demarrerFin, juste après demarrerJeu ; lot 208 : demarrerProgression ; lot 209 : demarrerReprise ; lot 210 : demarrerBestiaire ; lot 211 : demarrerRevelation ; lot 212 : demarrerAnimationsDeLaCarte ; lot 215 : demarrerVibration ; lot 216 : demarrerStyle, en dernier), sans l'attendre.
+const DEMARRAGES_BRANCHES = [installerMatieres, demarrerOrientation, demarrerContenu, demarrerIndexEnCours, demarrerCarte, demarrerFiche, demarrerJeu, demarrerFin, demarrerProgression, demarrerReprise, demarrerBestiaire, demarrerRevelation, demarrerAnimationsDeLaCarte, demarrerVibration, demarrerStyle];
 // Lot 303 : les deux premiers se font sans compte (premier temps) ; tout le reste attend la session (second temps), dans le même ordre.
 const DEMARRAGES_DU_PREMIER_TEMPS = DEMARRAGES_BRANCHES.slice(0, 2);
 const DEMARRAGES_DU_SECOND_TEMPS = DEMARRAGES_BRANCHES.slice(2);

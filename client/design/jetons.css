@@ -570,4 +570,27 @@
   --largeur-formulaire: 400px;
   --taille-logo-compte: 96px;
   --ecart-formulaire: 16px;
+
+  /* Lot 216 : style des dessins (lot-216.md § 6.1). */
+  --cartoon-contour: var(--encre);
+  --cartoon-verre: var(--fiole-verre);
+  --cartoon-ombre: #D6E1ED;
+  --cartoon-papier: #FFFDF6;
+  --cartoon-reflet: var(--fiole-reflet);
+  --cartoon-bleu: var(--bleu);
+  --cartoon-bleu-moyen: var(--bacterie-2);
+  --cartoon-bleu-clair: #8FB3D9;
+  --cartoon-orange: var(--orange);
+  --cartoon-jaune: var(--objet-liquide);
+  --cartoon-acier: var(--objet-clair);
+  --cartoon-acier-ombre: #8E9BAC;
+  --cartoon-liquide-1: #F3D9A0;
+  --cartoon-liquide-2: #F6C9A0;
+  --cartoon-liquide-3: var(--creme);
+  --cartoon-cafe-clair: var(--fiole-liege);
+  --cartoon-cafe: var(--bacterie-5);
+  --style-apercu-hauteur: 112px;
+  --style-apercu-echelle: 0.44;
+  --style-anneau: inset 0 0 0 3px var(--encre);
+  --style-coche-taille: 22px;
 }

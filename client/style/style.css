@@ -1,0 +1,120 @@
+/* Menu du style des dessins (lot-216.md § 6.8). Seulement des var(--…) de jetons.css ; rien ne s'anime. */
+
+.fiche.style-fiche {
+  height: auto;
+  max-height: var(--hauteur-fiche-max);
+}
+
+.style-menu {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+}
+
+.style-titre {
+  margin: 0;
+}
+
+.style-titre .scotch {
+  font: var(--texte-titre-scotch);
+}
+
+.style-cartes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--esp-3);
+}
+
+.style-carte {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--rayon-2);
+  background: var(--surface);
+  color: var(--texte);
+  cursor: pointer;
+}
+
+/* Filet et anneau au-dessus de l'aperçu, sans prendre de place : les deux cartes gardent la même taille. */
+.style-carte::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--bordure);
+  pointer-events: none;
+}
+
+.style-carte[aria-pressed="true"]::after {
+  box-shadow: var(--style-anneau);
+}
+
+.style-carte:focus-visible {
+  outline: var(--anneau-focus) solid var(--bleu);
+  outline-offset: var(--decalage-focus);
+}
+
+.style-apercu {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  height: var(--style-apercu-hauteur);
+  background: var(--paillasse);
+}
+
+.style-apercu > .objet-de-paillasse {
+  flex: none;
+  width: calc(var(--objet-largeur) * var(--style-apercu-echelle));
+  height: calc(var(--objet-hauteur) * var(--style-apercu-echelle));
+}
+
+.style-pied {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--esp-2);
+  padding: var(--esp-3) var(--esp-2);
+}
+
+.style-pastille {
+  box-sizing: border-box;
+  display: block;
+  flex: none;
+  width: var(--style-coche-taille);
+  height: var(--style-coche-taille);
+  border-radius: var(--rayon-pastille);
+  box-shadow: inset 0 0 0 1px var(--bordure-forte);
+  color: var(--surface);
+}
+
+.style-pastille > svg {
+  display: block;
+  visibility: hidden;
+}
+
+.style-carte[aria-pressed="true"] .style-pastille {
+  background: var(--encre);
+  box-shadow: none;
+}
+
+.style-carte[aria-pressed="true"] .style-pastille > svg {
+  visibility: visible;
+}
+
+.style-libelle {
+  font: var(--texte-titre-2);
+}
+
+.style-explication {
+  margin: 0;
+  color: var(--texte-2);
+  font: var(--texte-corps);
+}
+
+.style-fermer {
+  width: 100%;
+}

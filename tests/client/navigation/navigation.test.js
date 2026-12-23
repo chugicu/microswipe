@@ -103,7 +103,15 @@ test('11. icônes : les tracés de la spec', () => {
     const cellules = ligne.trim().slice(1, -1).split('|').map((c) => c.trim());
     attendu[/`([a-z-]+)`/.exec(cellules[0])[1]] = cellules[1].replace(/^`|`$/g, '');
   }
-  assert.equal(Object.keys(attendu).length, 20);
+  // Lot 216 : l'icône de son § 6.1 (vingt et une icônes en tout).
+  const spec216 = lire('docs/specs/lot-216.md');
+  const section216 = spec216.slice(spec216.indexOf('**Icône**'), spec216.indexOf('### 6.2 Textes'));
+  for (const ligne of section216.split('\n')) {
+    if (!ligne.startsWith('| `')) continue;
+    const cellules = ligne.trim().slice(1, -1).split('|').map((c) => c.trim());
+    attendu[/`([a-z-]+)`/.exec(cellules[0])[1]] = cellules[1].replace(/^`|`$/g, '');
+  }
+  assert.equal(Object.keys(attendu).length, 21);
   assert.deepEqual(Object.keys(ICONES).sort(), Object.keys(attendu).sort());
   for (const [nom, trace] of Object.entries(attendu)) assert.equal(ICONES[nom], trace, nom);
   for (const trace of Object.values(ICONES)) assert.ok(!/fill="#|stroke="#/.test(trace));

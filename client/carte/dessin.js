@@ -6,6 +6,7 @@ import { poserMilieu } from '../design/milieux.js';
 import { creerObjet, objetParNom } from '../design/objets.js';
 import { creerPastilleDEtat } from '../design/pastille-etat.js';
 import { creerScotch } from '../design/scotch.js';
+import { styleDesDessins } from '../design/style-des-dessins.js';
 import { TEXTES_DE_LA_CARTE } from './regles-carte.js';
 import { tailleDeCible } from './camera.js';
 
@@ -204,6 +205,19 @@ function positionnerLObjet(objet, { x, y, rotation }) {
   nombre(objet, '--rotation', `${rotation}deg`);
 }
 
+// Pose les deux objets d'un monde dans le style en cours (lot 216 § 6.5) ; carte.js le rappelle seul quand le style change.
+export function dessinerLesObjets({ objetDeLaScene, objetDeLaPile, nom, disposition }) {
+  const { poseZoom, posePile } = objetParNom(nom, styleDesDessins());
+  positionnerLObjet(objetDeLaScene, poseZoom);
+  objetDeLaScene.replaceChildren(creerObjet(nom));
+  // Pose en unités de la pile : décalage depuis le centre du résumé, échelle relative à celle des boîtes.
+  objetDeLaPile.style.setProperty('--gauche', `${disposition.xResume + disposition.resume / 2 + posePile.x * disposition.echelle}px`);
+  objetDeLaPile.style.setProperty('--decalage', `${posePile.y * disposition.echelle}px`);
+  objetDeLaPile.style.setProperty('--rotation', `${posePile.rotation}deg`);
+  objetDeLaPile.style.setProperty('--echelle', String(posePile.echelle * disposition.echelle));
+  objetDeLaPile.replaceChildren(creerObjet(nom));
+}
+
 // La scène et les couches fixes (résumés de la pile) pour le modèle donné.
 // `reglages` : les nombres de camera.js + `echelleZoom` ; `disposition` : résultat de dispositionDeLaPile ; `centres` : centreDuMonde par rang.
 export function construireLaScene({ modele, reglages, disposition, centreDuMonde }) {
@@ -222,8 +236,6 @@ export function construireLaScene({ modele, reglages, disposition, centreDuMonde
 
     // L'objet de la vue zoomée est dessous la boîte : elle le cache à moitié.
     const objetDeLaScene = element('div', 'carte-objet', racine);
-    positionnerLObjet(objetDeLaScene, objetParNom(monde.objet).poseZoom);
-    objetDeLaScene.append(creerObjet(monde.objet));
 
     const { boite, boutons } = dessinerLaBoite({ monde, parent: racine, reglages });
 
@@ -245,15 +257,9 @@ export function construireLaScene({ modele, reglages, disposition, centreDuMonde
     if (monde.nom) element('span', 'resume-nom', resume).textContent = monde.nom;
     resume.append(creerPastilleDEtat(monde.pastille));
 
-    const posePile = objetParNom(monde.objet).posePile;
     const objetDeLaPile = element('div', 'carte-objet-pile', resumes);
     objetDeLaPile.style.setProperty('--centre', `${centre * disposition.echelle}px`);
-    // Pose en unités de la pile : décalage depuis le centre du résumé, échelle relative à celle des boîtes.
-    objetDeLaPile.style.setProperty('--gauche', `${disposition.xResume + disposition.resume / 2 + posePile.x * disposition.echelle}px`);
-    objetDeLaPile.style.setProperty('--decalage', `${posePile.y * disposition.echelle}px`);
-    objetDeLaPile.style.setProperty('--rotation', `${posePile.rotation}deg`);
-    objetDeLaPile.style.setProperty('--echelle', String(posePile.echelle * disposition.echelle));
-    objetDeLaPile.append(creerObjet(monde.objet));
+    dessinerLesObjets({ objetDeLaScene, objetDeLaPile, nom: monde.objet, disposition });
 
     mondes.set(monde.monde, { racine, boite, boutons, resume, objetDeLaPile, objetDeLaScene });
   }

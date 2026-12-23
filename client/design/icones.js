@@ -19,6 +19,7 @@ export const ICONES = Object.freeze({
   fermer: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
   cadenas: '<rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8.5 10.5V7.8a3.5 3.5 0 0 1 7 0v2.7"/><path d="M12 14.5v2.2"/>',
   compte: '<circle cx="12" cy="8.5" r="3.6"/><path d="M5 19.5c0-3.6 3.1-5.6 7-5.6s7 2 7 5.6"/>',
+  style: '<path d="M4.5 19.5l1-4L16 5l3 3L8.5 18.5z"/><path d="M13.5 7.5l3 3"/><path d="M13 20h7"/>',
   coche: '<path d="M5.5 12.5l4.2 4.2L18.5 7.8"/>',
 });
 

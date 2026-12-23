@@ -3,10 +3,11 @@
 import { annoncer as annoncerParDefaut } from '../design/annonce.js';
 import { lireDuree, lireJeton, lireLongueur, lireNombre, mouvementReduit, surMouvementReduit } from '../design/mouvement.js';
 import { barresVisibles as barresVisiblesParDefaut, basculerBarres, definirTitreDeLaCarte, definirTotalEtoiles, evenements as evenementsDesBarresParDefaut } from '../navigation/barres.js';
+import { evenementsDuStyle } from '../design/style-des-dessins.js';
 import { definirEcran } from '../navigation/routeur.js';
 import { actionDuNiveau, definirSourceDeLaCarte, evenements as evenementsDeSource, sourceDeLaCarte } from './source.js';
 import { bornesDeLaPile, cameraPile, cameraZoomee, centreDuMonde, defilementCentreSur, defilementDuMonde, dispositionDeLaPile, echelles, hauteurDuDefilement, mondeApresGlissement, mondeLePlusProche, rangDuDefilement } from './camera.js';
-import { construireLaScene, construireLeBoutonTousLesMondes, construireLeDefilement, dessinerLeCorpsDuPoint, dessinerLeCouvercle } from './dessin.js';
+import { construireLaScene, construireLeBoutonTousLesMondes, construireLeDefilement, dessinerLeCorpsDuPoint, dessinerLeCouvercle, dessinerLesObjets } from './dessin.js';
 import { installerLesGestes } from './gestes.js';
 import { modeleDeLaCarte, TEXTES_DE_LA_CARTE } from './regles-carte.js';
 import { positionSurLaCourbe } from './regles-animations.js';
@@ -539,6 +540,13 @@ export function creerCarte(conteneur, dependances = {}) {
   surMouvementReduit(() => appliquerLaCamera());
   const surSource = () => { abonnerLaSource(); dessiner(); };
   if (!dependances.source) evenementsDeSource.addEventListener('source-change', surSource);
+
+  // Lot 216 : au changement de style, seuls les objets sont refaits ; un redessin couperait les transitions et reposerait la caméra.
+  evenementsDuStyle.addEventListener('style-change', () => {
+    if (!scene) return;
+    const disposition = dispositionDeLaPile(dimensions, reglages);
+    for (const { monde, objet } of modele.mondes) dessinerLesObjets({ ...scene.mondes.get(monde), nom: objet, disposition });
+  });
 
   abonnerLaSource();
   dessiner();

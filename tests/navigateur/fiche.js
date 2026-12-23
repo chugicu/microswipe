@@ -56,6 +56,9 @@ if (params.has('cadre')) {
 
   const resultats = document.getElementById('resultats');
   const resume = document.getElementById('resume');
+  // ?seulement=24 (lot 216) : ces contrôles seuls (numéros séparés par des virgules) ; &taille=390x844 : ce cadre seul.
+  const seulement = params.has('seulement') ? new Set(params.get('seulement').split(',')) : null;
+  const tailles = params.has('taille') ? [params.get('taille').split('x').map(Number)] : TAILLES;
   document.getElementById('lancer').addEventListener('click', async () => {
     delete document.body.dataset.fini;
     resultats.replaceChildren();
@@ -71,7 +74,8 @@ if (params.has('cadre')) {
       if (reussi) ok += 1; else ko += 1;
       resume.textContent = `${ok} réussis, ${ko} en échec`;
     };
-    await controler({ charger, noter, TAILLES, etat: select.value, reduit: document.getElementById('reduit').checked, pause });
+    await controler({ charger, noter, TAILLES: tailles, etat: select.value, reduit: document.getElementById('reduit').checked, pause, seulement });
     document.body.dataset.fini = '1';
   });
+  if (seulement) document.getElementById('lancer').click();
 }

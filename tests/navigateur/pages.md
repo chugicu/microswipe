@@ -6,7 +6,7 @@
 
 **Passage dans l'appli entière** (lot 307) : toujours avec `?contenu=fictif`, sur une adresse locale. Sans le paramètre, l'appli joue le contenu réel du serveur de test : seul l'auteur fait ce passage.
 
-**Lancer un seul contrôle** : `?seulement=` existe dans `bestiaire.html`, `progression.html`, `reprise.html`, `vibration.html`, `revelation.html`, `carte-animations.html` (nom exact, avec `&taille=390x844`), `jeu.html` (texte contenu dans le nom, avec `&taille=390`), `contenu.html` (`?seulement=K3`, numéro exact ; `&taille=390x844` pour K5), `carte.html` (numéros séparés par des virgules, `?seulement=16,19,21,23,25`, chacun dans les cadres de sa sorte ; `&taille=390x844` pour un seul cadre), `navigation.html` (`?seulement=26`) et `design.html` (`?seulement=L106-19` pour ceux du lot 106, `?seulement=19` pour les autres). Ces trois derniers depuis le lot 212. Les autres pages se lancent en entier par leur bouton : une spec qui y nomme un contrôle fait ajouter ce paramètre à la page.
+**Lancer un seul contrôle** : `?seulement=` existe dans `bestiaire.html`, `progression.html`, `reprise.html`, `vibration.html`, `revelation.html`, `carte-animations.html` (nom exact, avec `&taille=390x844`), `jeu.html` (texte contenu dans le nom, avec `&taille=390`), `contenu.html` (`?seulement=K3`, numéro exact ; `&taille=390x844` pour K5), `carte.html` (numéros séparés par des virgules, `?seulement=16,19,21,23,25`, chacun dans les cadres de sa sorte ; `&taille=390x844` pour un seul cadre), `fiche.html` (numéros séparés par des virgules, `?seulement=24`, `&taille=390x844` ; depuis le lot 216), `style.html` (`?seulement=ST4`, `&taille=390x844`), `navigation.html` (`?seulement=26`) et `design.html` (`?seulement=L106-19` pour ceux du lot 106, `?seulement=19` pour les autres). Ces trois derniers depuis le lot 212. Les autres pages se lancent en entier par leur bouton : une spec qui y nomme un contrôle fait ajouter ce paramètre à la page.
 
 **Avant de jouer une page sur un port local où l'appli a été ouverte** : désinscrire son service worker. Ouvrir `jeu.html`, `design.html` et l'appli dans un onglet neuf.
 
@@ -120,7 +120,7 @@ Les contrôles 16 à 22 tournent dans les cinq cadres pour l'état choisi (avec 
 
 ## `fiche.html` — lot 203
 
-États de `fiche-etats.js` ; contrôles dans `fiche-controles.js`.
+États de `fiche-etats.js` ; contrôles dans `fiche-controles.js`. `?seulement=24` lance ce contrôle seul (lot 216).
 
 | N° | Sorte | Objet |
 |---|---|---|
@@ -300,3 +300,17 @@ Boutons « Avec vibration », « Sans vibration » et « Émettre une réponse f
 | I8 | mise en page | dialogue « Compte créé » |
 | I9 | logique | vrai module d'appel : `pub` du vrai Carnet Réa, jamais `register` (lancé par l'auteur ; sauté sans réseau) |
 
+## `style.html` — lot 216
+
+Quinze mondes fictifs de cinq niveaux, Profil et `demarrerStyle` avec un dépôt en mémoire. `?seulement=ST4`, `&taille=390x844`, `?auto=1` pour tout lancer ; captures : `?cadre=pile|zoom|menu&style=serieux|cartoon` (`&monde=8` : monde centré). Les recouvrements se mesurent sur le contour réel des dessins, pas sur leur rectangle.
+
+| N° | Sorte | Objet |
+|---|---|---|
+| ST1 | mise en page | pile, chaque style : places et tailles des quinze objets ; cartoon : aucun résumé ni scotch recouvert, rien hors de la colonne |
+| ST2 | mise en page | vue zoomée, chaque style : objet visible à gauche de la boîte, aucun point ni scotch recouvert |
+| ST3 | mise en page | menu : cartes de même taille, aperçus dans leur case, textes entiers, « Fermer » atteignable |
+| ST4 | logique | changement de style au monde 8 (pile, puis zoom) : objets changés, vue, monde et défilement gardés |
+| ST5 | logique | Profil : lame, menu, `aria-pressed`, ligne dans le dépôt, menu toujours ouvert |
+| ST6 | logique | focus : lame → menu → carte → Échap → lame ; Entrée et Espace imités par le clic natif du bouton |
+| ST7 | logique | fiche d'un niveau : objet du style en cours |
+| ST8 | logique | console sans erreur ; symboles des fioles inchangés |

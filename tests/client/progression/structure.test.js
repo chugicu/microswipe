@@ -33,13 +33,13 @@ test('53. état provisoire retiré, démarrage et coquille', () => {
   assert.ok(!existsSync(join(RACINE, 'client/carte/etat-provisoire.js')));
   for (const f of fichiersDe('client')) assert.ok(!/sourceProvisoire/.test(lire(f)), f);
   const demarrage = lire('client/demarrage.js');
-  assert.match(demarrage, /DEMARRAGES_BRANCHES = \[[^\]]*, demarrerProgression(, demarrerReprise(, demarrerBestiaire(, demarrerRevelation(, demarrerAnimationsDeLaCarte(, demarrerVibration)?)?)?)?)?\];/); // lots 209 à 212
+  assert.match(demarrage, /DEMARRAGES_BRANCHES = \[[^\]]*, demarrerProgression(, demarrerReprise(, demarrerBestiaire(, demarrerRevelation(, demarrerAnimationsDeLaCarte(, demarrerVibration(, demarrerStyle)?)?)?)?)?)?\];/); // lots 209 à 212
   assert.match(demarrage, /import \{ demarrerProgression \} from '\.\/progression\/demarrage\.js'/);
   const coquille = lire('client/coquille/sw/regles-sw.js');
   for (const f of ['regles', 'depot-indexeddb', 'suivi', 'demarrage']) assert.ok(coquille.includes(`'client/progression/${f}.js'`), f);
   assert.ok(!coquille.includes('etat-provisoire'));
   const client = Number(/VERSION_CLIENT = (\d+)/.exec(lire('client/version.js'))[1]);
-  assert.equal(client, 84); // lot 307
+  assert.equal(client, 85); // lot 216
   assert.equal(Number(/VERSION_DE_LA_COQUILLE = (\d+)/.exec(lire('sw.js'))[1]), client);
 });
 
@@ -52,12 +52,12 @@ test('54. fichiers hors lot inchangés depuis le commit de départ', (t) => {
     return;
   }
   assert.deepEqual(sortie.split('\n').map((l) => l.trim()).filter(Boolean), [
-    'client/contenu/chargeur.js', 'client/contenu/declencheurs.js', 'client/contenu/demarrage.js', 'client/contenu/forme-du-paquet.js', 'client/contenu/message-sans-contenu.js', 'client/contenu/paquet-admin.js', 'client/contenu/rechargement.js', 'client/contenu/regles-source.js', 'client/contenu/regles.js', 'client/contenu/source-fictive.js', 'client/contenu/source-serveur.js', 'client/design/composants.css', 'client/design/dialogue.js', 'client/design/icones.js', 'client/design/jetons.css', 'client/design/medaillon.js', 'client/design/regles-dialogue.js', 'client/design/regles-sequence.js',
+    'client/contenu/chargeur.js', 'client/contenu/declencheurs.js', 'client/contenu/demarrage.js', 'client/contenu/forme-du-paquet.js', 'client/contenu/message-sans-contenu.js', 'client/contenu/paquet-admin.js', 'client/contenu/rechargement.js', 'client/contenu/regles-source.js', 'client/contenu/regles.js', 'client/contenu/source-fictive.js', 'client/contenu/source-serveur.js', 'client/design/composants.css', 'client/design/dialogue.js', 'client/design/icones.js', 'client/design/jetons.css', 'client/design/medaillon.js', 'client/design/objets-cartoon.js', 'client/design/objets.js', 'client/design/regles-dialogue.js', 'client/design/regles-sequence.js', 'client/design/style-des-dessins.js',
     'client/fiche/dessin-fiche.js', 'client/fiche/fiche-du-niveau.js', 'client/fiche/fiche.css', 'client/fiche/regles-fiche.js',
     'client/jeu/ecran/ecran-de-jeu.js', 'client/jeu/ecran/lancement.js',
     'client/jeu/fin/ecran-de-fin.js', 'client/jeu/fin/fin.css', 'client/jeu/fin/fin.js', 'client/jeu/fin/invitation-fin.js', 'client/jeu/fin/regles-fin.js',
     'client/jeu/moteur/constantes.js', 'client/jeu/moteur/lecture.js',
-  ]); // lot 209 : option intercalaire ; lot 210 : section `especes`, index, jetons ; lot 211 : moteur, fiche et fin (§ 6.5 à § 6.8) ; ménage du lot 212 (§ 0) : médaillon `revelation`, `.medaillon-loupe`, `.fiche-mention-revelation` ; lot 212 : option `trace` (§ 6.8) ; lot 214 : bascule vers les paquets locaux (§ 6.9) ; lot 215 : icône vibration ; lot 303 : pause du verrou (`pauseDuVerrou`) et icône compte ; lot 304 : option `sansSecondaire` du dialogue commun ; lot 307 : source du serveur (`regles-source.js` remplace la bascule du lot 214), chargeur, enregistrements, garde et abonnés du rechargement, source fictive du paquet « admin »
+  ]); // lot 209 : option intercalaire ; lot 210 : section `especes`, index, jetons ; lot 211 : moteur, fiche et fin (§ 6.5 à § 6.8) ; ménage du lot 212 (§ 0) : médaillon `revelation`, `.medaillon-loupe`, `.fiche-mention-revelation` ; lot 212 : option `trace` (§ 6.8) ; lot 214 : bascule vers les paquets locaux (§ 6.9) ; lot 215 : icône vibration ; lot 303 : pause du verrou (`pauseDuVerrou`) et icône compte ; lot 304 : option `sansSecondaire` du dialogue commun ; lot 307 : source du serveur (`regles-source.js` remplace la bascule du lot 214), chargeur, enregistrements, garde et abonnés du rechargement, source fictive du paquet « admin » ; lot 216 : objets cartoon, style en cours, icône et jetons
 });
 
 test('55. annonce des points de la carte', () => {
