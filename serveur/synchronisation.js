@@ -77,12 +77,23 @@ function actionSynchroniser(message, contexte) {
   return traiterSynchronisation(message, dependancesDeSynchronisation(() => contexte.idCompte));
 }
 
+// Identifiants de l'onglet Questions d'un fichier Contenu.
+function questionsDuFichier(idFichier) {
+  return lireColonnes(idFichier, 'Questions', ['ID']).map((ligne) => texteDeCellule(ligne.valeurs['ID'])).filter((id) => id !== '');
+}
+
 // Lancée à la main depuis l'éditeur Apps Script ; jamais enregistrée dans le routeur.
+// Tant que le Contenu de test n'a aucune question, l'essai prend celles du Contenu fictif (lot 306) ; les deux fichiers ne sont que lus.
 function essaiSynchronisation() {
   if (lirePropriete('ENVIRONNEMENT') !== 'test') throw new Error('essaiSynchronisation ne se lance qu\'en environnement de test.');
-  const premiere = lireColonnes(lirePropriete('ID_CONTENU'), 'Questions', ['ID'])[0];
-  if (!premiere) throw new Error('L\'onglet Questions est vide.');
-  const question = texteDeCellule(premiere.valeurs['ID']);
+  let questions = questionsDuFichier(lirePropriete('ID_CONTENU'));
+  if (questions.length === 0) {
+    const idFictif = lirePropriete('ID_CONTENU_FICTIF');
+    if (!idFictif) throw new Error('Aucune question dans le Contenu de test et pas de Contenu fictif : lance installerContenuFictif.');
+    questions = questionsDuFichier(idFictif);
+  }
+  if (questions.length === 0) throw new Error('Aucune question disponible pour l\'essai.');
+  const question = questions[0];
   const version = lireVersionContenu();
   const elements = [1, 2, 3, 4, 5, 6].map((numero) => ({
     type: 'reponse',
@@ -103,7 +114,7 @@ function essaiSynchronisation() {
   }));
   const reponse = traiterSynchronisation(
     { action: 'synchroniser', session: 'essai', installation: 'essaiaaaaa1', elements },
-    dependancesDeSynchronisation(() => 'compte-essai-A'),
+    Object.assign(dependancesDeSynchronisation(() => 'compte-essai-A'), { lireQuestionsConnues: () => new Set(questions) }),
   );
   console.log(JSON.stringify(reponse));
 }
