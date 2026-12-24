@@ -6,11 +6,11 @@ import { simulerSchema, validerMigrations } from '../../../client/stockage/regle
 import { creerDepotDesPreferences } from '../../../client/vibration/depot-indexeddb.js';
 import { creerBaseEnMemoire } from '../stockage/base-memoire.js';
 
-test('2. migration « préférences » en dernier ; dépôt : lire, écrire, remplacer', async () => {
+test('2. migration « préférences » ; dépôt : lire, écrire, remplacer', async () => {
   assert.deepEqual(validerMigrations(MIGRATIONS), []);
-  const derniere = MIGRATIONS[MIGRATIONS.length - 1];
+  const derniere = MIGRATIONS[5]; // lot 309 : la migration 7 suit
   assert.equal(derniere.lot, '215');
-  assert.equal(derniere.version, MIGRATIONS.length);
+  assert.equal(derniere.version, 6);
   assert.deepEqual(derniere.etapes, [{ etape: 'creerMagasin', magasin: 'preferences', cle: 'cle' }]);
   assert.deepEqual(MIGRATIONS.slice(0, 5).map((m) => [m.version, m.lot, m.etapes.map((e) => e.magasin)]), [
     [1, '104', []], [2, '107', ['contenu']], [3, '208', ['progression']], [4, '209', ['reprise']], [5, '210', ['bestiaire', 'bestiaire-niveaux']],

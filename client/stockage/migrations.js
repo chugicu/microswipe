@@ -53,4 +53,14 @@ export const MIGRATIONS = [
     description: 'Préférences du téléphone',
     etapes: [{ etape: 'creerMagasin', magasin: 'preferences', cle: 'cle' }],
   },
+  {
+    version: 7,
+    lot: '309',
+    description: 'Synchronisation : file des réponses et état',
+    etapes: [
+      { etape: 'creerMagasin', magasin: 'file', cle: 'numero' },
+      { etape: 'creerIndex', magasin: 'file', index: 'compte-numero', cle: ['compte', 'numero'], unique: false },
+      { etape: 'creerMagasin', magasin: 'synchronisation', cle: 'cle' },
+    ],
+  },
 ];
