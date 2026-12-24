@@ -2,6 +2,7 @@
 import * as sessionReelle from '../compte/session.js';
 import { contenuDuJeu, demanderRechargementDuContenu, origineDuContenu } from '../contenu/demarrage.js';
 import { ajouterLigneProfil, rafraichirProfil } from '../ecrans/profil.js';
+import { evenementsDuJeu } from '../jeu/ecran/ecran-de-jeu.js';
 import { emetteurDuJeu } from '../jeu/moteur/evenements.js';
 import { appelerServeur } from '../reseau/appel-serveur.js';
 import { NOM_VERROU_ONGLETS } from './constantes.js';
@@ -20,6 +21,7 @@ function dependancesReelles() {
   return {
     session: sessionReelle,
     emetteur: emetteurDuJeu,
+    evenementsDuJeu,
     appelerServeur,
     depot: creerDepotDeSynchronisation(),
     origineDuContenu,
@@ -113,8 +115,16 @@ export function demarrerSynchronisation(dependances = {}) {
   synchroniseur.evenements.addEventListener('sync-terminee', relireLaFile);
 
   // Rien n'est rendu à l'émetteur : le jeu n'attend pas, et aucune erreur ne lui remonte.
+  let reTestAEnvoyer = false;
   d.emetteur.abonnerAuxReponses((evenement) => {
+    if (evenement.reTest === true && evenement.modeTest !== true) reTestAEnvoyer = true;
     synchroniseur.mettreEnFile(evenement).catch(noter);
+  });
+  // Les réponses du re-test arrivent après la fin de partie : elles partent quand son écran se ferme, terminé ou quitté (décision de l'auteur, 24 décembre 2026).
+  d.evenementsDuJeu.addEventListener('partie-fermee', () => {
+    if (!reTestAEnvoyer) return;
+    reTestAEnvoyer = false;
+    envoyer();
   });
   let persistanceDemandee = false;
   d.emetteur.abonnerAuxFinsDePartie((fin) => {

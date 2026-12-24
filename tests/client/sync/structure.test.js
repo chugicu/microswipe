@@ -36,7 +36,7 @@ async function appli(surcharge = {}) {
   const page = new EventTarget();
   page.visibilityState = 'visible';
   const a = {
-    page, fenetre: new EventTarget(), emetteur: creerEmetteur(), serveur: fauxServeur(), depot: await creerDepotMemoire(), lignes: [], persistances: 0,
+    page, fenetre: new EventTarget(), emetteur: creerEmetteur(), jeu: new EventTarget(), serveur: fauxServeur(), depot: await creerDepotMemoire(), lignes: [], persistances: 0,
     compte: 'compte-A', navigateur: null,
   };
   a.navigateur = { onLine: true, storage: { persisted: async () => false, persist: async () => { a.persistances += 1; return true; } } };
@@ -46,7 +46,7 @@ async function appli(surcharge = {}) {
       sessionCourante: () => (a.compte ? { jeton: 'jeton', compte: { id: a.compte } } : null),
       evenements: new EventTarget(),
     },
-    emetteur: a.emetteur, appelerServeur: (...x) => a.serveur.appeler(...x), depot: a.depot, origineDuContenu: () => 'serveur',
+    emetteur: a.emetteur, evenementsDuJeu: a.jeu, appelerServeur: (...x) => a.serveur.appeler(...x), depot: a.depot, origineDuContenu: () => 'serveur',
     versionContenuLocale: () => 37, demanderRechargementDuContenu: () => null, ajouterLigneProfil: (l) => a.lignes.push(l), rafraichirProfil: () => {},
     navigateur: a.navigateur, page, fenetre: a.fenetre, ...surcharge,
   });
@@ -136,4 +136,24 @@ test('S8. stockage en panne : le message remplace le nombre, puis le nombre revi
   a.emetteur.emettreReponse(evenement());
   await a.laisserFaire();
   assert.equal(a.lignes[0].lire().texte, "2 réponses en attente d'envoi");
+});
+
+test('S9. re-test : envoi à la fermeture de son écran ; rien pour une partie sans re-test ni en mode test', async () => {
+  const a = await appli();
+  const fermer = async () => { a.jeu.dispatchEvent(new Event('partie-fermee')); await a.laisserFaire(); };
+  a.emetteur.emettreReponse(evenement());
+  await fermer();
+  a.emetteur.emettreReponse(evenement({ reTest: true, modeTest: true }));
+  await fermer();
+  assert.equal(a.serveur.nouveaux.length, 0);
+  a.emetteur.emettreFinDePartie({ modeTest: false });
+  await a.laisserFaire();
+  a.emetteur.emettreReponse(evenement({ reTest: true }));
+  await a.laisserFaire();
+  assert.equal(a.serveur.nouveaux.length, 1);
+  await fermer();
+  assert.deepEqual(a.serveur.nouveaux.map((e) => e.reTest), [false, true]);
+  const appels = a.serveur.appels.length;
+  await fermer();
+  assert.equal(a.serveur.appels.length, appels);
 });
