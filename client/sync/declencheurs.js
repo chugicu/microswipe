@@ -11,6 +11,8 @@ import { creerSynchroniseur } from './synchroniseur.js';
 
 const ORDRE_LIGNE_FILE = 20;
 const MS_PAR_SECONDE = 1000;
+// Texte validé par l'auteur le 24 décembre 2026 (§ 6.8).
+const TEXTE_STOCKAGE_EN_PANNE = 'Stockage indisponible : tes réponses ne sont pas enregistrées sur ce téléphone.';
 
 let instance = null;
 
@@ -99,12 +101,11 @@ export function demarrerSynchronisation(dependances = {}) {
       d.rafraichirProfil();
     }).catch(noter);
   };
-  // Le texte du stockage en panne (§ 6.8) attend l'accord de l'auteur ; d'ici là, le nombre inclut les réponses gardées en mémoire.
   d.ajouterLigneProfil({
     id: 'reponses-en-attente',
     ordre: ORDRE_LIGNE_FILE,
     lire: () => {
-      const texte = texteFileEnAttente(etat.enAttente);
+      const texte = etat.stockageEnPanne ? TEXTE_STOCKAGE_EN_PANNE : texteFileEnAttente(etat.enAttente);
       return texte === '' ? null : { icone: 'envoi', texte };
     },
   });

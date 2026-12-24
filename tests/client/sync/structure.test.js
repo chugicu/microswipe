@@ -123,3 +123,17 @@ test('S7. arrière-plan : aucune minuterie, envoi au retour', async (t) => {
   await a.laisserFaire();
   assert.deepEqual([a.serveur.appels.length, a.serveur.nouveaux.length], [3, 1]);
 });
+
+test('S8. stockage en panne : le message remplace le nombre, puis le nombre revient', async () => {
+  const a = await appli();
+  a.navigateur.onLine = false;
+  const ajouter = a.depot.ajouterALaFile;
+  a.depot.ajouterALaFile = async () => { throw new Error('panne'); };
+  a.emetteur.emettreReponse(evenement());
+  await a.laisserFaire();
+  assert.equal(a.lignes[0].lire().texte, 'Stockage indisponible : tes réponses ne sont pas enregistrées sur ce téléphone.');
+  a.depot.ajouterALaFile = ajouter;
+  a.emetteur.emettreReponse(evenement());
+  await a.laisserFaire();
+  assert.equal(a.lignes[0].lire().texte, "2 réponses en attente d'envoi");
+});
