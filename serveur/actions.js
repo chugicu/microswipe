@@ -5,6 +5,7 @@ function tableDesActions() {
     ping: { executer: actionPing, publique: true },
     profil: { executer: actionProfil, publique: false },
     contenu: { executer: actionContenu, publique: false },
+    synchroniser: { executer: actionSynchroniser, publique: false },
   };
 }
 
