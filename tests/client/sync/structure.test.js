@@ -47,7 +47,7 @@ async function appli(surcharge = {}) {
       evenements: new EventTarget(),
     },
     emetteur: a.emetteur, evenementsDuJeu: a.jeu, appelerServeur: (...x) => a.serveur.appeler(...x), depot: a.depot, origineDuContenu: () => 'serveur',
-    versionContenuLocale: () => 37, demanderRechargementDuContenu: () => null, ajouterLigneProfil: (l) => a.lignes.push(l), rafraichirProfil: () => {},
+    versionContenuLocale: () => 37, demanderRechargementDuContenu: () => null, ajouterLigneProfil: (l) => a.lignes.push(l), definirReponsesEnAttente: (fn) => { a.attendent = fn; }, rafraichirProfil: () => {},
     navigateur: a.navigateur, page, fenetre: a.fenetre, ...surcharge,
   });
   a.laisserFaire = async () => { for (let i = 0; i < 20; i += 1) await new Promise((r) => setImmediate(r)); };
@@ -68,12 +68,14 @@ test('S4. ouverture, hors ligne puis retour du réseau, ligne de Profil', async 
   assert.deepEqual(a.serveur.appels.map((x) => x.corps.elements.length), [0]);
   assert.equal(a.lignes[0].ordre, 20);
   assert.equal(a.lignes[0].lire(), null);
+  assert.equal(a.attendent(), false);
   a.navigateur.onLine = false;
   a.emetteur.emettreReponse(evenement());
   a.emetteur.emettreReponse(evenement());
   a.emetteur.emettreFinDePartie({ modeTest: false });
   await a.laisserFaire();
   assert.deepEqual(a.lignes[0].lire(), { icone: 'envoi', texte: "2 réponses en attente d'envoi" });
+  assert.equal(a.attendent(), true);
   a.navigateur.onLine = true;
   a.fenetre.dispatchEvent(new Event('online'));
   await a.laisserFaire();
@@ -132,6 +134,7 @@ test('S8. stockage en panne : le message remplace le nombre, puis le nombre revi
   a.emetteur.emettreReponse(evenement());
   await a.laisserFaire();
   assert.equal(a.lignes[0].lire().texte, 'Stockage indisponible : tes réponses ne sont pas enregistrées sur ce téléphone.');
+  assert.equal(a.attendent(), false);
   a.depot.ajouterALaFile = ajouter;
   a.emetteur.emettreReponse(evenement());
   await a.laisserFaire();

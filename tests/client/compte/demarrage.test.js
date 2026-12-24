@@ -1,11 +1,11 @@
 // Tests 15 à 18 du lot 303 : démarrage en deux temps, effacement des lignes `local`, droits, rechargement. Dépendances injectées.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { brancherLesDroits, creerFournisseurDeDroits, creerRechargement, creerSecondTemps, demarrerCompte, effacerLesLignesLocales } from '../../../client/compte/demarrage.js';
+import { brancherLesDroits, creerFournisseurDeDroits, creerRechargement, creerSecondTemps, definirReponsesEnAttente, demarrerCompte, effacerLesLignesLocales } from '../../../client/compte/demarrage.js';
 import { creerSession } from '../../../client/compte/session.js';
 import { ecouterLaSessionPartagee } from '../../../client/compte/session-partagee.js';
 import { disableUnlock, touchUnlock } from '../../../client/compte/unlock.js';
-import { lireSessionPartagee } from '../../../client/compte/regles.js';
+import { TEXTES_DU_COMPTE, lireSessionPartagee } from '../../../client/compte/regles.js';
 import { MIGRATIONS } from '../../../client/stockage/migrations.js';
 import { creerDepotIndexedDB } from '../../../client/progression/depot-indexeddb.js';
 import { creerDepotDeReprise } from '../../../client/reprise/depot-indexeddb.js';
@@ -29,6 +29,8 @@ function monter({ valeurs = {}, partie = { enCours: false }, preferences = [] } 
     touchUnlock, disableUnlock,
   });
   const journal = [];
+  const dialogues = [];
+  const lignes = [];
   const demarrages = ['a', 'b', 'c'].map((nom) => () => { journal.push(nom); assert.equal(session.compteCourant(), 'compte-A'); });
   const secondTemps = creerSecondTemps({
     demarrages, lancer: (f) => f(),
@@ -48,10 +50,10 @@ function monter({ valeurs = {}, partie = { enCours: false }, preferences = [] } 
     recharger: () => { rechargements.n += 1; },
     planifier: (fn) => { rechargements.planifies.push(fn); return rechargements.planifies.length; },
     annuler: () => {},
-    ouvrirDialogue: () => {}, annoncer: () => {}, ajouterLigneProfil: () => {}, rafraichirProfil: () => {},
+    ouvrirDialogue: (o) => dialogues.push(o), annoncer: () => {}, ajouterLigneProfil: (l) => lignes.push(l), rafraichirProfil: () => {},
     cible: null, fenetre: null, maintenant: () => Date.now(),
   });
-  return { session, stockage, page, journal, ecrans, rechargements, partie, prefs };
+  return { session, stockage, page, journal, ecrans, rechargements, partie, prefs, dialogues, lignes };
 }
 
 test('15. sans session : second temps non lancé ; après connecter : tout lancé une fois, dans l\'ordre, après l\'effacement des lignes local', async () => {
@@ -231,4 +233,16 @@ test('22 bis. verrou affiché : la partie en cours est mise en pause, reprise qu
   assert.deepEqual(etats, ['pause', 'verrou']);
   await verrou.tenter(); // verifyUnlock réel : indisponible hors navigateur → le verrou reste
   assert.deepEqual(etats, ['pause', 'verrou']);
+});
+
+test('lot 309. déconnexion : avertissement seulement si des réponses attendent l\'envoi', async () => {
+  const m = monter({ valeurs: { 'cr:session': JSON.stringify({ token: 'j'.repeat(45), user: { id: 'compte-A', username: 'prenom.a' } }) } });
+  await attendre();
+  const appuyer = () => m.lignes.find((l) => l.id === 'compte').lire().surAppui();
+  appuyer();
+  definirReponsesEnAttente(() => true);
+  appuyer();
+  definirReponsesEnAttente(() => false);
+  const { texteDeconnexion, texteReponsesEnAttente } = TEXTES_DU_COMPTE;
+  assert.deepEqual(m.dialogues.map((d) => d.texte), [texteDeconnexion, `${texteDeconnexion} ${texteReponsesEnAttente}`]);
 });

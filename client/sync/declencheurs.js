@@ -1,4 +1,5 @@
 // Démarrage de la synchronisation : assemble les vraies dépendances, branche les déclencheurs et la ligne de Profil (lot-309.md § 6.6, § 6.8, § 6.9).
+import { definirReponsesEnAttente } from '../compte/demarrage.js';
 import * as sessionReelle from '../compte/session.js';
 import { contenuDuJeu, demanderRechargementDuContenu, origineDuContenu } from '../contenu/demarrage.js';
 import { ajouterLigneProfil, rafraichirProfil } from '../ecrans/profil.js';
@@ -28,6 +29,7 @@ function dependancesReelles() {
     versionContenuLocale: () => contenuDuJeu()?.versionContenuLocale() ?? 0,
     demanderRechargementDuContenu,
     ajouterLigneProfil,
+    definirReponsesEnAttente,
     rafraichirProfil,
     navigateur: globalThis.navigator,
     page: globalThis.document,
@@ -103,6 +105,8 @@ export function demarrerSynchronisation(dependances = {}) {
       d.rafraichirProfil();
     }).catch(noter);
   };
+  // Stockage en panne : ces réponses ne survivront pas au rechargement, on ne promet pas leur envoi.
+  d.definirReponsesEnAttente(() => etat.enAttente > 0 && !etat.stockageEnPanne);
   d.ajouterLigneProfil({
     id: 'reponses-en-attente',
     ordre: ORDRE_LIGNE_FILE,

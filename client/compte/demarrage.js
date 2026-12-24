@@ -15,12 +15,19 @@ import * as sessionReelle from './session.js';
 import { creerEcransDuCompte } from './ecrans.js';
 import { creerMaintien } from './maintien.js';
 import { creerVerrou } from './verrou.js';
-import { ORDRE_LIGNE_COMPTE, ORDRE_LIGNE_VERROU, TEXTES_DU_COMPTE, ligneDuCompte, ligneDuVerrou, texteCompteCree } from './regles.js';
+import { ORDRE_LIGNE_COMPTE, ORDRE_LIGNE_VERROU, TEXTES_DU_COMPTE, ligneDuCompte, ligneDuVerrou, texteCompteCree, texteDeLaDeconnexion } from './regles.js';
 
 const AUCUN_DROIT = Object.freeze({ contenu: false, resultats: false });
 const CLE_SESSION_EXPIREE = 'session-expiree';
 const INTERVALLE_DE_LA_VERIFICATION_MS = 500;
 const COMPTE_DU_JEU_FICTIF = 'local';
+
+let desReponsesAttendent = () => false;
+
+// Lot 309 : fn() dit si des réponses du compte, enregistrées sur ce téléphone, attendent l'envoi.
+export function definirReponsesEnAttente(fn) {
+  desReponsesAttendent = fn;
+}
 
 // Un seul rechargement, hors partie : tout de suite si aucune partie n'est ouverte, sinon à sa fin (l'état se relit toutes les demi-secondes).
 export function creerRechargement({ partieEnCours: enCours, recharger, planifier = (fn) => setInterval(fn, INTERVALLE_DE_LA_VERIFICATION_MS), annuler = (m) => clearInterval(m) }) {
@@ -224,7 +231,7 @@ export function demarrerCompte({ secondTemps, ...dependances } = {}) {
         if (!courante) return null;
         return ligneDuCompte(courante.compte, () => d.ouvrirDialogue({
           titre: TEXTES_DU_COMPTE.titreDeconnexion,
-          texte: TEXTES_DU_COMPTE.texteDeconnexion,
+          texte: texteDeLaDeconnexion(desReponsesAttendent()),
           action: { libelle: TEXTES_DU_COMPTE.boutonDeconnexion, surAppui: () => session.deconnecter() },
         }));
       },

@@ -69,6 +69,7 @@ export const TEXTES_DU_COMPTE = Object.freeze({
   ligneCompte: 'Compte : {identifiant}',
   titreDeconnexion: 'Se déconnecter ?',
   texteDeconnexion: "Tu seras aussi déconnecté de Carnet Réa et d'EchoLearn sur ce téléphone.",
+  texteReponsesEnAttente: "Des réponses attendent encore d'être envoyées. Elles partiront quand tu te reconnecteras sur ce téléphone.",
   boutonDeconnexion: 'Se déconnecter',
   ligneVerrouActive: 'Déverrouillage par Face ID : activé',
   ligneVerrouInactive: 'Déverrouillage par Face ID : désactivé',
@@ -207,6 +208,12 @@ export function requeteInscription(champs) {
     accept: true,
     autonome: true,
   };
+}
+
+// Lot 309 : l'avertissement ne s'ajoute que s'il reste des réponses à envoyer.
+export function texteDeLaDeconnexion(desReponsesAttendent) {
+  const { texteDeconnexion, texteReponsesEnAttente } = TEXTES_DU_COMPTE;
+  return desReponsesAttendent ? `${texteDeconnexion} ${texteReponsesEnAttente}` : texteDeconnexion;
 }
 
 export function texteCompteCree(utilisateur) {

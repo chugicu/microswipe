@@ -32,7 +32,10 @@ test('1. normaliserIdentifiant ; textes gelés et égaux au § 6.2', () => {
   assert.ok('lienCompte' in du303);
   delete du303.lienCompte;
   const du304 = lireTextes('lot-304.md', '### 6.2 Textes', '`pasIdentiques` et `pasDeReseau`');
-  assert.deepEqual({ ...TEXTES_DU_COMPTE }, { ...du303, ...du304 });
+  const du309 = {
+    texteReponsesEnAttente: "Des réponses attendent encore d'être envoyées. Elles partiront quand tu te reconnecteras sur ce téléphone.",
+  };
+  assert.deepEqual({ ...TEXTES_DU_COMPTE }, { ...du303, ...du304, ...du309 });
   assert.ok(!('lienCompte' in TEXTES_DU_COMPTE));
   assert.equal(CLE_SESSION, 'cr:session');
   assert.equal(CLE_MAINTIEN, 'maintien-session');
