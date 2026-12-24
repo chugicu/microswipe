@@ -16,6 +16,8 @@ Phase 0, lot 3 (conversation C, 16 et 17 novembre 2026, Opus 5.5). Complète le 
 
 **Mise à jour du 9 décembre 2026** (conversation de remise à jour, Opus 5.5 ; index des lots, points 100 à 106) : alignement sur les specs 203 à 206 et sur le code des lots 203 à 206, retouché à la demande de l'auteur. Décisions 56 à 65 (§ 0 ter) : focus sur la paillasse sombre, écrans de jeu sans maquette préalable, correction en campagne et en classé, apparence sombre du jeu, carte de swipe et boutons de direction, bandeau « Faux » qui ne bloque pas, QCU et QCM, aspects des choix, Tri, réponse fausse en fondu. Mis à jour : § 0 (décision 1), § 3.9, § 3.13 (nouveau), § 6.8, § 7.4, § 7.5, § 8, § 9.4, § 9.15, § 9.16, § 9.19, § 10.6, § 11.1, § 11.3, § 14.1, § 15 (points 6, 7 et 14 fermés ; points 19 à 22), tableau « Ce que les lots en tirent » et § 16.
 
+**Mise à jour du 24 décembre 2026** (spec 216 ; index des lots, point 120) : objets de paillasse en deux styles, sérieux et cartoon (§ 9.18), jetons `--cartoon-*` (§ 3.14), ligne de Profil et icône `style` (§ 10 bis).
+
 **Ce que ce document fixe** : couleurs, typographie, espacements, rayons, ombres, durées et courbes d'animation, composants, et les écrans du mode test, du boss verrouillé et de l'espace Admin. Tout écran de l'appli prend ses valeurs ici. Une valeur visuelle absente de ce document ne s'invente pas dans un lot : Claude s'arrête et demande.
 
 **Pas de code ici.** Les noms de variables (`--bleu`…) sont des noms à reprendre tels quels au lot 105 ; leur écriture en CSS relève de ce lot.
@@ -320,6 +322,30 @@ Les écrans de jeu ont ajouté des matières propres, chacune dans le tableau de
 | Bois | Portoirs du Tri en tubes | `--tri-bois`, `--tri-bois-sombre`, `--tri-bois-veines`, `--tri-bois-ombre`, `--tri-trou`, `--tri-portoir-*` |
 
 Leurs valeurs sont marquées « (proposé) », « (maquette) » ou « (retouche) » dans ces tableaux, à juger par l'auteur sur captures (§ 15, point 20).
+
+### 3.14 Objets de paillasse, style cartoon (lot 216, 22 décembre)
+
+Couleurs du style cartoon (§ 9.18). Celles qui existent déjà sont reprises par renvoi ; les autres viennent de la planche du 22 décembre. Tableau de référence : `lot-216.md` § 6.1.
+
+| Variable | Valeur |
+|---|---|
+| `--cartoon-contour` | `var(--encre)` |
+| `--cartoon-verre` | `var(--fiole-verre)` |
+| `--cartoon-ombre` | `#D6E1ED` |
+| `--cartoon-papier` | `#FFFDF6` |
+| `--cartoon-reflet` | `var(--fiole-reflet)` |
+| `--cartoon-bleu` | `var(--bleu)` |
+| `--cartoon-bleu-moyen` | `var(--bacterie-2)` |
+| `--cartoon-bleu-clair` | `#8FB3D9` |
+| `--cartoon-orange` | `var(--orange)` |
+| `--cartoon-jaune` | `var(--objet-liquide)` |
+| `--cartoon-acier` | `var(--objet-clair)` |
+| `--cartoon-acier-ombre` | `#8E9BAC` |
+| `--cartoon-liquide-1` | `#F3D9A0` |
+| `--cartoon-liquide-2` | `#F6C9A0` |
+| `--cartoon-liquide-3` | `var(--creme)` |
+| `--cartoon-cafe-clair` | `var(--fiole-liege)` |
+| `--cartoon-cafe` | `var(--bacterie-5)` |
 
 ---
 
@@ -829,17 +855,20 @@ En haut à droite de la fiche, sous le bandeau ; tourné de 8° ; double filet `
 | 5 | Sachet d'anaérobiose | nouveau |
 | 6 | Cassette de test rapide | nouveau |
 | 7 | Pipette Pasteur | nouveau |
-| 8 | Cartouche de disques d'antibiotiques | nouveau |
+| 8 | Trois disques d'antibiotiques | nouveau |
 | 9 | Pince brucelles | nouveau |
 | 10 | Paire de gants | nouveau |
 | 11 | Écouvillon | nouveau |
 | 12 | Flacon d'hémoculture | nouveau |
 | 13 | Lunettes de protection | nouveau |
 | 14 | Papier griffonné | nouveau |
-| 15 | Trace de tasse de café | nouveau |
+| 15 | Tasse de café | nouveau |
 
 - **Tracés et poses** : `lot-202.md` § 6.9. Les quatre de la toile y sont recopiés, leurs couleurs remplacées par des jetons ; les onze nouveaux sont dessinés par Claude Code au lot 202 et **validés par l'auteur sur le catalogue avant le commit**.
-- Dessinés en vectoriel, à plat avec un modelé léger et une ombre douce, en quelques formes simples (une dizaine au plus), à des proportions comparables à celles de la toile ; couleurs prises dans la palette de l'interface, jamais écrites en dur ; **jamais un contenu lisible** (le papier griffonné porte des traits et au plus « à revoir ! »).
+- **Deux styles, au choix de l'interne** (lot 216, décision de l'auteur du 22 décembre) : **cartoon**, par défaut, et **sérieux** (les objets du lot 202, inchangés). Mêmes quinze objets, mêmes noms, même ordre ; chaque style a ses tailles et ses poses. Seuls les objets de la paillasse changent : **la collection reste toujours cartoon**. Tracés et poses du cartoon : `lot-216.md` § 6.4 et annexe A.
+- **Style cartoon** : contour `--cartoon-contour` (encre) de 6, traits intérieurs de 4 à 5, hachures de 3 (en unités du dessin), reflets blancs ; couleurs du § 3.14 ; **aucun violet, rose, rouge ni vert**.
+- **Style sérieux** : à plat avec un modelé léger et une ombre douce, en quelques formes simples (une dizaine au plus), à des proportions comparables à celles de la toile.
+- **Dans les deux styles** : dessinés en vectoriel ; couleurs prises dans la palette de l'interface, jamais écrites en dur ; **jamais un contenu lisible** (le papier griffonné porte des traits et au plus « à revoir ! »).
 - **Placement** :
   - vue zoomée : à côté de la boîte, à moitié caché par elle et à moitié sorti de l'écran, **du côté opposé aux résumés de la pile** (à gauche) ;
   - pile : dans la colonne des résumés, entre deux résumés, sous celui de son monde (décision 33) ;
@@ -977,6 +1006,7 @@ Référence visuelle : planche F de la toile.
   1. « Installer l'appli sur l'écran d'accueil » (ligne d'action, spec 103), tant que l'appli n'est pas installée et qu'un moyen d'installer existe ; un appui la remplace par la carte d'invitation (§ 9.13) ; « Plus tard » la rend ;
   2. « N réponses en attente d'envoi » (ligne d'information, lot 309) ;
   3. « ELO 1012 · provisoire » (ligne d'information, lot 402).
+  4. « Style des dessins : cartoon » ou « : sérieux » (ligne d'action, lot 216 ; ordre 45, après la vibration et avant le verrou) ; un appui ouvre une feuille à deux cartes illustrées, appliquées tout de suite. Icône `style` (crayon et trait, `lot-216.md` § 6.1), **à valider par l'auteur**.
 
   Une ligne sans texte n'apparaît pas. Un lot qui ajoute une ligne (vibration, par exemple) l'insère à sa place dans cet ordre.
 - **Admin** : écran du lot 213, puis du lot 501 (§ 13).
@@ -1210,6 +1240,7 @@ Les boutons sont actifs dès l'ouverture. Un toucher ailleurs saute à l'état f
 | 211, 212 | Révélation, animations de la carte (§ 7.3), monde maîtrisé (§ 10.4) |
 | 213, 315 | Mode test (§ 12) |
 | 215 | Vibration à une réponse fausse (§ 6.8), réglage dans Profil (§ 10 bis) |
+| 216 | Objets de paillasse en deux styles (§ 9.18), couleurs du cartoon (§ 3.14), ligne de Profil (§ 10 bis) |
 | 319 | Vérification sur tablette (§ 5.5) |
 | 403, 501, 505, 506 | Espace Admin (§ 13) |
 | 404 | Correction à la fin de la partie en classé (§ 7.5, décision 58) |
