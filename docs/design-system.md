@@ -898,6 +898,8 @@ Référence visuelle : planche F de la toile, téléphone 1 (décision 42). Une 
 
 En attendant le lot qui le remplit (Modes, Collection) : au centre de la zone de contenu, l'icône de l'onglet en grand (48 px, trait 1,4, `--texte-3`) au-dessus d'une ligne `--texte-corps`, `--texte-2`, centrée ; écart 12 px ; marges latérales 32 px. Textes : § 10 bis.
 
+**Carte sans contenu (lot 307)** : tant que le paquet « internes » n'est pas là, la paillasse de la carte porte cet écran vide en son centre, avec l'icône `tous-les-mondes` ; aux états « réseau » et « indisponible », un bouton `.bouton-secondaire` « Réessayer » suit le texte (désactivé pendant le chargement). Contraste calculé sur `--paillasse` : texte `--texte-2` au moins 5,1:1, icône `--texte-3` au moins 3,9:1 (§ 8). Textes (validés par l'auteur le 15 décembre) : « Chargement du contenu… » ; « Le contenu n'a pas pu être chargé. Vérifie ton réseau, puis réessaie. » ; « Le contenu n'est pas disponible pour le moment. Réessaie plus tard. » ; « Réessayer ».
+
 ---
 
 ## 10. La carte
