@@ -97,7 +97,7 @@ function essaiSynchronisation() {
   const version = lireVersionContenu();
   const elements = [1, 2, 3, 4, 5, 6].map((numero) => ({
     type: 'reponse',
-    id: 'essaiaaaaa1-' + String(numero).padStart(6, '0'),
+    id: 'essaiaaaa1-' + String(numero).padStart(6, '0'),
     question,
     mode: numero === 6 ? 'test' : 'entraînement',
     niveau: '',
@@ -113,7 +113,7 @@ function essaiSynchronisation() {
     reponsesProposees: 2,
   }));
   const reponse = traiterSynchronisation(
-    { action: 'synchroniser', session: 'essai', installation: 'essaiaaaaa1', elements },
+    { action: 'synchroniser', session: 'essai', installation: 'essaiaaaa1', elements },
     Object.assign(dependancesDeSynchronisation(() => 'compte-essai-A'), { lireQuestionsConnues: () => new Set(questions) }),
   );
   console.log(JSON.stringify(reponse));
