@@ -18,8 +18,35 @@
   touch-action: manipulation;
 }
 
-.bandeau-correction > .lien-signaler {
-  margin-left: auto;
+/* Tête du bandeau « Faux » : le lien est sous « Faux », à gauche, pour que la bonne réponse garde toute sa largeur (décision de l'auteur). Sa zone touchable couvre tout le bloc de gauche ; la hauteur de la tête ne change pas. */
+.bandeau-correction:has(> .lien-signaler) {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  grid-template-rows: 1fr 1fr;
+  row-gap: 0;
+}
+
+.bandeau-correction:has(> .lien-signaler) > .bandeau-correction-icone {
+  grid-area: 1 / 1;
+  align-self: end;
+}
+
+.bandeau-correction:has(> .lien-signaler) > .bandeau-correction-texte {
+  grid-area: 1 / 2;
+  align-self: end;
+}
+
+.bandeau-correction:has(> .lien-signaler) > .bandeau-detail {
+  grid-area: 1 / 3 / -1 / 4;
+  align-self: center;
+}
+
+.bandeau-correction > .lien-signaler.lien-signaler {
+  grid-area: 1 / 1 / -1 / 3;
+  align-self: stretch;
+  display: flex;
+  align-items: flex-end;
+  padding-bottom: var(--esp-2);
 }
 
 .lien-signaler:disabled {

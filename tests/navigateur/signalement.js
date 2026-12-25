@@ -285,8 +285,14 @@ async function monterLesControles() {
       const tete = lien.closest('.bandeau-correction');
       verifierLaZone(f, lien);
       dansLeCadre(f, tete, lien);
+      const faux = tete.querySelector('.bandeau-correction-texte').getBoundingClientRect();
+      const mot = f.d.createRange();
+      mot.selectNodeContents(lien);
+      const texteDuLien = mot.getBoundingClientRect();
+      attend(texteDuLien.top >= faux.bottom - 4 && texteDuLien.left < faux.right && texteDuLien.bottom <= tete.getBoundingClientRect().bottom, 'le lien n’est pas sous « Faux »');
       // Le lien ne coupe jamais la bonne réponse.
       const detail = tete.querySelector('.bandeau-detail');
+      if (detail) attend(detail.getBoundingClientRect().left >= faux.right, 'la bonne réponse n’est pas à droite de « Faux »');
       if (detail) attend(detail.scrollHeight <= detail.clientHeight + 1, `bonne réponse coupée (${detail.scrollHeight} pour ${detail.clientHeight})`);
       const attendue = parseFloat(f.w.getComputedStyle(f.d.documentElement).getPropertyValue('--hauteur-bandeau-correction'));
       const r = tete.getBoundingClientRect();
@@ -361,7 +367,9 @@ async function monterLesControles() {
     // Dans une tête de bandeau, aucun texte n'en recouvre un autre.
     const tete = elements[0];
     if (!tete.matches('.bandeau-correction')) return;
-    const boites = [...tete.children].map((e) => [e.className, e.getBoundingClientRect()]).filter(([, r]) => r.width > 0);
+    // Le lien compte pour son texte : sa zone touchable couvre exprès le bloc de gauche.
+    const boiteDuTexte = (e) => { const plage = f.d.createRange(); plage.selectNodeContents(e); return plage.getBoundingClientRect(); };
+    const boites = [...tete.children].map((e) => [e.className, e.matches('.lien-signaler') ? boiteDuTexte(e) : e.getBoundingClientRect()]).filter(([, r]) => r.width > 0);
     boites.forEach(([nom, a], i) => boites.slice(i + 1).forEach(([autre, b]) => attend(a.right <= b.left + 1 || b.right <= a.left + 1 || a.bottom <= b.top + 1 || b.bottom <= a.top + 1, `${nom} recouvre ${autre}`)));
   }
 

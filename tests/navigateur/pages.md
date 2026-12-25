@@ -325,3 +325,17 @@ Vraies progression, carte animée et bestiaire dans un cadre de 390 × 844, base
 | E2 | logique | 3 étoiles ici, 2 au serveur : 3 étoiles gardées |
 | E3 | logique | rien pendant une partie ; après, l'animation de la carte est la même qu'avec un seul téléphone, que la réponse arrive avant ou pendant l'animation |
 | E4 | logique | rencontres reçues avant le paquet, puis paquet chargé : fioles pleines, niveaux joués |
+
+## `signalement.html` — lot 311
+
+Vrais jeu, écran de fin, revue et formulaire dans un cadre ; synchroniseur, origine du contenu et compte en doublures. `?seulement=G3`, `&taille=320`, `?auto=1`. Environ deux minutes en entier.
+
+| N° | Sorte | Objet |
+|---|---|---|
+| G1 | logique | QCU, bandeau déplié : le lien ouvre la fiche sans mener à la suite ; taper dans le formulaire non plus ; Annuler, puis un appui → suite |
+| G2 | logique | Envoyer : annonce, « Signalé », un signalement en file, un envoi |
+| G3 | logique | Swipe, bandeau compact : pas de geste, carte suivante inerte, temps arrêté, aucune touche ; dernière question : la fin toute seule attend la fiche |
+| G4 | logique | Revue : un lien par entrée, un seul formulaire à la fois ; question déjà signalée, au re-test et dans la revue |
+| G5 | logique | Mode test, jeu fictif, sans compte : aucun lien |
+| G6 | mise en page | Lien sous « Faux », bonne réponse jamais coupée, hauteur de la tête inchangée, zone ≥ 44 px ; fiche et revue sans débordement |
+| G7 | logique | Retour et Échap ferment la fiche, pas la partie ; une seule reprise |
