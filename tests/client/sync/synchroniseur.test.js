@@ -291,3 +291,54 @@ test('37 ter. demandé pendant un envoi en cours : porté par le message suivant
   assert.deepEqual(m.serveur.appels.map((a) => [a.corps.elements.length, a.corps.etatComplet]), [[1, undefined], [0, true]]);
   assert.deepEqual(await m.s.synchroniser(), { etat: 'vide' });
 });
+
+// --- Lot 311 : signalements dans la même file ---
+
+const SIGNALEMENT = { question: 'Q-000001', message: 'Message A', reponseProposee: '' };
+
+test('311-18. mettreSignalementEnFile : enregistrement, numérotation commune, sans compte, stockage en panne', async () => {
+  const m = await monde();
+  await m.jouer(1);
+  assert.deepEqual(await m.s.mettreSignalementEnFile(SIGNALEMENT), { misEnFile: true });
+  await m.jouer(1);
+  const file = await m.depot.lireFile('compte-A');
+  assert.deepEqual(file.map((e) => [e.numero, e.type]), [[1, 'reponse'], [2, 'signalement'], [3, 'reponse']]);
+  assert.deepEqual(file[1], { ...SIGNALEMENT, compte: 'compte-A', type: 'signalement', numero: 2, id: `${m.demarrage.installation}-000002` });
+  assert.equal(m.emis.filter((nom) => nom === 'file-changee').length, 3);
+  m.compte = null;
+  assert.deepEqual(await m.s.mettreSignalementEnFile(SIGNALEMENT), { misEnFile: false, raison: 'sans_compte' });
+  assert.equal((await m.depot.lireFile('compte-A')).length, 3);
+
+  const panne = await monde();
+  const ajouter = panne.depot.ajouterALaFile;
+  let essais = 0;
+  panne.depot.ajouterALaFile = async (champs) => { essais += 1; if (essais <= 4) throw new Error('panne'); return ajouter(champs); };
+  await panne.jouer(1);
+  assert.deepEqual(await panne.s.mettreSignalementEnFile(SIGNALEMENT), { misEnFile: false, raison: 'stockage_indisponible' });
+  assert.equal(await attente(panne), 1); // en mémoire non plus, un signalement ne se compte pas
+  await panne.jouer(1);
+  assert.deepEqual((await panne.depot.lireFile('compte-A')).map((e) => e.type), ['reponse', 'signalement', 'reponse']);
+});
+
+test('311-19. seules les réponses comptent : file et ELO estimé', async () => {
+  const m = await monde();
+  m.serveur.elo = { valeur: 1000, provisoire: false };
+  await m.s.synchroniser({ memeSiVide: true });
+  m.s.definirEstimateur((base, reponses) => base + reponses.length);
+  await m.s.mettreSignalementEnFile(SIGNALEMENT);
+  assert.deepEqual([await attente(m), await m.s.lireElo()], [0, { valeur: 1000, provisoire: false, estime: false }]);
+  await m.jouer(2);
+  assert.deepEqual([await attente(m), await m.s.lireElo()], [2, { valeur: 1002, provisoire: false, estime: true }]);
+  await m.s.synchroniser();
+  assert.deepEqual(m.serveur.nouveaux.map((e) => e.type), ['signalement', 'reponse', 'reponse']);
+});
+
+test('311-19 bis. plus de 20 paquets et un signalement en dernier : la suite est quand même planifiée', async () => {
+  const m = await monde();
+  await m.jouer(2000);
+  await m.s.mettreSignalementEnFile(SIGNALEMENT);
+  await m.s.synchroniser();
+  assert.deepEqual(m.plans.map((p) => p.secondes), [1]);
+  await m.plans[0].fn();
+  assert.equal((await m.depot.lireFile('compte-A')).length, 0);
+});

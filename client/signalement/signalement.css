@@ -1,0 +1,82 @@
+/* Signalement d'une erreur (lot-311.md § 6.1, § 6.10 à § 6.12) : lien de la tête du bandeau « Faux » et de la revue, formulaire. Seulement des var(--…). */
+
+.lien-signaler {
+  flex: none;
+  box-sizing: border-box;
+  min-width: var(--signalement-zone-lien);
+  min-height: var(--signalement-zone-lien);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: var(--texte-legende);
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.bandeau-correction > .lien-signaler {
+  margin-left: auto;
+}
+
+.lien-signaler:disabled {
+  opacity: var(--opacite-desactive);
+  text-decoration: none;
+  cursor: default;
+}
+
+.lien-signaler:focus-visible {
+  outline: var(--anneau-focus) solid currentColor;
+  outline-offset: calc(-1 * var(--decalage-focus));
+}
+
+.signalement-formulaire {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--ecart-formulaire);
+}
+
+.signalement-question,
+.signalement-intro {
+  margin: 0;
+  font: var(--texte-corps);
+  overflow-wrap: anywhere;
+}
+
+.signalement-question {
+  font-weight: 700;
+}
+
+.signalement-intro {
+  color: var(--texte-2);
+}
+
+.signalement-message,
+.signalement-reponse {
+  padding: var(--esp-2) var(--esp-3);
+  resize: none;
+}
+
+.signalement-message {
+  height: var(--signalement-hauteur-message);
+}
+
+.signalement-reponse {
+  height: var(--signalement-hauteur-reponse);
+}
+
+.signalement-envoyer {
+  width: 100%;
+}
+
+.signalement-annuler {
+  align-self: center;
+}
+
+.revue-entree > .signalement-formulaire {
+  margin-top: var(--esp-2);
+}

@@ -1,4 +1,4 @@
-// Synchroniseur du téléphone : mise en file des réponses, envoi par paquets, renvois, base de l'ELO (lot-309.md § 6.4 à § 6.7). Stockage, réseau et horloge viennent des dépendances.
+// Synchroniseur du téléphone : mise en file des réponses et des signalements, envoi par paquets, renvois, base de l'ELO (lot-309.md § 6.4 à § 6.7). Stockage, réseau et horloge viennent des dépendances.
 import {
   DELAI_MAX_REQUETE_MS, DELAI_SUITE_DE_CHAINE_S, PAQUETS_MAX_PAR_CHAINE, REFUS_GARDES, TAILLE_PAQUET,
 } from './constantes.js';
@@ -7,6 +7,7 @@ import {
 } from './logique.js';
 
 const OCTETS_DE_L_INSTALLATION = 10;
+const estReponse = (enregistrement) => enregistrement.type === 'reponse';
 
 export function creerSynchroniseur(dependances) {
   const d = dependances;
@@ -67,19 +68,30 @@ export function creerSynchroniseur(dependances) {
     stockageEnPanne = false;
   }
 
-  async function mettreEnFile(evenement) {
-    const raison = filtrerEvenement(evenement);
-    if (raison !== null) return { misEnFile: false, raison };
-    const compte = d.compteCourant();
-    if (compte === null) return { misEnFile: false, raison: 'sans_compte' };
-    const { modeTest, ...reponse } = evenement;
-    const champs = { ...reponse, compte, type: 'reponse', dateTelephone: d.maintenant(), versionContenu: d.versionContenuLocale() };
+  // En mémoire d'abord, puis en base à la suite des écritures déjà demandées : réponses et signalements gardent leur ordre d'arrivée.
+  async function ranger(champs) {
     await aLaSuite(() => {
       enMemoire.push(champs);
       return viderLaMemoire();
     });
     emettre('file-changee');
     return enMemoire.includes(champs) ? { misEnFile: false, raison: 'stockage_indisponible' } : { misEnFile: true };
+  }
+
+  async function mettreEnFile(evenement) {
+    const raison = filtrerEvenement(evenement);
+    if (raison !== null) return { misEnFile: false, raison };
+    const compte = d.compteCourant();
+    if (compte === null) return { misEnFile: false, raison: 'sans_compte' };
+    const { modeTest, ...reponse } = evenement;
+    return ranger({ ...reponse, compte, type: 'reponse', dateTelephone: d.maintenant(), versionContenu: d.versionContenuLocale() });
+  }
+
+  // Lot 311 : jamais appelée en mode test ni en jeu fictif (c'est l'appelant qui n'y montre aucun lien).
+  async function mettreSignalementEnFile({ question, message, reponseProposee }) {
+    const compte = d.compteCourant();
+    if (compte === null) return { misEnFile: false, raison: 'sans_compte' };
+    return ranger({ compte, type: 'signalement', question, message, reponseProposee });
   }
 
   function planifierLEnvoi(secondes) {
@@ -173,7 +185,7 @@ export function creerSynchroniseur(dependances) {
         if (fini !== null) return fini.etat === 'vide' && partis > 0 ? { etat: 'ok' } : fini;
       }
       const idCompte = d.sessionCourante()?.idCompte ?? null;
-      if (idCompte !== null && (await depot.compterFile(idCompte)) > 0) planifierLEnvoi(DELAI_SUITE_DE_CHAINE_S);
+      if (idCompte !== null && (await depot.lireTeteDeFile(idCompte, 1)).length > 0) planifierLEnvoi(DELAI_SUITE_DE_CHAINE_S);
       return { etat: 'ok' };
     } catch (erreur) {
       // Stockage en échec : la file est au pire renvoyée, le serveur écarte les doublons.
@@ -195,7 +207,7 @@ export function creerSynchroniseur(dependances) {
   function etatDeLaFile() {
     return aLaSuite(async () => {
       const compte = d.compteCourant();
-      const gardees = enMemoire.filter((champs) => champs.compte === compte).length;
+      const gardees = enMemoire.filter((champs) => champs.compte === compte && estReponse(champs)).length;
       let enBase = 0;
       try {
         if (compte !== null) enBase = await depot.compterFile(compte);
@@ -209,12 +221,13 @@ export function creerSynchroniseur(dependances) {
   async function lireElo() {
     const compte = d.compteCourant();
     if (compte === null) return null;
-    return calculerEstimation(await depot.lireMeta(`elo:${compte}`), await depot.lireFile(compte), estimateur);
+    return calculerEstimation(await depot.lireMeta(`elo:${compte}`), (await depot.lireFile(compte)).filter(estReponse), estimateur);
   }
 
   return {
     demarrer,
     mettreEnFile,
+    mettreSignalementEnFile,
     synchroniser,
     etatDeLaFile,
     lireElo,

@@ -1,4 +1,4 @@
-// Dépôt de la synchronisation sur la base `microbio` : magasins `file` (une ligne par réponse) et `synchronisation` (paires clé → valeur) (lot-309.md § 6.2).
+// Dépôt de la synchronisation sur la base `microbio` : magasins `file` (une ligne par réponse ou signalement) et `synchronisation` (paires clé → valeur) (lot-309.md § 6.2).
 import { ouvrirBaseDuJeu } from '../stockage/base-locale.js';
 import { formaterId } from './logique.js';
 
@@ -46,8 +46,9 @@ export function creerDepotDeSynchronisation({ obtenirBase = ouvrirBaseDuJeu } = 
     async supprimerDeLaFile(numeros) {
       await (await obtenirBase()).supprimerPlusieurs(FILE, numeros);
     },
+    // Les réponses seulement : un signalement en attente ne se compte pas (lot-311.md, choix 14).
     async compterFile(compte) {
-      return (await obtenirBase()).compter(FILE, duCompte(compte));
+      return (await (await obtenirBase()).lireTout(FILE, duCompte(compte))).filter((e) => e.type === 'reponse').length;
     },
     async lireFile(compte) {
       return (await obtenirBase()).lireTout(FILE, duCompte(compte));

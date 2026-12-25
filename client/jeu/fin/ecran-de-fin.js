@@ -11,6 +11,7 @@ import { creerScotch } from '../../design/scotch.js';
 import { jouerSequence } from '../../design/sequence.js';
 import { poserMilieu } from '../../design/milieux.js';
 import { ouvrirEcranEnfant } from '../../navigation/routeur.js';
+import { registreDesSignales } from '../../signalement/regles.js';
 import { demarrerJeu } from '../ecran/lancement.js';
 import { enregistrerEcranDeFin } from './invitation-fin.js';
 import {
@@ -136,6 +137,7 @@ const dependancesReelles = () => ({
   ouvrirEcranEnfant,
   ouvrirLaRevue,
   enregistrerEcranDeFin,
+  oublierLesSignales: (partie) => registreDesSignales.oublier(partie),
 });
 
 // → { fermer() } ; `liberer` n'est appelé qu'une fois, en quittant l'écran de fin (Continuer, Retour ou Rejouer).
@@ -231,7 +233,12 @@ export function ouvrirEcranDeFin({ fin, etat, contexte = {}, bilan = null, deblo
   // --- Écran ---
 
   let ecran = null;
-  const actions = creerActionsDeFin({ liberer, lancer: d.lancer, contexte, fermerEcran: () => ecran.fermer(), service });
+  // Appelé une fois, quelle que soit la sortie : les questions signalées ne servent plus après l'écran de fin (lot 311).
+  const quitterLaFin = () => {
+    d.oublierLesSignales(etat?.partie);
+    liberer();
+  };
+  const actions = creerActionsDeFin({ liberer: quitterLaFin, lancer: d.lancer, contexte, fermerEcran: () => ecran.fermer(), service });
   ecran = d.ouvrirEcranEnfant({ libelle: modele.libelle, contenu: racine, surRetour: actions.retour, sansEntree: true });
   ecran.element.classList.add('ecran-de-fin');
 
@@ -244,6 +251,9 @@ export function ouvrirEcranDeFin({ fin, etat, contexte = {}, bilan = null, deblo
       const entrees = modeleDeLaRevue({ etat, index: laSource.index, resultats: fin.resultats });
       revueOuverte = d.ouvrirLaRevue({
         entrees,
+        etat,
+        index: laSource.index,
+        contexte,
         surFermeture: () => {
           revueOuverte = null;
           service.revueFermee();

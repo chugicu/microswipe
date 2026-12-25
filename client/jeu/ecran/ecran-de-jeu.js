@@ -59,6 +59,7 @@ function finParDefaut({ fin, fermerLEcran, liberer }) {
 let finDePartie = finParDefaut;
 let complementDeCorrection = () => null;
 let complementDeQuestion = () => null;
+let lienDeSignalement = () => null;
 
 // Apparence de l'écran de jeu : « clair » (paillasse claire, carte encre) ou « sombre » (paillasse sombre, verre). Lue à l'ouverture de chaque partie.
 export const APPARENCES_DU_JEU = Object.freeze(['clair', 'sombre']);
@@ -85,6 +86,11 @@ export function definirComplementDeQuestion(fn) {
   if (typeof fn === 'function') complementDeQuestion = fn;
 }
 
+// Lot 311 (§ 6.11) : fn({ question, ligne, index, contexte, etat, pause }) → un nœud placé à droite de la tête du bandeau « Faux », ou `null`.
+export function definirLienDeSignalement(fn) {
+  if (typeof fn === 'function') lienDeSignalement = fn;
+}
+
 function appelerSansErreur(fn, argument) {
   try {
     const resultat = fn(argument);
@@ -100,6 +106,28 @@ let ouvert = null; // { quitter(confirmer) }
 // Quitter depuis le code (sortie du mode test, lot 213) ; sans partie ouverte, ne fait rien.
 export function quitterLaPartie({ confirmer = true } = {}) {
   if (ouvert) ouvert.quitter(confirmer);
+}
+
+// Minuterie qui s'arrête et repart avec le temps qui lui restait.
+function creerDelai(action, duree) {
+  let reste = duree;
+  let depuis = 0;
+  let minuterie = null;
+  const delai = {
+    arreter() {
+      if (minuterie === null) return;
+      clearTimeout(minuterie);
+      minuterie = null;
+      reste = Math.max(0, reste - (performance.now() - depuis));
+    },
+    repartir() {
+      if (minuterie !== null) return;
+      depuis = performance.now();
+      minuterie = setTimeout(action, reste);
+    },
+  };
+  delai.repartir();
+  return delai;
 }
 
 function noeud(nom, classe, parent) {
@@ -191,6 +219,8 @@ export function ouvrirEcranDeJeu({
   let bandeau = null; // { element, minuterie, animation }
   let attenteDeFin = false; // dernière question fausse : le bandeau reste jusqu'à un appui ou --duree-bandeau-faux
   let dialogue = null;
+  let signalementOuvert = false; // la fiche de signalement couvre la partie (lot 311)
+  let delaiDeFin = null; // fin d'attente toute seule de la dernière question, suspendue par le signalement
   let ferme = false;
   let fermeeEmise = false;
   let finEnCours = false;
@@ -379,6 +409,7 @@ export function ouvrirEcranDeJeu({
     if (!b) return;
     bandeau = null;
     clearTimeout(b.minuterie);
+    b.element.inert = true; // plus rien à toucher pendant sa sortie
     if (dUnCoup) {
       b.element.getAnimations().forEach((a) => a.cancel());
       b.element.remove();
@@ -394,7 +425,7 @@ export function ouvrirEcranDeJeu({
 
   // Le bandeau de correction (Juste ou Faux) prend la réserve du bas, sans rien bloquer : la carte suivante est déjà jouable. Il part tout seul après `duree`, ou dès que la réponse suivante est donnée.
   // Lot 207 : `deplie` — le complément devient le corps du bandeau « Faux », qui monte au-dessus des commandes (lot-207.md § 6.4).
-  function montrerBandeau({ classe, icone: nomIcone, libelle, detail, complement, duree, deplie = false }) {
+  function montrerBandeau({ classe, icone: nomIcone, libelle, detail, complement, duree, deplie = false, lien = null }) {
     retirerBandeau(true);
     const hote = deplie ? noeud('div', 'bandeau-deplie', reserve) : reserve;
     const { element: tete, icone } = creerBandeau(classe, nomIcone, libelle, hote);
@@ -407,6 +438,7 @@ export function ouvrirEcranDeJeu({
       noeud('strong', null, bonne).textContent = detail;
       if (apres) bonne.append(document.createTextNode(apres));
     }
+    if (lien) tete.append(lien);
     if (complement && deplie) {
       complement.classList.add('bandeau-deplie-corps');
       element.append(complement);
@@ -428,7 +460,7 @@ export function ouvrirEcranDeJeu({
   }
 
   const montrerBandeauJuste = (complement) => montrerBandeau({ classe: 'bandeau-juste', icone: 'coche', libelle: TEXTES_DU_JEU.juste, complement, duree: lireDuree('--duree-bandeau-juste') });
-  const montrerBandeauFaux = (libelle, complement, jusquAuAppui = false, titre = null, deplie = false) => montrerBandeau({ classe: 'bandeau-faux', icone: 'fermer', libelle: titre ?? TEXTES_DU_JEU.faux, detail: libelle, complement, duree: jusquAuAppui || deplie ? null : lireDuree('--duree-bandeau-faux'), deplie });
+  const montrerBandeauFaux = (libelle, complement, jusquAuAppui = false, titre = null, deplie = false, lien = null) => montrerBandeau({ classe: 'bandeau-faux', icone: 'fermer', libelle: titre ?? TEXTES_DU_JEU.faux, detail: libelle, complement, duree: jusquAuAppui || deplie ? null : lireDuree('--duree-bandeau-faux'), deplie, lien });
 
   // Le bandeau déplié ne dépasse pas --explication-hauteur-max de la zone de jeu ; au-delà, son corps défile.
   function limiterLaHauteurDuBandeau(element) {
@@ -443,7 +475,6 @@ export function ouvrirEcranDeJeu({
   function attendreUnAppui(action, { verrou, delaiMax = null }) {
     attenteDeFin = true;
     const ouvertA = performance.now();
-    let minuterie = null;
     function terminer() {
       if (!attenteDeFin || ferme) return;
       attenteDeFin = false;
@@ -453,29 +484,33 @@ export function ouvrirEcranDeJeu({
     // Un relâchement compte comme un appui seulement s'il n'a pas bougé de plus de --seuil-appui (on peut faire défiler une longue explication).
     const seuil = lireLongueur('--seuil-appui');
     const departs = new Map();
-    const surDebut = (evenement) => departs.set(evenement.pointerId, { x: evenement.clientX, y: evenement.clientY });
+    // Un appui commencé ou fini sur un élément [data-hors-appui] ne mène jamais à la suite (lot 311).
+    const horsAppui = (cible) => Boolean(cible?.closest?.('[data-hors-appui]'));
+    const surDebut = (evenement) => departs.set(evenement.pointerId, { x: evenement.clientX, y: evenement.clientY, ignore: horsAppui(evenement.target) });
     const surAnnulation = (evenement) => departs.delete(evenement.pointerId);
     const surAppui = (evenement) => {
       if (evenement.target.closest?.('.barre-de-partie-quitter')) return;
       const depart = departs.get(evenement.pointerId);
       departs.delete(evenement.pointerId);
+      if (depart?.ignore || horsAppui(evenement.target)) return;
       if (depart && Math.hypot(evenement.clientX - depart.x, evenement.clientY - depart.y) > seuil) return;
       if (performance.now() - ouvertA < verrou) return;
       terminer();
     };
     const surTouche = (evenement) => {
       if (evenement.key === 'Escape' || evenement.key === 'Tab' || evenement.metaKey || evenement.ctrlKey || evenement.altKey) return;
-      if (dialogue || evenement.target.closest?.('.barre-de-partie-quitter')) return;
+      if (dialogue || signalementOuvert || horsAppui(evenement.target) || evenement.target.closest?.('.barre-de-partie-quitter')) return;
       surAppui({ target: document.body });
     };
     function retirerLesEcouteurs() {
-      clearTimeout(minuterie);
+      delaiDeFin?.arreter();
+      delaiDeFin = null;
       zone.removeEventListener('pointerdown', surDebut);
       zone.removeEventListener('pointercancel', surAnnulation);
       zone.removeEventListener('pointerup', surAppui);
       document.removeEventListener('keydown', surTouche);
     }
-    if (delaiMax !== null) minuterie = setTimeout(terminer, delaiMax);
+    if (delaiMax !== null) delaiDeFin = creerDelai(terminer, delaiMax);
     zone.addEventListener('pointerdown', surDebut);
     zone.addEventListener('pointercancel', surAnnulation);
     zone.addEventListener('pointerup', surAppui);
@@ -542,6 +577,7 @@ export function ouvrirEcranDeJeu({
       ecouteurs.push(() => clearTimeout(minuterie));
     };
     const complement = appelerSansErreur(complementDeCorrection, { question, ligne, correction: resultat.correction, juste, index });
+    const lien = juste ? null : appelerSansErreur(lienDeSignalement, { question, ligne, index, contexte, etat: resultat.etat, pause: pauseDuSignalement });
     const libelleAttendu = vue.libelleDeLAttendu ? vue.libelleDeLAttendu() : '';
     // Lot 206 : une vue à score partiel donne le libellé du bandeau d'une réponse non entièrement juste, à la place de « Faux ».
     let titreFaux = null;
@@ -558,7 +594,7 @@ export function ouvrirEcranDeJeu({
     const verrouDeLecture = lireDuree('--duree-lecture-correction');
     if (suite === 'enchainer') {
       if (juste) montrerBandeauJuste(complement);
-      else montrerBandeauFaux(libelleAttendu, complement, transition === 'fondu', titreFaux, deplie);
+      else montrerBandeauFaux(libelleAttendu, complement, transition === 'fondu', titreFaux, deplie, lien);
       if (deplie) {
         attendreUnAppui(transition === 'fondu' ? avancerEnFondu : () => { retirerBandeau(false); avancer(); }, { verrou: verrouDeLecture });
       } else if (transition === 'fondu' && !juste) {
@@ -570,7 +606,7 @@ export function ouvrirEcranDeJeu({
       montrerBandeauJuste(complement);
       setTimeout(() => finir(resultat.fin), lecture + lireDuree('--duree-moyenne'));
     } else {
-      montrerBandeauFaux(libelleAttendu, complement, false, titreFaux, deplie);
+      montrerBandeauFaux(libelleAttendu, complement, false, titreFaux, deplie, lien);
       // Déplié : l'appui finit la partie, sans fin d'attente (--duree-bandeau-faux ne s'applique pas).
       if (deplie) attendreUnAppui(() => finir(resultat.fin), { verrou: verrouDeLecture });
       else attendreLaFin(resultat.fin);
@@ -669,6 +705,32 @@ export function ouvrirEcranDeJeu({
     annulerLeGeste();
     chrono.pause(raison);
   }
+  // Tant que la fiche de signalement est ouverte (lot 311) : temps arrêté, plateau inerte, fin d'attente suspendue. Un bandeau qui serait parti tout seul se retire, sauf à la dernière question, où il est la seule chose à l'écran.
+  const pauseDuSignalement = {
+    suspendre() {
+      if (signalementOuvert || ferme) return;
+      signalementOuvert = true;
+      pause('signalement');
+      plateau.inert = true;
+      if (delaiDeFin) {
+        delaiDeFin.arreter();
+        clearTimeout(bandeau?.minuterie);
+      } else if (bandeau && bandeau.minuterie !== null) retirerBandeau(false);
+    },
+    reprendre() {
+      if (!signalementOuvert) return;
+      signalementOuvert = false;
+      plateau.inert = false;
+      chrono.reprise('signalement');
+      if (!ferme) delaiDeFin?.repartir();
+    },
+  };
+  // Les vues du jeu écoutent les touches sur tout le document, y compris sans rien de focalisé : sous la fiche, elles n'en reçoivent aucune. Échap et Tab restent à la fiche.
+  const surToucheSousLaFiche = (e) => {
+    if (signalementOuvert && e.target === document.body && e.key !== 'Escape' && e.key !== 'Tab') e.stopPropagation();
+  };
+  document.addEventListener('keydown', surToucheSousLaFiche, true);
+  ecouteurs.push(() => document.removeEventListener('keydown', surToucheSousLaFiche, true));
   const surOrientation = (e) => (e.detail && e.detail.bloquee ? pause('orientation') : chrono.reprise('orientation'));
   evenementsDOrientation.addEventListener('orientation-change', surOrientation);
   ecouteurs.push(() => evenementsDOrientation.removeEventListener('orientation-change', surOrientation));

@@ -19,7 +19,7 @@ test('S1. structure : modules purs, aucun autre stockage, démarrage en dernier'
     assert.ok(!/\bindexedDB\b|\bfetch\b|\bnavigator\b|\bDate\b|\bsetTimeout\b|\bdocument\b|\bwindow\b/.test(retirerCommentairesJs(lire(`client/sync/${f}.js`))), f);
   }
   for (const f of fichiersDe('client/sync')) assert.ok(!/localStorage|sessionStorage/.test(lire(f)), f);
-  assert.match(lire('client/demarrage.js'), /DEMARRAGES_BRANCHES = \[[^\]]*, demarrerSynchronisation(, demarrerEtatDeLInterne)?\];/);
+  assert.match(lire('client/demarrage.js'), /DEMARRAGES_BRANCHES = \[[^\]]*, demarrerSynchronisation(, demarrerEtatDeLInterne(, demarrerSignalement)?)?\];/);
 });
 
 test('S2. migration 7 : magasins file et synchronisation', () => {

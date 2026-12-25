@@ -1,4 +1,4 @@
-// Fonctions pures de l'action `synchroniser` : validation, tri des doublons, lignes du journal et déroulé complet (lot-308.md § 6.6 et 6.7).
+// Fonctions pures de l'action `synchroniser` : validation, tri des doublons, lignes du journal et déroulé complet (lot-308.md § 6.6 et 6.7 ; signalements : lot-311.md § 6.5).
 
 const EN_TETE_REPONSES = [
   'ID', 'ID compte', 'Question', 'Mode', 'Niveau', 'Partie', 'Questions de la partie', 'Résultat',
@@ -87,10 +87,16 @@ function validerReponse(element, questionsConnues) {
   return champ === null ? null : { motif: 'champ_invalide', champ };
 }
 
+function validerElement(element, questionsConnues) {
+  if (element.type === 'reponse') return validerReponse(element, questionsConnues);
+  if (element.type === TYPE_SIGNALEMENT_INTERNE) return validerSignalement(element, questionsConnues);
+  return { motif: 'type_inconnu' };
+}
+
 function classerElements(elements, dernierNumero, questionsConnues) {
   return elements.map((element) => {
     if (numeroDeLId(element.id) <= dernierNumero) return { id: element.id, statut: 'deja_recu' };
-    const defaut = validerReponse(element, questionsConnues);
+    const defaut = validerElement(element, questionsConnues);
     if (defaut === null) return { id: element.id, statut: 'accepte' };
     const resultat = { id: element.id, statut: 'refuse', motif: defaut.motif };
     if (defaut.champ !== undefined) resultat.champ = defaut.champ;
@@ -106,7 +112,7 @@ function protegerTexteDuJournal(texte) {
 function construireLignes(elements, resultats, idCompte, recuLe) {
   const lignes = [];
   elements.forEach((e, rang) => {
-    if (resultats[rang].statut !== 'accepte') return;
+    if (e.type !== 'reponse' || resultats[rang].statut !== 'accepte') return;
     lignes.push([
       e.id, idCompte, e.question, e.mode, e.niveau, e.partie,
       e.questionsDeLaPartie === null ? '' : e.questionsDeLaPartie,
@@ -160,8 +166,39 @@ function lireEtatSansLever(dependances, idCompte, etatComplet) {
   return champs;
 }
 
+function journaliserSansLever(dependances, contexte, erreur) {
+  try {
+    dependances.journaliserErreur(contexte, erreur);
+  } catch (autre) {
+    // La journalisation ne doit jamais faire échouer la réponse.
+  }
+}
+
+// Signalements acceptés, écrits avant le journal (lot-311.md § 6.5, étape 6.4 bis) : tout échec ici arrête le message, et rien d'autre n'est écrit. Rend les résultats.
+function enregistrerSignalements({ elements, resultats, idCompte, recuLe, references, dependances }) {
+  const estAccepte = (rang) => elements[rang].type === TYPE_SIGNALEMENT_INTERNE && resultats[rang].statut === 'accepte';
+  const nombre = elements.filter((e, rang) => estAccepte(rang)).length;
+  if (nombre === 0) return resultats;
+  try {
+    const enTete = dependances.lireEnTeteDesSignalements();
+    // Un autre en-tête est une erreur de configuration durable : sans ce refus, un seul signalement bloquerait toute la file de l'interne.
+    if (enTete !== null && JSON.stringify(enTete) !== JSON.stringify(EN_TETE_SIGNALEMENTS)) {
+      journaliserSansLever(dependances, 'signalements', creerErreur('entete_inattendu'));
+      essayerSansLever(dependances, 'noterSignalementsPerdus', () => dependances.noterSignalementsPerdus(nombre, recuLe));
+      return resultats.map((r, rang) => (estAccepte(rang) ? { id: r.id, statut: 'refuse', motif: 'signalements_indisponibles' } : r));
+    }
+    const { ids, existants } = dependances.lireSignalements(idCompte);
+    const { lignes } = construireSignalements({ elements, resultats, idCompte, recuLe, references, idsExistants: ids, existants });
+    if (lignes.length > 0) dependances.ajouterSignalements(lignesProtegees(lignes));
+    return resultats;
+  } catch (erreur) {
+    journaliserSansLever(dependances, 'signalements', erreur);
+    throw creerErreur('ecriture_impossible');
+  }
+}
+
 // Déroulé sous verrou (§ 6.7, étape 6). Les erreurs à code remontent ; tout ce qui suit l'ajout au journal est sans effet sur `ok`.
-function traiterSousVerrou(message, idCompte, questionsConnues, dependances) {
+function traiterSousVerrou(message, idCompte, questionsConnues, references, dependances) {
   const recuLe = dependances.maintenant();
   let etat;
   try {
@@ -172,7 +209,11 @@ function traiterSousVerrou(message, idCompte, questionsConnues, dependances) {
   const dernier = Object.prototype.hasOwnProperty.call(etat.installations, message.installation)
     ? etat.installations[message.installation]
     : 0;
-  const resultats = classerElements(message.elements, dernier, questionsConnues);
+  const resultats = enregistrerSignalements({
+    elements: message.elements,
+    resultats: classerElements(message.elements, dernier, questionsConnues),
+    idCompte, recuLe, references, dependances,
+  });
   const lignes = construireLignes(message.elements, resultats, idCompte, recuLe);
   if (lignes.length > 0) {
     try {
@@ -189,7 +230,7 @@ function traiterSousVerrou(message, idCompte, questionsConnues, dependances) {
   }
   // À partir d'ici les lignes sont dans le journal : la réponse est ok quoi qu'il arrive.
   etat = majInstallations(etat, message.installation, message.elements);
-  const acceptees = message.elements.filter((e, rang) => resultats[rang].statut === 'accepte');
+  const acceptees = message.elements.filter((e, rang) => e.type === 'reponse' && resultats[rang].statut === 'accepte');
   dependances.listerTraitementsDerives().forEach((traitement) => {
     const suite = essayerSansLever(dependances, 'traitement:' + traitement.nom, () => traitement.appliquer({
       idCompte, recuLe, reponses: acceptees, etatSuivi: etat,
@@ -211,8 +252,10 @@ function traiterSynchronisation(message, dependances) {
       corps = { recuLe: dependances.maintenant(), resultats: [] };
     } else {
       const questionsConnues = dependances.lireQuestionsConnues();
+      const signalees = message.elements.filter((e) => e.type === TYPE_SIGNALEMENT_INTERNE).map((e) => e.question);
+      const references = signalees.length === 0 ? new Map() : dependances.lireReferencesDesQuestions(signalees);
       corps = dependances.sousVerrou(
-        () => traiterSousVerrou(message, idCompte, questionsConnues, dependances),
+        () => traiterSousVerrou(message, idCompte, questionsConnues, references, dependances),
         ATTENTE_VERROU_SYNCHRO_MS,
       );
     }
@@ -231,6 +274,7 @@ function traiterSynchronisation(message, dependances) {
 if (typeof module !== 'undefined') {
   module.exports = {
     EN_TETE_REPONSES,
+    MOTIF_QUESTION,
     MODES_ADMIS,
     MODES_NON_OUVERTS,
     TAILLE_MAX_PAQUET,

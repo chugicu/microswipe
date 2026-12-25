@@ -30,7 +30,7 @@ test('39. structure du lot 310', () => {
   assert.deepEqual(fichiers, ['client/etat/demarrage.js', 'client/etat/regles.js']);
   for (const f of fichiers) assert.ok(FICHIERS_DE_LA_COQUILLE.includes(f), f);
   assert.equal(Number(lire('sw.js').match(/VERSION_DE_LA_COQUILLE = (\d+);/)[1]), VERSION_CLIENT);
-  assert.match(lire('client/demarrage.js'), /DEMARRAGES_BRANCHES = \[[^\]]*, demarrerSynchronisation, demarrerEtatDeLInterne\];/);
+  assert.match(lire('client/demarrage.js'), /DEMARRAGES_BRANCHES = \[[^\]]*, demarrerSynchronisation, demarrerEtatDeLInterne(, demarrerSignalement)?\];/);
 });
 
 // Tout le serveur dans une seule portée, comme Apps Script : aucun nom déclaré deux fois, et la liste des traitements se construit.

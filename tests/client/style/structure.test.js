@@ -19,7 +19,7 @@ test('11. structure du lot 216', () => {
   assert.match(ecouteur, /dessinerLesObjets\(/);
   assert.ok(!/\bdessiner\b/.test(ecouteur), 'la carte entière est redessinée');
 
-  assert.match(lire('client/demarrage.js'), /DEMARRAGES_BRANCHES = \[[^\]]*, demarrerVibration, demarrerStyle(, demarrerSynchronisation(, demarrerEtatDeLInterne)?)?\];/);
+  assert.match(lire('client/demarrage.js'), /DEMARRAGES_BRANCHES = \[[^\]]*, demarrerVibration, demarrerStyle(, demarrerSynchronisation(, demarrerEtatDeLInterne(, demarrerSignalement)?)?)?\];/);
   const coquille = lire('client/coquille/sw/regles-sw.js');
   for (const f of DU_LOT) assert.ok(coquille.includes(`'${f}'`), `${f} absent de la coquille`);
   assert.equal(Number(/VERSION_DE_LA_COQUILLE = (\d+)/.exec(lire('sw.js'))[1]), VERSION_CLIENT);

@@ -7,7 +7,7 @@ import { resumerPartie } from '../../../../client/jeu/moteur/partie.js';
 import { preparerSequence } from '../../../../client/design/regles-sequence.js';
 import { ORDRE_DE_REMPLISSAGE } from '../../../../client/design/etoiles.js';
 import {
-  bilanDuReTest, creerDerouleDuReTest, etapesDeLaFin, explicationDe, JETONS_DE_LA_SEQUENCE, modeleDeLaFin, modeleDeLaRevue, reTestsDeLaPartie, sourcesDe, TEXTES_DE_LA_FIN, texteDesSources,
+  bilanDuReTest, creerDerouleDuReTest, etapesDeLaFin, explicationDe, JETONS_DE_LA_SEQUENCE, modeleDeLaFin, modeleDeLaRevue, reTestsDeLaPartie, sourcesDe, TEXTES_DE_LA_FIN, titreDeLaQuestion, texteDesSources,
 } from '../../../../client/jeu/fin/regles-fin.js';
 import { jetonsDuCss, lire } from '../../design/aides-css.js';
 import { bonne, fausse, indexInternes, partieJouee, saisie } from './aides-fin.js';
@@ -280,4 +280,26 @@ test('23. schemaDuMonde : colonies faites, courante et à venir, boss au bout, m
   const droit = schemaDuMonde({ etat: { mondes: [monde(['E', 'F'])] }, idNiveau: 'E' });
   assert.equal(miroir.points[0].x, 310 - droit.points[0].x);
   assert.equal(schemaDuMonde({ etat, idNiveau: 'Z' }), null);
+});
+
+test('311-27. la revue porte idQuestion ; titreDeLaQuestion rend le titre de la revue', () => {
+  const cas = [['NIV-0003', 'fbfbbb', () => {}], ['NIV-0003', 'fbfbbb', (i) => { i.questionsParId.get('Q-000008')['Énoncé'] = ''; }], ['NIV-0001', 'bbb', (i) => {
+    i.questionsParId.get('Q-000001')['Énoncé'] = '';
+    const n = i.niveauxParId.get('NIV-0001');
+    const reglages = JSON.parse(n['Réglages']);
+    reglages.swipe.carte = ['Faits_fictifs:Libellé'];
+    n['Réglages'] = JSON.stringify(reglages);
+  }]];
+  for (const [niveau, choix, retoucher] of cas) {
+    const j = partieJouee(index, niveau, choix);
+    const idx = indexInternes();
+    retoucher(idx);
+    const revue = modeleDeLaRevue({ etat: j.etat, index: idx, resultats: j.fin.resultats });
+    assert.ok(revue.length > 0);
+    for (const entree of revue) {
+      const question = j.etat.questions[entree.rang - 1];
+      assert.equal(entree.idQuestion, question.id);
+      assert.equal(entree.titre, titreDeLaQuestion({ question, ligne: idx.questionsParId.get(question.id), index: idx, etat: j.etat, rang: entree.rang }));
+    }
+  }
 });

@@ -271,7 +271,7 @@ export function etapesDeLaFin(modele, { elements = {}, valeurs }) {
 
 // --- Revue des explications (§ 6.7) ---
 
-function titreDeLaQuestion({ question, ligne, index, etat, rang }) {
+export function titreDeLaQuestion({ question, ligne, index, etat, rang }) {
   const enonce = ligne && aPropriete(ligne, 'Énoncé') ? texte(ligne['Énoncé']) : '';
   if (enonce !== '') return enonce;
   if (question.mecanique === 'swipe') {
@@ -293,6 +293,7 @@ export function modeleDeLaRevue({ etat, index, resultats }) {
     const resultat = (resultats ?? []).find((r) => r.question === question.id)?.resultat ?? etat.reponses?.[i]?.resultat ?? 0;
     entrees.push(Object.freeze({
       rang,
+      idQuestion: question.id,
       titre: titreDeLaQuestion({ question, ligne, index, etat, rang }),
       marque: resultat === 1 ? 'juste' : resultat <= 0 ? 'faux' : 'partielle',
       explication,

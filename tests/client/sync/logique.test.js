@@ -86,3 +86,18 @@ test('9. calculerEstimation', () => {
 test('10. texteFileEnAttente', () => {
   assert.deepEqual([0, 1, 2].map(texteFileEnAttente), ['', "1 réponse en attente d'envoi", "2 réponses en attente d'envoi"]);
 });
+
+// --- Lot 311 ---
+
+const signalement = (numero) => ({ numero, id: formaterId('k3f9x2ab7q', numero), compte: 'compte-A', type: 'signalement', question: 'Q-000001', message: 'Message A', reponseProposee: '' });
+
+test('311-20. versElement et choisirPaquet avec un signalement', () => {
+  assert.deepEqual(versElement(signalement(2)), { type: 'signalement', id: 'k3f9x2ab7q-000002', question: 'Q-000001', message: 'Message A', reponseProposee: '' });
+  assert.deepEqual(choisirPaquet([enregistrement(1), signalement(2), enregistrement(3)]).elements.map((e) => e.type), ['reponse', 'signalement', 'reponse']);
+});
+
+test('311-21. interpreterReponse : un signalement confirmé ou refusé quitte la file', () => {
+  const paquet = choisirPaquet([signalement(1), signalement(2), signalement(3), signalement(4)]);
+  const lu = interpreterReponse(paquet, { ok: true, resultats: ['accepte', 'deja_recu', 'refuse'].map((statut, i) => ({ id: paquet.elements[i].id, statut, ...(statut === 'refuse' ? { motif: 'signalements_indisponibles' } : {}) })) });
+  assert.deepEqual([lu.numerosASupprimer, lu.refus], [[1, 2, 3], [{ id: 'k3f9x2ab7q-000003', motif: 'signalements_indisponibles' }]]);
+});

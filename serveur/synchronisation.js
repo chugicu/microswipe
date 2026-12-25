@@ -1,5 +1,5 @@
 // Branchements de l'action `synchroniser` : Suivi, Scores, questions connues et fonction d'essai (lot-308.md § 6.7 et 6.10).
-// Écrit seulement dans le journal et dans Suivi ; le fichier Contenu n'est jamais écrit.
+// Écrit dans le journal, dans Suivi et, par signalements.js, à la fin de l'onglet Signalements ; rien d'autre du fichier Contenu n'est écrit.
 
 const ENTETE_SUIVI_DE_DEPART = ['ID compte', 'Mis à jour le', 'État 1'];
 const MOTIF_COLONNE_ETAT = /^État ([0-9]+)$/;
@@ -70,6 +70,11 @@ function dependancesDeSynchronisation(verifierLaSession) {
     lireEtatDeLInterne: lireEtatDeLInterne,
     listerTraitementsDerives: listerTraitementsDerives,
     journaliserErreur: journaliserErreur,
+    lireReferencesDesQuestions: lireReferencesDuContenu,
+    lireEnTeteDesSignalements: lireEnTeteDesSignalements,
+    lireSignalements: lireSignalementsDuCompte,
+    ajouterSignalements: ajouterSignalements,
+    noterSignalementsPerdus: noterSignalementsPerdus,
   };
 }
 

@@ -593,4 +593,9 @@
   --style-apercu-echelle: 0.44;
   --style-anneau: inset 0 0 0 3px var(--encre);
   --style-coche-taille: 22px;
+
+  /* Lot 311 : signalement d'erreur (lot-311.md § 6.1). */
+  --signalement-hauteur-message: 120px;
+  --signalement-hauteur-reponse: 72px;
+  --signalement-zone-lien: 44px;
 }
