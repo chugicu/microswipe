@@ -47,36 +47,57 @@ export function creerBestiaire(dependances = {}) {
     file = file.then(() => essayerDeux(action));
   };
 
-  function traiter(evenement) {
-    if (evenement.modeTest === true || !MODES_DU_BESTIAIRE.includes(evenement.mode)) return;
+  function lireConfiguration() {
     const index = d.lireIndex();
     const config = index ? lireConfigurationDuBestiaire(index.reglages) : null;
-    if (!index || !config) {
+    return index && config ? { index, config } : null;
+  }
+
+  // Ajoute des rencontres : le niveau rejoint les niveaux joués même si la question ne donne aucune espèce. Rend le nombre de lignes changées.
+  function noterLesRencontres(paires, { index, config }) {
+    const compte = d.compteCourant();
+    const niveauxAvant = niveaux;
+    const especesChangees = new Set();
+    lignes = new Map(lignes);
+    for (const { question, niveau } of paires) {
+      if (niveau !== '') niveaux = ajouterNiveauJoue(niveaux, niveau);
+      for (const { espece, rang } of especesDeLaQuestion({ idQuestion: question, index, config })) {
+        const avant = lignes.get(espece) ?? null;
+        const apres = fusionnerRencontre({ ligne: avant, compte, espece, rencontre: { question, niveau, rang }, rencontreeLe: avant ? undefined : d.maintenant() });
+        if (apres === avant) continue;
+        lignes.set(espece, apres);
+        especesChangees.add(espece);
+      }
+    }
+    const ecritures = [];
+    if (niveaux !== niveauxAvant) {
+      const ligne = { compte, niveaux: [...niveaux] };
+      ecritures.push(() => d.depot.ecrireNiveaux(ligne));
+    }
+    for (const espece of especesChangees) {
+      const ligne = lignes.get(espece);
+      ecritures.push(() => d.depot.ecrire(ligne));
+    }
+    if (ecritures.length > 0) evenements.dispatchEvent(new Event('bestiaire-change'));
+    ecritures.forEach(enfiler);
+    return ecritures.length;
+  }
+
+  function traiter(evenement) {
+    if (evenement.modeTest === true || !MODES_DU_BESTIAIRE.includes(evenement.mode)) return;
+    const configuration = lireConfiguration();
+    if (configuration === null) {
       console.info('Bestiaire : réponse ignorée (aucun paquet ou aucune configuration).');
       return;
     }
-    const compte = d.compteCourant();
-    const idNiveau = texte(evenement.niveau);
-    const idQuestion = texte(evenement.question);
-    const ecritures = [];
-    if (idNiveau !== '') {
-      const apres = ajouterNiveauJoue(niveaux, idNiveau);
-      if (apres !== niveaux) {
-        niveaux = apres;
-        const ligne = { compte, niveaux: [...apres] };
-        ecritures.push(() => d.depot.ecrireNiveaux(ligne));
-      }
-    }
-    for (const { espece, rang } of especesDeLaQuestion({ idQuestion, index, config })) {
-      const avant = lignes.get(espece) ?? null;
-      const apres = fusionnerRencontre({ ligne: avant, compte, espece, rencontre: { question: idQuestion, niveau: idNiveau, rang }, rencontreeLe: avant ? undefined : d.maintenant() });
-      if (apres === avant) continue;
-      lignes = new Map(lignes).set(espece, apres);
-      ecritures.push(() => d.depot.ecrire(apres));
-    }
-    if (ecritures.length === 0) return;
-    evenements.dispatchEvent(new Event('bestiaire-change'));
-    ecritures.forEach(enfiler);
+    noterLesRencontres([{ question: texte(evenement.question), niveau: texte(evenement.niveau) }], configuration);
+  }
+
+  // Lot 310 : rencontres rendues par le serveur ; `null` tant qu'il n'y a ni paquet ni configuration.
+  async function ajouterRencontres(paires) {
+    await pret;
+    const configuration = lireConfiguration();
+    return configuration === null ? null : noterLesRencontres(paires, configuration);
   }
 
   // Une réponse reçue avant la première lecture attend, puis passe dans l'ordre d'arrivée.
@@ -92,10 +113,8 @@ export function creerBestiaire(dependances = {}) {
   });
 
   function familleConnue(cle) {
-    const index = d.lireIndex();
-    const config = index ? lireConfigurationDuBestiaire(index.reglages) : null;
-    if (!index || !config) return false;
-    return familleEstConnue({ famille: cle, debloquees: lignes, niveauxJoues: niveaux, index, config });
+    const configuration = lireConfiguration();
+    return configuration !== null && familleEstConnue({ famille: cle, debloquees: lignes, niveauxJoues: niveaux, ...configuration });
   }
 
   return {
@@ -104,6 +123,7 @@ export function creerBestiaire(dependances = {}) {
     rencontresDe: (espece) => lignes.get(espece)?.rencontres ?? [],
     niveauxJoues: () => [...niveaux],
     familleConnue,
+    ajouterRencontres,
     evenements,
     // Pour les tests : promesse de la fin des traitements et des écritures déjà reçus.
     termine: () => suite.then(() => file),

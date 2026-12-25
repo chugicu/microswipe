@@ -19,6 +19,7 @@ function serveurReel() {
     ecrireSuivi: (compte, _, morceaux) => { etat.suivi[compte] = morceaux; },
     ajouterAuJournal: (_, lignes) => etat.journal.push(...lignes),
     lireEloOfficiel: () => null,
+    lireEtatDeLInterne: () => ({ progression: [], rencontres: [] }),
     listerTraitementsDerives: () => [],
     journaliserErreur: (contexte, erreur) => { throw erreur; },
   };

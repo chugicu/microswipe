@@ -67,6 +67,7 @@ function dependancesDeSynchronisation(verifierLaSession) {
     ecrireSuivi: ecrireSuiviDuCompte,
     ajouterAuJournal: ajouterAuJournal,
     lireEloOfficiel: lireEloOfficielDuCompte,
+    lireEtatDeLInterne: lireEtatDeLInterne,
     listerTraitementsDerives: listerTraitementsDerives,
     journaliserErreur: journaliserErreur,
   };

@@ -226,7 +226,7 @@ test('28. memeSiVide', async () => {
   assert.deepEqual(await m.s.synchroniser(), { etat: 'vide' });
   assert.equal(m.serveur.appels.length, 0);
   assert.deepEqual(await m.s.synchroniser({ memeSiVide: true }), { etat: 'ok' });
-  assert.deepEqual(m.serveur.appels.map((a) => a.corps), [{ installation: m.demarrage.installation, elements: [] }]);
+  assert.deepEqual(m.serveur.appels.map((a) => a.corps), [{ installation: m.demarrage.installation, elements: [], etatComplet: true }]);
 });
 
 test('32. nombre de réponses proposées : recopié sans contrôle', async () => {
@@ -245,4 +245,49 @@ test('32. nombre de réponses proposées : recopié sans contrôle', async () =>
   assert.ok(!('reponsesProposees' in envoyes[2]));
   assert.equal(await attente(m), 0);
   assert.equal((await m.depot.lireMeta('refus')).total, 1);
+});
+
+// --- Lot 310 : état complet de l'interne ---
+
+const complets = (m) => m.serveur.appels.map((a) => a.corps.etatComplet);
+
+test('37. etatComplet au premier message seulement ; détail de sync-terminee', async () => {
+  const m = await monde();
+  const details = [];
+  m.s.evenements.addEventListener('sync-terminee', (e) => details.push(e.detail));
+  await m.jouer(150);
+  await m.s.synchroniser({ memeSiVide: true });
+  await m.jouer(1);
+  await m.s.synchroniser();
+  assert.deepEqual(complets(m), [true, undefined, undefined]);
+  assert.ok(!('etatComplet' in m.serveur.appels[1].corps));
+  assert.deepEqual(details[0], { compte: 'compte-A', progression: null, rencontres: null });
+  const appeler = m.serveur.appeler;
+  m.serveur.appeler = async (...a) => ({ ...(await appeler(...a)), progression: [{ niveau: 'NIV-0001' }], rencontres: ['1:1'] });
+  await m.s.synchroniser({ memeSiVide: true });
+  assert.deepEqual(details.at(-1), { compte: 'compte-A', progression: [{ niveau: 'NIV-0001' }], rencontres: ['1:1'] });
+});
+
+test('37 bis. premier envoi en échec : l’état complet reste dû, même file vide, jusqu’à une réponse ok', async () => {
+  const m = await monde();
+  m.serveur.avant = (n) => { if (n === 1) throw new Error('reseau'); return n === 2 ? { ok: false, erreur: 'occupe' } : null; };
+  assert.deepEqual(await m.s.synchroniser({ memeSiVide: true }), { etat: 'echec' });
+  assert.deepEqual(await m.plans[0].fn(), { etat: 'echec' });
+  assert.deepEqual(await m.plans[1].fn(), { etat: 'ok' });
+  assert.deepEqual(complets(m), [true, true, true]);
+  assert.deepEqual(await m.s.synchroniser(), { etat: 'vide' });
+  m.enLigne = false;
+  assert.deepEqual(await m.s.synchroniser({ memeSiVide: true }), { etat: 'hors_ligne' });
+  m.enLigne = true;
+  assert.deepEqual(await m.s.synchroniser(), { etat: 'ok' });
+  assert.deepEqual(complets(m), [true, true, true, true]);
+});
+
+test('37 ter. demandé pendant un envoi en cours : porté par le message suivant', async () => {
+  const m = await monde();
+  await m.jouer(1);
+  m.serveur.apres = (n) => { if (n === 1) m.s.synchroniser({ memeSiVide: true }); };
+  await m.s.synchroniser();
+  assert.deepEqual(m.serveur.appels.map((a) => [a.corps.elements.length, a.corps.etatComplet]), [[1, undefined], [0, true]]);
+  assert.deepEqual(await m.s.synchroniser(), { etat: 'vide' });
 });

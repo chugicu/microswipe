@@ -43,6 +43,7 @@ function monde(surcharge = {}) {
     ecrireSuivi: (compte, recuLe, morceaux) => { etat.suivi[compte] = morceaux; },
     ajouterAuJournal: (annee, lignes) => { etat.annees.push(annee); lignes.forEach((l) => etat.journal.push(l)); },
     lireEloOfficiel: () => etat.elo,
+    lireEtatDeLInterne: () => ({ progression: [], rencontres: [] }),
     listerTraitementsDerives: () => [],
     journaliserErreur: (contexte, erreur) => etat.erreurs.push({ contexte, erreur }),
     ...surcharge,

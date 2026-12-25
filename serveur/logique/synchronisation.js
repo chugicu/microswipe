@@ -34,9 +34,10 @@ function numeroDeLId(id) {
 
 function validerMessage(message) {
   if (!estObjetSimple(message)) return { ok: false, erreur: 'message_invalide' };
-  const { installation, elements } = message;
+  const { installation, elements, etatComplet } = message;
   if (typeof installation !== 'string' || !MOTIF_INSTALLATION.test(installation)) return { ok: false, erreur: 'message_invalide' };
   if (!Array.isArray(elements)) return { ok: false, erreur: 'message_invalide' };
+  if (etatComplet !== undefined && typeof etatComplet !== 'boolean') return { ok: false, erreur: 'message_invalide' };
   if (elements.length > TAILLE_MAX_PAQUET) return { ok: false, erreur: 'paquet_trop_grand' };
   for (const element of elements) {
     if (!estObjetSimple(element)) return { ok: false, erreur: 'message_invalide' };
@@ -150,6 +151,15 @@ function lireEloSansLever(dependances, idCompte) {
   }
 }
 
+// Champs de l'état de l'interne (lot-310.md § 6.6) : null si la lecture échoue ; `rencontres` seulement quand le message le demande.
+function lireEtatSansLever(dependances, idCompte, etatComplet) {
+  const lecture = essayerSansLever(dependances, 'etatDeLInterne', () => dependances.lireEtatDeLInterne(idCompte, { rencontres: etatComplet }));
+  const etat = lecture.ok ? lecture.valeur : { progression: null, rencontres: null };
+  const champs = { progression: etat.progression };
+  if (etatComplet) champs.rencontres = etat.rencontres;
+  return champs;
+}
+
 // Déroulé sous verrou (§ 6.7, étape 6). Les erreurs à code remontent ; tout ce qui suit l'ajout au journal est sans effet sur `ok`.
 function traiterSousVerrou(message, idCompte, questionsConnues, dependances) {
   const recuLe = dependances.maintenant();
@@ -206,13 +216,11 @@ function traiterSynchronisation(message, dependances) {
         ATTENTE_VERROU_SYNCHRO_MS,
       );
     }
-    return {
-      ok: true,
-      recuLe: corps.recuLe,
-      resultats: corps.resultats,
-      elo: lireEloSansLever(dependances, idCompte),
-      versionContenu,
-    };
+    const elo = lireEloSansLever(dependances, idCompte);
+    return Object.assign(
+      { ok: true, recuLe: corps.recuLe, resultats: corps.resultats, elo, versionContenu },
+      lireEtatSansLever(dependances, idCompte, message.etatComplet === true),
+    );
   } catch (erreur) {
     const code = codeDeLErreur(erreur);
     if (code !== null && CODES_D_ECHEC_DE_SYNCHRONISATION.includes(code)) return { ok: false, erreur: code };

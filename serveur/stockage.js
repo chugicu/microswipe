@@ -94,6 +94,27 @@ function trouverLigne(idFichier, onglet, colonneCle, valeurCle) {
   return null;
 }
 
+// Toutes les lignes dont la colonne vaut exactement `valeur` : { numeroDeLigne, cellules } en textes (lot-310.md § 6.7).
+// Cherche dans la seule colonne, puis lit d'un coup de la première à la dernière ligne trouvée : deux lectures, quel que soit leur nombre.
+function lireLignesOuColonneVaut(idFichier, onglet, colonne, valeur) {
+  controlerLecture(idFichier, { fonction: 'lireLignesOuColonneVaut', onglet });
+  if (!ongletExiste(idFichier, onglet)) return [];
+  const feuille = feuilleOuverte(idFichier, onglet);
+  const enTete = lireEnTete(idFichier, onglet);
+  const position = indexDesColonnes(enTete, [colonne])[0];
+  const derniere = feuille.getLastRow();
+  if (derniere < 2) return [];
+  const cles = feuille.getRange(2, position + 1, derniere - 1, 1).getValues().map((ligne) => texteDeCellule(ligne[0]));
+  const premiere = cles.indexOf(valeur);
+  if (premiere === -1) return [];
+  const nombre = cles.lastIndexOf(valeur) - premiere + 1;
+  const matrice = feuille.getRange(premiere + 2, 1, nombre, enTete.length).getValues()
+    .map((ligne) => ligne.map(texteDeCellule));
+  return lignesEnObjets(enTete, matrice, premiere + 2)
+    .filter((ligne) => ligne.valeurs[colonne] === valeur)
+    .map((ligne) => ({ numeroDeLigne: ligne.numero, cellules: ligne.valeurs }));
+}
+
 // ---- Écriture ----
 
 function ecrireLigne(idFichier, onglet, numero, valeurs) {
@@ -106,6 +127,14 @@ function ecrireLigne(idFichier, onglet, numero, valeurs) {
   noms.forEach((nom, i) => {
     feuille.getRange(numero, positions[i] + 1).setValue(valeurs[nom]);
   });
+}
+
+// Remplace une ligne entière en une seule écriture ; `cellules` dans l'ordre de l'en-tête (lot-310.md § 6.7).
+function ecrireLigneEntiere(idFichier, onglet, numero, cellules) {
+  controlerEcriture(idFichier);
+  if (!Number.isInteger(numero) || numero < 2) throw creerErreur('ligne_invalide');
+  verifierLignesAAjouter([cellules], lireEnTete(idFichier, onglet).length);
+  feuilleOuverte(idFichier, onglet).getRange(numero, 1, 1, cellules.length).setValues([cellules]);
 }
 
 function ajouterLignes(idFichier, onglet, lignes) {

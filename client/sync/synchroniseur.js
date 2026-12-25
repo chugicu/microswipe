@@ -12,7 +12,7 @@ export function creerSynchroniseur(dependances) {
   const d = dependances;
   const { depot } = d;
   const evenements = new EventTarget();
-  const emettre = (nom) => evenements.dispatchEvent(new Event(nom));
+  const emettre = (nom, detail) => evenements.dispatchEvent(detail === undefined ? new Event(nom) : new CustomEvent(nom, { detail }));
 
   // Réponses pas encore écrites : vide, sauf le temps d'une écriture ou quand le stockage est en panne.
   let enMemoire = [];
@@ -22,6 +22,8 @@ export function creerSynchroniseur(dependances) {
   let envoiEnCours = null;
   let renvoi = null;
   let nbEchecs = 0;
+  // Lot 310 : dû depuis une ouverture ou une connexion, jusqu'à une réponse réussie qui le portait ; un échec ou un envoi déjà en cours ne le perd pas.
+  let etatCompletDu = false;
   let estimateur = (valeurDeBase) => valeurDeBase;
 
   function aLaSuite(travail) {
@@ -104,7 +106,7 @@ export function creerSynchroniseur(dependances) {
   }
 
   // Un paquet : rend l'état final de l'envoi, ou `null` si la chaîne peut continuer.
-  async function envoyerUnPaquet(memeSiVide) {
+  async function envoyerUnPaquet() {
     if (!d.estEnLigne()) return { etat: 'hors_ligne' };
     const idCompte = d.sessionCourante()?.idCompte ?? null;
     if (idCompte === null) return { etat: 'sans_session' };
@@ -112,7 +114,8 @@ export function creerSynchroniseur(dependances) {
 
     const paquet = choisirPaquet(await depot.lireTeteDeFile(idCompte, TAILLE_PAQUET));
     const vide = paquet.numeros.length === 0;
-    if (vide && !memeSiVide) return { etat: 'vide' };
+    const etatComplet = etatCompletDu;
+    if (vide && !etatComplet) return { etat: 'vide' };
     const installation = vide ? await depot.lireMeta('installation') : paquet.installation;
 
     // Stockage encore jamais ouvert : un message sans installation serait refusé.
@@ -122,7 +125,9 @@ export function creerSynchroniseur(dependances) {
     if (d.sessionCourante()?.idCompte !== idCompte) return { etat: 'sans_session' };
     let reponse;
     try {
-      reponse = await d.appelerServeur('synchroniser', { installation, elements: paquet.elements }, { delaiMaxMs: DELAI_MAX_REQUETE_MS });
+      const corps = { installation, elements: paquet.elements };
+      if (etatComplet) corps.etatComplet = true;
+      reponse = await d.appelerServeur('synchroniser', corps, { delaiMaxMs: DELAI_MAX_REQUETE_MS });
     } catch {
       return echec();
     }
@@ -138,7 +143,7 @@ export function creerSynchroniseur(dependances) {
       return { etat: 'bloque' };
     }
 
-    const { numerosASupprimer, refus, elo, versionContenu } = interpreterReponse(paquet, reponse);
+    const { numerosASupprimer, refus, elo, versionContenu, progression, rencontres } = interpreterReponse(paquet, reponse);
     if (numerosASupprimer.length > 0) await depot.supprimerDeLaFile(numerosASupprimer);
     if (refus.length > 0) await noterLesRefus(refus);
     if (elo !== null) {
@@ -150,12 +155,13 @@ export function creerSynchroniseur(dependances) {
     nbEchecs = 0;
     if (renvoi !== null) d.annuler(renvoi);
     renvoi = null;
+    if (etatComplet) etatCompletDu = false;
     emettre('file-changee');
-    emettre('sync-terminee');
+    emettre('sync-terminee', { compte: idCompte, progression, rencontres });
     return vide ? { etat: 'ok' } : null;
   }
 
-  async function envoyerLaFile({ memeSiVide = false } = {}) {
+  async function envoyerLaFile() {
     try {
       for (let partis = 0; partis < PAQUETS_MAX_PAR_CHAINE; partis += 1) {
         if (enMemoire.length > 0) {
@@ -163,7 +169,7 @@ export function creerSynchroniseur(dependances) {
           emettre('file-changee');
         }
         await ecritures;
-        const fini = await envoyerUnPaquet(memeSiVide && partis === 0);
+        const fini = await envoyerUnPaquet();
         if (fini !== null) return fini.etat === 'vide' && partis > 0 ? { etat: 'ok' } : fini;
       }
       const idCompte = d.sessionCourante()?.idCompte ?? null;
@@ -176,9 +182,10 @@ export function creerSynchroniseur(dependances) {
     }
   }
 
-  function synchroniser(options) {
+  function synchroniser({ memeSiVide = false } = {}) {
+    if (memeSiVide) etatCompletDu = true;
     if (envoiEnCours === null) {
-      envoiEnCours = Promise.resolve(d.avecVerrouOnglets(() => envoyerLaFile(options))).finally(() => {
+      envoiEnCours = Promise.resolve(d.avecVerrouOnglets(() => envoyerLaFile())).finally(() => {
         envoiEnCours = null;
       });
     }

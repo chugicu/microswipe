@@ -57,8 +57,13 @@ test('6. interpreterReponse', () => {
       { id: 'k3f9x2ab7q-000003', statut: 'refuse', motif: 'question_inconnue' },
     ],
   });
-  assert.deepEqual(lu, { numerosASupprimer: [1, 2, 3], refus: [{ id: 'k3f9x2ab7q-000003', motif: 'question_inconnue' }], elo: null, versionContenu: 38 });
+  assert.deepEqual(lu, { numerosASupprimer: [1, 2, 3], refus: [{ id: 'k3f9x2ab7q-000003', motif: 'question_inconnue' }], elo: null, versionContenu: 38, progression: null, rencontres: null });
   assert.deepEqual(interpreterReponse(paquet, { ok: true }).numerosASupprimer, []);
+  // Lot 310, test 37.
+  const avecEtat = interpreterReponse(paquet, { ok: true, progression: [{ niveau: 'NIV-0001' }], rencontres: ['1:1'] });
+  assert.deepEqual([avecEtat.progression, avecEtat.rencontres], [[{ niveau: 'NIV-0001' }], ['1:1']]);
+  const mauvais = interpreterReponse(paquet, { ok: true, progression: {}, rencontres: '1:1' });
+  assert.deepEqual([mauvais.progression, mauvais.rencontres], [null, null]);
 });
 
 test('7. decisionApresErreur', () => {

@@ -8,6 +8,7 @@ import { emetteurDuJeu } from '../jeu/moteur/evenements.js';
 import { optionsDuNiveau } from '../jeu/moteur/partie.js';
 import { creerErreurDeJeu } from '../jeu/moteur/lecture.js';
 import { compteCourant } from '../compte/session.js';
+import { fusionnerLignes } from '../etat/regles.js';
 import { appliquerFinDePartie, calculerEtatDeLaCarte, ceQueLaPartieDebloque, construireChemin, mondeDuNiveau, optionsDePartie, peutJouer } from './regles.js';
 
 // « Jouable » pour le chemin = ce que le lancement accepterait : une mécanique sans écran rend le niveau non jouable (décision 16).
@@ -100,6 +101,26 @@ export function creerProgression(dependances = {}) {
     inviter();
   }
 
+  // Lot 310 : lignes du serveur, « le meilleur des deux ». Ce n'est pas une fin de partie : ni déblocage, ni invitation.
+  async function appliquerLignesDuServeur(lignesDuServeur) {
+    await pret;
+    const compte = d.compteCourant();
+    const changees = [];
+    const nouvelles = new Map(lignes);
+    for (const duServeur of lignesDuServeur) {
+      const locale = nouvelles.get(duServeur.niveau) ?? null;
+      const fusionnee = fusionnerLignes(locale, duServeur, compte);
+      if (fusionnee === locale) continue;
+      nouvelles.set(duServeur.niveau, fusionnee);
+      changees.push(fusionnee);
+    }
+    if (changees.length === 0) return 0;
+    lignes = nouvelles;
+    signaler();
+    changees.forEach(ecrire);
+    return changees.length;
+  }
+
   // Une fin reçue avant le chargement attend, puis passe dans l'ordre d'arrivée.
   let file = pret;
   const desabonner = d.emetteur.abonnerAuxFinsDePartie((fin) => {
@@ -140,6 +161,7 @@ export function creerProgression(dependances = {}) {
     etatDeLaCarte,
     source,
     fournisseurDOptions,
+    appliquerLignesDuServeur,
     deblocageDe: (idPartie) => (deblocage && deblocage.partie === idPartie ? deblocage.sorte : null),
     async recharger() {
       await chargerLesLignes();

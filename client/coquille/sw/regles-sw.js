@@ -145,6 +145,8 @@ const FICHIERS_DE_LA_COQUILLE = [
   'client/sync/depot-indexeddb.js',
   'client/sync/synchroniseur.js',
   'client/sync/declencheurs.js',
+  'client/etat/regles.js',
+  'client/etat/demarrage.js',
   'client/mode-test/regles.js',
   'client/mode-test/acces.js',
   'client/mode-test/mode-test.js',

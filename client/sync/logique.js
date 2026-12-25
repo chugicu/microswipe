@@ -50,6 +50,8 @@ export function interpreterReponse(paquet, reponse) {
     refus: resultats.filter((r) => r?.statut === 'refuse').map(({ id, motif }) => ({ id, motif })),
     elo: reponse.elo ?? null,
     versionContenu: reponse.versionContenu,
+    progression: Array.isArray(reponse.progression) ? reponse.progression : null,
+    rencontres: Array.isArray(reponse.rencontres) ? reponse.rencontres : null,
   };
 }
 
