@@ -36,7 +36,7 @@ export async function telephone({ base = null, index = INDEX, compte = 'compte-A
   t.bestiaire.evenements.addEventListener('bestiaire-change', () => { t.changements.bestiaire += 1; });
   t.etat = demarrerEtatDeLInterne({
     synchroniseur, progression: t.progression, bestiaire: t.bestiaire, origineDuContenu: () => t.origine, compteCourant: () => t.compte,
-    peutAppliquer: () => t.libre, surLiberation: (fn) => t.liberations.push(fn), ecouterIndex: (fn) => t.ecouteursDIndex.push(fn),
+    peutAppliquer: () => t.libre, surLiberation: (fn) => t.liberations.push(fn), surCarteAuRepos: (fn) => t.liberations.push(fn), ecouterIndex: (fn) => t.ecouteursDIndex.push(fn),
   });
   t.recevoir = async (detail) => {
     synchroniseur.evenements.dispatchEvent(new CustomEvent('sync-terminee', { detail: { compte: 'compte-A', progression: null, rencontres: null, ...detail } }));

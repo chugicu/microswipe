@@ -75,6 +75,7 @@ export function creerAnimateurDeLaCarte(dependances = {}) {
     lireJetons: lireJetonsDesAnimations,
     minuterie: minuterieParDefaut,
     mouvementReduit: mouvementReduitParDefaut,
+    signalerLeRepos: () => {},
     composer: composerAvecLeRepos,
     ...dependances,
   };
@@ -88,6 +89,9 @@ export function creerAnimateurDeLaCarte(dependances = {}) {
   const desabonner = d.emetteur.abonnerAuxFinsDePartie((fin) => {
     if (fin && fin.mode === MODE_CAMPAGNE && fin.modeTest !== true) enAttente = fin.niveau ?? null;
   });
+
+  // Lot 310 : ni résultat à montrer au retour, ni enchaînement en cours ; l'état venu du serveur n'est appliqué qu'à ce moment, pour ne pas se mêler à l'animation.
+  const auRepos = () => enAttente === null && enCours === null;
 
   function surCachee() {
     if (enCours) enCours.passer();
@@ -169,6 +173,7 @@ export function creerAnimateurDeLaCarte(dependances = {}) {
       }
       carte.retirerAjouts();
       if (enCours === cetEnchainement) enCours = null;
+      if (auRepos()) d.signalerLeRepos();
     };
     Promise.resolve(sequence.termine).then(finir, (erreur) => { console.error(erreur); finir(); });
   }
@@ -179,7 +184,10 @@ export function creerAnimateurDeLaCarte(dependances = {}) {
     const t = transitionsEntre({ avant, apres, niveau: enAttente });
     enAttente = null;
     montre = apres;
-    if (!t) return;
+    if (!t) {
+      if (auRepos()) d.signalerLeRepos();
+      return;
+    }
     try {
       if (carte.vue() !== 'zoom' || carte.mondeAffiche() !== t.monde) carte.zoomerSur(t.monde, { transition: false });
       jouer(t, avant);
@@ -187,6 +195,7 @@ export function creerAnimateurDeLaCarte(dependances = {}) {
       console.error(erreur);
       carte.retirerAjouts();
       enCours = null;
+      d.signalerLeRepos();
     }
   }
 
@@ -196,6 +205,7 @@ export function creerAnimateurDeLaCarte(dependances = {}) {
   return {
     instantaneMontre: () => montre,
     niveauEnAttente: () => enAttente,
+    auRepos,
     detruire() {
       desabonner();
       d.evenementsDeNavigation.removeEventListener('carte-cachee', surCachee);
@@ -208,6 +218,28 @@ export function creerAnimateurDeLaCarte(dependances = {}) {
 let demarre = false;
 let animateur = null;
 
+const abonnesAuRepos = [];
+
+// Lot 310 : vrai tant qu'aucune carte n'est créée.
+export function carteAuRepos() {
+  return animateur === null || animateur.auRepos();
+}
+
+// fn() est appelée chaque fois que la carte revient au repos ; une erreur de fn est écrite, jamais propagée.
+export function surCarteAuRepos(fn) {
+  abonnesAuRepos.push(fn);
+}
+
+function signalerLeRepos() {
+  for (const fn of abonnesAuRepos) {
+    try {
+      fn();
+    } catch (erreur) {
+      console.error(erreur);
+    }
+  }
+}
+
 // L'écran « carte » du lot 202 est repris tel quel ; l'animateur s'attache à chaque carte créée (l'ancien est détruit si la carte est recréée).
 export function demarrerAnimationsDeLaCarte() {
   if (demarre) return;
@@ -215,7 +247,7 @@ export function demarrerAnimationsDeLaCarte() {
   definirEcran('carte', (conteneur) => {
     const carte = creerCarte(conteneur);
     if (animateur) animateur.detruire();
-    animateur = creerAnimateurDeLaCarte({ carte });
+    animateur = creerAnimateurDeLaCarte({ carte, signalerLeRepos });
     return carte;
   });
 }

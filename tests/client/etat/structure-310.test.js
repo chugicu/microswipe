@@ -40,3 +40,9 @@ test('39 bis. portée unique du serveur : traitement `progression` branché', ()
   assert.equal(vm.runInContext("listerTraitementsDerives().map((t) => t.nom).join()", contexte), 'progression');
   assert.equal(vm.runInContext('typeof essaiProgression + typeof lireEtatDeLInterne', contexte), 'functionfunction');
 });
+
+test('39 ter. l’appli attend la fin de la partie et le repos de la carte', () => {
+  const demarrage = sansCommentaires(lire('client/etat/demarrage.js'));
+  assert.match(demarrage, /peutAppliquer: \(\) => gardeDeRechargement\(\) && carteAuRepos\(\)/);
+  assert.match(lire('client/carte/animations.js'), /creerAnimateurDeLaCarte\(\{ carte, signalerLeRepos \}\)/);
+});

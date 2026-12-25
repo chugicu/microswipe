@@ -15,7 +15,7 @@ else await monterLesControles();
 async function monterLAppli() {
   document.body.classList.add('cadre');
   const [
-    { demarrerAnimationsDeLaCarte }, { definirSourceDeLaCarte }, { gelerEnProfondeur }, { paquetInternesFictif }, { installerMatieres }, { demarrerEtatDeLInterne },
+    { carteAuRepos, demarrerAnimationsDeLaCarte, surCarteAuRepos }, { definirSourceDeLaCarte }, { gelerEnProfondeur }, { paquetInternesFictif }, { installerMatieres }, { demarrerEtatDeLInterne },
     { registreDesMecaniques }, { creerActionsDeFin }, { emetteurDuJeu }, { indexerPaquet }, { afficherLaNavigation }, routeur, { creerDepotIndexedDB }, { creerProgression, preparerPourLeChemin },
     { creerDepotDuBestiaire }, { creerEcranCollection }, { installerFioles }, { creerBestiaire },
   ] = await Promise.all([
@@ -49,7 +49,7 @@ async function monterLAppli() {
   routeur.definirEcran('collection', creerEcranCollection({ bestiaire, lireIndex: () => index, evenementsDeLIndex, ouvrirFicheDEspece: () => {} }));
   afficherLaNavigation(document.getElementById('appli'), { etatDeLInstallation: () => ({ installee: true, moyen: 'aucun' }), lancerInstallationNative: async () => 'refusee', evenementsDInstallation: new EventTarget(), accueilTermine: Promise.resolve() });
   demarrerEtatDeLInterne({
-    synchroniseur, progression, bestiaire, origineDuContenu: () => 'serveur', compteCourant: () => COMPTE, peutAppliquer: () => libre, surLiberation: (fn) => liberations.push(fn), ecouterIndex,
+    synchroniseur, progression, bestiaire, origineDuContenu: () => 'serveur', compteCourant: () => COMPTE, peutAppliquer: () => libre && carteAuRepos(), surCarteAuRepos, surLiberation: (fn) => liberations.push(fn), ecouterIndex,
   });
 
   // Tout ce qui s'anime dans la carte, noté à la source : « rôle niveau », l'un par animation.
@@ -106,18 +106,23 @@ async function monterLesControles() {
     await new Promise((r) => { const q = indexedDB.deleteDatabase(NOM); q.onsuccess = r; q.onerror = r; q.onblocked = r; });
   }
   // Le retour à la carte après une partie du niveau 1 à une étoile ; rend ce qui s'est animé.
-  async function retourALaCarte({ detail = null } = {}) {
+  async function retourALaCarte({ detail = null, pendant = false } = {}) {
     await effacer();
     await charger();
     e().finirUnePartie({ niveau: 'NIV-0001', etoiles: 1, score: 0.7 });
     await pause(50);
     const avant = JSON.stringify(e().points());
-    if (detail) e().envoyer(detail);
+    if (detail && !pendant) e().envoyer(detail);
     await pause(100);
     attend(JSON.stringify(e().points()) === avant, "appliqué avant de quitter l'écran de fin");
     e().animations.length = 0;
     e().continuer();
-    await pause(4500);
+    await pause(900); // en plein enchaînement
+    attend(e().points()['NIV-0001'] === 'reussi 1', "appliqué pendant l'animation");
+    if (detail && pendant) e().envoyer(detail);
+    await pause(200);
+    attend(e().points()['NIV-0001'] === 'reussi 1', "appliqué pendant l'animation");
+    await pause(2900);
     return [...e().animations].sort();
   }
 
@@ -162,6 +167,9 @@ async function monterLesControles() {
       const autre = await retourALaCarte({ detail: { progression: [ligne('NIV-0001', { etoiles: 3 }), ligne('NIV-0002'), ligne('NIV-0003')] } });
       egal([e().points()['NIV-0001'], e().points()['NIV-0003']], ['reussi 3', 'reussi 1'], 'appliqué après le retour');
       egal(autre, temoin, 'second téléphone');
+      const enPleine = await retourALaCarte({ pendant: true, detail: { progression: [ligne('NIV-0001', { etoiles: 3 }), ligne('NIV-0002')] } });
+      attend(e().points()['NIV-0001'] === 'reussi 3', "reçu pendant l'animation : non appliqué après");
+      egal(enPleine, temoin, "reçu pendant l'animation");
     }],
     E4: ['Rencontres reçues avant le paquet, puis paquet chargé : fioles pleines', async () => {
       await charger('sans-paquet');

@@ -60,7 +60,7 @@ test('34. jeu fictif, autre compte, progression nulle, compte changé pendant l�
 
 test('34 bis. sans synchroniseur (jeu fictif) : rien n’est branché, sans erreur', () => {
   const interdit = () => { throw new Error('ne doit pas être branché'); };
-  const etat = demarrerEtatDeLInterne({ synchroniseur: null, surLiberation: interdit, ecouterIndex: interdit });
+  const etat = demarrerEtatDeLInterne({ synchroniseur: null, surLiberation: interdit, surCarteAuRepos: interdit, ecouterIndex: interdit });
   assert.doesNotThrow(() => etat.arreter());
 });
 

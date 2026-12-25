@@ -1,5 +1,6 @@
-// État de l'interne reçu du serveur (lot-310.md § 6.8.5) : fusionné dans la progression et le bestiaire après chaque synchronisation, jamais pendant une partie.
+// État de l'interne reçu du serveur (lot-310.md § 6.8.5) : fusionné dans la progression et le bestiaire après chaque synchronisation, jamais pendant une partie ni pendant l'animation de la carte qui la suit.
 import { demarrerBestiaire } from '../bestiaire/demarrage.js';
+import { carteAuRepos, surCarteAuRepos } from '../carte/animations.js';
 import { compteCourant } from '../compte/session.js';
 import { origineDuContenu } from '../contenu/demarrage.js';
 import { evenementsDeLIndex } from '../contenu/index-en-cours.js';
@@ -16,8 +17,9 @@ function dependancesReelles() {
     bestiaire: demarrerBestiaire().bestiaire,
     origineDuContenu,
     compteCourant,
-    peutAppliquer: gardeDeRechargement,
+    peutAppliquer: () => gardeDeRechargement() && carteAuRepos(),
     surLiberation,
+    surCarteAuRepos,
     ecouterIndex: (fn) => evenementsDeLIndex.addEventListener('index-change', fn),
   };
 }
@@ -79,6 +81,7 @@ export function demarrerEtatDeLInterne(dependances = dependancesReelles()) {
 
   d.synchroniseur.evenements.addEventListener('sync-terminee', recevoir);
   d.surLiberation(essayer);
+  d.surCarteAuRepos(essayer);
   d.ecouterIndex(essayer);
   return {
     arreter() {

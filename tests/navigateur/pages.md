@@ -314,3 +314,14 @@ Quinze mondes fictifs de cinq niveaux, Profil et `demarrerStyle` avec un dépôt
 | ST6 | logique | focus : lame → menu → carte → Échap → lame ; Entrée et Espace imités par le clic natif du bouton |
 | ST7 | logique | fiche d'un niveau : objet du style en cours |
 | ST8 | logique | console sans erreur ; symboles des fioles inchangés |
+
+## `etat.html` — lot 310
+
+Vraies progression, carte animée et bestiaire dans un cadre de 390 × 844, base d'essai `microbio-essai-310` (supprimée avant et après) ; synchroniseur, garde et origine en doublures. `?seulement=E3`, `?auto=1` pour tout lancer (une trentaine de secondes, dont E3 presque tout).
+
+| N° | Sorte | Objet |
+|---|---|---|
+| E1 | logique | base vide, deux niveaux réussis au serveur : la carte les montre, encore après rechargement |
+| E2 | logique | 3 étoiles ici, 2 au serveur : 3 étoiles gardées |
+| E3 | logique | rien pendant une partie ; après, l'animation de la carte est la même qu'avec un seul téléphone, que la réponse arrive avant ou pendant l'animation |
+| E4 | logique | rencontres reçues avant le paquet, puis paquet chargé : fioles pleines, niveaux joués |

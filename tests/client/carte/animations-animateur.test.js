@@ -210,3 +210,37 @@ test('13. animateur : detruire se désabonne', () => {
   m.revenir();
   assert.equal(m.sequence.appels.length, 0);
 });
+
+// Lot 310 : l'état du serveur attend ce signal.
+test('310. animateur : au repos seulement une fois l’enchaînement fini, un signal à chaque retour au repos', async () => {
+  let signaux = 0;
+  const signalerLeRepos = () => { signaux += 1; };
+  const m = monter('premier', { signalerLeRepos });
+  assert.equal(m.animateur.auRepos(), true);
+  m.finir();
+  assert.deepEqual([m.animateur.auRepos(), signaux], [false, 0], 'résultat à montrer');
+  m.revenir();
+  assert.deepEqual([m.animateur.auRepos(), signaux], [false, 0], 'enchaînement en cours');
+  m.sequence.appels[0].finir();
+  await attendre();
+  assert.deepEqual([m.animateur.auRepos(), signaux], [true, 1]);
+
+  const passee = monter('premier', { signalerLeRepos });
+  passee.finir();
+  passee.revenir();
+  passee.navigation.dispatchEvent(new Event('carte-cachee'));
+  await attendre();
+  assert.deepEqual([passee.animateur.auRepos(), signaux], [true, 2], 'enchaînement interrompu');
+
+  const rien = monter('rien', { signalerLeRepos });
+  rien.finir();
+  rien.revenir();
+  assert.deepEqual([rien.sequence.appels.length, rien.animateur.auRepos(), signaux], [0, true, 3], 'rien à animer');
+
+  const casse = monter('premier', { signalerLeRepos, jouerSequence: () => { throw new Error('boum'); } });
+  casse.finir();
+  const erreur = console.error;
+  console.error = () => {};
+  try { casse.revenir(); } finally { console.error = erreur; }
+  assert.deepEqual([casse.animateur.auRepos(), signaux], [true, 4], 'erreur');
+});
