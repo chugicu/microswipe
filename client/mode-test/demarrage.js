@@ -1,4 +1,4 @@
-// Démarrage du mode test (lot 213) : ligne « Admin » de Profil, carte du mode test, options de partie, bannière, bloc Admin de la fiche, sortie.
+// Démarrage du mode test (lot 213) : ligne « Admin » de Profil et ses écrans, carte du mode test, options de partie, bannière, bloc Admin de la fiche, sortie.
 // Les droits viennent du fournisseur remplaçable (acces.js) ; ce fichier n'en vérifie aucun autrement.
 import { definirSourceDeLaCarte } from '../carte/source.js';
 import { definirComplementDeFiche, fermerLaFiche } from '../fiche/fiche-du-niveau.js';
@@ -8,6 +8,9 @@ import { registreDesMecaniques } from '../jeu/ecran/mecaniques.js';
 import { preparerNiveauPourLeJeu } from '../jeu/ecran/regles-ecran.js';
 import { optionsDuNiveau } from '../jeu/moteur/partie.js';
 import { creerLame } from '../design/lame.js';
+import { creerEcranDeLExport } from '../export/ecran.js';
+import { TEXTES_DE_L_EXPORT } from '../export/regles.js';
+import { appelerServeur } from '../reseau/appel-serveur.js';
 import { lireLongueur } from '../design/mouvement.js';
 import { ajouterLigneProfil } from '../ecrans/profil.js';
 import { fermerLEcranEnfant, ouvrirEcranEnfant, ouvrirOnglet } from '../navigation/routeur.js';
@@ -93,7 +96,8 @@ function blocAdmin(lignes) {
 
 let demarre = false;
 
-export async function demarrerModeTest() {
+// `appelerServeur` ne sert qu'à la page de vérification ; l'appli appelle sans rien.
+export async function demarrerModeTest({ appelerServeur: serveur = appelerServeur } = {}) {
   if (demarre) return;
   demarre = true;
   const modeTest = modeTestDuJeu;
@@ -136,16 +140,38 @@ export async function demarrerModeTest() {
   });
   evenementsDuJeu.addEventListener('partie-fermee', () => banniere.definirEtat(''));
 
-  // La ligne « Admin » de Profil n'apparaît qu'une fois le droit « contenu » confirmé (lot 303 : refait à chaque connexion).
+  // La ligne « Admin » de Profil n'apparaît qu'avec le droit « contenu » ou « résultats » confirmé (lot 303 : refait à chaque connexion).
   // Décision de l'auteur du 11 décembre 2026 : un sous-menu de Profil, pas une entrée de la navigation du bas.
   const droits = await lireDroits();
-  if (droits.contenu !== true) return;
-  const ouvrirLEcranAdmin = () => {
+  if (droits.contenu !== true && droits.resultats !== true) return;
+  const ouvrirLEcranAdmin = ({ sansEntree = false } = {}) => {
     let ecran = null;
     const contenu = document.createElement('div');
-    creerEcranAdmin({ entrer: () => modeTest.entrer(), surFermer: () => ecran?.fermer() })(contenu);
-    ecran = ouvrirEcranEnfant({ libelle: TEXTES_DU_MODE_TEST.entree, contenu });
+    creerEcranAdmin({
+      entrer: droits.contenu === true ? () => modeTest.entrer() : null,
+      surResultats: droits.resultats === true ? ouvrirLesResultats : null,
+      surFermer: () => ecran?.fermer(),
+    })(contenu);
+    ecran = ouvrirEcranEnfant({ libelle: TEXTES_DU_MODE_TEST.entree, contenu, sansEntree });
   };
+  // « Résultats des tests » prend la place de l'écran Admin ; sa croix et le Retour y ramènent (lot 314, décision de l'auteur).
+  function ouvrirLesResultats() {
+    const enModeTest = modeTest.estActif();
+    const revenir = () => {
+      resultats.abandonner();
+      ouvrirLEcranAdmin({ sansEntree: true });
+    };
+    const resultats = creerEcranDeLExport({ appelerServeur: serveur, surFermer: revenir });
+    ouvrirEcranEnfant({
+      libelle: TEXTES_DE_L_EXPORT.titre,
+      contenu: resultats.racine,
+      // Différé : le routeur finit d'abord de fermer. La sortie du mode test ferme aussi l'écran, sans rouvrir Admin.
+      surRetour: () => {
+        resultats.abandonner();
+        queueMicrotask(() => { if (modeTest.estActif() === enModeTest) ouvrirLEcranAdmin({ sansEntree: true }); });
+      },
+    });
+  }
   ajouterLigneProfil({
     id: ID_ENTREE_ADMIN,
     ordre: ORDRE_LIGNE_ADMIN,

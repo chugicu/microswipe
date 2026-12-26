@@ -376,13 +376,13 @@ Vraie appli dans un cadre, vrais déroulement, pages et écran de jeu, niveau de
 
 ## `export.html` — lot 314
 
-Profil monté par `afficherLaNavigation`, `demarrerExport` avec une doublure du serveur, données fictives. `?seulement=X2`, `&taille=390x844`, `?auto=1` pour tout lancer. Lancer X3 sur une page neuve, avant les autres.
+Profil monté par `afficherLaNavigation`, ligne « Admin » par `demarrerModeTest` avec une doublure du serveur, données fictives. `?seulement=X2`, `&taille=390x844`, `?auto=1` pour tout lancer.
 
 | N° | Sorte | Objet |
 |---|---|---|
-| X3 | logique | sans le droit « résultats » : aucune ligne dans Profil |
-| X1 | mise en page | ligne de Profil ; départ, attente, erreur, vide sans débordement |
+| X3 | logique | chaque entrée de l'écran Admin suit son droit |
+| X1 | mise en page | sous-menu d'Admin ; départ, attente, erreur, vide sans débordement |
 | X2 | mise en page | prêt à quatre groupes : tout se lit en défilant |
 | X4 | logique | erreur, « Réessayer », prêt ; focus sur « Télécharger » ; `droit_refuse` sans bouton |
 | X5 | logique | nom du fichier, cinq fichiers relus dans l'archive ; second appui sans appel |
-| X6 | logique | fermé pendant l'attente : rien ; rouvert au départ ; console sans erreur |
+| X6 | logique | la croix et le Retour ramènent à Admin ; fermé pendant l'attente : rien ; console sans erreur |

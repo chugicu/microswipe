@@ -38,7 +38,6 @@ const FICHIERS_DE_LA_COQUILLE = [
   'client/export/regles.js',
   'client/export/fichiers.js',
   'client/export/ecran.js',
-  'client/export/demarrage.js',
   'client/export/export.css',
   'client/coquille/coquille.css',
   'client/coquille/accueil.js',

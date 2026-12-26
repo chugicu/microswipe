@@ -1,12 +1,11 @@
 // Textes et règles pures de l'écran « Résultats des tests » (lot-314.md § 6.8 et § 6.9).
 
-export const ORDRE_LIGNE_EXPORT = 85;
 // Au-delà du délai du serveur (270 s) et de la marge du réseau.
 export const DELAI_DE_L_EXPORT_MS = 330000;
 const NOM_DE_LA_SYNTHESE = '1-synthese';
 
 export const TEXTES_DE_L_EXPORT = Object.freeze({
-  ligneProfil: 'Résultats des tests',
+  entreeAdmin: 'Résultats des tests',
   titre: 'Résultats des tests',
   explication: 'Les résultats du pré-test et du post-test de tous les internes, sans aucun nom. Les fichiers s\'ouvrent dans Excel, de préférence sur un ordinateur.',
   boutonPreparer: 'Préparer l\'export',

@@ -1,6 +1,8 @@
-// Écran Admin du lot 213 (§ 6.4 ; design system § 13.1) : réduit au bouton d'entrée dans le mode test, ouvert depuis la ligne « Admin » de Profil, et l'icône de cette ligne.
+// Écran Admin (lot 213 § 6.4 ; design system § 13.1) : l'entrée dans le mode test et « Résultats des tests » (lot 314), ouvert depuis la ligne « Admin » de Profil, et l'icône de cette ligne.
 // Les lots 315, 316 et 501 le complètent.
+import { TEXTES_DE_L_EXPORT } from '../export/regles.js';
 import { creerIcone } from '../design/icones.js';
+import { creerLame } from '../design/lame.js';
 import { lireLongueur } from '../design/mouvement.js';
 import { TEXTES_DU_MODE_TEST } from './regles.js';
 
@@ -28,7 +30,8 @@ export function messageDuRefus(code) {
 
 // entrer() → promesse ; rejet portant `code`. La réussite est traitée par l'appelant (la carte du mode test s'affiche).
 // `surFermer` (facultatif) : l'écran, ouvert par-dessus Profil, n'a pas de barre ; un bouton « Fermer » en haut, comme celui de l'écran de jeu.
-export function creerEcranAdmin({ entrer, surFermer = null }) {
+// Chaque entrée dépend de son droit : `entrer` nul sans le droit « contenu », `surResultats` nul sans le droit « résultats ».
+export function creerEcranAdmin({ entrer = null, surFermer = null, surResultats = null }) {
   return (conteneur) => {
     if (typeof surFermer === 'function') {
       const barre = document.createElement('div');
@@ -64,7 +67,12 @@ export function creerEcranAdmin({ entrer, surFermer = null }) {
         })
         .finally(() => { bouton.disabled = false; });
     });
-    colonne.append(bouton, encadre);
+    if (typeof entrer === 'function') colonne.append(bouton, encadre);
+    if (typeof surResultats === 'function') {
+      const lame = creerLame({ icone: 'partager', texte: TEXTES_DE_L_EXPORT.entreeAdmin, surAppui: surResultats });
+      lame.dataset.entree = 'resultats';
+      colonne.append(lame);
+    }
     conteneur.append(colonne);
   };
 }

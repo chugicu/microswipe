@@ -1,8 +1,12 @@
-// Page de vérification du lot 314 (contrôles X1 à X6) : Profil monté par afficherLaNavigation, demarrerExport avec une doublure du serveur. Données fictives.
+// Page de vérification du lot 314 (contrôles X1 à X6) : Profil monté par afficherLaNavigation, ligne « Admin » par demarrerModeTest avec une doublure du serveur. Données fictives.
 import { installerMatieres } from '../../client/design/matieres.js';
 import { afficherLaNavigation } from '../../client/navigation/demarrage.js';
 import { definirFournisseurDeDroits } from '../../client/mode-test/acces.js';
-import { demarrerExport } from '../../client/export/demarrage.js';
+import { ecrireLaSessionPartagee, effacerLaSessionPartagee, lireLaSessionPartagee } from '../../client/compte/session-partagee.js';
+import { restaurer } from '../../client/compte/session.js';
+import { demarrerModeTest } from '../../client/mode-test/demarrage.js';
+import { creerEcranAdmin } from '../../client/mode-test/ecran-admin.js';
+import { TEXTES_DU_MODE_TEST } from '../../client/mode-test/regles.js';
 import { TEXTES_DE_L_EXPORT as T } from '../../client/export/regles.js';
 
 const params = new URLSearchParams(location.search);
@@ -18,6 +22,12 @@ const erreurNative = console.error.bind(console);
 console.error = (...a) => { erreursVues.push(a.map(String).join(' ')); erreurNative(...a); };
 window.addEventListener('error', (e) => erreursVues.push(e.message));
 window.addEventListener('unhandledrejection', (e) => erreursVues.push(String(e.reason)));
+
+// La progression, lancée par le mode test, lit les lignes d'un compte : un compte fictif, en mémoire seulement (une session déjà là n'est pas touchée).
+const dejaLa = lireLaSessionPartagee() !== null;
+if (!dejaLa) ecrireLaSessionPartagee('jeton-essai', { id: 'compte-A', username: 'compte-a', prenom: 'Essai' });
+restaurer();
+if (!dejaLa) effacerLaSessionPartagee();
 
 installerMatieres();
 afficherLaNavigation($('#appli'), { etatDeLInstallation: () => ({ installee: false, moyen: 'aucun' }), lancerInstallationNative: async () => 'refusee', evenementsDInstallation: new EventTarget(), accueilTermine: Promise.resolve() });
@@ -48,25 +58,36 @@ const QUATRE_GROUPES = [
 
 // --- Pilotage ---
 const onglet = () => { $('.navigation .onglet[data-onglet="profil"]')?.click(); };
-const ligne = () => $('.ecran-onglet[data-onglet="profil"] [data-ligne="export"]');
+const ligne = () => $('.ecran-onglet[data-onglet="profil"] [data-ligne="admin"]');
+const entree = () => $('.ecran-admin [data-entree="resultats"]');
 const racine = () => $('.export');
 const boutonDe = (texte) => [...(racine()?.querySelectorAll('button') ?? [])].find((b) => b.textContent === texte);
+const croix = () => $(`.ecran-enfant [aria-label="${T.fermer}"]`);
 let demarrage = null;
 async function demarrer() {
-  droits = { contenu: false, resultats: true };
-  demarrage ??= demarrerExport({ appel });
+  droits = { contenu: true, resultats: true };
+  demarrage ??= demarrerModeTest({ appelerServeur: appel });
   await demarrage;
   onglet();
 }
+// Ferme les résultats puis l'écran Admin, s'ils sont ouverts.
 async function fermer() {
-  racine()?.querySelector(`[aria-label="${T.fermer}"]`).click();
+  for (let i = 0; i < 2 && $('.ecran-enfant'); i += 1) {
+    croix().click();
+    await attendre(400);
+  }
+  attend(!$('.ecran-enfant'), 'l\'écran reste ouvert');
+}
+async function ouvrirAdmin() {
+  await demarrer();
+  await fermer();
+  ligne().click();
   await attendre(400);
-  attend(!racine(), 'l\'écran reste ouvert');
+  attend(entree(), 'entrée absente de l\'écran Admin');
 }
 async function ouvrir() {
-  await demarrer();
-  if (racine()) await fermer();
-  ligne().click();
+  await ouvrirAdmin();
+  entree().click();
   await attendre(400);
   attend(racine(), 'écran non ouvert');
 }
@@ -88,19 +109,24 @@ function tient(etat) {
 }
 
 const CONTROLES = {
-  X3: ['Sans le droit « résultats » : aucune ligne dans Profil', async () => {
-    attend(!demarrage, 'à lancer avant les autres contrôles : recharge la page');
-    droits = { contenu: true, resultats: false };
-    // Une instance neuve du module : la page garde son propre démarrage.
-    const module = await import('../../client/export/demarrage.js?sans-droit');
-    await module.demarrerExport({ appel });
-    onglet();
-    attend(!ligne(), 'la ligne est là');
-    attend(!$('.ecran-onglet[data-onglet="profil"]').textContent.includes(T.ligneProfil), 'texte de la ligne dans Profil');
+  X3: ['Chaque entrée de l\'écran Admin suit son droit', async () => {
+    const monter = (options) => {
+      const bloc = document.createElement('div');
+      creerEcranAdmin(options)(bloc);
+      return bloc.textContent;
+    };
+    const sans = monter({ entrer: () => {} });
+    attend(sans.includes(TEXTES_DU_MODE_TEST.boutonEntrer) && !sans.includes(T.entreeAdmin), `sans le droit « résultats » : ${sans}`);
+    const seuls = monter({ surResultats: () => {} });
+    attend(!seuls.includes(TEXTES_DU_MODE_TEST.boutonEntrer) && seuls.includes(T.entreeAdmin), `sans le droit « contenu » : ${seuls}`);
   }],
-  X1: ['Ligne de Profil ; départ, attente, erreur, vide sans débordement (mise en page)', async () => {
-    await demarrer();
-    attend(ligne()?.textContent.trim() === T.ligneProfil, 'ligne absente');
+  X1: ['Sous-menu d\'Admin ; départ, attente, erreur, vide sans débordement (mise en page)', async () => {
+    await ouvrirAdmin();
+    attend(!$('.ecran-onglet[data-onglet="profil"]').textContent.includes(T.entreeAdmin), 'ligne de résultats dans Profil');
+    attend(entree().textContent.trim() === T.entreeAdmin, 'texte de l\'entrée');
+    const zone = $('#boite').getBoundingClientRect();
+    const r = entree().getBoundingClientRect();
+    attend(r.left >= zone.left && r.right <= zone.right + 1, 'l\'entrée déborde');
     await ouvrir();
     tient('départ');
     let finir;
@@ -172,15 +198,22 @@ const CONTROLES = {
     attend(texte.includes('Hiver 2027-2028;service;12;9;48,5;73;24,5'), 'ligne de la synthèse');
     attend(appels.length === 0, 'nouvel appel au serveur');
   }],
-  X6: ['Fermé pendant l\'attente : rien n\'apparaît ; rouvert au départ ; console sans erreur', async () => {
+  X6: ['Retour à Admin ; fermé pendant l\'attente : rien n\'apparaît ; rouvert au départ ; console sans erreur', async () => {
     await ouvrir();
     let finir;
     await preparer(() => new Promise((r) => { finir = r; }));
     const ancien = racine();
-    await fermer();
+    croix().click();
+    await attendre(400);
+    attend(!racine() && entree(), 'la croix ne ramène pas à Admin');
     finir(reponse(QUATRE_GROUPES));
     await attendre();
     attend(!racine() && !ancien.querySelector('.export-groupe'), 'la réponse est affichée');
+    entree().click();
+    await attendre(400);
+    history.back();
+    await attendre(600);
+    attend(!racine() && entree(), 'le Retour ne ramène pas à Admin');
     await ouvrir();
     attend(boutonDe(T.boutonPreparer) && !racine().querySelector('.export-groupe'), 'état de départ');
     await fermer();
