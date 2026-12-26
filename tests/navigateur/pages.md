@@ -373,3 +373,20 @@ Vraie appli dans un cadre, vrais déroulement, pages et écran de jeu, niveau de
 | V8 | logique | envoi coupé puis rétabli : une seule partie |
 | V9 | logique | partie en attente : le test d'abord, la partie ensuite |
 | V10 | logique | post-test reçu pendant une partie : affiché sur la carte ; ligne de Profil |
+
+## `outils.html` — lot 315
+
+Vraie navigation et vrai jeu dans un cadre, paquet « admin » fictif, origine du contenu forcée à `serveur` par une doublure, serveur en doublure (aucune demande ne part). `?seulement=O4`, `&taille=390`, `?auto=1`. `?cadre=deux` (ou `qcu4`, `qcm`, `triLames`) ouvre l'appli d'essai seule, avec le choix de la réponse du serveur en bas. Lancer dans un onglet neuf : les retours de l'appli d'essai partagent l'historique de l'onglet.
+
+| N° | Sorte | Objet |
+|---|---|---|
+| O1 | mise en page | bannière avec ses deux boutons ; liste des outils |
+| O2 | mise en page | « Corriger la rédaction » pour un QCU, un QCM, un Tri et un swipe ; erreur de saisie, envoi en cours, échec |
+| O3 | mise en page | dialogue d'archivage avec un boss qui ferme ; fiche d'un niveau et ses lignes touchables |
+| O4 | logique | QCU raté, outils ouverts : taper ne mène pas à la suite ; fermer puis toucher |
+| O5 | logique | Entrée sur « Outils » : la fiche s'ouvre, la question ne change pas |
+| O6 | logique | dernière réponse juste puis fausse : la fin (ou le re-test) attend la fermeture ; Retour ensuite |
+| O7 | logique | swipe : corriger la question précédente ne change pas la carte en jeu |
+| O8 | logique | correction enregistrée, « Rejouer » : nouveau texte ; bannière à jour ; carte redessinée |
+| O9 | logique | archiver puis rétablir, aussi depuis la fiche ; question écartée corrigée → jouable |
+| O10 | logique | « Quitter » avec la fiche ouverte : ni fiche ni voile ; magasins inchangés |

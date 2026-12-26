@@ -1,6 +1,9 @@
 // Règles pures du mode test (lot 213 § 6.2, § 6.5, § 6.6, § 6.8) : carte où tout est ouvert, options de partie, textes réservés à l'admin.
 // Ni page, ni adresse, ni stockage, ni heure, ni hasard : tout arrive par les paramètres.
 
+import { formater } from '../jeu/ecran/regles-ecran.js';
+import { TEXTES_DES_OUTILS } from './outils/regles-outils.js';
+
 // Textes confirmés par l'auteur le 16 novembre (design system § 12.2).
 export const TEXTES_DU_MODE_TEST = Object.freeze({
   entree: 'Admin',
@@ -88,10 +91,12 @@ export function resumeDuNiveauPourAdmin(niveauPrepare, etatDesQuestions) {
 }
 
 // Lignes du bloc Admin de la fiche (§ 6.8, design system § 12.4) : résumé, questions écartées, puis codes (anomalies du monde pour le boss, motif de la nuance pour une révélation).
-export function lignesDuBlocAdmin({ resume, codes = [] }) {
+// Lot 315 : `question` n'est donné que pour une ligne qui ouvre les outils (écartée présente dans l'index, ou archivée pendant la session).
+export function lignesDuBlocAdmin({ resume, codes = [], presente = () => false, archivees = [] }) {
   return [
-    `Internes : ${resume.servies} questions servies sur ${resume.prevues} prévues`,
-    ...resume.ecartees.map((e) => `${e.question} : ${e.motif}`),
-    ...codes,
+    { texte: `Internes : ${resume.servies} questions servies sur ${resume.prevues} prévues`, question: null },
+    ...resume.ecartees.map((e) => ({ texte: `${e.question} : ${e.motif}`, question: presente(e.question) ? e.question : null })),
+    ...archivees.map((id) => ({ texte: formater(TEXTES_DES_OUTILS.archivee, { id }), question: id })),
+    ...codes.map((code) => ({ texte: code, question: null })),
   ];
 }

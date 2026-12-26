@@ -103,6 +103,15 @@ function appelerSansErreur(fn, argument) {
 
 let ouvert = null; // { quitter(confirmer) }
 
+// Pause demandée par une fiche posée sur la partie (outils du mode test, lot 315) ; sans partie ouverte, ne fait rien.
+export function suspendreLaPartie() {
+  if (ouvert) ouvert.pause.suspendre();
+}
+
+export function reprendreLaPartie() {
+  if (ouvert) ouvert.pause.reprendre();
+}
+
 // Quitter depuis le code (sortie du mode test, lot 213) ; sans partie ouverte, ne fait rien.
 export function quitterLaPartie({ confirmer = true } = {}) {
   if (ouvert) ouvert.quitter(confirmer);
@@ -222,7 +231,8 @@ export function ouvrirEcranDeJeu({
   let bandeau = null; // { element, minuterie, animation }
   let attenteDeFin = false; // dernière question fausse : le bandeau reste jusqu'à un appui ou --duree-bandeau-faux
   let dialogue = null;
-  let signalementOuvert = false; // la fiche de signalement couvre la partie (lot 311)
+  let signalementOuvert = false; // une fiche couvre la partie : signalement (lot 311) ou outils (lot 315)
+  let finSuspendue = null; // fin arrivée sous la fiche, jouée à la reprise
   let delaiDeFin = null; // fin d'attente toute seule de la dernière question, suspendue par le signalement
   let ferme = false;
   let fermeeEmise = false;
@@ -529,6 +539,8 @@ export function ouvrirEcranDeJeu({
 
   function finir(fin) {
     if (ferme || finEnCours) return;
+    // Sans cela, l'écran de fin s'ouvrirait sous la fiche.
+    if (signalementOuvert) { finSuspendue = () => finir(fin); return; }
     finEnCours = true;
     chrono.arreter();
     const fermer = (options) => fermerLEcran('terminee', options);
@@ -733,6 +745,9 @@ export function ouvrirEcranDeJeu({
       plateau.inert = false;
       chrono.reprise('signalement');
       if (!ferme) delaiDeFin?.repartir();
+      const fin = finSuspendue;
+      finSuspendue = null;
+      if (fin) fin();
     },
   };
   // Les vues du jeu écoutent les touches sur tout le document, y compris sans rien de focalisé : sous la fiche, elles n'en reçoivent aucune. Échap et Tab restent à la fiche.
@@ -756,7 +771,7 @@ export function ouvrirEcranDeJeu({
 
   // --- Ouverture ---
 
-  const controle = { quitter: (confirmer) => quitter(confirmer) };
+  const controle = { quitter: (confirmer) => quitter(confirmer), pause: pauseDuSignalement };
   const ecran = ouvrirEcranEnfant({
     libelle: libelleDeLEcran(contexte.titre ?? ligneDuNiveau.Titre),
     contenu: racine,

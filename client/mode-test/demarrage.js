@@ -2,7 +2,12 @@
 // Les droits viennent du fournisseur remplaçable (acces.js) ; ce fichier n'en vérifie aucun autrement.
 import { definirSourceDeLaCarte } from '../carte/source.js';
 import { definirComplementDeFiche, fermerLaFiche } from '../fiche/fiche-du-niveau.js';
-import { evenementsDuJeu, quitterLaPartie } from '../jeu/ecran/ecran-de-jeu.js';
+import { surLiberation } from '../contenu/rechargement.js';
+import { annoncer } from '../design/annonce.js';
+import { ouvrirDialogue } from '../design/dialogue.js';
+import { ouvrirFiche } from '../design/fiche.js';
+import { appelerServeur } from '../reseau/appel-serveur.js';
+import { evenementsDuJeu, quitterLaPartie, reprendreLaPartie, suspendreLaPartie } from '../jeu/ecran/ecran-de-jeu.js';
 import { definirFournisseurDOptions } from '../jeu/ecran/lancement.js';
 import { registreDesMecaniques } from '../jeu/ecran/mecaniques.js';
 import { preparerNiveauPourLeJeu } from '../jeu/ecran/regles-ecran.js';
@@ -20,6 +25,7 @@ import { lireDroits } from './acces.js';
 import { creerBanniere } from './banniere.js';
 import { creerEcranAdmin, creerIconeAdmin } from './ecran-admin.js';
 import { modeTestDuJeu } from './mode-test.js';
+import { creerOutils } from './outils/outils.js';
 import {
   calculerEtatDeLaCarteDeTest, lignesDuBlocAdmin, optionsDePartieDeTest, resumeDuNiveauPourAdmin, texteEtatDeLaQuestion, TEXTES_DU_MODE_TEST,
 } from './regles.js';
@@ -43,8 +49,10 @@ export function creerSourceDeTest({ modeTest, preparer }) {
       return { index, etat: calculerEtatDeLaCarteDeTest(cheminDe(index)), apparence: 'test', etoilesVisibles: false };
     },
     ecouter(fn) {
-      modeTest.evenements.addEventListener('mode-test-change', fn);
-      return () => modeTest.evenements.removeEventListener('mode-test-change', fn);
+      // Une correction des outils redessine la carte comme une entrée ou une sortie (lot 315).
+      const noms = ['mode-test-change', 'contenu-de-test-change'];
+      noms.forEach((nom) => modeTest.evenements.addEventListener(nom, fn));
+      return () => noms.forEach((nom) => modeTest.evenements.removeEventListener(nom, fn));
     },
   };
 }
@@ -60,7 +68,12 @@ export function creerFournisseurDuModeTest({ modeTest, sourceDeTest, fournisseur
 }
 
 // Lignes du bloc Admin d'une fiche : identifiants, nombres et codes seulement.
-export function lignesDeLaFiche({ index, etat, idNiveau, registre }) {
+export function lignesDeLaFiche(demande) {
+  return lignesTouchablesDeLaFiche(demande).map((l) => l.texte);
+}
+
+// Les mêmes lignes, avec la question qu'un appui ouvre dans les outils (lot 315).
+export function lignesTouchablesDeLaFiche({ index, etat, idNiveau, registre, depart = index, archivees = new Map() }) {
   const prep = preparerNiveauPourLeJeu(index, idNiveau, registre);
   const niveauPrepare = { ...prep.niveauPrepare, ecartees: [...prep.niveauPrepare.ecartees, ...prep.ecarteesParLeJeu] };
   const resume = resumeDuNiveauPourAdmin(niveauPrepare, index.etatDesQuestions);
@@ -72,49 +85,74 @@ export function lignesDeLaFiche({ index, etat, idNiveau, registre }) {
     const { motif } = nuancesDuNiveau({ index, idNiveau });
     if (motif) codes.push(motif);
   }
-  return lignesDuBlocAdmin({ resume, codes });
+  // La composition de l'index a perdu les questions archivées : celle de départ les nomme.
+  const archiveesDuNiveau = (depart.compositionParNiveau.get(texte(idNiveau)) ?? []).map((l) => texte(l.Question)).filter((id) => archivees.has(id));
+  return lignesDuBlocAdmin({
+    resume, codes, presente: (id) => index.questionsParId.has(id), archivees: [...new Set(archiveesDuNiveau)],
+  });
 }
 
-function blocAdmin(lignes) {
+function blocAdmin(lignes, surQuestion) {
   const bloc = document.createElement('div');
   bloc.className = 'bloc-admin';
   const titre = document.createElement('p');
   titre.className = 'bloc-admin-titre';
   titre.textContent = TEXTES_DU_MODE_TEST.titreBlocAdmin;
   bloc.append(titre);
-  for (const l of lignes) {
-    const p = document.createElement('p');
-    p.className = 'bloc-admin-ligne';
-    p.textContent = l;
-    bloc.append(p);
+  for (const { texte: contenu, question } of lignes) {
+    const ligne = document.createElement(question ? 'button' : 'p');
+    ligne.className = 'bloc-admin-ligne';
+    ligne.textContent = contenu;
+    if (question) {
+      ligne.type = 'button';
+      ligne.addEventListener('click', () => surQuestion(question));
+    }
+    bloc.append(ligne);
   }
   return bloc;
 }
 
 let demarre = false;
 
-export async function demarrerModeTest() {
+// Les deux dépendances ne servent qu'à la page de vérification (lot 315) : sans argument, celles de l'appli.
+export async function demarrerModeTest({ origineDuContenu: origineEssai, appelerServeur: serveur = appelerServeur } = {}) {
   if (demarre) return;
   demarre = true;
   const modeTest = modeTestDuJeu;
   const progression = demarrerProgression();
+  // Chargé ici et non en tête : ce module touche à la page dès son import, et les tests Node importent celui-ci.
+  let origine = () => null;
+  if (!origineEssai) import('../contenu/demarrage.js').then((contenu) => { origine = contenu.origineDuContenu; });
+  const origineDuContenu = () => (origineEssai ?? origine)();
   const sourceDeTest = creerSourceDeTest({ modeTest, preparer: (index, id) => preparerPourLeChemin(index, id, registreDesMecaniques()) });
   definirFournisseurDOptions(creerFournisseurDuModeTest({ modeTest, sourceDeTest, fournisseurNormal: progression.fournisseurDOptions }));
 
   definirComplementDeFiche(({ etat, index, idNiveau, apparence }) => {
     if (!modeTest.estActif() || apparence !== 'test' || index !== modeTest.indexAdmin()) return null;
-    return blocAdmin(lignesDeLaFiche({ index, etat, idNiveau, registre: registreDesMecaniques() }));
+    const lignes = lignesTouchablesDeLaFiche({
+      index, etat, idNiveau, registre: registreDesMecaniques(), depart: modeTest.indexDeDepart(), archivees: modeTest.archiveesDeLaSession(),
+    });
+    // Rien n'est touchable en jeu fictif.
+    const touchables = origineDuContenu() === 'serveur' ? lignes : lignes.map((l) => ({ ...l, question: null }));
+    return blocAdmin(touchables, (question) => fermerLaFiche(() => outils.ouvrir({ question })));
+  });
+
+  const outils = creerOutils({
+    modeTest, appelerServeur: serveur, origineDuContenu, ouvrirFiche, ouvrirDialogue, annoncer, suspendreLaPartie, reprendreLaPartie,
+    registre: registreDesMecaniques,
   });
 
   // Sortie : la partie de test en cours est quittée sans confirmation (un re-test passe par l'écran de fin, seul à libérer le lancement),
   // puis l'écran enfant restant est fermé d'office ; rien n'est enregistré, la carte normale revient.
   function sortir() {
+    outils.fermerSurLeChamp();
     quitterLaPartie({ confirmer: false });
     fermerLaFiche(null, { immediat: true });
     fermerLEcranEnfant();
     modeTest.quitter();
   }
-  const banniere = creerBanniere({ surQuitter: sortir });
+  const banniere = creerBanniere({ surQuitter: sortir, surOutils: () => outils.ouvrir() });
+  let questionAffichee = null;
 
   modeTest.evenements.addEventListener('mode-test-change', () => {
     if (modeTest.estActif()) {
@@ -132,9 +170,28 @@ export async function demarrerModeTest() {
   // Seconde ligne de la bannière : l'état de la question affichée, vide hors d'une question.
   evenementsDuJeu.addEventListener('question-affichee', (e) => {
     if (e.detail?.modeTest !== true || !modeTest.estActif()) return;
-    banniere.definirEtat(texteEtatDeLaQuestion(e.detail.question, modeTest.indexAdmin()?.etatDesQuestions ?? null));
+    questionAffichee = e.detail.question;
+    ecrireLEtat();
+    outils.noterQuestion(questionAffichee);
+    // Aucun outil en jeu fictif : les identifiants fictifs existent aussi dans le vrai fichier Contenu.
+    banniere.montrerOutils(origineDuContenu() === 'serveur');
   });
-  evenementsDuJeu.addEventListener('partie-fermee', () => banniere.definirEtat(''));
+  evenementsDuJeu.addEventListener('partie-fermee', () => {
+    questionAffichee = null;
+    banniere.definirEtat('');
+  });
+  modeTest.evenements.addEventListener('contenu-de-test-change', () => {
+    if (questionAffichee !== null) ecrireLEtat();
+  });
+  // Le bouton « Outils » reste sur l'écran de fin, jusqu'à sa sortie.
+  surLiberation(() => {
+    outils.oublierLaPartie();
+    banniere.montrerOutils(false);
+  });
+
+  function ecrireLEtat() {
+    banniere.definirEtat(texteEtatDeLaQuestion(questionAffichee, modeTest.indexAdmin()?.etatDesQuestions ?? null));
+  }
 
   // La ligne « Admin » de Profil n'apparaît qu'une fois le droit « contenu » confirmé (lot 303 : refait à chaque connexion).
   // Décision de l'auteur du 11 décembre 2026 : un sous-menu de Profil, pas une entrée de la navigation du bas.

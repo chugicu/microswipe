@@ -1,0 +1,127 @@
+/* Fiche des outils de correction du mode test (lot-315.md § 6.10 ; design system § 12.5). Seulement des var(--…). */
+
+.outils {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--ecart-formulaire);
+}
+
+.outils-titre {
+  margin: 0;
+  font: var(--texte-bouton-2);
+}
+
+.outils-identifiant {
+  margin: 0;
+  font: 400 0.8125rem/1.4 var(--police-chasse-fixe);
+}
+
+.outils-choix {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+
+.outils-liste {
+  display: flex;
+  flex-direction: column;
+}
+
+.outils-ligne {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-3);
+  box-sizing: border-box;
+  min-height: var(--outils-hauteur-ligne);
+  margin: 0;
+  padding: var(--esp-2) 0;
+  border: 0;
+  background: none;
+  color: var(--texte);
+  font: var(--texte-lien);
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.outils-ligne:focus-visible {
+  outline: var(--anneau-focus) solid var(--bleu);
+  outline-offset: calc(-1 * var(--decalage-focus));
+}
+
+.outils-champ {
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--esp-2) var(--esp-3);
+  resize: none;
+}
+
+.outils-champ-moyenne {
+  height: var(--outils-hauteur-moyenne);
+}
+
+.outils-champ-message {
+  height: var(--signalement-hauteur-message);
+}
+
+.outils-champ-reponse {
+  height: var(--signalement-hauteur-reponse);
+}
+
+.outils-erreur-champ,
+.outils-note {
+  margin: 0;
+  font: var(--texte-petit);
+}
+
+.outils-erreur-champ {
+  color: var(--faux);
+}
+
+.outils-erreur-champ[hidden] {
+  display: none;
+}
+
+.outils-note {
+  color: var(--texte-2);
+}
+
+.outils-principal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--esp-2);
+  width: 100%;
+}
+
+.outils-retour {
+  align-self: center;
+}
+
+/* Bannière : « Outils » à gauche de « Quitter » ; ligne touchable du bloc Admin de la fiche d'un niveau. */
+.banniere-test-actions {
+  display: flex;
+  gap: var(--esp-2);
+}
+
+.banniere-test-outils[hidden] {
+  display: none;
+}
+
+button.bloc-admin-ligne {
+  display: block;
+  width: 100%;
+  min-height: var(--hauteur-champ);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}

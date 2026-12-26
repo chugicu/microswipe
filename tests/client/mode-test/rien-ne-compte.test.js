@@ -191,9 +191,9 @@ test('21 bis. fournisseur du lancement : options de test quand le mode est actif
 });
 
 // Critères 2 à 5 du § 9.
-test('structure : règles pures, aucun stockage, aucun réseau, aucun outil de correction', () => {
+test('structure : règles pures, aucun stockage, aucun réseau', () => {
   const dossier = new URL('../../../client/mode-test/', import.meta.url);
-  const fichiers = readdirSync(dossier);
+  const fichiers = readdirSync(dossier, { recursive: true }).filter((f) => /\.(js|css)$/.test(f)); // lot 315 : sous-dossier outils/
   const sansCommentaires = (t) => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
   const regles = sansCommentaires(readFileSync(new URL('regles.js', dossier), 'utf8'));
   assert.ok(!/\bdocument\b|\blocation\b|indexedDB|\bDate\b|Math\.random/.test(regles), 'regles.js touche la page, l\'adresse, la base, l\'heure ou le hasard');
@@ -201,6 +201,5 @@ test('structure : règles pures, aucun stockage, aucun réseau, aucun outil de c
     const t = sansCommentaires(readFileSync(new URL(f, dossier), 'utf8'));
     assert.ok(!/indexedDB|localStorage|sessionStorage/.test(t), `${f} : stockage`);
     assert.ok(!/\bfetch\b|XMLHttpRequest/.test(t), `${f} : réseau`);
-    assert.ok(!/Corriger|Suggérer|Archiver|Valider|Outils/.test(t), `${f} : outil de correction`);
   }
 });
