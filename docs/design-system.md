@@ -49,7 +49,7 @@ Questions posées après l'audit de la maquette ; réponses de l'auteur.
 | 13 | Milieux des mondes 4 à 12 | **Fournis par l'auteur.** Ce document fixe les clés des mondes 1 à 3 et une clé de secours (§ 3.8). |
 | 14 | Textes du mode test | Ceux de la spec 213, § 6.4, **confirmés**. Bannière orange foncé, en haut. |
 | 15 | Outils de correction | Bouton « Outils » dans la bannière, qui ouvre une fiche d'actions. Textes confirmés : « Cette correction touche N questions. Elles sortent du jeu des internes jusqu'à validation. » et « Valider · <source>, p. <page> ». |
-| 16 | Import annuel et recalcul | Écrans pensés pour l'**ordinateur**, encore utilisables sur téléphone. |
+| 16 | Import annuel et recalcul | ~~Écrans pensés pour l'**ordinateur**, encore utilisables sur téléphone.~~ **Remplacée le 26 décembre** (spec 501) : l'espace Admin reste dans la colonne de 768 px (§ 13.2). |
 
 Les autres choix de ce document (durées, courbes, espacements, polices hébergées, animations en boucle) sont des choix de conception faits par Claude et annoncés à l'auteur.
 
@@ -105,7 +105,7 @@ Le 24 novembre, avec la spec 105 (écarts du point 79 de l'index) ; le 3 décemb
 | 55 | Objets de paillasse (7 déc., spec 202) | **Quinze objets**, un par monde, choisis pour rappeler son thème. Les quatre de la toile gardent leur place ; les lunettes, le papier griffonné et la trace de tasse ferment la liste. Le lot 202 les dessine tous ; **l'auteur valide les onze nouveaux sur le catalogue avant le commit**. Remplace la liste de sept du § 9.18. |
 | 56 | Focus sur la paillasse sombre (7 déc., spec 203) | Anneau **`--orange`, 3 px, décalé de 3 px**, sur tous les éléments de la paillasse sombre, bouton « Jouer » du boss compris ; il ne paraît qu'au clavier (§ 8). Refusés : le bleu clair de la toile, or, blanc, crème, anneau double, aqua. |
 | 57 | Écrans de jeu (7 déc., spec 204) | **Pas de maquette préalable** : chaque spec fixe la direction à partir du cadre de ce document ; les valeurs nouvelles, marquées « (proposé) » ou « (maquette) » dans le tableau de jetons de la spec, se jugent sur captures du vrai écran (§ 14.1). |
-| 58 | Correction (7 déc., spec 204) | **En campagne, au fil de l'eau** : la correction suit chaque réponse. **En classé, à la fin de la partie seulement** (lot 404) (§ 7.5). |
+| 58 | Correction (7 déc., spec 204 ; classé changé le 26 déc., spec 404) | **En campagne, au fil de l'eau** : la correction suit chaque réponse. **En classé** : juste ou faux après chaque réponse, rien de plus ; la correction vient au rejeu (§ 7.5). |
 | 59 | Apparence sombre du jeu (7 déc., spec 204) | En **alternative** à l'écran de jeu clair : verre dépoli sur paillasse sombre (« proposition 3 »), jetons `--verre-*` (§ 3.13). **Exception à la décision 1.** Pas encore de réglage pour la choisir (§ 15, point 21). |
 | 60 | Carte et directions du swipe (7 et 8 déc., spec 204) | **Carte d'encre**, grain sombre, ombre `--ombre-4` ; **boutons de direction en relief d'encre**, technique du bouton principal ; sur téléphone, **variante « B »** : les directions au-dessus et en dessous de la carte, carte pleine largeur, étiquettes toujours devant elle ; à cinq directions, un bouton flottant au milieu à droite (§ 7.4). |
 | 61 | Bandeau « Faux » (8 déc., spec 204 amendée) | **Il ne bloque pas** : plus de panneau ni de bouton « Continuer » ; un bandeau compact dans la réserve donne « La bonne réponse : … » (§ 7.5). Au swipe, il reste 5 s ou jusqu'à la réponse suivante ; après la dernière question, il reste jusqu'à un appui ou 5 s. |
@@ -550,7 +550,7 @@ Toute séquence de plus de 400 ms se passe d'un toucher n'importe où : elle sau
 
 ### 6.8 Vibration et sons
 
-- **Vibration** (G14) : 30 ms à une réponse fausse, désactivable dans Profil. Sur iPhone, où le navigateur ne la permet pas, le réglage est masqué (décision du lot 108). Porté par le **lot 215** (ajouté le 7 décembre), sur l'événement `correction` de l'écran de jeu.
+- **Vibration** (G14, lot 215) : 30 ms à une réponse fausse (`--duree-vibration`), **activée par défaut**, aussi en mode test ; une lame de Profil qui bascule la coupe, et l'activer fait vibrer une fois. Sur iPhone, où le navigateur ne la permet pas, le réglage est masqué (décision du lot 108). Porté par le **lot 215** (ajouté le 7 décembre), sur l'événement `correction` de l'écran de jeu.
 - **Sons** : aucun au lancement (aucun lot ne les porte). S'ils arrivent, ils seront coupés par défaut.
 
 ---
@@ -576,12 +576,12 @@ Toute séquence de plus de 400 ms se passe d'un toucher n'importe où : elle sau
 
 ### 7.3 Sur la carte, après une partie
 
-Enchaînement au retour sur la carte ; total au plus 1,5 s ; passable d'un toucher.
+Enchaînement au retour sur la carte ; total au plus 2,5 s (spec 212) ; passable d'un toucher. **Les durées en service sont celles de `client/design/jetons.css`** (`--carte-…`) ; celles des tableaux ci-dessous sont les valeurs d'origine. **Niveau rejoué** : seules les étoiles gagnées s'animent, sans annonce. Un dessin qui change passe par un fantôme.
 
 | Étape | Animation | Début | Durée | Courbe |
 |---|---|---|---|---|
 | Niveau réussi | La colonie pousse (échelle 0,05 → 1,08 → 1) | 0 | 400 ms | rebond |
-| Étoiles (pastille de la carte) | Une par une, gauche, droite, puis milieu : échelle 0 → 1,18 → 1 et rotation −35° → 0 | 300 ms, puis toutes les 350 ms | 420 ms chacune | rebond |
+| Étoiles (pastille de la carte) | Une par une, **de gauche à droite** (spec 212) : échelle 0 → 1,18 → 1 et rotation −35° → 0 | 300 ms, puis toutes les 350 ms | 420 ms chacune | rebond |
 | Annonce | « Niveau réussi · 2 étoiles » | 300 ms | 240 ms à l'entrée, 2 s affichée, 240 ms à la sortie | sortie / entrée |
 | Niveau suivant | La strie se dessine jusqu'au point suivant | 700 ms | 600 ms | standard |
 | Point suivant | Ses ondes commencent | 1 300 ms | — | — |
@@ -595,13 +595,11 @@ Enchaînement au retour sur la carte ; total au plus 1,5 s ; passable d'un touch
 | Descente | La carte défile jusqu'à la boîte suivante | 300 ms | 700 ms | standard |
 | Couvercle | Il se soulève de 14 px, puis glisse vers le haut à droite en tournant de 16° et s'efface | 1 000 ms | 160 ms + 340 ms | standard, puis entrée |
 
-**Monde maîtrisé** : au moment où le monde le devient, un seul reflet passe sur ses colonies dorées (1 200 ms, une fois), puis elles restent fixes.
+**Monde maîtrisé** : au moment où le monde le devient, un seul reflet passe sur ses colonies dorées (une fois), puis elles restent fixes ; annonce « Monde N maîtrisé ». Si le monde suivant s'ouvre en même temps : le reflet d'abord, la descente ensuite.
 
 **Ondes du niveau en cours** : deux anneaux orange qui grandissent de 1 à 2,1 et s'effacent, 1 800 ms, le second décalé de 900 ms. L'étiquette « Jouer » est fixe.
 
 **Contamination** : le voile apparaît en fondu (400 ms) à l'ouverture de la carte, puis reste fixe. Quand on rejoue le niveau : il se contracte à 0,4 et s'efface (400 ms, entrée), annonce « Colonie assainie ».
-
-**Révélation** : au premier affichage d'un niveau révélation joué, zoom de loupe (échelle 0,5 → 1,18 → 1, flou retiré, 400 ms, rebond).
 
 Aucune de ces animations ne joue après une partie du mode test (spec 213, § 6.7).
 
@@ -619,6 +617,7 @@ Aucune de ces animations ne joue après une partie du mode test (spec 213, § 6.
 - **Aspect** (décision 60) : carte d'encre avec grain sombre et ombre `--ombre-4` ; boutons en relief d'encre, calque allumé crème ; en apparence sombre (décision 59), carte et boutons en verre dépoli.
 - **Fluidité** (mesures sur iPhone du 8 décembre) : une seule pose par image d'écran ; mesures et jetons lus une fois à l'appui ; les matières du fond et les calques allumés ont leur propre calque.
 - La carte suivante est déjà en place, sous la première, à l'échelle 0,96 ; elle passe à 1 en 240 ms.
+- **Vrai/faux éclair** (lot 602, pas encore codé) : deux directions et un chrono de dix secondes ; aucun chrono en mode test.
 
 ### 7.5 Retour juste / faux
 
@@ -633,8 +632,8 @@ Tranché par les specs 204 à 206 et le code des 8 et 9 décembre (décisions 58
 - **Lien « Signaler »** (lot 311, validé par l'auteur le 25 décembre) : dans la tête du bandeau « Faux », compact ou déplié, **sous « Faux », à gauche** ; `--texte-legende`, graisse 700, souligné, couleur du texte de la tête. La bonne réponse garde sa largeur, la tête sa hauteur. Sa zone touchable couvre tout le bloc « ✕ Faux » (au moins `--signalement-zone-lien`, 44 px) : y toucher ouvre le formulaire, sans mener à la suite. Une fois envoyé : « Signalé », non souligné, `--opacite-desactive`, inactif.
 - Le bandeau porte toujours un texte (« Juste », « Faux », la bonne réponse ou « N sur T bien placées ») : jamais la couleur seule.
 - **Enchaînement** : le swipe s'empile (carte suivante dessous, § 7.4) ; le QCU, le QCM et le Tri passent **en fondu** : après une réponse juste, `--duree-lecture-correction` (700 ms) laisse lire la correction, puis la question sort vers la gauche de `--deplacement-question` (24 px) en fondu et la suivante entre de la droite, 240 ms chacune ; entre une question de swipe et une autre mécanique, toujours en fondu.
-- **En classé** (lot 404), la correction ne vient qu'à la fin de la partie (décision 58).
-- **L'explication** (P1) : sa place dans ce bandeau compact est à trancher dans la spec 207.
+- **En classé** (lot 404, pas encore codé) : le bandeau dit « Juste » ou « Faux », rien entre les deux et rien de plus (décision 58).
+- **L'explication** (P1, lot 207) : quand la question en a une, le bandeau « Faux » **se déplie** au-dessus des commandes (corps en paillasse claire, au plus 60 % de la zone de jeu, qui défile) et **attend un appui pour toutes les mécaniques**, swipe compris. Sans explication, rien ne change.
 - Mouvement réduit : bandeaux et changements de question en fondu de 120 ms, sans déplacement ; pas de secousse ni de rebond ; le temps de lecture reste.
 
 ### 7.6 Changements d'écran
@@ -726,9 +725,12 @@ Chaque composant a les états : repos, appui (§ 7.1), focus (§ 8), désactivé
 | `qcm` | QCM |
 | `tri` | Tri |
 | `intrus` | Intrus |
+| `arbre` (lot 603) | Arbre |
+| `mesures` (lot 606) | Conduite |
+| autres mécaniques de la phase 6 | Libellé dans la spec du lot |
 | **toute autre valeur** | Jeu |
 
-Ajouter une mécanique = ajouter une ligne à cette table (et au client) ; « Jeu » couvre une mécanique tant que sa ligne n'existe pas. **Au 9 décembre, le client n'a pas la ligne `qcm`** (`LIBELLES_DES_MECANIQUES`, lot 202) : un niveau QCM s'affiche « Jeu » (§ 15, point 19).
+Ajouter une mécanique = ajouter une ligne à cette table (et au client) ; « Jeu » couvre une mécanique tant que sa ligne n'existe pas.
 
 ### 9.5 Étoiles
 
@@ -753,7 +755,6 @@ Les anciens encadrés sont remplacés par **une ligne en italique** sous le titr
 |---|---|---|
 | Version simplifiée | `--orange-texte` | « Certaines nuances t'attendent plus loin dans le jeu. » (avec le tampon, § 9.17) |
 | À réviser | `--texte-2` | « La colonie se contamine avec le temps. Rejoue le niveau pour l'assainir. » |
-| Révélation non jouée | `--texte-2` | « Ce niveau ne se dévoile qu'en le jouant. » |
 
 Restent des encadrés : l'erreur (`--faux-clair`, texte `#9A2A22`, toujours suivi d'une action si possible) et l'information de l'Admin (`--bleu-clair`). L'indice de certitude (P3) est réservé : aucun lot ne le porte.
 
@@ -765,7 +766,7 @@ Hauteur 704 px (au plus 88 % de l'écran ; au-delà, le contenu défile) ; rayon
 
 Pastille `--texte` (fond) et texte blanc 14 600, rayon pastille, `--ombre-4`, centrée en haut de l'écran (sous la marge de sécurité, la barre du haut étant masquée). Une ligne, au plus 32 caractères. Lue par les lecteurs d'écran. Sert aussi de bulle quand on touche un niveau verrouillé : « Réussis le niveau précédent ».
 
-« Au plus 32 caractères » est une **règle de rédaction** des lots qui appellent l'annonce, pas un contrôle : un texte plus long s'affiche quand même, sur une ligne (composant `annoncer`, lot 202). « Boss réussi · le monde 12 s'ouvre » en fait 33 : à régler au lot 208 ou 212 (§ 15, point 17).
+« Au plus 32 caractères » est une **règle de rédaction** des lots qui appellent l'annonce, pas un contrôle : un texte plus long s'affiche quand même, sur une ligne (composant `annoncer`, lot 202). « Boss réussi · le monde 12 s'ouvre » en fait 33 : **exception acceptée** (spec 212).
 
 ### 9.10 Indicateur de chargement
 
@@ -784,7 +785,7 @@ Référence visuelle : planche G2 de la toile (décision 40).
 
 ### 9.12 Champs (Admin, outils du mode test)
 
-Libellé au-dessus (13 600, `--texte`), champ 44 px de haut (plus pour un texte long), bord 1,5 px `--bordure-forte`, rayon 8, focus `--bleu` 2 px. Erreur sous le champ, en `--faux` 13 avec une icône.
+Libellé au-dessus (13 600, `--texte`), champ 44 px de haut (plus pour un texte long), bord 1,5 px `--bordure-forte`, rayon 8, focus `--bleu` 2 px. Erreur sous le champ, en `--faux` 13 avec une icône. **Le texte d'un champ est à 16 px** (lot 303 : en dessous, l'iPhone agrandit la page).
 
 **Formulaire de signalement** (lot 311, validé par l'auteur le 25 décembre) : pendant la partie, dans une fiche (§ 9.8) ; dans la revue, déplié sous l'entrée. De haut en bas : le titre de la question (`--texte-corps`, 700), une phrase d'introduction (`--texte-corps`, `--texte-2`), le message (hauteur `--signalement-hauteur-message`, 120 px), la réponse proposée, facultative (`--signalement-hauteur-reponse`, 72 px), « Envoyer » en bouton principal sur toute la largeur, inactif sans message, puis « Annuler » en lien d'action. Texte des champs à 16 px, aucun texte indicatif. Après l'envoi, annonce « Merci, c'est noté. » (§ 9.9).
 
@@ -799,7 +800,7 @@ Référence visuelle : planche F de la toile, téléphones 3 et 4. Carte en pail
    - **consignes** (iPhone, décision 43) : deux étiquettes encre (`--encre` / `--creme`, `--texte-etiquette`, rayon pastille, padding 6 / 12 / 6 / 10 px, icône de 16 px, ombre de l'étiquette) séparées par une flèche (`--texte-2`), centrées et passant à la ligne s'il le faut : « Partager » (icône de partage) puis « Sur l'écran d'accueil » (carré avec un plus) ; décoratives (ignorées des lecteurs d'écran) ; dessous, le texte de la spec 103, centré, `--texte-corps`, `--texte-2` ;
 4. lien d'action « Plus tard ».
 
-Textes : ceux de la spec 103, et les deux étiquettes ci-dessus. Dans Profil, la carte prend la place de la ligne « Installer l'appli sur l'écran d'accueil » (§ 10 bis) ; sur l'écran de fin de niveau, elle a sa place (lot 207).
+Textes : ceux de la spec 103, et les deux étiquettes ci-dessus. Dans Profil, la carte prend la place de la ligne « Installer l'appli sur l'écran d'accueil » (§ 10 bis) ; sur l'écran de fin de niveau, elle monte dans une feuille, après la séquence (lot 207).
 
 ### 9.14 Logo
 
@@ -965,7 +966,6 @@ En attendant le lot qui le remplit (Modes, Collection) : au centre de la zone de
 | `ouvert`, niveau courant | Anneau `--orange` 3 px, cœur blanc, deux ondes | Étiquette « Jouer » (`--orange`, texte `#2A1600`) |
 | `ouvert`, autre | Anneau `--orange` fixe | — |
 | `verrouille` | Cercle pointillé blanc | — |
-| `verrouille`, révélation | Loupe dans un cercle pointillé | — |
 | Boss `verrouille` | Bouclier dans un cercle pointillé ; pastille « ★ 9 / 12 » dessous si seules les étoiles manquent | — |
 | Boss `ouvert` | Bouclier, anneau `--orange` et ondes s'il est le niveau courant | — |
 | Boss `reussi` | Colonie de boss en `--or`, bouclier doré, meilleur score en % | — |
@@ -978,7 +978,7 @@ Libellés pour les lecteurs d'écran : « Niveau 4 : <titre>, réussi, 2 étoile
 ### 10.5 Toucher un point
 
 - `reussi` ou `ouvert` : ouvre la fiche (§ 7.2).
-- `verrouille`, niveau normal ou révélation : annonce « Réussis le niveau précédent » (§ 9.9).
+- `verrouille`, niveau normal ou révélation : annonce « Réussis le niveau précédent » (§ 9.9). Rien ne distingue une révélation avant sa première partie (lot 211).
 - Boss `verrouille` : ouvre la fiche du boss verrouillé (§ 11).
 - Point d'un monde fermé : non touchable (sous le couvercle).
 
@@ -997,7 +997,7 @@ Référence visuelle : planche E1 et fiche de la planche « B + D ». De haut en
    - la **consigne**, lue dans les données, 14 px, centrée, en lignes équilibrées.
 7. **Repères** : « 12 questions » et « Meilleur : 2 étoiles » (ou « Pas encore joué »), 13 px, `--texte-2`, centrés.
 8. **Bouton principal** « Jouer » ou « Rejouer » (§ 9.1), en bas.
-9. **Lien d'action** « Revoir les fiches espèces », seulement si le niveau mène à au moins une fiche débloquée.
+9. **Lien d'action** « Revoir les fiches espèces », seulement si le niveau mène à au moins une fiche débloquée. Pour une révélation déjà jouée : « Revoir la nuance » (lot 211).
 
 Fond : paillasse claire (§ 9.19), avec l'objet du monde (§ 9.18).
 
@@ -1015,7 +1015,27 @@ Référence visuelle : planche F de la toile.
   3. « ELO 1012 · provisoire » (ligne d'information, lot 402).
   4. « Style des dessins : cartoon » ou « : sérieux » (ligne d'action, lot 216 ; ordre 45, après la vibration et avant le verrou) ; un appui ouvre une feuille à deux cartes illustrées, appliquées tout de suite. Icône `style` (crayon et trait, `lot-216.md` § 6.1), **à valider par l'auteur**.
 
-  Une ligne sans texte n'apparaît pas. Un lot qui ajoute une ligne (vibration, par exemple) l'insère à sa place dans cet ordre.
+  Une ligne sans texte n'apparaît pas. Un lot qui ajoute une ligne prend un ordre libre et l'écrit ici et dans l'index (point 84).
+
+  | Ordre | Ligne | Lot |
+  |---|---|---|
+  | 5 | Compte | 303 |
+  | 10 | Installer l'appli | 106 |
+  | 15 | Pré-test, post-test | 313 |
+  | 20 | Réponses en attente | 309 |
+  | 25 | Retours sur les signalements | 503 |
+  | 30 | ELO | 402 |
+  | 32 | Tableau de bord personnel | 507 |
+  | 34 | Badges | 701 |
+  | 40 | Vibration | 215 |
+  | 45 | Style des dessins | 216 |
+  | 50 | Verrou | 303 |
+  | 60, 70 | Classement ; notice | 312 |
+  | 80 | Admin | 213 |
+  | 85 | Résultats des tests | 314 |
+  | 95 | Voir la spec (icône `copier`) | 504 |
+
+  Les lots 313, 314, 402, 503, 504, 507 et 701 ne sont pas encore codés ; l'aspect de leurs lignes reste à valider par l'auteur.
 - **Admin** : écran du lot 213, puis du lot 501 (§ 13).
 
 ---
@@ -1058,7 +1078,7 @@ Raisons du verrouillage calculées par la progression (spec 208, § 6.4, règle 
 
 - En haut de **tous** les écrans tant que le mode test est actif, au-dessus de tout (plan 70), sous la marge de sécurité. **Les écrans se décalent vers le bas de la hauteur de la bannière** : elle ne recouvre aucune commande.
 - Fond `--orange-fonce`, texte blanc. Hauteur fixe : 44 + 28 px, pour que rien ne saute quand la seconde ligne se remplit.
-- **Ligne 1** (44 px) : « Mode test » (15 700) à gauche ; à droite, le bouton « Outils » (phase 3, § 12.5 ; visible pendant une question seulement) puis le bouton « Quitter » (bouton à contour blanc 1,5 px, texte blanc, 44 px de haut).
+- **Ligne 1** (44 px) : « Mode test » (15 700) à gauche ; à droite, le bouton « Outils » (phase 3, § 12.5 ; visible depuis la première question jusqu'à la sortie de l'écran de fin, spec 315) puis le bouton « Quitter » (bouton à contour blanc 1,5 px, texte blanc, 44 px de haut).
 - **Ligne 2** (28 px) : le texte de l'état de la question (spec 213, § 6.8), en police à chasse fixe 13 px, sur une ligne, coupé par des points de suspension ; un toucher la déplie en entier sur plusieurs lignes, un second la replie. Vide hors d'une question.
 - Elle n'affiche **que des identifiants, des nombres et des codes**, jamais un énoncé, une réponse ni une valeur.
 
@@ -1087,7 +1107,7 @@ Les deux messages d'échec s'affichent dans un encadré d'erreur sur l'écran Ad
 Après les blocs habituels, un **bloc Admin** : fond `--surface-2`, bord pointillé 1,5 px `--orange-fonce`, rayon 14, titre « Admin » (12 700, `--orange-fonce`), puis les lignes de la spec 213 (§ 6.8) en chasse fixe 13 :
 
 - « Internes : 3 questions servies sur 5 prévues » ;
-- une ligne par question écartée : « Q-000012 : <motif> » ;
+- une ligne par question écartée : « Q-000012 : <motif> » ; avec le lot 315, une ligne touchée ouvre les outils sur cette question ;
 - sur la fiche du boss : une ligne par anomalie (code de la spec 208, § 6.3).
 
 ### 12.5 Outils de correction (phase 3, lot 315)
@@ -1096,8 +1116,9 @@ Après les blocs habituels, un **bloc Admin** : fond `--surface-2`, bord pointil
 - Actions, une ligne de 56 px chacune (icône, libellé 15 600, chevron) : **Corriger la rédaction**, **Corriger la réponse**, **Suggérer une correction**, **Archiver la question**, **Valider**.
 - Chaque action ouvre un écran de la même fiche, avec ses champs (§ 9.12) et un bouton principal.
 - **Corriger la réponse** : avant d'enregistrer, un dialogue (§ 9.11) : « Cette correction touche N questions. Elles sortent du jeu des internes jusqu'à validation. », boutons « Enregistrer » et « Annuler ».
-- **Valider** : bouton principal « Valider · <source>, p. <page> » (par exemple « Valider · Source fictive 2026, p. 12 »), la source et la page venant du fait testé.
-- **Archiver** : dialogue de confirmation ; ne se ferme pas d'un toucher sur le voile.
+- **Valider** : bouton principal « Valider · <source>, p. <page> » (par exemple « Valider · Source fictive 2026, p. 12 »), la source et la page venant du fait testé ; « Valider » seul s'il y a plusieurs sources ou plus de 40 caractères (spec 316). **Le bouton est à la fin du contenu, jamais collé en bas** : on ne valide que ce qu'on a fait défiler. « Passer » mène à la question suivante sans rien écrire.
+- **Archiver** : dialogue de confirmation ; ne se ferme pas d'un toucher sur le voile. « Rétablir » l'annule dans la même session (spec 315).
+- **Plusieurs questions vues** : un premier écran fait choisir la question (spec 315).
 - **Enregistrement** : le bouton passe à « Enregistrement… » avec l'indicateur (§ 9.10) ; réussite → annonce « Enregistré » ; échec → encadré d'erreur dans la fiche, rien n'est perdu de la saisie.
 - Les autres textes (libellés des champs, titres des écrans, confirmation d'archivage, suggestion) sont à écrire dans la spec 315 et à faire confirmer.
 - **En phase 2** (lot 213), le bouton « Outils » n'existe pas.
@@ -1109,16 +1130,19 @@ Après les blocs habituels, un **bloc Admin** : fond `--surface-2`, bord pointil
 ### 13.1 Accès et accueil
 
 - Cinquième entrée « Admin » de la navigation, pour un compte qui a le droit « contenu ».
-- **Écran Admin** : une liste d'entrées, une ligne de 56 px chacune (titre 15 600, sous-titre 13 `--texte-2`, chevron) : « Entrer en mode test » (bouton principal, spec 213), « Recalcul de l'ELO » (lot 403), « Import annuel » (lot 505) ; les entrées du lot 501 s'y ajoutent.
+- **Écran Admin** : une liste d'entrées, une ligne de 56 px chacune (titre 15 600, sous-titre 13 `--texte-2`, chevron) : « Entrer en mode test » (bouton principal, spec 213), « Recalcul de l'ELO » (lot 403), « Import annuel » (lot 505) ; les entrées du lot 501 s'y ajoutent, dans l'ordre fixé par sa spec.
 - Les écrans Admin autres que l'entrée du mode test demandent du réseau ; le texte affiché hors ligne est à écrire dans la spec 501.
 
-### 13.2 Mise en page (décision 16)
+### 13.2 Mise en page (spec 501, remplace la décision 16)
 
-- **Pensés pour l'ordinateur** : au-delà de 1 024 px de large, l'écran Admin s'élargit à 1 200 px au plus, avec la liste des entrées en colonne de gauche (240 px) et l'écran ouvert à droite. La navigation du bas reste affichée.
+- **L'espace Admin reste dans la colonne de 768 px** (§ 5.5), comme le reste de l'appli, sur ordinateur aussi. La navigation du bas reste affichée.
+- **Liste à deux étages** : la liste des entrées, puis l'écran ouvert par-dessus.
 - **Sur téléphone** : une colonne ; les tableaux défilent horizontalement dans leur cadre ; la comparaison passe en blocs empilés (§ 13.5).
 - Indicateurs de chargement permis (§ 9.10).
 
 ### 13.3 Tableau
+
+Premier emploi : lot 505.
 
 - En-tête collant, fond `--surface-2`, texte 12 700 `--texte-2`.
 - Première colonne (identifiant ou onglet) collante à gauche, en chasse fixe.
@@ -1183,8 +1207,8 @@ Référence visuelle : planche E3 et écran de fin de la planche « B + D ». Pl
 2. **La boîte** (236 px ; 300 px en mise en page large, § 5.5) avec la gélose du monde et un bout de strie ; **la colonie y pousse** (échelle 0,05 → 1,08 → 1, 700 ms, rebond, après 200 ms). Au boss : un bouclier doré à la place de la colonie.
 3. **Le trio d'étoiles**, sous la boîte, sans la chevaucher (§ 9.5), qui se remplit gauche, droite, milieu (§ 14.3). Pas d'étoiles au boss.
 4. **Le score** (Bricolage 60 px) et dessous « 10 bonnes réponses sur 12 » (au boss : « Boss réussi » ou « Pas encore »).
-5. Ce que la partie débloque, sur un scotch : « Niveau suivant débloqué » ; au boss, « Monde suivant débloqué » (texte confirmé le 17 novembre).
-6. En bas : **« Continuer »** (bouton principal, flèche) et **« Rejouer »** (secondaire). « Continuer » ramène à la carte, où jouent les animations du § 7.3.
+5. Ce que la partie débloque, sur un scotch, **seulement si c'est nouveau** (lot 208) : « Niveau suivant débloqué » ; « Boss débloqué » ; au boss, « Monde suivant débloqué » (texte confirmé le 17 novembre).
+6. En bas : **« Continuer »** (bouton principal, flèche) et **« Rejouer »** (secondaire). « Continuer » ramène à la carte, où jouent les animations du § 7.3. Après une révélation, le bouton « Nouvelle nuance » (lot 211).
 
 ### 14.3 Rythme de l'écran de fin
 
@@ -1192,11 +1216,15 @@ Référence visuelle : planche E3 et écran de fin de la planche « B + D ». Pl
 |---|---|---|
 | Fondu de l'écran | 0 | 300 ms |
 | Colonie qui pousse | 200 ms | 700 ms |
-| Étoile de gauche, puis de droite, puis du milieu | 850 ms, 1 200 ms, 1 550 ms | 420 ms chacune |
-| Score | 2 000 ms | 400 ms |
-| Scotch « … débloqué » | 2 250 ms | 400 ms |
+| Étoile de gauche, puis de droite, puis du milieu | 600 ms, 1 200 ms, 1 800 ms | 1 120 ms ; 2 666 ms pour celle du milieu |
+| Score | 1 800 ms | 400 ms |
+| Scotch « … débloqué » | 2 200 ms | 400 ms |
+
+Valeurs lues dans `client/design/jetons.css` (`--fin-…`) le 26 décembre ; elles remplacent celles de la spec 207.
 
 Les boutons sont actifs dès l'ouverture. Un toucher ailleurs saute à l'état final.
+
+**Autour de l'écran de fin** (lot 207) : le re-test des questions ratées passe **avant** lui, annoncé par un intercalaire ; la **revue des explications** s'ouvre depuis lui ; l'invitation à installer (§ 9.13) monte dans une feuille, après la séquence.
 
 ---
 
@@ -1207,7 +1235,7 @@ Les boutons sont actifs dès l'ouverture. Un toucher ailleurs saute à l'état f
 3. ~~**Spec 102 à amender**~~ : amendée le 17 novembre (clés `sang`, `bcp`, `chocolat`, `neutre`).
 4. ~~**Monde maîtrisé**~~ : défini (décision 6), rejouable (décision 34), **calculé par la spec 208** (amendée le 17 novembre : boss réussi et 3 étoiles à chaque niveau jouable).
 5. ~~**Textes à confirmer**~~ : confirmés le 17 novembre : « Gagne encore N étoiles en rejouant des niveaux. » (boss verrouillé) ; « Monde suivant débloqué » (fin du boss) ; « N bonnes réponses sur M » (fin de niveau) ; « N questions » et « X % pour ouvrir le monde suivant » (fiche du boss). « Tirées au hasard » est retiré, à la demande de l'auteur.
-6. ~~**Enchaînement après une réponse**~~ : **tranché** par la spec 204 (7 décembre, amendée le 8) et le code du lot 205 (9 décembre) : § 7.5, décisions 58, 61 et 65. Reste la place de l'explication : spec 207.
+6. ~~**Enchaînement après une réponse**~~ : **tranché** par la spec 204 (7 décembre, amendée le 8) et le code du lot 205 (9 décembre) : § 7.5, décisions 58, 61 et 65. ~~Reste la place de l'explication : spec 207.~~ Place de l'explication : bandeau déplié (§ 7.5, lot 207).
 7. ~~**Écrans de jeu** : direction visuelle à maquetter avant la spec 204~~ : **sans maquette préalable** (décision 57) ; valeurs « (proposé) » jugées sur captures, lot par lot (point 20). Le geste mimé de chaque mécanique (§ 10.6) se dessine avec elle.
 8. ~~**Onglets Modes, Collection, Profil**~~ : maquettés le 3 décembre (planche F, § 10 bis). **Écran d'ouverture, connexion, espace Admin** : pas encore maquettés.
 9. **Textes des outils du mode test** autres que les deux confirmés : spec 315. **Texte hors ligne de l'espace Admin** : spec 501. **Icône de l'entrée Admin** : lot 501 ; or le lot 213 affiche l'entrée avant lui : à demander à l'auteur dans la spec 213.
@@ -1223,12 +1251,14 @@ Les boutons sont actifs dès l'ouverture. Un toucher ailleurs saute à l'état f
 
     ~~**Proposé** : un lot **109 « Grands écrans »**, juste après le 106 (ou, si le 106 n'est pas encore codé, ces reprises dans le 106 lui-même), à inscrire dans l'index avec l'accord de l'auteur.~~ **Décidé le 6 décembre** (décision 51) : le lot 106 étant déjà codé (comme tous les lots jusqu'au 108), ces reprises forment le **lot 109 « Grands écrans »** (`lot-109.md`), inséré après le 108 et inscrit dans l'index ; specs 103, 105 et 106 amendées le même jour. Jetons ajoutés en plus : `--largeur-lame-large` (440 px) et `--plan-orientation` (80). Les lots 202, 203, 204 et 207 appliquent directement le § 5.5 (contrats de l'index). La vérification sur tablette se fait sur la **Galaxy Tab S** de l'auteur, après publication du lot 109, puis à la recette (lot 319) ; le lot 108, déjà fait, n'est pas repris.
 16. ~~**Texte « Tourne ton téléphone pour jouer. »** (§ 5.5) : à confirmer par l'auteur.~~ **Confirmé par l'auteur le 6 décembre** (décision 51), avec l'icône `telephone-tourne` et le plan 80.
-17. **Annonce de plus de 32 caractères** (§ 9.9) : « Boss réussi · le monde 12 s'ouvre » en fait 33. À régler au lot 208 ou 212 : un texte plus court, ou la règle des 32 caractères relâchée.
+17. ~~**Annonce de plus de 32 caractères** (§ 9.9)~~ : exception acceptée pour l'annonce du boss (spec 212).
 18. **Textes nouveaux de la spec 202**, à confirmer par l'auteur au critère 3 du lot 202 : libellés des niveaux, du boss et des mondes pour les lecteurs d'écran (§ 10.4 ; `lot-202.md` § 6.5).
-19. **Libellé « QCM » absent du client** (relevé le 9 décembre) : `LIBELLES_DES_MECANIQUES` (lot 202) a `qcu` mais pas `qcm` ; un niveau QCM est étiqueté « Jeu » sur la carte et la fiche (§ 9.4). À corriger dans le premier lot qui touche la carte ou la fiche (index des lots, point 106).
+19. **Fait au lot 207.** ~~Libellé « QCM » absent du client~~ (relevé le 9 décembre) : `LIBELLES_DES_MECANIQUES` (lot 202) a `qcu` mais pas `qcm` ; un niveau QCM est étiqueté « Jeu » sur la carte et la fiche (§ 9.4). Corrigé (index des lots, point 106).
 20. **Valeurs « (proposé) », « (maquette) » et « (retouche) » des specs 203 à 206** (tableaux de jetons de leur § 6.1) : à juger par l'auteur sur captures (critère 3 de chaque lot, pas encore fait au 9 décembre) ; une fois validées, elles font foi comme le reste de ce document (§ 16).
 21. **Apparence sombre du jeu** (décision 59) : aucun réglage ne la choisit ; à placer (Profil ?) dans un lot, avec l'accord de l'auteur, ou à retirer.
 22. **Rapport 4 / 3 des cartes du QCU et du QCM** : écrit dans `qcu.css` faute de jeton (lot 205) ; à valider par l'auteur, puis à passer en jeton.
+
+23. **Lots en spec, pas encore codés** (reporté le 26 décembre). Leurs jetons, icônes et écrans **ne sont pas dans ce document** : ils y entrent avec leur code, une fois validés par l'auteur sur captures. À prévoir : écran Modes, « Terminer » et jauge de l'ELO (404) ; curseur à deux bornes (405) ; jauges du sprint et de la survie, bilan d'une série (407, 408) ; écran du classement (409) ; voile essayé et premier degré (410) ; pages du test (313) ; écran de l'export (314) ; bloc « Sauvegardes » (317) ; version sous les lames de Profil (319) ; trois couleurs de catégorie S, SFP, R, distinctes du retour juste / faux (604) ; écrans des mécaniques 601 à 611 ; badges, calendrier, cartes, bourse, équipes, duels, image partagée (701 à 710). Nombres au-delà de 999 : espace insécable aux milliers (404).
 
 ### Ce que les lots en tirent
 
@@ -1243,14 +1273,14 @@ Les boutons sont actifs dès l'ouverture. Un toucher ailleurs saute à l'état f
 | 203 | Fiche de paillasse (§ 10.6), fiche du boss (§ 11), médaillon et continuité (§ 9.15), focus sur la paillasse sombre (§ 8, décision 56), objet du monde (§ 9.18), contenu de la fiche dans la colonne de lecture (§ 5.5) |
 | 204 à 206 | Cadre de jeu et zone de jeu (§ 14.1, § 5.5), swipe (§ 7.4), retour juste / faux et enchaînement (§ 7.5), dessins (§ 3.9), matières des écrans de jeu (§ 3.13), geste mimé de la mécanique (§ 10.6), scotch du Tri (§ 9.16), pause d'une partie quand le téléphone est tourné (§ 5.5) ; décisions 57 à 65 |
 | 207, 208 | Écran de fin et sa boîte en mise en page large (§ 14.2, § 5.5), libellés des raisons du boss (§ 11.3) ; au lot 207, la place de l'explication dans le bandeau compact (§ 7.5) ; au lot 208, la carte branchée sur la progression à la place de la carte « tout ouverte » (§ 10.2, décision 53) et la longueur de l'annonce (§ 15, point 17) |
-| 210 | Lien « Revoir les fiches espèces » de la fiche (§ 10.6) |
-| 211, 212 | Révélation, animations de la carte (§ 7.3), monde maîtrisé (§ 10.4) |
+| 210 | Lien « Revoir les fiches espèces » de la fiche (§ 10.6). **Bestiaire** : fioles (cinq types), étagères en bois, étiquettes décalées en Caveat, liquides `--liquide-1` à `--liquide-8`, fiche espèce avec dessin au microscope ; les couleurs du Gram ne servent que sur cette fiche. Valeurs et dessins : `lot-210.md` |
+| 211, 212 | Nuance (§ 10.6, § 14.2), animations de la carte (§ 7.3), monde maîtrisé (§ 10.4) |
 | 213, 315 | Mode test (§ 12) |
 | 215 | Vibration à une réponse fausse (§ 6.8), réglage dans Profil (§ 10 bis) |
 | 216 | Objets de paillasse en deux styles (§ 9.18), couleurs du cartoon (§ 3.14), ligne de Profil (§ 10 bis) |
 | 319 | Vérification sur tablette (§ 5.5) |
 | 403, 501, 505, 506 | Espace Admin (§ 13) |
-| 404 | Correction à la fin de la partie en classé (§ 7.5, décision 58) |
+| 404 | Juste ou faux après chaque réponse en classé (§ 7.5, décision 58) |
 | 410 | « À réviser » et voile de contamination sur la carte (§ 10.4, § 7.3), mention et voile sur la fiche (§ 9.7, § 9.15) |
 
 ---

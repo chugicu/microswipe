@@ -4,6 +4,13 @@ Mémoire du projet d'une session à l'autre : lis ce fichier en premier, mets-le
 
 ## État
 
+- **Documents mis à jour en une fois (26 décembre 2026)**, à partir de `df73e49`, sans toucher au code : annexes B des specs 207 à 710 reportées dans l'index, le schéma, l'architecture, le briefing et le design system ; règle 11 de `CLAUDE.md` complétée (phrase du lot 503, acceptée par l'auteur le 26 décembre). Lots 411, 612, 613 et 710 ajoutés à l'index.
+  - **Specs pas encore dans `docs/specs/`** : 316, 317, 404 à 411, 501 à 504, 507 à 509, 601 à 611, 613, 701 à 710. L'index les dit « écrites » : elles sont dans le projet claude.ai. **Un de ces lots ne se code pas tant que sa spec n'est pas ici.**
+  - **La version de référence de l'index, du schéma, de l'architecture, du briefing et du design system est désormais celle du dépôt** : les copies du projet claude.ai et de `documents-depot/` sont plus anciennes ; ne pas les recopier ici.
+  - **Méthode** : ce qui vient d'un lot pas encore codé porte son numéro. Les jetons et les écrans de ces lots n'entrent dans le design system qu'avec leur code (§ 15, point 23).
+  - **Corrigé d'après le code** : design system § 14.3 (rythme de l'écran de fin : jetons `--fin-…`) et § 7.3 (les durées en service sont dans `jetons.css`).
+  - **Acceptées par l'auteur et écrites dans `CLAUDE.md` le 26 décembre** : restauration d'une sauvegarde (lot 317, règle 11) et projet « charge » (lot 318, conventions de code). Les lots 317 et 318 n'ont plus à les demander.
+  - **À trancher avant les lots 505 et 506** : `Champs validés` à l'import (index, point 125).
 - **Lot 312 — notice, consentement, pseudo, classement (26 décembre 2026)** : **codé, testé en Node et dans Chromium ; serveur 9 déployé sur le test et `essaiArrivee()` réussie deux fois par l'auteur le 26 décembre (critère 4 : codes attendus, `Profils` de 2 à 4 puis 4 à 4) ; passage B reste à faire ; choix 8 gardé par l'auteur ; textes et captures attendent sa validation (critère 3).** Départ : `441cf58` (lots 310 et 311 présents). `VERSION_CLIENT` et `VERSION_DE_LA_COQUILLE` 90 ; `VERSION_SERVEUR` 9 ; aucune migration, aucune opération ajoutée au module de stockage.
   - **Fait, serveur** : `logique/arrivee-regles.js` (pur), `arrivee.js` (`consentir`, `reglerClassement`, `essaiArrivee`) ; `profil` rend `arrivee` ; la lecture de Carnet Réa accepte les colonnes `role` et `sem` de `Utilisateurs` (rôle d'un interne : `interne`, lus dans la Sheet et donnés par l'auteur).
   - **Fait, téléphone** : `client/arrivee/` (`regles.js`, `arrivee.js`, `ecrans.js`, `profil.js`, `arrivee.css`) ; icônes `podium` et `notice` (proposées) ; Profil : classement à l'ordre 60, notice à l'ordre 70.
