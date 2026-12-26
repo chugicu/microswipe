@@ -8,6 +8,8 @@ function tableDesActions() {
     synchroniser: { executer: actionSynchroniser, publique: false },
     consentir: { executer: actionConsentir, publique: false },
     reglerClassement: { executer: actionReglerClassement, publique: false },
+    lireEvaluation: { executer: actionLireEvaluation, publique: false },
+    rendreEvaluation: { executer: actionRendreEvaluation, publique: false },
   };
 }
 

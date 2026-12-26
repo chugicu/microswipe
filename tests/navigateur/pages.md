@@ -356,3 +356,20 @@ Vrais écrans de l'arrivée sur le calque du compte ; serveur, préférences et 
 | A8 | logique | réseau coupé, « Réessayer » |
 | A9 | mise en page | Profil : deux lignes et deux fiches |
 | A10 | logique | ordre au clavier, Entrée, calque inerte, console |
+
+## `evaluation.html` — lot 313
+
+Vraie appli dans un cadre, vrais déroulement, pages et écran de jeu, niveau de test fictif des quatre mécaniques ; serveur et compte en doublures ; base d'essai `microbio-essai-313` (la base de l'appli n'est pas ouverte). `?seulement=V6`, `&taille=390`, `?auto=1` pour tout lancer (quelques minutes). Les listes en haut de page ouvrent un cas à la main.
+
+| N° | Sorte | Objet |
+|---|---|---|
+| V1 | mise en page | introductions du pré-test, du post-test et du post-test en retard |
+| V2 | mise en page | attente, erreur, hors ligne, envoi raté |
+| V3 | mise en page | fin du pré-test ; fin du post-test et ses deux scores |
+| V4 | logique | test entier : ni bandeau, ni marque, ni secousse ; `reponsesProposees` juste |
+| V5 | logique | aucun événement du jeu ; `file`, `reprise`, `progression`, `bestiaire` inchangés |
+| V6 | logique | croix, rechargement, « Reprendre » à la bonne question |
+| V7 | logique | Retour et clavier, page bloquante et non bloquante |
+| V8 | logique | envoi coupé puis rétabli : une seule partie |
+| V9 | logique | partie en attente : le test d'abord, la partie ensuite |
+| V10 | logique | post-test reçu pendant une partie : affiché sur la carte ; ligne de Profil |

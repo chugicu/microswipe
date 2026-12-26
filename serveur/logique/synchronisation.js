@@ -197,6 +197,18 @@ function enregistrerSignalements({ elements, resultats, idCompte, recuLe, refere
   }
 }
 
+// Traitements de listerTraitementsDerives, dans l'ordre ; rend le nouvel état. Commun à la synchronisation et au pré-test (lot-313.md § 6.7).
+function appliquerLesTraitementsDerives(dependances, { idCompte, recuLe, reponses, etatSuivi }) {
+  let etat = etatSuivi;
+  dependances.listerTraitementsDerives().forEach((traitement) => {
+    const suite = essayerSansLever(dependances, 'traitement:' + traitement.nom, () => traitement.appliquer({
+      idCompte, recuLe, reponses, etatSuivi: etat,
+    }));
+    if (suite.ok && suite.valeur !== undefined) etat = suite.valeur;
+  });
+  return etat;
+}
+
 // Déroulé sous verrou (§ 6.7, étape 6). Les erreurs à code remontent ; tout ce qui suit l'ajout au journal est sans effet sur `ok`.
 function traiterSousVerrou(message, idCompte, questionsConnues, references, dependances) {
   const recuLe = dependances.maintenant();
@@ -231,12 +243,7 @@ function traiterSousVerrou(message, idCompte, questionsConnues, references, depe
   // À partir d'ici les lignes sont dans le journal : la réponse est ok quoi qu'il arrive.
   etat = majInstallations(etat, message.installation, message.elements);
   const acceptees = message.elements.filter((e, rang) => e.type === 'reponse' && resultats[rang].statut === 'accepte');
-  dependances.listerTraitementsDerives().forEach((traitement) => {
-    const suite = essayerSansLever(dependances, 'traitement:' + traitement.nom, () => traitement.appliquer({
-      idCompte, recuLe, reponses: acceptees, etatSuivi: etat,
-    }));
-    if (suite.ok && suite.valeur !== undefined) etat = suite.valeur;
-  });
+  etat = appliquerLesTraitementsDerives(dependances, { idCompte, recuLe, reponses: acceptees, etatSuivi: etat });
   essayerSansLever(dependances, 'ecrireSuivi', () => dependances.ecrireSuivi(idCompte, recuLe, ecrireEtatSuivi(etat)));
   return { recuLe, resultats };
 }
@@ -275,6 +282,9 @@ if (typeof module !== 'undefined') {
   module.exports = {
     EN_TETE_REPONSES,
     MOTIF_QUESTION,
+    MOTIF_NIVEAU,
+    MOTIF_PARTIE,
+    MOTIF_DATE_ISO,
     MODES_ADMIS,
     MODES_NON_OUVERTS,
     TAILLE_MAX_PAQUET,
@@ -289,6 +299,8 @@ if (typeof module !== 'undefined') {
     protegerTexteDuJournal,
     majInstallations,
     anneeDuJournal,
+    essayerSansLever,
+    appliquerLesTraitementsDerives,
     traiterSynchronisation,
   };
 }

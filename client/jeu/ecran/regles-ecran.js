@@ -98,8 +98,8 @@ export function attendLaLecture(enchainement) {
   return enchainement === 'fondu';
 }
 
-// Options de correction de l'écran : seule la correction immédiate existe dans ce lot (le lot 404 ajoute « a-la-fin »).
-export const CORRECTIONS = Object.freeze(['immediate']);
+// Options de correction de l'écran : immédiate, ou aucune pour le pré-test et le post-test (lot 313). Le lot 404 ajoute « a-la-fin ».
+export const CORRECTIONS = Object.freeze(['immediate', 'aucune']);
 
 // Ce que l'écran fait avancer, sans savoir s'il joue une partie ou un re-test (lot 207).
 export function creerDerouleDeLaPartie(etat, appliquer, emetteur = emetteurDuJeu) {

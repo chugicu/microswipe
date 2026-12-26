@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vérification du pré-test et du post-test (lot 313)</title>
+  <link rel="stylesheet" href="../../client/design/polices.css">
+  <link rel="stylesheet" href="../../client/design/jetons.css">
+  <link rel="stylesheet" href="../../client/design/composants.css">
+  <link rel="stylesheet" href="../../client/coquille/coquille.css">
+  <link rel="stylesheet" href="../../client/navigation/navigation.css">
+  <link rel="stylesheet" href="../../client/carte/carte.css">
+  <link rel="stylesheet" href="../../client/fiche/fiche.css">
+  <link rel="stylesheet" href="../../client/jeu/ecran/ecran-de-jeu.css">
+  <link rel="stylesheet" href="../../client/jeu/swipe/swipe.css">
+  <link rel="stylesheet" href="../../client/jeu/qcu/qcu.css">
+  <link rel="stylesheet" href="../../client/jeu/qcm/qcm.css">
+  <link rel="stylesheet" href="../../client/jeu/tri/tri.css">
+  <link rel="stylesheet" href="../../client/jeu/fin/fin.css">
+  <link rel="stylesheet" href="../../client/compte/compte.css">
+  <link rel="stylesheet" href="../../client/evaluation/evaluation.css">
+  <style>
+    body { margin: 0; padding: 8px; font: 13px/1.4 system-ui; background: #ddd; }
+    button, select { margin: 2px; min-height: 32px; }
+    #resultats { list-style: none; padding: 0; }
+    #resultats li.ok::before { content: "● "; color: green; }
+    #resultats li.ko::before { content: "● "; color: red; }
+    iframe { border: 0; background: #fff; }
+    #appli { display: none; }
+    body.cadre { padding: 0; }
+    body.cadre #commandes, body.cadre #resultats, body.cadre #cadre { display: none; }
+    body.cadre #appli { display: block; position: absolute; inset: 0; }
+  </style>
+</head>
+<body>
+  <div id="commandes">
+    <button id="lancer" type="button">Lancer</button> <strong id="resume"></strong>
+    <p>Essai à la main, avec le serveur en doublure :
+      <label>Test <select id="choix-mode"><option value="pre">pré-test</option><option value="post">post-test</option><option value="retard">post-test en retard</option><option value="aucun">aucun</option></select></label>
+      <label>Demande <select id="choix-lire"><option value="ok">répond</option><option value="attente">ne répond pas</option><option value="erreur">erreur</option><option value="horsligne">hors ligne</option></select></label>
+      <label>Envoi <select id="choix-rendre"><option value="ok">répond</option><option value="coupe">coupé</option></select></label>
+      <button id="ouvrir" type="button">Ouvrir</button>
+    </p>
+  </div>
+  <ul id="resultats"></ul>
+  <iframe id="cadre" title="Appli d'essai"></iframe>
+  <div id="appli"></div>
+  <script type="module" src="evaluation.js"></script>
+</body>
+</html>

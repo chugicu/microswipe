@@ -1,0 +1,43 @@
+/* Pages du pré-test et du post-test (lot-313.md § 6.12) : mise en page seulement, aucun jeton nouveau. */
+
+/* Comme l'écran de jeu : sans position absolue, la page ne remplit pas l'écran. */
+.evaluation {
+  box-sizing: border-box;
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  display: flex;
+  padding: var(--esp-6) var(--esp-4);
+}
+
+/* La marge automatique centre sans couper le haut quand la page défile. */
+.evaluation-bloc {
+  margin: auto;
+}
+
+.evaluation-texte {
+  margin: 0;
+  font: var(--texte-corps);
+  color: var(--texte);
+  text-align: center;
+}
+
+.evaluation-scores {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+  margin: 0;
+}
+
+.evaluation-score {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--esp-3);
+  font: var(--texte-corps);
+  color: var(--texte);
+}
+
+.evaluation-score dd {
+  margin: 0;
+  font: var(--texte-titre-1);
+}

@@ -50,15 +50,20 @@ export function creerLancement(dependances = {}) {
     d.fermerLaFiche(() => d.annoncer(TEXTES_DU_JEU.niveauPasPret));
   };
 
-  function ouvrirLaPartie({ etat, index, contexte, sansEntree = false, intercalaire = null }) {
+  // Marque une partie en cours (garde du rechargement et du contenu) jusqu'à `liberer`.
+  function marquerUnePartie() {
     enCours = true;
     let libere = false;
-    const liberer = () => {
+    return () => {
       if (libere) return;
       libere = true;
       enCours = false;
       d.reprendreLeRechargement();
     };
+  }
+
+  function ouvrirLaPartie({ etat, index, contexte, sansEntree = false, intercalaire = null }) {
+    const liberer = marquerUnePartie();
     return d.ouvrirEcranDeJeu({
       deroule: creerDerouleDeLaPartie(etat, appliquerReponse),
       index,
@@ -70,6 +75,12 @@ export function creerLancement(dependances = {}) {
       aleatoire: d.aleatoire,
       liberer,
     });
+  }
+
+  // Lot 313 : un déroulé qui n'est pas une partie (pré-test, post-test) ; `creerPartie` n'est pas appelé.
+  function ouvrirUnDeroule({ deroule, index, contexte, correction, sansEntree, quitterVersLaFin, surFin }) {
+    const liberer = marquerUnePartie();
+    return d.ouvrirEcranDeJeu({ deroule, index, contexte, correction, sansEntree, quitterVersLaFin, surFin, aleatoire: d.aleatoire, liberer });
   }
 
   function lancer({ niveau, monde, type } = {}) {
@@ -107,7 +118,7 @@ export function creerLancement(dependances = {}) {
     d.fermerLaFiche(() => ouvrirLaPartie({ etat, index: source.index, contexte, sansEntree: true }), { immediat: true });
   }
 
-  return { lancer, ouvrirLaPartie, partieEnCours: () => enCours };
+  return { lancer, ouvrirLaPartie, ouvrirUnDeroule, partieEnCours: () => enCours };
 }
 
 let instance = null;
@@ -124,6 +135,11 @@ export function demarrerJeu() {
 // Pour le lot 209 (reprise) : ouvrir une partie déjà créée, et savoir si une partie est ouverte.
 export function ouvrirLaPartie(arguments_) {
   return demarrerJeu().ouvrirLaPartie(arguments_);
+}
+
+// Lot 313 : ouvrir l'écran de jeu sur un autre déroulé qu'une partie.
+export function ouvrirUnDeroule(arguments_) {
+  return demarrerJeu().ouvrirUnDeroule(arguments_);
 }
 
 export function partieEnCours() {

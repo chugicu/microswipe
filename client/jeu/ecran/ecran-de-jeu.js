@@ -181,6 +181,9 @@ export function ouvrirEcranDeJeu({
   if (ouvert) ouvert.quitter(false);
 
   const reduit = () => mouvementReduit();
+  // Lot 313 : au pré-test et au post-test, aucun événement du jeu, aucun complément, aucune correction.
+  const muet = correction === 'aucune';
+  const signaler = (nom, champs) => { if (!muet) emettre(nom, detailDe(champs)); };
   const etatInitial = deroule.etat();
   const idPartie = etatInitial.partie;
   const ligneDuNiveau = index.niveauxParId.get(texte(contexte.niveau ?? etatInitial.niveau)) ?? {};
@@ -238,7 +241,7 @@ export function ouvrirEcranDeJeu({
   function emettreFermee(raison) {
     if (fermeeEmise) return;
     fermeeEmise = true;
-    emettre('partie-fermee', detailDe({ partie: idPartie, raison }));
+    signaler('partie-fermee', { partie: idPartie, raison });
   }
 
   function nettoyer() {
@@ -308,6 +311,7 @@ export function ouvrirEcranDeJeu({
 
   function majComplementDeQuestion(question) {
     complementSous.replaceChildren();
+    if (muet) return;
     const ligne = question ? index.questionsParId.get(question.id) : null;
     const n = question ? appelerSansErreur(complementDeQuestion, { question, ligne, index }) : null;
     if (n) complementSous.append(n);
@@ -319,7 +323,7 @@ export function ouvrirEcranDeJeu({
     majProgression();
     lue.textContent = vue.element.querySelector('[role="group"]')?.getAttribute('aria-label') ?? '';
     majComplementDeQuestion(question);
-    emettre('question-affichee', detailDe({ question: question.id, rang: deroule.rang(), total: deroule.total() }));
+    signaler('question-affichee', { question: question.id, rang: deroule.rang(), total: deroule.total() });
     construireSuivante();
     return Promise.resolve(vue.activer()).then(() => {
       if (ferme || active !== vue) return;
@@ -555,6 +559,12 @@ export function ouvrirEcranDeJeu({
       return;
     }
     chrono.arreter();
+    if (muet) {
+      if (deroule.questionCourante() === null) finir(resultat.fin);
+      else if (transitionEntre(enchainementDe(question), enchainementDe(deroule.questionCourante())) === 'fondu') avancerEnFondu();
+      else avancer();
+      return;
+    }
     retirerBandeau(true); // rien de la correction précédente ne reste une fois la réponse suivante donnée
     emettre('reponse-appliquee', detailDe({ etat: geler(JSON.parse(JSON.stringify(resultat.etat))) }));
     const juste = resultat.correction.resultat === 1;
@@ -755,7 +765,7 @@ export function ouvrirEcranDeJeu({
   });
   ecran.element.classList.add('ecran-de-jeu');
   ouvert = controle;
-  emettre('partie-ouverte', detailDe({ partie: idPartie, niveau: etatInitial.niveau }));
+  signaler('partie-ouverte', { partie: idPartie, niveau: etatInitial.niveau });
   if (intercalaire) ouvrirIntercalaire(intercalaire);
   else avancer();
 

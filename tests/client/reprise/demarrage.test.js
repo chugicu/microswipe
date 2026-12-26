@@ -24,6 +24,7 @@ function monter({ enregistrement = enregistrementDe(etatApres(2)), index = index
   const evenements = new EventTarget();
   const reprise = demarrerReprise({
     accueilTermine,
+    evaluationReglee: () => Promise.resolve(),
     indexEnCours: () => etat.index,
     evenementsDeLIndex,
     partieEnCours: () => partieEnCours,
