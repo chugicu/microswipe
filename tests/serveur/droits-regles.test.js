@@ -49,8 +49,8 @@ test('26. action profil : idCompte et droits, aucune écriture', () => {
   const ecritures = [];
   const reponse = reponseProfil({ idCompte: 'compte-A' }, (id) => {
     assert.equal(id, 'compte-A');
-    return { contenu: true, resultats: false };
+    return { contenu: true, resultats: false, arrivee: null };
   });
-  assert.deepEqual(reponse, { ok: true, idCompte: 'compte-A', droits: { contenu: true, resultats: false } });
+  assert.deepEqual(reponse, { ok: true, idCompte: 'compte-A', droits: { contenu: true, resultats: false }, arrivee: null });
   assert.deepEqual(ecritures, []);
 });

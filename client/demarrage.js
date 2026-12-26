@@ -22,6 +22,7 @@ import { installerMatieres } from './design/matieres.js';
 import { demarrerOrientation } from './coquille/orientation.js';
 import { afficherLaNavigation } from './navigation/demarrage.js';
 import { demarrerModeTest } from './mode-test/demarrage.js';
+import { demarrerArrivee } from './arrivee/arrivee.js';
 import { brancherLesDroits, creerSecondTemps, demarrerCompte, effacerLesLignesLocalesReelles } from './compte/demarrage.js';
 
 // Chaque lot suivant ajoute ici son propre démarrage (lot 105 : installerMatieres, en tête ; lot 109 : demarrerOrientation ; lot 107 : demarrerContenu ; lot 202 : demarrerIndexEnCours puis demarrerCarte ; lot 203 : demarrerFiche ; lot 204 : demarrerJeu, juste après ; lot 207 : demarrerFin, juste après demarrerJeu ; lot 208 : demarrerProgression ; lot 209 : demarrerReprise ; lot 210 : demarrerBestiaire ; lot 211 : demarrerRevelation ; lot 212 : demarrerAnimationsDeLaCarte ; lot 215 : demarrerVibration ; lot 216 : demarrerStyle ; lot 309 : demarrerSynchronisation ; lot 310 : demarrerEtatDeLInterne ; lot 311 : demarrerSignalement, en dernier), sans l'attendre.
@@ -49,7 +50,7 @@ DEMARRAGES_DU_PREMIER_TEMPS.forEach(lancer);
 
 const surLaPageDeVerification = location.hash === '#verifications-108';
 
-// Après la session (lot 303) : les démarrages ci-dessus, puis le mode test, après la progression dont il reprend la source et les options, puis la navigation.
+// Après la session (lot 303) et l'arrivée du compte (lot 312) : les démarrages ci-dessus, puis le mode test, après la progression dont il reprend la source et les options, puis la navigation.
 const secondTemps = creerSecondTemps({
   demarrages: DEMARRAGES_DU_SECOND_TEMPS,
   lancer,
@@ -64,7 +65,7 @@ const secondTemps = creerSecondTemps({
     }
   },
 });
-lancer(() => demarrerCompte({ secondTemps }));
+lancer(() => demarrerCompte({ secondTemps, arrivee: demarrerArrivee }));
 
 // Page de vérification du lot 108 (réservée à l'auteur, retirée à la recette, lot 319) : l'ancre exacte l'affiche à la place de la navigation, avec ou sans session.
 if (surLaPageDeVerification) {

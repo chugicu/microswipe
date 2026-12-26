@@ -119,7 +119,7 @@ test('6. textes et icône', () => {
   const ligne = spec.split('\n').find((l) => l.startsWith('| `telephone-tourne`'));
   const trace = ligne.split('|')[2].trim().replace(/^`|`$/g, '');
   assert.equal(ICONES['telephone-tourne'], trace);
-  assert.equal(Object.keys(ICONES).length, 21); // lot 215 : vibration ; lot 303 : compte ; lot 216 : style // 12 + 3 icônes du lot 202 + 3 du lot 203
+  assert.equal(Object.keys(ICONES).length, 23); // lot 312 : podium, notice ; lot 215 : vibration ; lot 303 : compte ; lot 216 : style // 12 + 3 icônes du lot 202 + 3 du lot 203
 });
 
 test('7. matiereDuFond', () => {

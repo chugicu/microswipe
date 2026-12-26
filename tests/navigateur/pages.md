@@ -339,3 +339,20 @@ Vrais jeu, écran de fin, revue et formulaire dans un cadre ; synchroniseur, ori
 | G5 | logique | Mode test, jeu fictif, sans compte : aucun lien |
 | G6 | mise en page | Lien sous « Faux », bonne réponse jamais coupée, hauteur de la tête inchangée, zone ≥ 44 px ; fiche et revue sans débordement |
 | G7 | logique | Retour et Échap ferment la fiche, pas la partie ; une seule reprise |
+
+## `arrivee.html` — lot 312
+
+Vrais écrans de l'arrivée sur le calque du compte ; serveur, préférences et Profil en doublure ; pseudos fictifs. `?seulement=A6`, `&taille=390x844`, `?auto=1` pour tout lancer, `?etat=notice|changee|refus|classement|erreurPseudo|horsLigne|profil|ficheClassement|ficheNotice` pour un écran seul. Les fiches de Profil s'ouvrent sur la page entière : **pour A9, régler la fenêtre à la taille voulue** (320 × 640, 390 × 844, 768 × 1024). Service worker à désinscrire avant.
+
+| N° | Sorte | Objet |
+|---|---|---|
+| A1 | mise en page | notice entière, le calque défile à 320 × 640 |
+| A2 | mise en page | classement, aide et message d'erreur |
+| A3 | mise en page | refus et « horsLigne » |
+| A4 | logique | « J'accepte » une seule fois, focus sur le titre, échec |
+| A5 | logique | « Je refuse », « Relire la notice », « Me déconnecter » |
+| A6 | logique | pseudo invalide, pris, valide ; « Ne pas apparaître » |
+| A7 | logique | notice plus récente : notice seule |
+| A8 | logique | réseau coupé, « Réessayer » |
+| A9 | mise en page | Profil : deux lignes et deux fiches |
+| A10 | logique | ordre au clavier, Entrée, calque inerte, console |

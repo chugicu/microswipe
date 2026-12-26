@@ -356,5 +356,6 @@ export function creerEcransDuCompte({ conteneur = null, logo = 'client/images/lo
     }, DELAI_DE_LA_TENTATIVE_SILENCIEUSE_MS);
   }
 
-  return { afficherConnexion, afficherInscription, afficherProvisoire, afficherVerrou, retirer, estAffiche: () => calque !== null };
+  // `afficher` : le même calque pour les écrans de l'arrivée (lot 312).
+  return { afficherConnexion, afficherInscription, afficherProvisoire, afficherVerrou, afficher: monter, retirer, estAffiche: () => calque !== null };
 }

@@ -15,6 +15,8 @@ test('19. chaque ligne du tableau du § 6.3 est acceptée', () => {
   }
   assert.equal(code({ fonction: 'trouverLigne', onglet: 'Sessions', colonneCle: 'jeton (empreinte)', valeurCle: 'x' }), null);
   assert.equal(code({ fonction: 'lireColonnes', onglet: 'Utilisateurs', colonnes: ['id', 'del', 'actif', 'anon'] }), null);
+  // Lot 312 : l'origine du compte.
+  assert.equal(code({ fonction: 'lireColonnes', onglet: 'Utilisateurs', colonnes: ['id', 'role', 'sem'] }), null);
   assert.equal(code({ fonction: 'lireColonnes', onglet: 'Utilisateurs', colonnes: ['id'] }), null);
   assert.equal(code({ fonction: 'trouverLigne', onglet: 'Config', colonneCle: 'id', valeurCle: 'securite' }), null);
 });
@@ -25,6 +27,7 @@ test('20. les autres lectures sont refusées (lecture_interdite)', () => {
     { fonction: 'trouverLigne', onglet: 'Utilisateurs', colonneCle: 'id', valeurCle: 'x' },
     { fonction: 'lireColonnes', onglet: 'Utilisateurs', colonnes: ['colonne-fictive-A'] },
     { fonction: 'lireColonnes', onglet: 'Utilisateurs', colonnes: ['id', 'colonne-fictive-A'] },
+    { fonction: 'lireColonnes', onglet: 'Utilisateurs', colonnes: ['id', 'email'] },
     { fonction: 'lireColonnes', onglet: 'Sessions', colonnes: ['uid'] },
     { fonction: 'lireColonnes', onglet: 'Config', colonnes: ['id'] },
     { fonction: 'trouverLigne', onglet: 'Config', colonneCle: 'id', valeurCle: 'autre' },

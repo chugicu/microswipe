@@ -43,7 +43,8 @@ function verifierEcritureAutorisee(idFichier, idCarnetRea) {
 // Elle ne s'élargit qu'avec l'accord de l'auteur.
 const LECTURES_CARNET_REA = {
   onglets: ['Sessions', 'Utilisateurs', 'Config'],
-  colonnesUtilisateurs: ['id', 'del', 'actif', 'anon'],
+  // Lot 312 : « role » et « sem » pour l'origine du compte.
+  colonnesUtilisateurs: ['id', 'del', 'actif', 'anon', 'role', 'sem'],
   cleSessions: 'jeton (empreinte)',
   cleConfig: { colonne: 'id', valeur: 'securite' },
 };

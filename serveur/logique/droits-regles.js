@@ -44,9 +44,9 @@ function ligneProfilsNouvelle(enTete, idCompte, contenu, resultats, creeLe) {
 }
 
 // Corps de l'action `profil`, séparé pour être testé sans Google : elle n'écrit rien.
-function reponseProfil(contexte, lireDroitsDuCompte) {
-  const droits = lireDroitsDuCompte(contexte.idCompte);
-  return { ok: true, idCompte: contexte.idCompte, droits: { contenu: droits.contenu, resultats: droits.resultats } };
+function reponseProfil(contexte, lireProfilDuCompte) {
+  const profil = lireProfilDuCompte(contexte.idCompte);
+  return { ok: true, idCompte: contexte.idCompte, droits: { contenu: profil.contenu, resultats: profil.resultats }, arrivee: profil.arrivee };
 }
 
 if (typeof module !== 'undefined') {

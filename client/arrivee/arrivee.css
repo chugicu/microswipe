@@ -1,0 +1,37 @@
+/* Écrans de l'arrivée et fiches de Profil (lot-312.md § 6.11 et § 6.12) : mise en page seulement, aucune valeur nouvelle. */
+
+.arrivee-titre:focus {
+  outline: none;
+}
+
+.arrivee-intro {
+  margin: 0;
+  font: var(--texte-corps);
+  color: var(--texte-2);
+}
+
+.arrivee-paragraphe {
+  margin: 0;
+  font: var(--texte-corps);
+  color: var(--texte);
+}
+
+.arrivee-fiche {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ecart-formulaire);
+}
+
+.arrivee-fiche-titre {
+  margin: 0;
+  font: var(--texte-titre-1);
+  color: var(--texte);
+}
+
+/* La notice est le premier écran du calque qui défile : la matière reste fixe, sinon elle s'arrête au premier écran et laisse une couture. */
+.calque-compte::before,
+.calque-compte::after {
+  position: fixed;
+  margin: 0 auto;
+  max-width: inherit;
+}

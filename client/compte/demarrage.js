@@ -1,4 +1,4 @@
-// Démarrage du compte (lot-303.md § 6.10, § 6.11) : branche la session, affiche l'écran qui convient, lance le second temps de l'appli une fois la session prête, recharge la page quand le compte change.
+// Démarrage du compte (lot-303.md § 6.10, § 6.11 ; lot-312.md § 6.13) : branche la session, affiche l'écran qui convient, lance le second temps de l'appli une fois la session prête et l'arrivée faite, recharge la page quand le compte change.
 import { appelerCarnetRea } from '../reseau/appel-carnet-rea.js';
 import { appelerServeur, definirFournisseurDeSession, definirSurSessionInvalide } from '../reseau/appel-serveur.js';
 import { definirFournisseurDeDroits } from '../mode-test/acces.js';
@@ -112,6 +112,7 @@ function dependancesReelles() {
     rafraichirProfil,
     maintenant: () => Date.now(),
     ecrans: creerEcransDuCompte(),
+    arrivee: null, // lot 312 : demarrerArrivee, fourni par client/demarrage.js
     accueilTermine: undefined, // le module de l'accueil touche la page dès son import : chargé seulement si le test ne fournit pas le sien
     cible: typeof document === 'undefined' ? null : document,
     fenetre: typeof window === 'undefined' ? null : window,
@@ -125,6 +126,12 @@ export function demarrerCompte({ secondTemps, ...dependances } = {}) {
   const accueil = () => d.accueilTermine ?? import('../coquille/accueil.js').then((m) => m.accueilTermine);
   const rechargement = creerRechargement({ partieEnCours: d.partieEnCours, recharger: d.recharger, ...(d.planifier ? { planifier: d.planifier, annuler: d.annuler } : {}) });
   let secondTempsLance = false;
+  let arriveeEnCours = false;
+  let arrivee = null; // { arriveePrete, ajouterLignes }
+  let arriveeFaite = Promise.resolve();
+  const attentesDuVerrou = [];
+  let compteCreeFerme = Promise.resolve();
+  let fermerCompteCree = () => {};
 
   definirFournisseurDeSession(() => session.sessionCourante()?.jeton ?? null);
   definirSurSessionInvalide(() => session.perdreLaSession());
@@ -154,6 +161,7 @@ export function demarrerCompte({ secondTemps, ...dependances } = {}) {
       retirerLeVerrou: () => {
         ecrans.retirer();
         d.pauseDuVerrou.definir(false);
+        attentesDuVerrou.splice(0).forEach((suite) => suite());
       },
     },
   });
@@ -187,7 +195,8 @@ export function demarrerCompte({ secondTemps, ...dependances } = {}) {
     const continuer = () => {
       if (suite) return;
       suite = true;
-      verrou.proposer();
+      fermerCompteCree();
+      arriveeFaite.then(() => verrou.proposer());
     };
     d.ouvrirDialogue({
       titre: TEXTES_DU_COMPTE.titreCompteCree,
@@ -270,13 +279,36 @@ export function demarrerCompte({ secondTemps, ...dependances } = {}) {
     secondTempsLance = true;
     secondTemps();
     ajouterLesLignesDeProfil();
+    arrivee?.ajouterLignes({ ajouterLigneProfil: d.ajouterLigneProfil, rafraichirProfil: d.rafraichirProfil });
     surveillerLaPage();
     maintien.peutEtreMaintenant();
   }
 
-  // Après le second temps, tout changement de compte recharge la page hors partie.
+  // Lot 312 : rien de l'arrivée ne s'affiche sur le verrou, sur « Compte créé » ou avant la fin de l'accueil.
+  async function attendreLibre() {
+    await accueil();
+    await compteCreeFerme;
+    while (verrou.verrouAffiche()) await new Promise((suite) => attentesDuVerrou.push(suite));
+  }
+
+  async function faireLArrivee() {
+    // Une connexion retire son écran juste après avoir rendu la session prête : l'arrivée passe après.
+    await new Promise((suite) => setTimeout(suite, 0));
+    arriveeEnCours = true;
+    arrivee = d.arrivee({
+      calque: ecrans,
+      attendreLibre,
+      recharger: () => rechargement.demander(),
+      deconnecter: () => session.deconnecter(),
+      rafraichirProfil: d.rafraichirProfil,
+    });
+    await arrivee.arriveePrete();
+    arriveeEnCours = false;
+  }
+
+  // Une fois l'arrivée commencée ou le second temps lancé, tout changement de compte recharge la page hors partie.
   const surChangement = (perte) => async () => {
-    if (!secondTempsLance) return false;
+    if (!secondTempsLance && !arriveeEnCours) return false;
     if (perte && session.messageDePerte() !== '') {
       try {
         await d.preferences.ecrire({ cle: CLE_SESSION_EXPIREE, actif: true });
@@ -304,13 +336,22 @@ export function demarrerCompte({ secondTemps, ...dependances } = {}) {
     }
     // Première connexion : le verrou est proposé une fois l'écran de connexion fermé et la session prête ; après une inscription, une fois le dialogue « Compte créé » fermé.
     const inscription = evenement?.detail?.inscription === true;
-    session.sessionPrete().then(() => setTimeout(() => (inscription ? ouvrirCompteCree() : verrou.proposer()), 0));
+    // Posé tout de suite : l'arrivée attend la fermeture de « Compte créé ».
+    if (inscription) compteCreeFerme = new Promise((suite) => { fermerCompteCree = suite; });
+    session.sessionPrete().then(() => setTimeout(() => {
+      if (inscription) ouvrirCompteCree();
+      else arriveeFaite.then(() => verrou.proposer());
+    }, 0));
   });
 
   session.restaurer();
   if (!session.sessionCourante()) afficherConnexion();
   else verrou.verifier();
-  session.sessionPrete().then(lancerLeSecondTemps);
+  // Sans arrivée (tests et pages des lots 303 et 304), le second temps suit la session prête.
+  if (d.arrivee) {
+    arriveeFaite = session.sessionPrete().then(faireLArrivee);
+    arriveeFaite.then(lancerLeSecondTemps).catch((erreur) => console.error(erreur));
+  } else session.sessionPrete().then(lancerLeSecondTemps);
 
   return { lancerLeSecondTemps, verrou, maintien };
 }

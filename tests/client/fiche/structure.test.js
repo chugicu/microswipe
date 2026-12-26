@@ -28,7 +28,7 @@ test('2. icônes fermer, cadenas, coche', () => {
     assert.equal(ICONES[nom], cellules[1].replace(/^`|`$/g, ''), nom);
   }
   for (const nom of ['fermer', 'cadenas', 'coche']) assert.ok(ICONES[nom], nom);
-  assert.equal(Object.keys(ICONES).length, 21); // lot 215 : vibration ; lot 303 : compte ; lot 216 : style
+  assert.equal(Object.keys(ICONES).length, 23); // lot 312 : podium, notice ; lot 215 : vibration ; lot 303 : compte ; lot 216 : style
 });
 
 test('3. contrastes de la fiche du boss et du tampon', () => {

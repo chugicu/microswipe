@@ -6,6 +6,8 @@ function tableDesActions() {
     profil: { executer: actionProfil, publique: false },
     contenu: { executer: actionContenu, publique: false },
     synchroniser: { executer: actionSynchroniser, publique: false },
+    consentir: { executer: actionConsentir, publique: false },
+    reglerClassement: { executer: actionReglerClassement, publique: false },
   };
 }
 
