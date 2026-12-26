@@ -5,7 +5,6 @@ Mémoire du projet d'une session à l'autre : lis ce fichier en premier, mets-le
 ## État
 
 - **Documents mis à jour en une fois (26 décembre 2026)**, à partir de `df73e49`, sans toucher au code : annexes B des specs 207 à 710 reportées dans l'index, le schéma, l'architecture, le briefing et le design system ; règle 11 de `CLAUDE.md` complétée (phrase du lot 503, acceptée par l'auteur le 26 décembre). Lots 411, 612, 613 et 710 ajoutés à l'index.
-  - **Specs pas encore dans `docs/specs/`** : 316, 317. L'index les dit « écrites » : elles sont dans le projet claude.ai. **Un de ces lots ne se code pas tant que sa spec n'est pas ici.**
   - **La version de référence de l'index, du schéma, de l'architecture, du briefing et du design system est désormais celle du dépôt** : les copies du projet claude.ai et de `documents-depot/` sont plus anciennes ; ne pas les recopier ici.
   - **Méthode** : ce qui vient d'un lot pas encore codé porte son numéro. Les jetons et les écrans de ces lots n'entrent dans le design system qu'avec leur code (§ 15, point 23).
   - **Corrigé d'après le code** : design system § 14.3 (rythme de l'écran de fin : jetons `--fin-…`) et § 7.3 (les durées en service sont dans `jetons.css`).
