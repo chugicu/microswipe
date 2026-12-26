@@ -18,6 +18,8 @@ Phase 0, lot 3 (conversation C, 16 et 17 novembre 2026, Opus 5.5). Complète le 
 
 **Mise à jour du 24 décembre 2026** (spec 216 ; index des lots, point 120) : objets de paillasse en deux styles, sérieux et cartoon (§ 9.18), jetons `--cartoon-*` (§ 3.14), ligne de Profil et icône `style` (§ 10 bis).
 
+**Mise à jour du 26 décembre 2026** (spec 311 ; index des lots, point 118) : lien « Signaler » du bandeau « Faux » (§ 7.5, § 14.1), formulaire de signalement (§ 9.12).
+
 **Ce que ce document fixe** : couleurs, typographie, espacements, rayons, ombres, durées et courbes d'animation, composants, et les écrans du mode test, du boss verrouillé et de l'espace Admin. Tout écran de l'appli prend ses valeurs ici. Une valeur visuelle absente de ce document ne s'invente pas dans un lot : Claude s'arrête et demande.
 
 **Pas de code ici.** Les noms de variables (`--bleu`…) sont des noms à reprendre tels quels au lot 105 ; leur écriture en CSS relève de ce lot.
@@ -628,6 +630,7 @@ Tranché par les specs 204 à 206 et le code des 8 et 9 décembre (décisions 58
   - **swipe** : le bandeau reste 5 s (`--duree-bandeau-faux`) ou jusqu'à la réponse suivante ; la carte suivante est jouable tout de suite ;
   - **QCU, QCM, Tri** (enchaînement en fondu) : la correction reste sur les choix et le bandeau dans la réserve ; **un appui n'importe où** (sauf Quitter) ou une touche mène à la suite, ignoré pendant le temps de lecture (décision 65) ;
   - **dernière question** fausse : le bandeau reste jusqu'à un appui ou 5 s, puis la partie finit.
+- **Lien « Signaler »** (lot 311, validé par l'auteur le 25 décembre) : dans la tête du bandeau « Faux », compact ou déplié, **sous « Faux », à gauche** ; `--texte-legende`, graisse 700, souligné, couleur du texte de la tête. La bonne réponse garde sa largeur, la tête sa hauteur. Sa zone touchable couvre tout le bloc « ✕ Faux » (au moins `--signalement-zone-lien`, 44 px) : y toucher ouvre le formulaire, sans mener à la suite. Une fois envoyé : « Signalé », non souligné, `--opacite-desactive`, inactif.
 - Le bandeau porte toujours un texte (« Juste », « Faux », la bonne réponse ou « N sur T bien placées ») : jamais la couleur seule.
 - **Enchaînement** : le swipe s'empile (carte suivante dessous, § 7.4) ; le QCU, le QCM et le Tri passent **en fondu** : après une réponse juste, `--duree-lecture-correction` (700 ms) laisse lire la correction, puis la question sort vers la gauche de `--deplacement-question` (24 px) en fondu et la suivante entre de la droite, 240 ms chacune ; entre une question de swipe et une autre mécanique, toujours en fondu.
 - **En classé** (lot 404), la correction ne vient qu'à la fin de la partie (décision 58).
@@ -782,6 +785,8 @@ Référence visuelle : planche G2 de la toile (décision 40).
 ### 9.12 Champs (Admin, outils du mode test)
 
 Libellé au-dessus (13 600, `--texte`), champ 44 px de haut (plus pour un texte long), bord 1,5 px `--bordure-forte`, rayon 8, focus `--bleu` 2 px. Erreur sous le champ, en `--faux` 13 avec une icône.
+
+**Formulaire de signalement** (lot 311, validé par l'auteur le 25 décembre) : pendant la partie, dans une fiche (§ 9.8) ; dans la revue, déplié sous l'entrée. De haut en bas : le titre de la question (`--texte-corps`, 700), une phrase d'introduction (`--texte-corps`, `--texte-2`), le message (hauteur `--signalement-hauteur-message`, 120 px), la réponse proposée, facultative (`--signalement-hauteur-reponse`, 72 px), « Envoyer » en bouton principal sur toute la largeur, inactif sans message, puis « Annuler » en lien d'action. Texte des champs à 16 px, aucun texte indicatif. Après l'envoi, annonce « Merci, c'est noté. » (§ 9.9).
 
 ### 9.13 Carte d'invitation à installer (lot 103)
 
@@ -1167,7 +1172,7 @@ Les mécaniques ont leurs specs (204 à 206 et suivantes) ; ce document fixe le 
 - **Swipe** (lot 204) : carte d'encre et boutons de direction en relief d'encre (§ 7.4, décision 60).
 - **QCU et QCM** (lot 205, décisions 62 et 63) : l'énoncé dans un cadre qui défile s'il est trop long, les choix toujours entiers en dessous. Trois aspects : **ardoises** (bande d'encre, rond orange à gauche, choix empilés), **cartes** (cartes d'encre avec une forme neutre ; 3 sur une ligne, 4 en 2 + 2, 5 en 2 + 3), **boîtes de Petri** (colonies rondes et bombées sur le choix coché ou corrigé). QCU : un toucher répond. QCM : choix cochables, consigne « Plusieurs réponses possibles », « Valider » inactif tant que rien n'est coché. Après la réponse : le choix juste en `--juste-clair` avec une coche (au QCM, toutes les bonnes réponses, cochées ou non), le choix faux en `--faux-clair` avec une croix et une secousse, les autres atténués.
 - **Tri** (lot 206, décision 64) : l'énoncé éventuel, le plateau des étiquettes à ranger, 2 à 6 cases sous le pouce, « Valider » ; une étiquette se glisse au doigt ou se pose par toucher (choisir, puis toucher une case) ; trois aspects : **lames** dans des boîtes à lames, **scotchs** dans des boîtes de Petri, **tubes** dans des portoirs en bois (§ 3.13). Après « Valider » : coche ou croix sur chaque étiquette, la bonne case sous une étiquette fausse, bandeau « N sur T bien placées ».
-- **Signaler une erreur** : lien d'action discret, accessible pendant et après la question (lot du signalement).
+- **Signaler une erreur** : lien d'action discret, **seulement après la réponse** : dans la tête du bandeau « Faux » (§ 7.5) et à la fin de chaque entrée de la revue (lot 311).
 - Aucun indicateur de chargement, aucune attente serveur.
 
 ### 14.2 Écran de fin de niveau

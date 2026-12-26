@@ -14,7 +14,7 @@ Complète `docs/architecture.md` et le briefing. Aucun code n'a été généré.
 
 | Fichier | Contenu | Qui y écrit |
 |---|---|---|
-| **Contenu** (la Google Sheet de production) | Structure du jeu, faits, questions, signalements, historique, réglages | Espace Admin, mode test, import annuel (et la conversion du tableur, une fois, en test) |
+| **Contenu** (la Google Sheet de production) | Structure du jeu, faits, questions, signalements, historique, réglages | Espace Admin, mode test, import annuel (et la conversion du tableur, une fois, en test) ; la synchronisation y ajoute les signalements des internes, onglet `Signalements` seulement (lot 311) |
 | **Joueurs** | Données personnelles : profils, progression, scores, étalonnage, suivi | Le serveur, à chaque synchronisation |
 | **Journal AAAA** (un fichier par année) | Une ligne par réponse, jamais modifiée | Le serveur, à chaque synchronisation |
 | Sheet de **Carnet Réa** | Identité, mot de passe, sessions | Carnet Réa seulement ; Microbio le lit sans y écrire (partagée en « Lecteur » avec le compte Google dédié) |
@@ -237,6 +237,16 @@ Sert de fait aux questions hors tableaux (définitions, pièges). Les futurs ong
 Colonnes : `ID`, `Date`, `Auteur`, `Type` (signalement / suggestion), `Question`, `Fait`, `Champ`, `Message`, `Réponse proposée`, `État` (ouvert / accepté / refusé), `Traité par`, `Traité le`, `Décision`.
 
 File unique : signalements des internes (par la file de synchronisation, lot 311) et suggestions des admins.
+
+**Ligne écrite par un signalement** (spec 311) : toutes les valeurs sont du texte.
+
+- `ID` : `SIG-0001` (4 chiffres au moins), suite commune avec les suggestions, jamais réutilisé.
+- `Date` : heure de réception par le serveur. `Auteur` : l'`ID compte` de la session. `Type` : `signalement`.
+- `Fait` et `Champ` : recopiés de la ligne de `Questions` à la réception.
+- `État` : `ouvert` au départ ; `Traité par`, `Traité le` et `Décision` vides.
+- **Doublon de contenu non réécrit** : un signalement de mêmes `Auteur`, `Question`, `Message` et `Réponse proposée` qu'une ligne existante n'ajoute rien.
+
+L'onglet est créé par le lot 311 à la première réception s'il manque. Il est **hors des paquets et hors de l'import**. La synchronisation y ajoute des lignes, sans contrôle commun, sans `Historique` ni hausse de `contenu.version`, et n'en modifie jamais une.
 
 ### 3.12 Historique
 

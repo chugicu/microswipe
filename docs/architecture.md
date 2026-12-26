@@ -128,6 +128,7 @@ Gram Swipe est un prototype d'un seul fichier : une référence, pas une base de
 - Tout se joue depuis le téléphone. Chaque réponse s'ajoute à une file locale, avec un identifiant unique créé par le téléphone (identifiant d'installation + numéro d'ordre) et le nombre de réponses proposées par la mécanique.
 - Étoiles, déblocages et ELO estimé sont calculés sur place ; le serveur recalcule et **sa version l'emporte**. Sur le téléphone, la progression locale ne stocke qu'une ligne par compte et par niveau ; niveaux ouverts, boss, monde suivant et total d'étoiles sont recalculés.
 - La reprise exacte est sauvegardée après chaque carte (jamais en mode test).
+- Signaler une erreur ne demande pas de réseau : le signalement attend dans la file (lot 311).
 - Demandent du réseau : corrections du mode test, pré-test et post-test, duel, classement à jour, écrans de l'espace Admin.
 - Rappel : sur iPhone, un site non installé peut perdre ses données locales après 7 jours sans visite ; seules les réponses non synchronisées sont alors perdues. Invitation à installer après la 1re et après la 10e partie terminée.
 
@@ -142,7 +143,7 @@ Gram Swipe est un prototype d'un seul fichier : une référence, pas une base de
   5. exécute les **traitements dérivés** branchés sur la synchronisation : Suivi (lot 308), progression officielle (lot 310), ELO (lot 402), et plus tard Leitner (lot 406).
 - Il répond avec les réponses bien reçues, l'ELO officiel et la version du contenu.
 - Le téléphone ne retire de sa file que ce qui est confirmé. Un renvoi après coupure ne compte pas deux fois. Chaque réponse de la file porte son compte et n'est jamais envoyée sous un autre.
-- Les signalements d'erreur des internes passent par la même file (lot 311).
+- **Les signalements d'erreur des internes passent par la même file** (lot 311) : type d'élément `signalement`, même numérotation que les réponses, même paquet, dans l'ordre. Sous le même verrou, le serveur les ajoute à l'onglet `Signalements` du fichier Contenu **avant** d'écrire le journal ; si cette écriture échoue, rien d'autre n'est écrit et le paquet sera renvoyé. Si l'onglet a un autre en-tête que celui du schéma, les signalements sont refusés (`signalements_indisponibles`) et les réponses passent. Les traitements dérivés ne voient que les réponses.
 
 ### 5.4 ELO côté serveur
 
