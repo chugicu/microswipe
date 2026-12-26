@@ -16,7 +16,7 @@ const attendre = async () => { for (let i = 0; i < 3; i++) await new Promise((r)
 const jamais = () => new Promise(() => {});
 
 const VIDE = { consentementLe: null, versionNotice: null, classement: '', pseudo: '' };
-const ACCORD = { consentementLe: '2027-01-01T00:00:00.000Z', versionNotice: 1, classement: '', pseudo: '' };
+const ACCORD = { consentementLe: '2027-01-01T00:00:00.000Z', versionNotice: 2, classement: '', pseudo: '' };
 const FAIT = { ...ACCORD, classement: 'oui', pseudo: 'Pseudo A' };
 const COPIE = { cle: 'arrivee', compte: 'compte-A', ...FAIT };
 const profil = (arrivee) => ({ ok: true, idCompte: 'compte-A', droits: {}, arrivee });
@@ -91,7 +91,7 @@ test('25 bis. sans accord : notice, classement, puis copie après les deux répo
   await m.ecrans.dernier().surChoix('oui', 'Pseudo A');
   await attendre();
   assert.ok(m.etat.prete);
-  assert.deepEqual(m.appels.slice(1), [{ action: 'consentir', version: 1 }, { action: 'reglerClassement', classement: 'oui', pseudo: 'Pseudo A' }]);
+  assert.deepEqual(m.appels.slice(1), [{ action: 'consentir', version: 2 }, { action: 'reglerClassement', classement: 'oui', pseudo: 'Pseudo A' }]);
   assert.deepEqual(m.prefs.get('arrivee'), COPIE);
 });
 

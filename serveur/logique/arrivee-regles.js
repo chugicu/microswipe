@@ -1,7 +1,7 @@
 // Règles pures de l'arrivée d'un compte : pseudo, ligne Profils, origine, écritures du consentement et du classement (lot-312.md § 6.4 à § 6.6).
 
 // Même valeur que VERSION_DE_LA_NOTICE du téléphone (client/arrivee/regles.js) : si l'une change, l'autre suit.
-const VERSION_NOTICE_EN_COURS = 1;
+const VERSION_NOTICE_EN_COURS = 2;
 // Mêmes valeurs que PSEUDO_MIN et PSEUDO_MAX du téléphone.
 const LONGUEUR_MIN_PSEUDO = 3;
 const LONGUEUR_MAX_PSEUDO = 20;

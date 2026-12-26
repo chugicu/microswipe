@@ -9,7 +9,7 @@ import { creerEcransDuCompte } from '../../client/compte/ecrans.js';
 import { creerArrivee } from '../../client/arrivee/arrivee.js';
 import { creerEcransDArrivee } from '../../client/arrivee/ecrans.js';
 import { ajouterLignesDArrivee } from '../../client/arrivee/profil.js';
-import { NOTICE_DU_JEU, TEXTES_DE_L_ARRIVEE as T } from '../../client/arrivee/regles.js';
+import { NOTICE_DU_JEU, VERSION_DE_LA_NOTICE, TEXTES_DE_L_ARRIVEE as T } from '../../client/arrivee/regles.js';
 
 const params = new URLSearchParams(location.search);
 const TAILLES = ['320x640', '390x844', '768x1024'];
@@ -28,7 +28,7 @@ window.addEventListener('unhandledrejection', (e) => erreursVues.push(String(e.r
 installerMatieres();
 
 const VIDE = { consentementLe: null, versionNotice: null, classement: '', pseudo: '' };
-const ACCORD = { consentementLe: '2026-12-15T10:00:00.000Z', versionNotice: 1, classement: '', pseudo: '' };
+const ACCORD = { consentementLe: '2026-12-15T10:00:00.000Z', versionNotice: VERSION_DE_LA_NOTICE, classement: '', pseudo: '' };
 const FAIT = { ...ACCORD, classement: 'oui', pseudo: 'Pseudo A' };
 
 // Une arrivée neuve : `mode` choisit les réponses du serveur et peut changer en cours de contrôle.
@@ -249,7 +249,7 @@ const CONTROLES = {
     attend(!fiche() && lame('classement').textContent === 'Classement : Pseudo A', 'de nouveau au classement');
     lame('notice').click();
     await attendre(700);
-    attend(fiche().querySelector('.compte-aide').textContent === 'Acceptée le 15/12/2026 (version 1).', 'date d\'accord');
+    attend(fiche().querySelector('.compte-aide').textContent === `Acceptée le 15/12/2026 (version ${VERSION_DE_LA_NOTICE}).`, 'date d\'accord');
     attend(fiche().querySelectorAll('.arrivee-paragraphe').length === 5 && !fiche().querySelector('input, button'), 'lecture seule');
     tient(fiche());
     await fermerLaFiche();

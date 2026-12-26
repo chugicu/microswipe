@@ -46,13 +46,13 @@ function monter({ lignes = [], enTete = EN_TETE, origine = 'service' } = {}) {
 }
 const code = (fn) => { try { fn(); return 'ok'; } catch (e) { return S.codeDeLErreur(e); } };
 const A = { idCompte: 'compte-A' };
-const consentir = (m, message = { version: 1 }, contexte = A) => actionConsentir(message, contexte, m.deps);
+const consentir = (m, message = { version: 2 }, contexte = A) => actionConsentir(message, contexte, m.deps);
 const regler = (m, message, contexte = A) => actionReglerClassement(message, contexte, m.deps);
-const acceptee = (id, extra = {}) => ({ 'ID compte': id, 'Consentement le': 'T', 'Version de la notice': '1', Origine: 'service', ...extra });
+const acceptee = (id, extra = {}) => ({ 'ID compte': id, 'Consentement le': 'T', 'Version de la notice': '2', Origine: 'service', ...extra });
 
 test('10. consentir : une ligne, pas de seconde écriture, ligne de droits complétée, versions refusées', () => {
   const m = monter();
-  assert.deepEqual(consentir(m).arrivee, { consentementLe: '2027-01-02T03:04:05.000Z', versionNotice: 1, classement: '', pseudo: '' });
+  assert.deepEqual(consentir(m).arrivee, { consentementLe: '2027-01-02T03:04:05.000Z', versionNotice: 2, classement: '', pseudo: '' });
   assert.equal(m.feuille.length, 1);
   assert.equal(m.feuille[0]['Créé le'], '2027-01-02T03:04:05.000Z');
   consentir(m);
@@ -61,7 +61,7 @@ test('10. consentir : une ligne, pas de seconde écriture, ligne de droits compl
   consentir(droits);
   assert.equal(droits.feuille.length, 1);
   assert.deepEqual([droits.feuille[0]['Droit contenu'], droits.feuille[0]['Créé le'], droits.feuille[0].Origine], ['oui', 'T0', 'service']);
-  for (const version of [2, '1', undefined]) {
+  for (const version of [1, 3, '2', undefined]) {
     const n = monter();
     assert.equal(code(() => consentir(n, { version })), 'notice_inconnue');
     assert.equal(n.feuille.length, 0);
@@ -118,7 +118,7 @@ test('14. pseudo vérifié et écrit sous le même verrou', () => {
 
 test('15. profil : arrivée et droits en une seule lecture ; doublon', () => {
   const m = monter({ lignes: [acceptee('compte-A', { 'Droit contenu': 'oui', Pseudo: 'Pseudo A', Classement: 'oui' })] });
-  assert.deepEqual(lireProfilComplet('compte-A', m.deps), { contenu: true, resultats: false, arrivee: { consentementLe: 'T', versionNotice: 1, classement: 'oui', pseudo: 'Pseudo A' } });
+  assert.deepEqual(lireProfilComplet('compte-A', m.deps), { contenu: true, resultats: false, arrivee: { consentementLe: 'T', versionNotice: 2, classement: 'oui', pseudo: 'Pseudo A' } });
   assert.equal(m.lectures.length, 1);
   assert.deepEqual(lireProfilComplet('compte-C', m.deps).arrivee, { consentementLe: null, versionNotice: null, classement: '', pseudo: '' });
   const n = monter({ lignes: [{ 'ID compte': 'compte-A', 'Droit contenu': 'oui' }, { 'ID compte': 'compte-A' }] });

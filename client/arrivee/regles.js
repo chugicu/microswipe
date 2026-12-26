@@ -41,11 +41,11 @@ export const NOTICE_DU_JEU = Object.freeze([
   "MicroSwipe enregistre ton jeu sous ton identifiant de compte, jamais sous ton nom : chaque réponse (question, réponse donnée, juste ou fausse, temps de réponse, date, mode de jeu), ta progression, tes étoiles, ton bestiaire, ton ELO, les erreurs que tu signales et leur texte, ton pseudo et ton choix pour le classement, les résultats de ton pré-test et de ton post-test, et un numéro tiré au hasard pour chaque installation de l'appli.",
   'À quoi ça sert : faire fonctionner le jeu et retrouver ta progression sur tous tes téléphones ; ajuster la difficulté des questions ; évaluer le stage, par le pré-test et le post-test, qui sont obligatoires pour les internes ; mener des études pédagogiques, qui peuvent être publiées, sur des données pseudonymisées (sans nom ni identifiant).',
   "Qui voit quoi : les autres joueurs ne voient que ton pseudo et ton ELO, et seulement si tu choisis d'apparaître au classement. Les administrateurs chargés des résultats voient tes résultats sous ton identifiant ; ceux chargés des questions voient les erreurs que tu signales, avec ton identifiant.",
-  'Tes données sont gardées dans un espace Google réservé à MicroSwipe, ⟦durée de conservation, à compléter avec le DPO⟧. Tu peux demander à les consulter, à les corriger ou à les effacer : ⟦contact, à compléter avec le DPO⟧.',
+  'Tes données sont gardées dans un espace Google réservé à MicroSwipe, pendant 3 ans après ta dernière utilisation. Tu peux demander à les consulter, à les corriger ou à les effacer : sec.reanimation@chu-guadeloupe.fr.',
   'Sans ton accord, tu ne peux pas utiliser MicroSwipe. Si la notice change, elle te sera de nouveau présentée.',
 ]);
 
-export const VERSION_DE_LA_NOTICE = 1;
+export const VERSION_DE_LA_NOTICE = 2;
 // Mêmes bornes que le serveur (serveur/logique/arrivee-regles.js) : si l'une change, l'autre suit.
 export const PSEUDO_MIN = 3;
 export const PSEUDO_MAX = 20;

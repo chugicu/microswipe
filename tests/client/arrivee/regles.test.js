@@ -22,7 +22,7 @@ test('18. textes et notice gelés, égaux à la spec', () => {
   attendus.pasDeReseau = TEXTES_DU_COMPTE.pasDeReseau;
   attendus.lienDeconnexion = TEXTES_DU_COMPTE.lienDeconnexion;
   assert.deepEqual({ ...R.TEXTES_DE_L_ARRIVEE }, attendus);
-  const paragraphes = tranche('### 6.3 Notice', '`VERSION_DE_LA_NOTICE` = 1').split('\n').filter((l) => /^[1-5]\. /.test(l)).map((l) => l.slice(3));
+  const paragraphes = tranche('### 6.3 Notice', '`VERSION_DE_LA_NOTICE` = 2').split('\n').filter((l) => /^[1-5]\. /.test(l)).map((l) => l.slice(3));
   assert.deepEqual([...R.NOTICE_DU_JEU], paragraphes);
   assert.ok(R.TEXTES_DE_L_ARRIVEE.cestNote.length <= 32);
 });
@@ -41,7 +41,7 @@ test('19. même version, mêmes bornes, même règle que le serveur', () => {
 });
 
 test('20. la notice ne change pas sans changer de version', () => {
-  const EMPREINTES = { 1: '45b44a3a939bdf69f112b1ba3eb2333114eb90637d14a903879b1167dacda71c' };
+  const EMPREINTES = { 1: '45b44a3a939bdf69f112b1ba3eb2333114eb90637d14a903879b1167dacda71c', 2: '14cc4f1dce52cdf4f61e4c9e374f1a81bb3a63ea130aa4c67905fecf555cad8b' };
   const empreinte = createHash('sha256').update(JSON.stringify(R.NOTICE_DU_JEU)).digest('hex');
   assert.equal(empreinte, EMPREINTES[R.VERSION_DE_LA_NOTICE]);
 });

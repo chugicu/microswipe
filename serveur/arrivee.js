@@ -112,13 +112,13 @@ function essaiArrivee() {
 
   const avant = lignesDeProfils().length;
   const codes = [
-    code(actionConsentir, a, { version: 1 }),
-    code(actionConsentir, a, { version: 1 }),
-    code(actionConsentir, b, { version: 1 }),
+    code(actionConsentir, a, { version: VERSION_NOTICE_EN_COURS }),
+    code(actionConsentir, a, { version: VERSION_NOTICE_EN_COURS }),
+    code(actionConsentir, b, { version: VERSION_NOTICE_EN_COURS }),
     code(actionReglerClassement, a, { classement: 'oui', pseudo: 'Essai 312' }),
     code(actionReglerClassement, b, { classement: 'oui', pseudo: 'essai-312' }),
     code(actionReglerClassement, b, { classement: 'non' }),
-    code(actionConsentir, a, { version: 2 }),
+    code(actionConsentir, a, { version: VERSION_NOTICE_EN_COURS + 1 }),
   ];
   const apres = lignesDeProfils();
   const essai = (idCompte) => {

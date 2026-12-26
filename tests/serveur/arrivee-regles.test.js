@@ -8,7 +8,7 @@ const EN_TETE = ['ID compte', 'Pseudo', 'Classement', 'Droit contenu', 'Droit r�
 const ligne = (numero, valeurs) => ({ numero, valeurs: { ...Object.fromEntries(S.COLONNES_DE_L_ARRIVEE.map((c) => [c, ''])), ...valeurs } });
 
 test('1. constantes', () => {
-  assert.deepEqual([S.VERSION_NOTICE_EN_COURS, S.LONGUEUR_MIN_PSEUDO, S.LONGUEUR_MAX_PSEUDO], [1, 3, 20]);
+  assert.deepEqual([S.VERSION_NOTICE_EN_COURS, S.LONGUEUR_MIN_PSEUDO, S.LONGUEUR_MAX_PSEUDO], [2, 3, 20]);
   assert.deepEqual(S.COLONNES_DE_L_ARRIVEE, ['ID compte', 'Pseudo', 'Classement', 'Droit contenu', 'Droit résultats', 'Origine', 'Consentement le', 'Version de la notice', 'Créé le']);
   for (const c of S.COLONNES_DE_L_ARRIVEE) assert.ok(EN_TETE.includes(c), c);
   assert.equal(S.ROLE_INTERNE_CARNET_REA, 'interne');
