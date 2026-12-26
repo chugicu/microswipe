@@ -1,0 +1,221 @@
+// Page de vérification du lot 314 (contrôles X1 à X6) : Profil monté par afficherLaNavigation, demarrerExport avec une doublure du serveur. Données fictives.
+import { installerMatieres } from '../../client/design/matieres.js';
+import { afficherLaNavigation } from '../../client/navigation/demarrage.js';
+import { definirFournisseurDeDroits } from '../../client/mode-test/acces.js';
+import { demarrerExport } from '../../client/export/demarrage.js';
+import { TEXTES_DE_L_EXPORT as T } from '../../client/export/regles.js';
+
+const params = new URLSearchParams(location.search);
+const TAILLES = ['320x640', '390x844', '768x1024'];
+const MISE_EN_PAGE = new Set(['X1', 'X2']);
+const attendre = (ms = 60) => new Promise((r) => setTimeout(r, ms));
+const attend = (cond, message) => { if (!cond) throw new Error(message); };
+const $ = (s) => document.querySelector(s);
+
+// Console : toute erreur vue pendant la page compte pour X6.
+const erreursVues = [];
+const erreurNative = console.error.bind(console);
+console.error = (...a) => { erreursVues.push(a.map(String).join(' ')); erreurNative(...a); };
+window.addEventListener('error', (e) => erreursVues.push(e.message));
+window.addEventListener('unhandledrejection', (e) => erreursVues.push(String(e.reason)));
+
+installerMatieres();
+afficherLaNavigation($('#appli'), { etatDeLInstallation: () => ({ installee: false, moyen: 'aucun' }), lancerInstallationNative: async () => 'refusee', evenementsDInstallation: new EventTarget(), accueilTermine: Promise.resolve() });
+
+// --- Doublure du serveur ---
+const appels = [];
+let repondre = null;
+const appel = (action, corps, options) => { appels.push([action, corps, options]); return repondre(); };
+let droits = { contenu: false, resultats: false };
+definirFournisseurDeDroits(async () => droits);
+
+const COLONNES = ['Semestre du pré-test', 'Origine', 'Internes', 'Avec post-test', 'Score avant (%)', 'Score après (%)', 'Progrès (points)'];
+const reponse = (lignes) => ({
+  ok: true,
+  exporteLe: '2028-05-01',
+  fichiers: [
+    { nom: '1-synthese', colonnes: COLONNES, lignes },
+    ...['2-internes', '3-reponses', '4-questions', '5-dictionnaire'].map((nom) => ({ nom, colonnes: ['Colonne fictive'], lignes: [['Valeur é']] })),
+  ],
+  controle: { lignesIllisibles: 0, passagesEcartes: 0 },
+});
+const QUATRE_GROUPES = [
+  ['Hiver 2027-2028', 'service', 12, 9, 48.5, 73, 24.5],
+  ['Hiver 2027-2028', 'autonome', 1, 1, 33.3, 66.7, 33.4],
+  ['Été 2027', 'service', 10, 0, null, null, null],
+  ['Été 2027', 'autonome', 3, 2, 100, 100, 0],
+];
+
+// --- Pilotage ---
+const onglet = () => { $('.navigation .onglet[data-onglet="profil"]')?.click(); };
+const ligne = () => $('.ecran-onglet[data-onglet="profil"] [data-ligne="export"]');
+const racine = () => $('.export');
+const boutonDe = (texte) => [...(racine()?.querySelectorAll('button') ?? [])].find((b) => b.textContent === texte);
+let demarrage = null;
+async function demarrer() {
+  droits = { contenu: false, resultats: true };
+  demarrage ??= demarrerExport({ appel });
+  await demarrage;
+  onglet();
+}
+async function fermer() {
+  racine()?.querySelector(`[aria-label="${T.fermer}"]`).click();
+  await attendre(400);
+  attend(!racine(), 'l\'écran reste ouvert');
+}
+async function ouvrir() {
+  await demarrer();
+  if (racine()) await fermer();
+  ligne().click();
+  await attendre(400);
+  attend(racine(), 'écran non ouvert');
+}
+async function preparer(rendu) {
+  repondre = rendu;
+  boutonDe(T.boutonPreparer).click();
+  await attendre();
+}
+
+function tient(etat) {
+  const zone = $('#boite').getBoundingClientRect();
+  const page = racine();
+  attend(page.scrollWidth <= page.clientWidth + 1, `${etat} : défilement en largeur`);
+  for (const e of page.querySelectorAll('h1, h2, p, button, li, span')) {
+    const r = e.getBoundingClientRect();
+    attend(r.left >= zone.left - 1 && r.right <= zone.right + 1, `${etat} : « ${e.textContent.slice(0, 30)} » déborde`);
+    attend(e.scrollWidth <= e.clientWidth + 1 || getComputedStyle(e).display === 'inline', `${etat} : « ${e.textContent.slice(0, 30)} » coupé`);
+  }
+}
+
+const CONTROLES = {
+  X3: ['Sans le droit « résultats » : aucune ligne dans Profil', async () => {
+    attend(!demarrage, 'à lancer avant les autres contrôles : recharge la page');
+    droits = { contenu: true, resultats: false };
+    // Une instance neuve du module : la page garde son propre démarrage.
+    const module = await import('../../client/export/demarrage.js?sans-droit');
+    await module.demarrerExport({ appel });
+    onglet();
+    attend(!ligne(), 'la ligne est là');
+    attend(!$('.ecran-onglet[data-onglet="profil"]').textContent.includes(T.ligneProfil), 'texte de la ligne dans Profil');
+  }],
+  X1: ['Ligne de Profil ; départ, attente, erreur, vide sans débordement (mise en page)', async () => {
+    await demarrer();
+    attend(ligne()?.textContent.trim() === T.ligneProfil, 'ligne absente');
+    await ouvrir();
+    tient('départ');
+    let finir;
+    await preparer(() => new Promise((r) => { finir = r; }));
+    attend(racine().querySelector('[role="status"]')?.textContent === T.attente && !boutonDe(T.boutonPreparer), 'attente');
+    tient('attente');
+    finir({ ok: false, erreur: 'journal_incomplet' });
+    await attendre();
+    attend(racine().querySelector('[role="alert"]')?.textContent === T.journalAbsent, 'erreur');
+    tient('erreur');
+    repondre = async () => reponse([]);
+    boutonDe(T.boutonReessayer).click();
+    await attendre();
+    attend(racine().querySelector('[role="status"]')?.textContent === T.vide, 'vide');
+    tient('vide');
+  }],
+  X2: ['Prêt à quatre groupes : tout se lit en défilant (mise en page)', async () => {
+    await ouvrir();
+    await preparer(async () => reponse(QUATRE_GROUPES));
+    attend(racine().querySelectorAll('.export-groupe').length === 4, 'quatre groupes');
+    attend(racine().querySelectorAll('.export-scores').length === 3, 'scores des groupes avec post-test');
+    attend(racine().textContent.includes('73,0 %') && racine().textContent.includes(T.avertissement), 'textes');
+    tient('prêt');
+    const page = racine();
+    page.scrollTop = page.scrollHeight;
+    await attendre();
+    attend(boutonDe(T.boutonTelecharger).getBoundingClientRect().bottom <= $('#boite').getBoundingClientRect().bottom + 1, 'bouton hors d\'atteinte');
+    page.scrollTop = 0;
+  }],
+  X4: ['Erreur, « Réessayer », prêt ; focus sur « Télécharger » ; aucun bouton sans le droit', async () => {
+    await ouvrir();
+    await preparer(() => Promise.reject(Object.assign(new Error('reseau'), { code: 'reseau' })));
+    attend(racine().querySelector('[role="alert"]')?.textContent === T.horsLigne, 'hors ligne');
+    repondre = async () => reponse(QUATRE_GROUPES);
+    appels.length = 0;
+    boutonDe(T.boutonReessayer).click();
+    await attendre();
+    attend(appels.length === 1 && appels[0][0] === 'exporterResultats' && appels[0][2].delaiMaxMs === 330000, `appel : ${JSON.stringify(appels)}`);
+    attend(document.activeElement === boutonDe(T.boutonTelecharger), 'focus');
+    await ouvrir();
+    await preparer(async () => ({ ok: false, erreur: 'droit_refuse' }));
+    attend(racine().querySelector('[role="alert"]')?.textContent === T.droitRefuse && !boutonDe(T.boutonReessayer), 'droit refusé');
+  }],
+  X5: ['Téléchargement : nom, cinq fichiers relus ; second appui sans appel', async () => {
+    await ouvrir();
+    await preparer(async () => reponse(QUATRE_GROUPES));
+    appels.length = 0;
+    const liens = [];
+    const noter = (e) => {
+      if (!e.target.download) return;
+      e.preventDefault();
+      liens.push({ nom: e.target.download, contenu: fetch(e.target.href).then((r) => r.arrayBuffer()) });
+    };
+    document.addEventListener('click', noter, true);
+    try {
+      boutonDe(T.boutonTelecharger).click();
+      boutonDe(T.boutonTelecharger).click();
+    } finally {
+      document.removeEventListener('click', noter, true);
+    }
+    attend(liens.length === 2 && liens.every((l) => l.nom === 'microswipe-resultats-2028-05-01.zip'), `liens : ${liens.map((l) => l.nom)}`);
+    const octets = new Uint8Array(await liens[0].contenu);
+    const vue = new DataView(octets.buffer);
+    attend(vue.getUint32(octets.length - 22, true) === 0x06054B50 && vue.getUint16(octets.length - 12, true) === 5, 'cinq fichiers');
+    const texte = new TextDecoder().decode(octets);
+    for (const nom of ['1-synthese', '2-internes', '3-reponses', '4-questions', '5-dictionnaire']) {
+      attend(texte.includes(`microswipe-resultats-2028-05-01/${nom}.csv`), nom);
+    }
+    attend(texte.includes('Hiver 2027-2028;service;12;9;48,5;73;24,5'), 'ligne de la synthèse');
+    attend(appels.length === 0, 'nouvel appel au serveur');
+  }],
+  X6: ['Fermé pendant l\'attente : rien n\'apparaît ; rouvert au départ ; console sans erreur', async () => {
+    await ouvrir();
+    let finir;
+    await preparer(() => new Promise((r) => { finir = r; }));
+    const ancien = racine();
+    await fermer();
+    finir(reponse(QUATRE_GROUPES));
+    await attendre();
+    attend(!racine() && !ancien.querySelector('.export-groupe'), 'la réponse est affichée');
+    await ouvrir();
+    attend(boutonDe(T.boutonPreparer) && !racine().querySelector('.export-groupe'), 'état de départ');
+    await fermer();
+    attend(erreursVues.length === 0, `erreurs : ${erreursVues.join(' | ')}`);
+  }],
+};
+
+const resultats = $('#resultats');
+async function lancerUn(cle, taille) {
+  const [l, h] = taille.split('x').map(Number);
+  $('#boite').style.width = `${l}px`;
+  $('#boite').style.height = `${h}px`;
+  const li = document.createElement('li');
+  li.textContent = `${cle} — ${CONTROLES[cle][0]} (${taille})`;
+  resultats.append(li);
+  try {
+    await CONTROLES[cle][1]();
+    li.className = 'ok';
+  } catch (erreur) {
+    li.className = 'ko';
+    li.textContent += ` : ${erreur.message}`;
+  }
+}
+async function lancerTout(seulement = null, tailleDonnee = null) {
+  resultats.replaceChildren();
+  for (const cle of Object.keys(CONTROLES)) {
+    if (seulement && cle !== seulement) continue;
+    for (const t of tailleDonnee ? [tailleDonnee] : MISE_EN_PAGE.has(cle) ? TAILLES : ['390x844']) await lancerUn(cle, t);
+  }
+  const ko = resultats.querySelectorAll('li.ko').length;
+  $('#resume').textContent = `${resultats.querySelectorAll('li.ok').length} réussis, ${ko} échec(s)`;
+  document.title = ko === 0 ? 'OK export' : 'KO export';
+}
+for (const c of Object.keys(CONTROLES)) $('#choix').append(new Option(c, c));
+for (const t of TAILLES) $('#taille').append(new Option(t, t, false, t === '390x844'));
+$('#lancer').addEventListener('click', () => lancerTout($('#choix').value, $('#taille').value));
+$('#tout').addEventListener('click', () => lancerTout());
+if (params.has('seulement') || params.get('auto') === '1') lancerTout(params.get('seulement'), params.get('taille'));

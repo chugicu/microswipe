@@ -1,0 +1,56 @@
+/* Écran « Résultats des tests » (lot-314.md § 6.10) : jetons existants seulement. La barre et la colonne sont celles de l'écran Admin. */
+
+/* La page remplit l'écran enfant et défile ; elle reprend ses marges de sécurité, qu'un élément absolu ignore. */
+.export {
+  box-sizing: border-box;
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  padding: calc(var(--decalage-bandeau-test) + env(safe-area-inset-top)) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+.export-etat,
+.export-groupes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+}
+
+.export-titre,
+.export-groupe-titre {
+  margin: 0;
+  font: var(--texte-titre-2);
+  color: var(--texte);
+}
+
+.export-texte {
+  margin: 0;
+  font: var(--texte-corps);
+  color: var(--texte-2);
+}
+
+.export-groupes,
+.export-scores {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.export-groupe {
+  padding: var(--esp-3) var(--esp-4);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-2);
+  background: var(--surface);
+}
+
+.export-score {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--esp-3);
+  font: var(--texte-corps);
+  color: var(--texte);
+}
+
+.export .bouton-secondaire {
+  width: 100%;
+}

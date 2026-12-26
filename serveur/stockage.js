@@ -115,6 +115,26 @@ function lireLignesOuColonneVaut(idFichier, onglet, colonne, valeur) {
     .map((ligne) => ({ numeroDeLigne: ligne.numero, cellules: ligne.valeurs }));
 }
 
+// Les lignes `premiereLigne` à `premiereLigne + nombre - 1`, bornées à la dernière ligne remplie, en objets nom de colonne → valeur (lot-314.md § 6.2).
+// Une seule lecture de plage, de la première à la dernière colonne demandée.
+function lireIntervalle(idFichier, onglet, colonnes, premiereLigne, nombre) {
+  controlerLecture(idFichier, { fonction: 'lireIntervalle', onglet, colonnes });
+  const feuille = feuilleOuverte(idFichier, onglet);
+  const positions = indexDesColonnes(lireEnTete(idFichier, onglet), colonnes);
+  if (!Number.isInteger(premiereLigne) || premiereLigne < 2 || !Number.isInteger(nombre) || nombre < 1) throw creerErreur('ligne_invalide');
+  const derniere = Math.min(feuille.getLastRow(), premiereLigne + nombre - 1);
+  if (derniere < premiereLigne) return [];
+  const gauche = Math.min(...positions);
+  const largeur = Math.max(...positions) - gauche + 1;
+  return feuille.getRange(premiereLigne, gauche + 1, derniere - premiereLigne + 1, largeur).getValues().map((ligne) => {
+    const valeurs = {};
+    colonnes.forEach((nom, i) => {
+      valeurs[nom] = ligne[positions[i] - gauche];
+    });
+    return valeurs;
+  });
+}
+
 // ---- Écriture ----
 
 function ecrireLigne(idFichier, onglet, numero, valeurs) {
@@ -232,6 +252,11 @@ function forcerEcriture() {
 // Relit le service à chaque appel : une autre exécution a pu écrire la propriété.
 function lirePropriete(nom) {
   return PropertiesService.getScriptProperties().getProperty(nom);
+}
+
+// Les noms seuls, jamais les valeurs (lot-314.md § 6.2).
+function listerNomsDeProprietes() {
+  return PropertiesService.getScriptProperties().getKeys();
 }
 
 function ecrirePropriete(nom, valeur) {

@@ -373,3 +373,16 @@ Vraie appli dans un cadre, vrais déroulement, pages et écran de jeu, niveau de
 | V8 | logique | envoi coupé puis rétabli : une seule partie |
 | V9 | logique | partie en attente : le test d'abord, la partie ensuite |
 | V10 | logique | post-test reçu pendant une partie : affiché sur la carte ; ligne de Profil |
+
+## `export.html` — lot 314
+
+Profil monté par `afficherLaNavigation`, `demarrerExport` avec une doublure du serveur, données fictives. `?seulement=X2`, `&taille=390x844`, `?auto=1` pour tout lancer. Lancer X3 sur une page neuve, avant les autres.
+
+| N° | Sorte | Objet |
+|---|---|---|
+| X3 | logique | sans le droit « résultats » : aucune ligne dans Profil |
+| X1 | mise en page | ligne de Profil ; départ, attente, erreur, vide sans débordement |
+| X2 | mise en page | prêt à quatre groupes : tout se lit en défilant |
+| X4 | logique | erreur, « Réessayer », prêt ; focus sur « Télécharger » ; `droit_refuse` sans bouton |
+| X5 | logique | nom du fichier, cinq fichiers relus dans l'archive ; second appui sans appel |
+| X6 | logique | fermé pendant l'attente : rien ; rouvert au départ ; console sans erreur |

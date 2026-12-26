@@ -22,6 +22,7 @@ import { installerMatieres } from './design/matieres.js';
 import { demarrerOrientation } from './coquille/orientation.js';
 import { afficherLaNavigation } from './navigation/demarrage.js';
 import { demarrerModeTest } from './mode-test/demarrage.js';
+import { demarrerExport } from './export/demarrage.js';
 import { demarrerArrivee } from './arrivee/arrivee.js';
 import { demarrerEvaluation } from './evaluation/demarrage.js';
 import { reglerLEvaluation } from './evaluation/attente.js';
@@ -60,6 +61,8 @@ const secondTemps = creerSecondTemps({
   brancherLesDroits,
   suite: () => {
     lancer(demarrerModeTest);
+    // Lot 314 : la ligne « Résultats des tests » de Profil, avec le droit « résultats ».
+    lancer(demarrerExport);
     if (!surLaPageDeVerification) {
       lancer(() => afficherLaNavigation(document.getElementById('appli')));
       // Lot 313 : juste après la navigation, donc après l'arrivée du compte ; la reprise attend qu'il soit réglé.

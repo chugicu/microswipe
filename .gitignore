@@ -10,6 +10,7 @@ contenu-local/
 *.ods
 *.csv
 *.tsv
+*.zip
 
 # Code serveur de Carnet Réa
 Code.gs
