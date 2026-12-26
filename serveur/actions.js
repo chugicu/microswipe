@@ -11,6 +11,10 @@ function tableDesActions() {
     lireEvaluation: { executer: actionLireEvaluation, publique: false },
     rendreEvaluation: { executer: actionRendreEvaluation, publique: false },
     exporterResultats: { executer: actionExporterResultats, publique: false },
+    corrigerQuestion: { executer: actionCorrigerQuestion, publique: false },
+    archiverQuestion: { executer: actionArchiverQuestion, publique: false },
+    retablirQuestion: { executer: actionRetablirQuestion, publique: false },
+    suggererCorrection: { executer: actionSuggererCorrection, publique: false },
   };
 }
 

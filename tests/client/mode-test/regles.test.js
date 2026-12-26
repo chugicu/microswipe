@@ -87,7 +87,7 @@ test('7. resumeDuNiveauPourAdmin : trois questions prévues, une non servie, une
   const etat = indexAdminDeTest().etatDesQuestions;
   const resume = resumeDuNiveauPourAdmin(niveauPrepare, etat);
   assert.deepEqual(resume, { servies: 1, prevues: 3, ecartees: [{ question: 'Q-000004', motif: 'valeur_sans_correspondance' }] });
-  assert.deepEqual(lignesDuBlocAdmin({ resume, codes: ['reserve_insuffisante'] }), [
+  assert.deepEqual(lignesDuBlocAdmin({ resume, codes: ['reserve_insuffisante'] }).map((l) => l.texte), [
     'Internes : 1 questions servies sur 3 prévues',
     'Q-000004 : valeur_sans_correspondance',
     'reserve_insuffisante',

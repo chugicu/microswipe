@@ -598,4 +598,10 @@
   --signalement-hauteur-message: 120px;
   --signalement-hauteur-reponse: 72px;
   --signalement-zone-lien: 44px;
+
+  /* Lot 315 : outils du mode test (lot-315.md § 6.7). */
+  --outils-hauteur-ligne: 56px;
+  --outils-hauteur-moyenne: 96px;
+  --taille-indicateur: 20px;
+  --duree-indicateur: 800ms;
 }

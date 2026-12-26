@@ -485,9 +485,31 @@ body {
   background: var(--pastille);
 }
 
+/* ---------- Indicateur de chargement (design system § 9.10 ; lot 315) : toujours accompagné d'un texte, jamais en jeu ---------- */
+
+.indicateur {
+  flex: none;
+  box-sizing: border-box;
+  width: var(--taille-indicateur);
+  height: var(--taille-indicateur);
+  border: var(--anneau-focus) solid var(--surface-2);
+  border-top-color: var(--bleu);
+  border-radius: 50%;
+  animation: indicateur-tour var(--duree-indicateur) linear infinite;
+}
+
+@keyframes indicateur-tour {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
 /* ---------- Mouvement réduit (§ 6.7 du lot 105, § 6.6 du design system) ---------- */
 
 @media (prefers-reduced-motion: reduce) {
+  .indicateur {
+    animation: none;
+  }
   /* Dialogue : fondu court, sans échelle. */
   .dialogue-voile,
   .dialogue {

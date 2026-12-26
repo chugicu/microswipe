@@ -98,6 +98,14 @@ const bg = bouton('bouton-icone sur-gelose', '', surGelose); bg.setAttribute('ar
 const surEncre = el('div', 'zone encre');
 const be = bouton('bouton-icone sur-encre', '', surEncre); be.setAttribute('aria-label', 'Essai'); be.style.color = 'var(--creme)'; be.insertAdjacentHTML('afterbegin', icone);
 
+// Indicateur de chargement (design system § 9.10, lot 315) : toujours avec un texte.
+const enCours = el('div', 'zone paillasse-claire');
+const boutonEnCours = bouton('bouton-principal', 'Enregistrement…', rangee(enCours), { desactive: true });
+const anneau = document.createElement('span');
+anneau.className = 'indicateur';
+anneau.setAttribute('aria-hidden', 'true');
+boutonEnCours.prepend(anneau);
+
 // --- Matières ---
 section('Matières');
 const m1 = el('div', 'matiere paillasse-claire', 'Paillasse claire');

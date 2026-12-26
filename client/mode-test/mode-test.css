@@ -46,7 +46,8 @@
   font: 700 0.9375rem/1 var(--police-texte);
 }
 
-.banniere-test-quitter {
+.banniere-test-quitter,
+.banniere-test-outils {
   box-sizing: border-box;
   height: var(--hauteur-banniere-ligne-1);
   margin: 0;
@@ -62,11 +63,13 @@
   transition: transform var(--duree-contact) var(--courbe-standard);
 }
 
-.banniere-test-quitter:active {
+.banniere-test-quitter:active,
+.banniere-test-outils:active {
   transform: scale(var(--echelle-appui));
 }
 
 .banniere-test-quitter:focus-visible,
+.banniere-test-outils:focus-visible,
 .banniere-test-etat:focus-visible {
   outline: var(--anneau-focus) solid var(--surface);
   outline-offset: var(--decalage-focus);
