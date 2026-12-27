@@ -904,7 +904,7 @@ Cache M9 : nom attendu `microbio-coquille-v<version>`, déduit et non lu (voir D
 
 ## Idées notées
 
-- Aucune.
+- **Tout faire dans l'appli, sans retour au tableur (demande de l'auteur, 26 décembre, essai du lot 316)** : après une correction, pouvoir rendre à une ligne de fait le statut « Validé » depuis l'appli, en montrant toutes ses colonnes. Le lot 316 l'exclut (décision 14). À trancher avec la spec du lot 503.
 
 ## Reste
 
