@@ -5,7 +5,7 @@ import {
   ceQueLaQuestionMontre, cleDuFait, ligneDuFait, phrasesDeLaCorrection, questionsTouchees, resumeDeLaCorrection, valeurSaisie, valeursConnues,
 } from './regles-validation.js';
 
-// `c` : { modeTest, registre, fiche(), ligneDe(id), envoyer(), occupe(), ouvrirLeDialogue(), brouillons, montrerListe() }.
+// `c` : { modeTest, registre, fiche(), ligneDe(id), envoyer(), occupe(), ouvrirLeDialogue(), brouillons, montrerListe(), validerALaSuite(ids) }.
 export function creerCorrectionDeReponse(c) {
   // Les faits de la question dont la colonne testée est dans le paquet, sans doublon.
   function couplesCorrigibles(ligne) {
@@ -82,7 +82,10 @@ export function creerCorrectionDeReponse(c) {
         cleBrouillon: `${id}:corrigerReponse`,
         reussie: (reponse) => c.modeTest.appliquerModifications({ questions: reponse.questions.map((ligne) => ({ ligne })), faits: reponse.faits }),
         annonce: T.enregistre,
-        retourALaListe: true,
+        // Demandé par l'auteur : les questions touchées se valident dans la foulée, une par une.
+        ensuite: () => {
+          if (!c.validerALaSuite([id, ...resume.touchees, ...resume.montrent])) c.montrerListe();
+        },
       }),
     });
   }

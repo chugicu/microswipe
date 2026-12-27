@@ -111,7 +111,7 @@ export function creerOutils(dependances) {
     validation.surLibre();
   }
 
-  function envoyer({ action, corps, cleBrouillon, reussie, annonce, retourALaListe }) {
+  function envoyer({ action, corps, cleBrouillon, reussie, annonce, ensuite }) {
     if (envoiEnCours) return undefined;
     const ficheDeDepart = fiche;
     ficheDeDepart?.ecrans.occuper(true);
@@ -127,7 +127,7 @@ export function creerOutils(dependances) {
       if (code === null) {
         if (cleBrouillon) brouillons.delete(cleBrouillon);
         if (fiche && fiche === ficheDeDepart) {
-          if (retourALaListe) montrerListe();
+          if (ensuite) ensuite();
           else fiche.poignee.fermer();
         } else fiche?.ecrans.occuper(false);
         d.annoncer(annonce);
@@ -237,6 +237,7 @@ export function creerOutils(dependances) {
     vuesDuJeu: () => [...vues].reverse(),
   };
   const validation = creerValidation(commun);
+  commun.validerALaSuite = validation.aLaSuite;
   ajouterOutil(creerCorrectionDeReponse(commun));
   ajouterOutil(validation.outil);
 

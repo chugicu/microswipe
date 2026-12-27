@@ -744,7 +744,8 @@ async function monterLesControles() {
       await choisirValeur(f, 'v:Valeur A3');
       principal(f).click();
       await accepter(f);
-      await jusqua(() => boutonOutil(f, 'Valider'), 'retour à la liste, « Valider » proposé');
+      await jusqua(() => passer(f), 'écran « Valider » à la suite de la correction');
+      attend(entete(f).startsWith('Q-000001'), entete(f));
       await fermerLaFiche(f);
       attend(etatDeBanniere(f).includes('non servie'), etatDeBanniere(f));
       await jouerLeNiveau(f);

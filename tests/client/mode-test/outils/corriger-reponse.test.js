@@ -13,7 +13,7 @@ async function ouvrir(id, repondre) {
   return m;
 }
 
-test('25. annulation sans appel ; nombre envoyé égal au nombre annoncé ; un seul événement et retour à la liste', async () => {
+test('25. annulation sans appel ; nombre envoyé égal au nombre annoncé ; un seul événement, puis « Valider »', async () => {
   const m = await ouvrir('Q-000001');
   let evenements = 0;
   m.modeTest.evenements.addEventListener('contenu-de-test-change', () => { evenements += 1; });
@@ -31,7 +31,7 @@ test('25. annulation sans appel ; nombre envoyé égal au nombre annoncé ; un s
   await attendre();
   assert.equal(m.t.appels[0].corps.nombre, annonce);
   assert.equal(m.t.appels[0].action, 'corrigerReponse');
-  assert.equal(m.t.ecran.nom, 'liste');
+  assert.equal(m.t.ecran.nom, 'valider');
   assert.equal(m.t.fiches[0].ouverte, true);
   assert.deepEqual(m.t.annonces, [T.enregistre]);
   assert.equal(m.modeTest.indexAdmin().faitsParCle.get('Faits_fictifs:FF-01')[0]['Colonne A'], 'Valeur A2');
@@ -54,4 +54,22 @@ test('25 bis. échec : la saisie est gardée ; plusieurs faits : le fait se choi
   tri.t.ecran.surFait(1);
   assert.equal(tri.t.ecran.rang, 1);
   assert.equal(tri.t.ecran.actuelle, 'Valeur A2');
+});
+
+test('25 ter. après une correction, les questions touchées se valident à la suite, même jamais vues', async () => {
+  const m = await ouvrir('Q-000001');
+  m.t.ecran.surEnregistrer('Valeur A2');
+  m.t.dialogues[0].action.surAppui();
+  await attendre();
+  assert.ok(m.t.ecran.entete.startsWith('Q-000001'), 'la question corrigée d’abord');
+  const validees = [];
+  while (m.t.fiches[0].ouverte && validees.length < 10) {
+    validees.push(m.t.ecran.entete.slice(0, 8));
+    m.t.ecran.surValider();
+    await attendre();
+  }
+  assert.ok(validees.includes('Q-000002'), 'jamais vue, mais touchée');
+  assert.equal(new Set(validees).size, validees.length);
+  for (const id of validees) assert.equal(m.modeTest.indexAdmin().questionsParId.get(id).Statut, 'Validé');
+  assert.equal(m.t.annonces.at(-1), T.toutValide);
 });

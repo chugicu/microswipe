@@ -10,14 +10,16 @@ export function creerValidation(c) {
 
   const sansValeur = (fiche) => new Set(enCours === null ? fiche.passees : [...fiche.passees, enCours]);
   const surLEcran = (fiche) => c.fiche() === fiche && fiche.ecran === 'valider';
-  // Ouvert depuis la fiche d'un niveau : cette seule question.
-  const suivante = (fiche, id, passees) => (fiche.seule ? null
-    : prochaineAValider({ vues: c.vuesDuJeu(), index: c.modeTest.indexAdmin(), apres: id, passees, registre: c.registre() }));
+  // Les questions enchaînées : celles d'une correction puis les vues ; depuis la fiche d'un niveau, sans correction, cette seule question.
+  const seule = (fiche) => fiche.seule && !fiche.file;
+  const aEnchainer = (fiche) => fiche.file ?? c.vuesDuJeu();
+  const suivante = (fiche, id, passees) => (seule(fiche) ? null
+    : prochaineAValider({ vues: aEnchainer(fiche), index: c.modeTest.indexAdmin(), apres: id, passees, registre: c.registre() }));
 
   function entete(fiche, id) {
     const index = c.modeTest.indexAdmin();
     const passees = sansValeur(fiche);
-    const autres = fiche.seule ? [] : c.vuesDuJeu().filter((q) => q !== id && !passees.has(q) && resteAValider(index, q, c.registre()));
+    const autres = seule(fiche) ? [] : aEnchainer(fiche).filter((q) => q !== id && !passees.has(q) && resteAValider(index, q, c.registre()));
     return formater(T.resteAValider, { id, n: autres.length + 1 });
   }
 
@@ -101,7 +103,7 @@ export function creerValidation(c) {
     // La dernière : l'écran attendait la réponse.
     if (fiche.attend === id) {
       fiche.poignee.fermer();
-      c.annoncer(fiche.seule ? validee : T.toutValide);
+      c.annoncer(seule(fiche) ? validee : T.toutValide);
       return;
     }
     const vu = JSON.stringify(ecranDeValidation(c.modeTest.indexAdmin(), fiche.question, c.registre())?.vu ?? null);
@@ -133,7 +135,21 @@ export function creerValidation(c) {
     envoyer(fiche, fiche.question);
   }
 
+  // Après une correction : les questions touchées, vues ou non, passent devant. Faux s'il n'y a rien à valider.
+  function aLaSuite(ids) {
+    const fiche = c.fiche();
+    const index = c.modeTest.indexAdmin();
+    if (!fiche || !index) return false;
+    const file = [...new Set([...ids, ...c.vuesDuJeu()])];
+    const premiere = prochaineAValider({ vues: file, index, passees: sansValeur(fiche), registre: c.registre() });
+    if (premiere === null) return false;
+    fiche.file = file;
+    montrer(premiere);
+    return true;
+  }
+
   return {
+    aLaSuite,
     surLibre,
     oublier() {
       enCours = null;
