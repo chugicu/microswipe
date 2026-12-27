@@ -269,11 +269,6 @@ function copierFichier(idFichier, nom, idDossier) {
   return DriveApp.getFileById(idFichier).makeCopy(nom, dossier).getId();
 }
 
-function dateDeModification(idFichier) {
-  controlerLecture(idFichier, { fonction: 'dateDeModification' });
-  return DriveApp.getFileById(idFichier).getLastUpdated().toISOString();
-}
-
 // [nom, dernière ligne, dernière colonne] de chaque onglet : de quoi comparer une copie sans lire une cellule.
 function mesurerClasseur(idFichier) {
   controlerLecture(idFichier, { fonction: 'mesurerClasseur' });

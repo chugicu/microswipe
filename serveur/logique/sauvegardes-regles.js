@@ -1,4 +1,4 @@
-// Règles pures des sauvegardes : noms, familles, copies à refaire, copies périmées, état montré à l'admin (lot-317.md § 6.2 à § 6.4).
+// Règles pures des sauvegardes : noms, familles, copies périmées, état montré à l'admin (lot-317.md § 6.2 à § 6.4).
 
 const FAMILLE_CONTENU = 'Contenu';
 const FAMILLE_JOUEURS = 'Joueurs';
@@ -6,7 +6,6 @@ const FAMILLE_PROPRIETES = 'Proprietes';
 const MODELE_NOM_DE_SAUVEGARDE = /^(Contenu|Joueurs|Journal [0-9]{4}|Proprietes) ([0-9]{4}-[0-9]{2}-[0-9]{2}) ([0-9]{2})h([0-9]{2})$/;
 const MODELE_JOURNAL_A_SAUVEGARDER = /^JOURNAL_([0-9]{4})$/;
 const PROPRIETES_NON_COPIEES = ['SAUVEGARDES_ETAT', 'SAUVEGARDES_TELECHARGEES_LE'];
-const MARGE_DE_MODIFICATION_MS = 60 * 60 * 1000;
 const JOURS_GARDES = 14;
 const MOIS_GARDES = 12;
 const HEURES_AVANT_ALERTE = 50;
@@ -56,12 +55,6 @@ function copiesReconnues(fichiers) {
 function derniereCopie(copies, famille) {
   const siennes = copies.filter((c) => c.famille === famille);
   return siennes.length === 0 ? null : siennes[siennes.length - 1];
-}
-
-function doitEtreCopie(modifieLe, derniere, margeMs) {
-  if (derniere === null) return true;
-  const instant = Date.parse(modifieLe);
-  return Number.isNaN(instant) || instant > derniere.instant - margeMs;
 }
 
 function numeroDuMois(jour) {
@@ -147,9 +140,9 @@ function versionApresRestauration(versions) {
 
 if (typeof module !== 'undefined') {
   module.exports = {
-    FAMILLE_CONTENU, FAMILLE_JOUEURS, FAMILLE_PROPRIETES, MARGE_DE_MODIFICATION_MS, JOURS_GARDES, MOIS_GARDES, HEURES_AVANT_ALERTE,
+    FAMILLE_CONTENU, FAMILLE_JOUEURS, FAMILLE_PROPRIETES, JOURS_GARDES, MOIS_GARDES, HEURES_AVANT_ALERTE,
     JOURS_ENTRE_TELECHARGEMENTS, horodatageEnGuadeloupe, nomDeSauvegarde, lireNomDeSauvegarde, fichiersASauvegarder, copiesReconnues,
-    derniereCopie, doitEtreCopie, copiesPerimees, memesMesures, texteDesProprietes, lireEtatDesSauvegardes, resumeDesSauvegardes,
+    derniereCopie, copiesPerimees, memesMesures, texteDesProprietes, lireEtatDesSauvegardes, resumeDesSauvegardes,
     versionApresRestauration, nomDuFichierEnService, numerosDejaDonnes,
   };
 }

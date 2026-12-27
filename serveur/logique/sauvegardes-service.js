@@ -7,10 +7,9 @@ function codeDeSauvegarde(erreur) {
   return codeDeLErreur(erreur) || 'copie_impossible';
 }
 
-function copierUnFichier(fichier, copies, d) {
+// Copié chaque nuit, modifié ou non : la date de modification de Drive n'est pas fiable (essai du 27 décembre 2026).
+function copierUnFichier(fichier, d) {
   if (!fichier.id) throw creerErreur('configuration_invalide');
-  const derniere = derniereCopie(copies, fichier.famille);
-  if (!doitEtreCopie(d.dateDeModification(fichier.id), derniere, d.margeMs)) return 'inchange';
   const { idCopie, attendues } = d.sousVerrou(() => {
     const mesures = d.mesurerClasseur(fichier.id);
     return { attendues: mesures, idCopie: d.copierVersSauvegardes(fichier.id, nomDeSauvegarde(fichier.famille, d.maintenant())) };
@@ -44,7 +43,7 @@ function faireLesSauvegardes(d) {
     d.ecrireEtat(JSON.stringify({ tentee, reussie: precedent.reussie, erreurs }));
     return { bilan, perimees: 0, erreurs };
   }
-  const etapes = fichiersASauvegarder(proprietes).map((f) => ({ famille: f.famille, faire: () => copierUnFichier(f, copies, d) }));
+  const etapes = fichiersASauvegarder(proprietes).map((f) => ({ famille: f.famille, faire: () => copierUnFichier(f, d) }));
   etapes.push({ famille: FAMILLE_PROPRIETES, faire: () => copierLesProprietes(copies, proprietes, d) });
   etapes.forEach(({ famille, faire }) => {
     try {

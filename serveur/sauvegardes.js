@@ -11,7 +11,6 @@ function cibleReelleDesSauvegardes() {
     proprieteEtat: 'SAUVEGARDES_ETAT',
     proprieteDemande: 'RESTAURATION_DEMANDEE',
     proprieteNumeros: 'NUMEROS_DEJA_DONNES',
-    margeMs: MARGE_DE_MODIFICATION_MS,
     lireToutesLesProprietes: () => lireToutesLesProprietes(),
     ecrirePropriete: (nom, valeur) => ecrirePropriete(nom, valeur),
     // Sans `idDossier`, le dossier des données.
@@ -59,14 +58,12 @@ function dependancesDesSauvegardes(cible) {
   const debut = Date.parse(maintenant());
   const dossier = () => lirePropriete(cible.proprieteDossier);
   return {
-    margeMs: cible.margeMs,
     maintenant: maintenant,
     tempsEcouleMs: () => Date.parse(maintenant()) - debut,
     sousVerrou: sousVerrou,
     journaliserErreur: journaliserErreur,
     lireToutesLesProprietes: cible.lireToutesLesProprietes,
     listerSauvegardes: () => listerFichiersDuDossier(dossier()),
-    dateDeModification: dateDeModification,
     mesurerClasseur: mesurerClasseur,
     copierVersSauvegardes: (id, nom) => copierFichier(id, nom, dossier()),
     mettreALaCorbeille: (id) => mettreALaCorbeille(id, dossier()),

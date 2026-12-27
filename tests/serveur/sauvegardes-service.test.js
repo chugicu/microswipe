@@ -19,14 +19,14 @@ test('10. nuit normale : ordre des copies, un verrou par fichier, mesure sous le
   assert.deepEqual(noms(m), ['Contenu 2027-04-18 03h14', 'Joueurs 2027-04-18 03h14', 'Journal 2027 2027-04-18 03h14', 'Proprietes 2027-04-18 03h14']);
 });
 
-test('11. seconde nuit sans changement : inchange partout, aucune copie, réussie avancée', () => {
+test('11. seconde nuit : les classeurs recopiés, les propriétés inchangées, réussie avancée', () => {
   const m = monde();
   S.faireLesSauvegardes(m.d);
   m.etat.maintenant = '2027-04-19T07:14:00.000Z';
   m.appels.length = 0;
   const { bilan } = S.faireLesSauvegardes(m.d);
-  assert.ok(bilan.every((b) => b.resultat === 'inchange'));
-  assert.equal(operations(m, 'copierVersSauvegardes').length + operations(m, 'creerTexteDeSauvegarde').length, 0);
+  assert.deepEqual(bilan.map((b) => b.resultat), ['copie', 'copie', 'copie', 'inchange']);
+  assert.equal(operations(m, 'creerTexteDeSauvegarde').length, 0);
   assert.equal(etat(m).reussie, '2027-04-19T07:14:00.000Z');
 });
 
@@ -35,9 +35,7 @@ test('12. un fichier en panne : les autres copiés, aucun ménage, réussie inch
   S.faireLesSauvegardes(m.d);
   const avant = etat(m).reussie;
   m.etat.maintenant = '2027-06-19T07:14:00.000Z';
-  m.fichiers.get('joueurs').modifieLe = m.etat.maintenant;
   m.pannes.add('copierVersSauvegardes:contenu');
-  m.fichiers.get('contenu').modifieLe = m.etat.maintenant;
   m.appels.length = 0;
   const { bilan, erreurs } = S.faireLesSauvegardes(m.d);
   assert.deepEqual(erreurs, [{ famille: 'Contenu', code: 'copie_impossible' }]);

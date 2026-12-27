@@ -15,7 +15,7 @@ export function code(fn) {
   return undefined;
 }
 
-// Un fichier : { nom, dossier, modifieLe, mesures, texte, version, identifiants, corbeille }.
+// Un fichier : { nom, dossier, mesures, texte, version, identifiants, corbeille }.
 export function monde({ journaux = [2027], maintenant = '2027-04-18T07:14:00.000Z' } = {}) {
   const fichiers = new Map();
   const appels = [];
@@ -23,8 +23,7 @@ export function monde({ journaux = [2027], maintenant = '2027-04-18T07:14:00.000
   const pannes = new Set(); // noms d'opération, ou « operation:id »
   const etat = { maintenant, verrou: false, suivant: 1, ecoule: 0, coupureApres: null, ecritures: 0 };
   const proprietes = { ENVIRONNEMENT: 'test', ID_CONTENU: 'contenu', ID_JOUEURS: 'joueurs', PAQUETS_VERSION: '7' };
-  const ancien = '2027-01-01T00:00:00.000Z';
-  const ajouter = (id, champs) => fichiers.set(id, { dossier: DONNEES, modifieLe: ancien, mesures: [['Onglet fictif', 3, 2]], corbeille: false, ...champs });
+  const ajouter = (id, champs) => fichiers.set(id, { dossier: DONNEES, mesures: [['Onglet fictif', 3, 2]], corbeille: false, ...champs });
   ajouter('contenu', { nom: 'Microbio – test – Contenu', version: 5, identifiants: { Questions: ['Q-000004'], Niveaux: ['NIV-0002'] } });
   ajouter('joueurs', { nom: 'Microbio – test – Joueurs' });
   journaux.forEach((annee) => {
@@ -44,16 +43,15 @@ export function monde({ journaux = [2027], maintenant = '2027-04-18T07:14:00.000
   };
   const creer = (champs) => {
     const id = 'f' + etat.suivant++;
-    ajouter(id, { modifieLe: etat.maintenant, ...champs });
+    ajouter(id, champs);
     return id;
   };
   const copier = (idSource, nom, dossier) => {
     const source = lire(idSource);
-    return creer({ ...structuredClone(source), nom, dossier, modifieLe: etat.maintenant, corbeille: false });
+    return creer({ ...structuredClone(source), nom, dossier, corbeille: false });
   };
 
   const d = {
-    margeMs: S.MARGE_DE_MODIFICATION_MS,
     maintenant: () => etat.maintenant,
     tempsEcouleMs: () => etat.ecoule,
     sousVerrou: (fn) => {
@@ -67,7 +65,6 @@ export function monde({ journaux = [2027], maintenant = '2027-04-18T07:14:00.000
       noter('listerSauvegardes');
       return [...fichiers].filter(([, f]) => f.dossier === DOSSIER && !f.corbeille).map(([id, f]) => ({ id, nom: f.nom }));
     },
-    dateDeModification: (id) => { noter('dateDeModification', id); return lire(id).modifieLe; },
     mesurerClasseur: (id) => { noter('mesurerClasseur', id); return structuredClone(lire(id).mesures); },
     copierVersSauvegardes: (id, nom) => { noter('copierVersSauvegardes', id); return copier(id, nom, DOSSIER); },
     mettreALaCorbeille: (id) => { noter('mettreALaCorbeille', id); lire(id).corbeille = true; },

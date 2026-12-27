@@ -25,15 +25,6 @@ test('2. fichiers à sauvegarder : ordre des familles, journaux par année, noms
   assert.deepEqual(liste.map((f) => f.famille), ['Contenu', 'Joueurs', 'Journal 2027', 'Journal 2028']);
 });
 
-test('3. doit être copié : sans copie, 59 et 61 minutes, date illisible', () => {
-  const derniere = { instant: Date.parse('2027-04-18T07:00:00.000Z') };
-  const M = S.MARGE_DE_MODIFICATION_MS;
-  assert.equal(S.doitEtreCopie('2027-01-01T00:00:00.000Z', null, M), true);
-  assert.equal(S.doitEtreCopie('2027-04-18T06:01:00.000Z', derniere, M), true);
-  assert.equal(S.doitEtreCopie('2027-04-18T05:59:00.000Z', derniere, M), false);
-  assert.equal(S.doitEtreCopie('n\'importe quoi', derniere, M), true);
-});
-
 test('4. copies périmées : 14 et 15 jours, 12 et 13 mois, dernière de la famille, familles indépendantes', () => {
   const aujourdhui = midi('2028-06-20');
   const perimees = (...c) => S.copiesPerimees(lues(...c), aujourdhui).map((x) => x.nom);
@@ -48,26 +39,22 @@ test('4. copies périmées : 14 et 15 jours, 12 et 13 mois, dernière de la fami
   assert.deepEqual(perimees(copie('Joueurs', midi('2025-06-01')), recente), []); // familles indépendantes
 });
 
-test('5. 800 nuits : jamais plus de 27 copies par famille ; le Journal d\'une année finie copié une fois', () => {
+test('5. 800 nuits : jamais plus de 27 copies par famille ; le Journal d\'une année finie recopié aussi', () => {
   const m = monde({ journaux: [2027], maintenant: '2028-01-02T07:00:00.000Z' });
-  m.fichiers.get('journal-2027').modifieLe = '2027-12-31T20:00:00.000Z';
   const debut = Date.parse(m.etat.maintenant);
   let journalCopie = 0;
   let maximum = 0;
   for (let nuit = 0; nuit < 800; nuit += 1) {
     m.etat.maintenant = new Date(debut + nuit * JOUR).toISOString();
-    m.fichiers.get('contenu').modifieLe = m.etat.maintenant;
-    m.fichiers.get('joueurs').modifieLe = m.etat.maintenant;
     const { bilan, erreurs } = S.faireLesSauvegardes(m.d);
     assert.deepEqual(erreurs, []);
     if (bilan.find((b) => b.famille === 'Journal 2027').resultat === 'copie') journalCopie += 1;
-    for (const famille of ['Contenu', 'Joueurs']) {
+    for (const famille of ['Contenu', 'Joueurs', 'Journal 2027']) {
       maximum = Math.max(maximum, m.vivantes().filter((f) => f.nom.startsWith(famille + ' ')).length);
     }
   }
   assert.ok(maximum <= 27 && maximum >= 26, String(maximum));
-  assert.equal(journalCopie, 1);
-  assert.equal(m.vivantes().filter((f) => f.nom.startsWith('Journal 2027 ')).length, 1);
+  assert.equal(journalCopie, 800);
 });
 
 test('6. texte des propriétés : ordre stable, sans les deux propriétés de l\'état', () => {

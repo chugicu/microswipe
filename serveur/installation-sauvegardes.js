@@ -34,7 +34,6 @@ const ESSAI_CLASSEURS_DES_SAUVEGARDES = {
 };
 
 const ESSAI_COPIES_ANCIENNES = ['Contenu 2020-01-05 03h00', 'Contenu 2020-01-06 03h00', 'Contenu 2020-01-07 03h00 a garder'];
-const ESSAI_ATTENTE_MAX_DE_LA_DATE_MS = 60000;
 
 // Les classeurs d'essai jouent le rôle du Contenu et de Joueurs ; aucune propriété en service n'est lue ni écrite.
 function cibleDEssaiDesSauvegardes() {
@@ -48,8 +47,6 @@ function cibleDEssaiDesSauvegardes() {
     proprieteEtat: 'ESSAI_SAUVEGARDES_ETAT',
     proprieteDemande: 'ESSAI_SAUVEGARDES_DEMANDE',
     proprieteNumeros: 'ESSAI_SAUVEGARDES_NUMEROS',
-    // Le nom d'une copie est à la minute près : une marge nulle ferait recopier un fichier inchangé.
-    margeMs: -60000,
     lireToutesLesProprietes: proprietes,
     ecrirePropriete: (nom, valeur) => ecrirePropriete(ESSAI_CLASSEURS_DES_SAUVEGARDES[nom].propriete, valeur),
     idDossierDesDonnees: () => lirePropriete('ID_DOSSIER_ESSAI_SAUVEGARDES'),
@@ -80,19 +77,6 @@ function preparerLEssaiDesSauvegardes(cible) {
   forcerEcriture();
 }
 
-// Rend le délai, en millisecondes, avant que Drive montre la modification.
-function essaiEcrireEtAttendreLaDate(idContenu, texte) {
-  const avant = dateDeModification(idContenu);
-  const debut = Date.parse(maintenant());
-  ecrireLigne(idContenu, 'Questions', 2, { 'Texte fictif': protegerTexte(texte) });
-  forcerEcriture();
-  while (Date.parse(dateDeModification(idContenu)) <= Date.parse(avant)) {
-    essaiExiger(Date.parse(maintenant()) - debut < ESSAI_ATTENTE_MAX_DE_LA_DATE_MS, 'la date de modification n\'avance pas');
-    Utilities.sleep(2000);
-  }
-  return Date.parse(maintenant()) - debut;
-}
-
 function essaiTexteFictif(idContenu) {
   return texteDeCellule(trouverLigne(idContenu, 'Questions', 'ID', 'Q-000002').valeurs['Texte fictif']);
 }
@@ -114,30 +98,28 @@ function essaiSauvegardes() {
   essaiNettoyerLeDossier(cible);
 
   const idContenu = cible.lireToutesLesProprietes().ID_CONTENU;
-  const delai = essaiEcrireEtAttendreLaDate(idContenu, '=avant ' + maintenant());
-  console.log('1. date de modification : réussie, délai ' + delai + ' ms');
   ecrireLigne(idContenu, 'Questions', 2, { 'Texte fictif': protegerTexte('=1+1') });
   ajouterLignes(idContenu, 'Niveaux', [['007']]);
   forcerEcriture();
 
   const premiere = essaiSauvegarder(cible);
-  essaiExiger(premiere.bilan.every((b) => b.resultat === 'copie'), '2 : tout devait être copié');
+  essaiExiger(premiere.bilan.every((b) => b.resultat === 'copie'), '1 : tout devait être copié');
   const copie = lesFichiers().find((f) => f.nom.indexOf('Contenu ') === 0);
-  essaiExiger(essaiTexteFictif(copie.id) === '=1+1', '2 : texte commençant par = changé');
-  essaiExiger(lireColonnes(copie.id, 'Niveaux', ['ID']).some((l) => texteDeCellule(l.valeurs['ID']) === '007'), '2 : 007 changé');
-  essaiExiger(lesFichiers().some((f) => f.nom.indexOf('Proprietes ') === 0), '2 : fichier Proprietes absent');
-  console.log('2. première sauvegarde : réussie');
+  essaiExiger(essaiTexteFictif(copie.id) === '=1+1', '1 : texte commençant par = changé');
+  essaiExiger(lireColonnes(copie.id, 'Niveaux', ['ID']).some((l) => texteDeCellule(l.valeurs['ID']) === '007'), '1 : 007 changé');
+  essaiExiger(lesFichiers().some((f) => f.nom.indexOf('Proprietes ') === 0), '1 : fichier Proprietes absent');
+  console.log('1. première sauvegarde : réussie');
 
   const seconde = essaiSauvegarder(cible);
-  essaiExiger(seconde.bilan.every((b) => b.resultat === 'inchange'), '3 : un fichier inchangé a été recopié');
-  console.log('3. seconde sauvegarde : réussie, inchange partout');
+  essaiExiger(seconde.bilan.every((b) => b.resultat === (b.famille === FAMILLE_PROPRIETES ? 'inchange' : 'copie')), '2 : classeurs recopiés, propriétés inchangées');
+  console.log('2. seconde sauvegarde : réussie');
 
   ESSAI_COPIES_ANCIENNES.forEach((nom) => creerFichierTexte(nom, '', idDossier));
   essaiSauvegarder(cible);
   const noms = lesFichiers().map((f) => f.nom);
-  essaiExiger(!noms.includes(ESSAI_COPIES_ANCIENNES[0]) && !noms.includes(ESSAI_COPIES_ANCIENNES[1]), '4 : copie périmée restée');
-  essaiExiger(noms.includes(ESSAI_COPIES_ANCIENNES[2]), '4 : copie renommée supprimée');
-  console.log('4. ménage : réussie');
+  essaiExiger(!noms.includes(ESSAI_COPIES_ANCIENNES[0]) && !noms.includes(ESSAI_COPIES_ANCIENNES[1]), '3 : copie périmée restée');
+  essaiExiger(noms.includes(ESSAI_COPIES_ANCIENNES[2]), '3 : copie renommée supprimée');
+  console.log('3. ménage : réussie');
 
   let code = null;
   try {
@@ -145,24 +127,28 @@ function essaiSauvegardes() {
   } catch (erreur) {
     code = codeDeLErreur(erreur);
   }
-  essaiExiger(code === 'suppression_interdite', '5 : le fichier en service n\'est pas protégé');
-  console.log('5. fichier en service : ' + code);
+  essaiExiger(code === 'suppression_interdite', '4 : le fichier en service n\'est pas protégé');
+  console.log('4. fichier en service : ' + code);
 
+  // Deux sauvegardes dans la même minute portent le même nom : on repart d'une seule copie.
+  essaiNettoyerLeDossier(cible);
+  essaiSauvegarder(cible);
+  const copieARestaurer = lesFichiers().find((f) => f.nom.indexOf('Contenu ') === 0);
   const versionAvant = lireVersionDe(idContenu);
   ecrireLigne(idContenu, 'Questions', 2, { 'Texte fictif': 'changé après la copie' });
   forcerEcriture();
-  ecrirePropriete(cible.proprieteDemande, copie.nom);
+  ecrirePropriete(cible.proprieteDemande, copieARestaurer.nom);
   const restauration = restaurerUneSauvegarde(dependancesDesSauvegardes(cible));
   const idRestaure = cible.lireToutesLesProprietes().ID_CONTENU;
-  essaiExiger(idRestaure !== idContenu && essaiTexteFictif(idRestaure) === '=1+1', '6 : anciennes valeurs absentes');
-  essaiExiger(restauration.version > versionAvant && restauration.version > lireVersionDe(copie.id), '6 : version trop basse');
-  essaiExiger(essaiTexteFictif(idContenu) === 'changé après la copie', '6 : ancien fichier illisible ou modifié');
-  essaiExiger(lesFichiers().some((f) => f.id === idContenu && f.nom.indexOf('(remplace le ') !== -1), '6 : ancien fichier non renommé');
-  console.log('6. restauration : réussie, version ' + restauration.version);
+  essaiExiger(idRestaure !== idContenu && essaiTexteFictif(idRestaure) === '=1+1', '5 : anciennes valeurs absentes');
+  essaiExiger(restauration.version > versionAvant && restauration.version > lireVersionDe(copieARestaurer.id), '5 : version trop basse');
+  essaiExiger(essaiTexteFictif(idContenu) === 'changé après la copie', '5 : ancien fichier illisible ou modifié');
+  essaiExiger(lesFichiers().some((f) => f.id === idContenu && f.nom.indexOf('(remplace le ') !== -1), '5 : ancien fichier non renommé');
+  console.log('5. restauration : réussie, version ' + restauration.version);
 
   essaiNettoyerLeDossier(cible);
-  essaiExiger(lesFichiers().length === Object.keys(ESSAI_CLASSEURS_DES_SAUVEGARDES).length, '7 : dossier non nettoyé');
-  console.log('7. dossier au propre : réussie');
+  essaiExiger(lesFichiers().length === Object.keys(ESSAI_CLASSEURS_DES_SAUVEGARDES).length, '6 : dossier non nettoyé');
+  console.log('6. dossier au propre : réussie');
 }
 
 // Ne garde que les deux classeurs en service ; mettreALaCorbeille refuserait de toute façon de les prendre.
