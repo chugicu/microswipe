@@ -15,6 +15,7 @@ import { optionsDuNiveau } from '../jeu/moteur/partie.js';
 import { creerLame } from '../design/lame.js';
 import { creerEcranDeLExport } from '../export/ecran.js';
 import { TEXTES_DE_L_EXPORT } from '../export/regles.js';
+import { creerBlocDesSauvegardes } from '../sauvegardes/bloc.js';
 import { lireLongueur } from '../design/mouvement.js';
 import { ajouterLigneProfil } from '../ecrans/profil.js';
 import { fermerLEcranEnfant, ouvrirEcranEnfant, ouvrirOnglet } from '../navigation/routeur.js';
@@ -206,6 +207,7 @@ export async function demarrerModeTest({ origineDuContenu: origineEssai, appeler
       entrer: droits.contenu === true ? () => modeTest.entrer() : null,
       surResultats: droits.resultats === true ? ouvrirLesResultats : null,
       surFermer: () => ecran?.fermer(),
+      blocs: droits.contenu === true ? [() => creerBlocDesSauvegardes({ appelerServeur: serveur, ouvrirDialogue, annoncer })] : [],
     })(contenu);
     ecran = ouvrirEcranEnfant({ libelle: TEXTES_DU_MODE_TEST.entree, contenu, sansEntree });
   };

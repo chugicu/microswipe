@@ -84,6 +84,14 @@ function grouperEnBlocs(numeros) {
   return blocs;
 }
 
+// Un fichier ne part à la corbeille que s'il n'est rangé que dans un dossier de sauvegardes et n'est pas en service (lot-317.md § 6.3).
+function verifierMiseALaCorbeille({ idFichier, idsDesParents, idDossier, dossiersPermis, idsEnService }) {
+  const permise = Boolean(idDossier) && dossiersPermis.includes(idDossier)
+    && idsDesParents.length === 1 && idsDesParents[0] === idDossier
+    && !idsEnService.includes(idFichier);
+  if (!permise) throw creerErreur('suppression_interdite');
+}
+
 if (typeof module !== 'undefined') {
   module.exports = {
     texteDeCellule,
@@ -94,5 +102,6 @@ if (typeof module !== 'undefined') {
     verifierLectureAutorisee,
     verifierLignesAAjouter,
     grouperEnBlocs,
+    verifierMiseALaCorbeille,
   };
 }

@@ -66,3 +66,19 @@ test('lot 316. grouperEnBlocs : numéros consécutifs ensemble, liste vide, doub
   assert.deepEqual(grouperEnBlocs([]), []);
   assert.equal(code(() => grouperEnBlocs([3, 3])), 'ligne_invalide');
 });
+
+const { verifierMiseALaCorbeille } = chargerServeur();
+
+test('317-18. corbeille : chaque refus, et un fichier en service refusé même dans le bon dossier', () => {
+  const bon = { idFichier: 'f1', idsDesParents: ['d1'], idDossier: 'd1', dossiersPermis: ['d1', 'd2'], idsEnService: ['contenu'] };
+  assert.equal(code(() => verifierMiseALaCorbeille(bon)), undefined);
+  const refus = [
+    { idDossier: 'd3', idsDesParents: ['d3'] }, // dossier non permis
+    { idsDesParents: ['d9'] }, // rangé ailleurs
+    { idsDesParents: [] },
+    { idsDesParents: ['d1', 'd9'] }, // deux parents
+    { idFichier: 'contenu' }, // en service
+    { idDossier: null, idsDesParents: [null], dossiersPermis: [null, null] }, // aucune propriété de dossier
+  ];
+  for (const ecart of refus) assert.equal(code(() => verifierMiseALaCorbeille({ ...bon, ...ecart })), 'suppression_interdite', JSON.stringify(ecart));
+});

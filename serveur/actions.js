@@ -17,6 +17,8 @@ function tableDesActions() {
     suggererCorrection: { executer: actionSuggererCorrection, publique: false },
     corrigerReponse: { executer: actionCorrigerReponse, publique: false },
     validerQuestion: { executer: actionValiderQuestion, publique: false },
+    etatDesSauvegardes: { executer: actionEtatDesSauvegardes, publique: false },
+    noterTelechargement: { executer: actionNoterTelechargement, publique: false },
   };
 }
 

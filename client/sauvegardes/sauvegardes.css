@@ -1,0 +1,39 @@
+/* Bloc « Sauvegardes » de l'écran Admin (lot-317.md § 6.10) : jetons existants seulement. */
+
+.sauvegardes,
+.sauvegardes-rappel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+}
+
+.sauvegardes {
+  padding: var(--esp-3) var(--esp-4);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-2);
+  background: var(--surface);
+}
+
+.sauvegardes[hidden] {
+  display: none;
+}
+
+.sauvegardes-titre {
+  margin: 0;
+  font: var(--texte-titre-2);
+  color: var(--texte);
+}
+
+.sauvegardes-texte,
+.sauvegardes .encadre-erreur {
+  margin: 0;
+}
+
+.sauvegardes-texte {
+  font: var(--texte-corps);
+  color: var(--texte-2);
+}
+
+.sauvegardes .bouton-secondaire {
+  width: 100%;
+}

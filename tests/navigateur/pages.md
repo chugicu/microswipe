@@ -413,3 +413,14 @@ Vraie navigation et vrai jeu dans un cadre, paquet « admin » fictif, origine d
 | O18 | logique | « Quitter » pendant une validation : carte normale ; magasins inchangés |
 
 États du lot 316 pour `?cadre=` : `aValider`, `sansSource`, `qcuAValider`, `tri8`, `dialogueComplet`.
+
+## `sauvegardes.html` — lot 317
+
+Vrai écran Admin ouvert depuis Profil, serveur en doublure, données fictives. `?seulement=U3`, `&taille=390x844`, `?auto=1` pour tout lancer ; `?etat=rappel` ouvre un seul état (normal, rappel, erreur et rappel, jamais, refus, hors ligne).
+
+| N° | Sorte | Objet |
+|---|---|---|
+| U1 | mise en page | six états : rien ne déborde |
+| U2 | logique | réponse lente : « Entrer en mode test » marche avant ; rien ne se déplace au-dessus du bloc |
+| U3 | logique | « C'est fait » : annuler, échec, réussite ; alerte gardée ; annonces dans la largeur |
+| U4 | logique | fermé pendant l'attente puis rouvert : nouvel état ; console sans erreur |

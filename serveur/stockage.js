@@ -191,10 +191,11 @@ function creerOnglet(idFichier, onglet, enTete) {
   feuille.getRange(1, 1, 1, enTete.length).setValues([enTete]);
 }
 
-function creerClasseur(nom, premierOnglet, enTete) {
+// Sans `idDossier`, le dossier des données ; la fonction d'essai des sauvegardes donne le sien (lot-317.md § 6.7).
+function creerClasseur(nom, premierOnglet, enTete, idDossier) {
   const classeur = SpreadsheetApp.create(nom);
   const fichier = DriveApp.getFileById(classeur.getId());
-  fichier.moveTo(DriveApp.getFolderById(lirePropriete('ID_DOSSIER_DONNEES')));
+  fichier.moveTo(DriveApp.getFolderById(idDossier || lirePropriete('ID_DOSSIER_DONNEES')));
   const feuille = classeur.getSheets()[0];
   feuille.setName(premierOnglet);
   feuille.getRange(1, 1, 1, enTete.length).setValues([enTete]);
@@ -239,8 +240,8 @@ function creerDossier(nom) {
 }
 
 // Fichiers texte du dossier des données (paquets de contenu, lot-306.md § 6.8) : jamais partagés, privés au compte du serveur.
-function creerFichierTexte(nom, texte) {
-  const dossier = DriveApp.getFolderById(lirePropriete('ID_DOSSIER_DONNEES'));
+function creerFichierTexte(nom, texte, idDossier) {
+  const dossier = DriveApp.getFolderById(idDossier || lirePropriete('ID_DOSSIER_DONNEES'));
   return dossier.createFile(nom, texte, MimeType.PLAIN_TEXT).getId();
 }
 
@@ -259,6 +260,68 @@ function forcerEcriture() {
   SpreadsheetApp.flush();
 }
 
+// ---- Sauvegardes (lot-317.md § 6.3) ----
+
+// Sans `idDossier`, le dossier des données. Aussi attendue par les lots 505 et 506.
+function copierFichier(idFichier, nom, idDossier) {
+  controlerLecture(idFichier, { fonction: 'copierFichier' });
+  const dossier = DriveApp.getFolderById(idDossier || lirePropriete('ID_DOSSIER_DONNEES'));
+  return DriveApp.getFileById(idFichier).makeCopy(nom, dossier).getId();
+}
+
+function dateDeModification(idFichier) {
+  controlerLecture(idFichier, { fonction: 'dateDeModification' });
+  return DriveApp.getFileById(idFichier).getLastUpdated().toISOString();
+}
+
+// [nom, dernière ligne, dernière colonne] de chaque onglet : de quoi comparer une copie sans lire une cellule.
+function mesurerClasseur(idFichier) {
+  controlerLecture(idFichier, { fonction: 'mesurerClasseur' });
+  return classeurOuvert(idFichier).getSheets().map((feuille) => [feuille.getName(), feuille.getLastRow(), feuille.getLastColumn()]);
+}
+
+// Les fichiers à la corbeille sont laissés de côté.
+function listerFichiersDuDossier(idDossier) {
+  controlerLecture(idDossier, { fonction: 'listerFichiersDuDossier' });
+  let dossier = null;
+  try {
+    dossier = DriveApp.getFolderById(idDossier);
+    if (dossier.isTrashed()) dossier = null;
+  } catch (erreur) {
+    dossier = null;
+  }
+  if (dossier === null) throw creerErreur('dossier_introuvable');
+  const fichiers = [];
+  const iterateur = dossier.getFiles();
+  while (iterateur.hasNext()) {
+    const fichier = iterateur.next();
+    if (!fichier.isTrashed()) fichiers.push({ id: fichier.getId(), nom: fichier.getName() });
+  }
+  return fichiers;
+}
+
+// Seule suppression du serveur, jamais définitive : un fichier d'un dossier de sauvegardes, qui n'est pas en service.
+function mettreALaCorbeille(idFichier, idDossier) {
+  controlerEcriture(idFichier);
+  const fichier = DriveApp.getFileById(idFichier);
+  const idsDesParents = [];
+  const parents = fichier.getParents();
+  while (parents.hasNext()) idsDesParents.push(parents.next().getId());
+  verifierMiseALaCorbeille({
+    idFichier,
+    idsDesParents,
+    idDossier,
+    dossiersPermis: [lirePropriete('ID_DOSSIER_SAUVEGARDES'), lirePropriete('ID_DOSSIER_ESSAI_SAUVEGARDES')],
+    idsEnService: Object.values(lireToutesLesProprietes()),
+  });
+  fichier.setTrashed(true);
+}
+
+function renommerFichier(idFichier, nom) {
+  controlerEcriture(idFichier);
+  DriveApp.getFileById(idFichier).setName(nom);
+}
+
 // ---- Propriétés et cache ----
 
 // Relit le service à chaque appel : une autre exécution a pu écrire la propriété.
@@ -269,6 +332,11 @@ function lirePropriete(nom) {
 // Les noms seuls, jamais les valeurs (lot-314.md § 6.2).
 function listerNomsDeProprietes() {
   return PropertiesService.getScriptProperties().getKeys();
+}
+
+// Avec les valeurs : pour la sauvegarde des propriétés et le garde-fou de la corbeille seulement (lot-317.md § 6.3).
+function lireToutesLesProprietes() {
+  return PropertiesService.getScriptProperties().getProperties();
 }
 
 function ecrirePropriete(nom, valeur) {
