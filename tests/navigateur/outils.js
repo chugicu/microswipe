@@ -1,4 +1,4 @@
-// Page de vérification du lot 315 (contrôles O1 à O10) : la vraie navigation, le vrai jeu et les vrais outils du mode test dans un cadre ; paquet « admin » fictif, origine du contenu et serveur en doublures.
+// Page de vérification des lots 315 (contrôles O1 à O10) et 316 (O11 à O18) : la vraie navigation, le vrai jeu et les vrais outils du mode test dans un cadre ; paquet « admin » fictif, origine du contenu et serveur en doublures.
 // ?seulement=O4, ?taille=390, ?auto=1 ; ?cadre=<état> : l'appli d'essai seule, avec les boutons de réponse du serveur. Aucun contenu médical.
 import { ETATS_DU_JEU } from './jeu-etats.js';
 
@@ -6,12 +6,63 @@ const params = new URLSearchParams(location.search);
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const reglagesDuMonde = (p, id, n) => { p.mondes.find((m) => m.ID === id)['Questions du boss'] = n; };
-// États propres à ce lot, en plus de ceux du jeu.
+// Lot 316 : des questions « À valider », comme au premier remplissage.
+function aRevoir(p, ...ids) {
+  for (const id of ids) {
+    p.questions.find((q) => q.ID === id).Statut = 'À valider';
+    p.etatDesQuestions[id] = { servie: false, motifs: ['question_non_validee'] };
+  }
+}
+const faitDe = (p, id) => p.faits.Faits_fictifs.find((f) => f.ID === id);
+const TROIS_DU_NIVEAU = ['Q-000001', 'Q-000002', 'Q-000003'];
+
+// États propres à ces lots, en plus de ceux du jeu.
 const ETATS = {
   ...ETATS_DU_JEU,
   qcm: { niveau: 'NIV-0010', monde: 'MON-04', retoucher() {} },
   // Archiver une question de NIV-0001 ferme le boss du monde 1 : il lui faudrait ses 6 questions servies.
   bossAuBord: { niveau: 'NIV-0001', monde: 'MON-01', retoucher(p) { reglagesDuMonde(p, 'MON-01', 6); } },
+  aValider: { niveau: 'NIV-0001', monde: 'MON-01', retoucher(p) { aRevoir(p, ...TROIS_DU_NIVEAU); } },
+  sansSource: {
+    niveau: 'NIV-0001',
+    monde: 'MON-01',
+    retoucher(p) {
+      aRevoir(p, ...TROIS_DU_NIVEAU);
+      for (const id of ['FF-01', 'FF-02', 'FF-03']) Object.assign(faitDe(p, id), { Source: '', Page: '' });
+    },
+  },
+  qcuAValider: {
+    niveau: 'NIV-0003',
+    monde: 'MON-01',
+    retoucher(p) {
+      aRevoir(p, 'Q-000008', 'Q-000009', 'Q-000010');
+      for (const q of p.questions) if (['Q-000008', 'Q-000009', 'Q-000010'].includes(q.ID)) q.Explication = 'Explication fictive assez longue pour faire défiler la fiche. '.repeat(12).trim();
+      // Le libellé du bouton le plus long qui soit permis : il passe sur deux lignes à 320 px.
+      p.sources.find((x) => x.ID === 'S1').Source = 'Réf. fictive longue';
+    },
+  },
+  tri8: {
+    niveau: 'NIV-0005',
+    monde: 'MON-02',
+    retoucher(p) {
+      ETATS_DU_JEU.triMaximal.retoucher(p);
+      aRevoir(p, 'Q-000011', 'Q-000012');
+    },
+  },
+  // Toutes les phrases du dialogue : une autre question montre la valeur, une réponse à relire, un boss qui ferme.
+  dialogueComplet: {
+    niveau: 'NIV-0001',
+    monde: 'MON-01',
+    retoucher(p) {
+      reglagesDuMonde(p, 'MON-01', 6);
+      const niveau = p.niveaux.find((n) => n.ID === 'NIV-0001');
+      const reglages = JSON.parse(niveau['Réglages']);
+      reglages.swipe.carte = ['Faits_fictifs:Colonne A'];
+      reglages.correspondances['Faits_fictifs:Colonne B'] = { 'Valeur B1': 'Réponse 1' };
+      niveau['Réglages'] = JSON.stringify(reglages);
+      Object.assign(p.questions.find((q) => q.ID === 'Q-000002'), { Fait: 'Faits_fictifs:FF-01', Champ: 'Colonne B', 'Énoncé': '' });
+    },
+  },
 };
 
 if (params.has('cadre')) await monterLAppli();
@@ -41,6 +92,22 @@ async function monterLAppli() {
   const ligneActuelle = (id) => modeTestDuJeu.archiveesDeLaSession().get(id)?.ligne ?? modeTestDuJeu.indexAdmin().questionsParId.get(id);
   function repondreOk(action, corps) {
     if (action === 'suggererCorrection') return { ok: true };
+    const faitActuel = (cle) => modeTestDuJeu.indexAdmin().faitsParCle.get(cle)[0];
+    // Lot 316 : les lignes telles que le serveur les rendrait.
+    if (action === 'validerQuestion') {
+      return {
+        ok: true,
+        questions: [{ ...ligneActuelle(corps.question), Statut: 'Validé' }],
+        faits: corps.vu.faits.map(({ fait, colonnes }) => ({ onglet: fait.split(':')[0], ligne: { ...faitActuel(fait), 'Champs validés': Object.keys(colonnes).join(';') } })),
+      };
+    }
+    if (action === 'corrigerReponse') {
+      return {
+        ok: true,
+        questions: [ligneActuelle(corps.question)],
+        faits: [{ onglet: corps.fait.split(':')[0], ligne: { ...faitActuel(corps.fait), [corps.champ]: corps.apres, Statut: 'À valider', 'Champs validés': 'Libellé' } }],
+      };
+    }
     const ligne = ligneActuelle(corps.question);
     if (action === 'corrigerQuestion') return { ok: true, ligne: regles.ligneApresCorrection(ligne, corps.changements) };
     return { ok: true, ligne: { ...ligne, 'Archivé le': action === 'archiverQuestion' ? '2026-12-26T12:00:00.000Z' : '' } };
@@ -258,6 +325,42 @@ async function monterLesControles() {
     return { noms, contenu: JSON.stringify(lus) };
   }
 
+  // --- Lot 316 ---
+  const entete = (f) => $(f, '.fiche .outils-identifiant')?.textContent ?? '';
+  const corps = (f) => $(f, '.fiche-corps');
+  const passer = (f) => $(f, '.fiche .outils-passer');
+  async function ouvrirValider(f) {
+    await lancerLaPartie(f);
+    await ouvrirLesOutils(f);
+    await outil(f, 'Valider');
+    await pause(100);
+  }
+  const boutonSurSesLignes = (f) => {
+    const b = principal(f);
+    return Math.round(b.getBoundingClientRect().height);
+  };
+  async function appuyerValider(f) {
+    principal(f).click();
+    await pause(150);
+  }
+  async function jouerLeNiveau(f) {
+    for (let i = 0; i < 3; i += 1) { await repondre(f, true); await pause(400); }
+    await jusqua(() => $(f, '.fin-rejouer'), 'écran de fin', 8000);
+    await pause(1500);
+  }
+  const choisirValeur = async (f, valeur) => {
+    const listes = tous(f, '.fiche select');
+    const liste = listes[listes.length - 1];
+    liste.value = valeur;
+    liste.dispatchEvent(new f.w.Event('change', { bubbles: true }));
+    await pause(50);
+  };
+  const boutonDans = (f, e) => {
+    const r = e.getBoundingClientRect();
+    const c = corps(f).getBoundingClientRect();
+    return r.top >= c.top - 1 && r.bottom <= c.bottom + 1;
+  };
+
   const CONTROLES = [
     ['O1. bannière et liste des outils', TROIS, ['deux'], async (f) => {
       await lancerLaPartie(f);
@@ -270,7 +373,7 @@ async function monterLesControles() {
       dansLeCadre(f, $(f, '.banniere-test'), $(f, '.banniere-test-ligne'), outils, quitter);
       await ouvrirLesOutils(f);
       const lignes = tous(f, '.fiche .outils-ligne');
-      attend(lignes.map((l) => l.textContent).join('|') === 'Corriger la rédaction|Suggérer une correction|Archiver la question', lignes.map((l) => l.textContent).join('|'));
+      attend(lignes.map((l) => l.textContent).join('|') === 'Corriger la rédaction|Corriger la réponse|Suggérer une correction|Archiver la question', lignes.map((l) => l.textContent).join('|'));
       lignes.forEach((l) => zoneTouchable(l, l.textContent));
       ficheSaine(f);
     }],
@@ -506,6 +609,175 @@ async function monterLesControles() {
       attend(!f.c.modeActif(), 'mode test encore actif');
       for (const s of ['.fiche', '.fiche-voile', '.dialogue', '.banniere-test', '.ecran-de-jeu', '.ecran-enfant']) attend(!$(f, s), `${s} reste`);
       attend(!f.d.documentElement.classList.contains('mode-test-actif'), 'décalage de la bannière resté');
+      const apres = await magasins(f);
+      attend(apres.contenu === avant.contenu, 'un magasin a changé');
+    }],
+    ['O11. « Valider » : mise en page', TROIS, ['sansSource', 'qcuAValider', 'tri8'], async (f, etat) => {
+      await ouvrirValider(f);
+      attend(/ · encore \d+ à valider$/.test(entete(f)), entete(f));
+      if (etat === 'sansSource') attend(ficheOutils(f).textContent.includes('Aucune source notée') && principal(f).textContent === 'Valider', principal(f).textContent);
+      if (etat === 'qcuAValider') attend(principal(f).textContent.startsWith('Valider · Réf. fictive longue'), principal(f).textContent);
+      if (etat === 'tri8') attend(tous(f, '.fiche .outils-fait').length === 8, 'huit faits attendus');
+      ficheSaine(f);
+      tous(f, '.fiche .outils-toute-la-ligne').forEach((e) => { e.open = true; });
+      await pause(100);
+      ficheSaine(f);
+      zoneTouchable($(f, '.fiche summary'), 'Voir toute la ligne');
+      principal(f).scrollIntoView({ block: 'nearest' });
+      zoneTouchable(principal(f), principal(f).textContent);
+      attend(boutonSurSesLignes(f) <= 80, `bouton de ${boutonSurSesLignes(f)} px`);
+      dansLeCadre(f, principal(f), passer(f));
+    }],
+    ['O12. « Corriger la réponse » : liste, autre valeur, choix du fait', TROIS, ['deux', 'tri8'], async (f, etat) => {
+      await lancerLaPartie(f);
+      await ouvrirLesOutils(f);
+      await outil(f, 'Corriger la réponse');
+      attend(principal(f).disabled, '« Enregistrer » actif sans changement');
+      if (etat === 'tri8') attend(champ(f, 'Fait à corriger')?.options.length === 8, 'choix du fait');
+      ficheSaine(f);
+      await choisirValeur(f, 'autre');
+      const autre = champ(f, 'Autre valeur');
+      attend(autre && autre.getBoundingClientRect().height > 0, 'pas de champ « Autre valeur »');
+      saisir(f, autre, 'Valeur fictive que personne ne lit');
+      await pause(50);
+      attend(!principal(f).disabled, '« Enregistrer » inactif');
+      attend(tous(f, '.fiche .outils-note').some((n) => !n.hidden && n.getBoundingClientRect().height > 0), 'pas de note « valeur inconnue »');
+      ficheSaine(f);
+    }],
+    ['O12. « Corriger la réponse » : dialogue complet', TROIS, ['dialogueComplet'], async (f) => {
+      await lancerLaPartie(f);
+      await ouvrirLesOutils(f);
+      await outil(f, 'Corriger la réponse');
+      await choisirValeur(f, 'autre');
+      saisir(f, champ(f, 'Autre valeur'), 'Valeur fictive que personne ne lit');
+      await pause(50);
+      principal(f).click();
+      await jusqua(() => dialogue(f), 'dialogue');
+      await pause(500);
+      const texte = dialogue(f).querySelector('.dialogue-texte').textContent;
+      for (const attendu of ['Cette correction touche', 'montre', 'relire', 'plus posée', 'fermera']) attend(texte.includes(attendu), `« ${attendu} » manque : ${texte}`);
+      dansLeCadre(f, dialogue(f), ...dialogue(f).querySelectorAll('*:not(.dialogue-titre-enveloppe, .dialogue-titre)'));
+      const r = dialogue(f).getBoundingClientRect();
+      attend(r.top >= 0 && r.bottom <= f.h, `dialogue de ${Math.round(r.top)} à ${Math.round(r.bottom)} pour ${f.h}`);
+      attend(f.j.demandes.length === 0, 'demande partie avant l’accord');
+    }],
+    ['O13. ligne « validée », envoi en cours, échec', TROIS, ['aValider'], async (f) => {
+      await ouvrirValider(f);
+      // Ouvert pendant le jeu : une seule question vue. La partie jouée en donne trois.
+      await fermerLaFiche(f);
+      await jouerLeNiveau(f);
+      await ouvrirLesOutils(f);
+      await outil(f, 'Valider');
+      await appuyerValider(f);
+      await jusqua(() => $(f, '.fiche .outils-confirmation').textContent !== '', 'ligne « validée »');
+      ficheSaine(f);
+      f.c.serveur.reponse = 'attente';
+      await appuyerValider(f);
+      await appuyerValider(f);
+      attend(principal(f).textContent === 'Enregistrement…' && principal(f).disabled, 'pas d’état « en cours »');
+      ficheSaine(f);
+      f.c.liberer('reseau');
+      await jusqua(() => $(f, '.fiche .encadre-erreur:not([hidden])'), 'encadré d’erreur');
+      attend(!principal(f).disabled, 'bouton resté inactif');
+      await pause(300);
+      ficheSaine(f);
+    }],
+    ['O14. toute la partie validée à la suite', UNE, ['aValider'], async (f) => {
+      await lancerLaPartie(f);
+      await jouerLeNiveau(f);
+      await ouvrirLesOutils(f);
+      await outil(f, 'Valider');
+      const vues = [];
+      for (let i = 0; i < 3; i += 1) {
+        await jusqua(() => $(f, '.fiche .outils-principal') && !vues.includes(entete(f).slice(0, 8)), 'écran suivant');
+        attend(corps(f).scrollTop === 0, `écran ${i + 1} pas en haut`);
+        vues.push(entete(f).slice(0, 8));
+        corps(f).scrollTop = corps(f).scrollHeight;
+        await appuyerValider(f);
+      }
+      await jusqua(() => !$(f, '.fiche'), 'fiche fermée');
+      attend($(f, '.annonce')?.textContent === 'Plus rien à valider', $(f, '.annonce')?.textContent);
+      attend(f.j.demandes.length === 3 && new Set(f.j.demandes.map((x) => x.corps.question)).size === 3, JSON.stringify(f.j.demandes.map((x) => x.corps.question)));
+    }],
+    ['O15. serveur lent : suivante tout de suite, une demande à la fois, échec', UNE, ['aValider'], async (f) => {
+      await lancerLaPartie(f);
+      await jouerLeNiveau(f);
+      await ouvrirLesOutils(f);
+      await outil(f, 'Valider');
+      f.c.serveur.reponse = 'attente';
+      const premiere = entete(f).slice(0, 8);
+      await appuyerValider(f);
+      const deuxieme = entete(f).slice(0, 8);
+      attend(deuxieme !== premiere, 'la suivante n’est pas là');
+      await appuyerValider(f);
+      await appuyerValider(f);
+      attend(f.j.demandes.length === 1, `${f.j.demandes.length} demandes en même temps`);
+      f.c.liberer('ok');
+      await jusqua(() => f.j.demandes.length === 2, 'appui retenu envoyé');
+      attend(f.j.demandes[1].corps.question === deuxieme, 'mauvaise question envoyée');
+      f.c.liberer('reseau');
+      await jusqua(() => $(f, '.fiche .encadre-erreur:not([hidden])'), 'encadré d’erreur');
+      attend($(f, '.fiche .encadre-erreur').textContent.includes(deuxieme), $(f, '.fiche .encadre-erreur').textContent);
+      attend(f.j.demandes.length === 2, 'un appui oublié est parti');
+      await fermerLaFiche(f);
+      await ouvrirLesOutils(f);
+      choisir(f, deuxieme);
+      await pause(100);
+      attend(boutonOutil(f, 'Valider'), 'la question n’est plus à valider');
+      choisir(f, premiere);
+      await pause(100);
+      attend(!boutonOutil(f, 'Valider'), 'la question validée reste à valider');
+    }],
+    ['O16. tri à huit faits : le bouton s’atteint en faisant défiler', UNE, ['tri8'], async (f) => {
+      await ouvrirValider(f);
+      attend(corps(f).scrollTop === 0 && !boutonDans(f, principal(f)), 'bouton visible dès l’ouverture');
+      corps(f).scrollTop = corps(f).scrollHeight;
+      await pause(200);
+      attend(boutonDans(f, principal(f)), 'bouton hors d’atteinte');
+      attend($(f, '.fiche') && getComputedStyle(principal(f)).position !== 'sticky', 'fiche fermée ou bouton collé');
+    }],
+    ['O17. valeur corrigée, « Rejouer » : nouvelle réponse, bannière à jour', UNE, ['deux'], async (f) => {
+      await lancerLaPartie(f);
+      await jusqua(() => etatDeBanniere(f) !== '', 'état de la question');
+      await ouvrirLesOutils(f);
+      await outil(f, 'Corriger la réponse');
+      await choisirValeur(f, 'v:Valeur A3');
+      principal(f).click();
+      await accepter(f);
+      await jusqua(() => boutonOutil(f, 'Valider'), 'retour à la liste, « Valider » proposé');
+      await fermerLaFiche(f);
+      attend(etatDeBanniere(f).includes('non servie'), etatDeBanniere(f));
+      await jouerLeNiveau(f);
+      $(f, '.fin-rejouer').click();
+      for (let i = 0; i < 3; i += 1) {
+        await jusqua(() => jouable(f) && vue(f) !== f.repondue, 'carte', 8000);
+        await pause(250);
+        if (!enonce(f).includes('Énoncé fictif 1')) { await repondre(f, true); continue; }
+        // La réponse de cette carte est passée à droite.
+        const v = vue(f);
+        const avant = f.j.reponses.length;
+        v.querySelector('.direction[data-sens="droite"]').click();
+        await jusqua(() => f.j.reponses.length > avant, 'réponse à droite');
+        await pause(300);
+        attend(!$(f, '.bandeau-faux'), 'ancienne réponse encore attendue');
+        return;
+      }
+      throw new Error('carte corrigée non rejouée');
+    }],
+    ['O18. « Quitter » pendant une validation', UNE, ['aValider'], async (f) => {
+      await lancerLaPartie(f);
+      const avant = await magasins(f);
+      attend(avant.noms.length > 0, 'aucun magasin lu');
+      await ouvrirLesOutils(f);
+      await outil(f, 'Valider');
+      f.c.serveur.reponse = 'attente';
+      await appuyerValider(f);
+      $(f, '.banniere-test-quitter').click();
+      await pause(900);
+      f.c.liberer('ok');
+      await pause(300);
+      attend(!f.c.modeActif(), 'mode test encore actif');
+      for (const s of ['.fiche', '.fiche-voile', '.dialogue', '.banniere-test', '.ecran-de-jeu', '.ecran-enfant']) attend(!$(f, s), `${s} reste`);
       const apres = await magasins(f);
       attend(apres.contenu === avant.contenu, 'un magasin a changé');
     }],

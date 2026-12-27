@@ -157,6 +157,18 @@ function ecrireLigneEntiere(idFichier, onglet, numero, cellules) {
   feuilleOuverte(idFichier, onglet).getRange(numero, 1, 1, cellules.length).setValues([cellules]);
 }
 
+// `lignes` : [{ numero, valeurs }], `valeurs` dans l'ordre de l'en-tête. Tout est contrôlé avant la première écriture (lot-506.md § 6.7).
+function ecrireLignesEntieres(idFichier, onglet, lignes) {
+  controlerEcriture(idFichier);
+  if (lignes.some((l) => !Number.isInteger(l.numero) || l.numero < 2)) throw creerErreur('ligne_invalide');
+  const largeur = lireEnTete(idFichier, onglet).length;
+  verifierLignesAAjouter(lignes.map((l) => l.valeurs), largeur);
+  const parNumero = new Map(lignes.map((l) => [l.numero, l.valeurs]));
+  const blocs = grouperEnBlocs(lignes.map((l) => l.numero));
+  const feuille = feuilleOuverte(idFichier, onglet);
+  blocs.forEach((bloc) => feuille.getRange(bloc[0], 1, bloc.length, largeur).setValues(bloc.map((numero) => parNumero.get(numero))));
+}
+
 function ajouterLignes(idFichier, onglet, lignes) {
   controlerEcriture(idFichier);
   const feuille = feuilleOuverte(idFichier, onglet);

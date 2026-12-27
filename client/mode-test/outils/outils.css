@@ -103,6 +103,71 @@
   align-self: center;
 }
 
+/* Corriger la réponse et Valider (lot-316.md § 6.9) : libellé à gauche, valeur à droite, filet dessous. */
+.outils-titre:focus {
+  outline: none;
+}
+
+.outils-fiche-lignes {
+  margin: 0;
+}
+
+.outils-fiche-ligne {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: var(--esp-3);
+  padding: var(--esp-2) 0;
+  border-bottom: 1px solid var(--bordure);
+  overflow-wrap: anywhere;
+}
+
+.outils-fiche-libelle {
+  font: var(--texte-petit);
+  color: var(--texte-2);
+}
+
+.outils-fiche-valeur {
+  margin: 0;
+  font: var(--texte-corps);
+  white-space: pre-line;
+}
+
+.outils-fiche-forte {
+  font-weight: 700;
+}
+
+.outils-fait {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+}
+
+.outils-toute-la-ligne > summary {
+  min-height: var(--hauteur-champ);
+  display: flex;
+  align-items: center;
+  font: var(--texte-lien);
+  cursor: pointer;
+}
+
+.outils-confirmation {
+  margin: 0;
+  font: var(--texte-petit);
+  color: var(--juste-clair-texte);
+}
+
+.outils-confirmation:empty {
+  position: absolute;
+}
+
+.outils-alerte {
+  color: var(--faux);
+}
+
+.outils [hidden] {
+  display: none;
+}
+
 /* Bannière : « Outils » à gauche de « Quitter » ; ligne touchable du bloc Admin de la fiche d'un niveau. */
 .banniere-test-actions {
   display: flex;

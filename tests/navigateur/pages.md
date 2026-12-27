@@ -387,7 +387,7 @@ Profil monté par `afficherLaNavigation`, ligne « Admin » par `demarrerModeTes
 | X5 | logique | nom du fichier, cinq fichiers relus dans l'archive ; second appui sans appel |
 | X6 | logique | la croix et le Retour ramènent à Admin ; fermé pendant l'attente : rien ; console sans erreur |
 
-## `outils.html` — lot 315
+## `outils.html` — lots 315 et 316
 
 Vraie navigation et vrai jeu dans un cadre, paquet « admin » fictif, origine du contenu forcée à `serveur` par une doublure, serveur en doublure (aucune demande ne part). `?seulement=O4`, `&taille=390`, `?auto=1`. `?cadre=deux` (ou `qcu4`, `qcm`, `triLames`) ouvre l'appli d'essai seule, avec le choix de la réponse du serveur en bas. Lancer dans un onglet neuf : les retours de l'appli d'essai partagent l'historique de l'onglet.
 
@@ -403,3 +403,13 @@ Vraie navigation et vrai jeu dans un cadre, paquet « admin » fictif, origine d
 | O8 | logique | correction enregistrée, « Rejouer » : nouveau texte ; bannière à jour ; carte redessinée |
 | O9 | logique | archiver puis rétablir, aussi depuis la fiche ; question écartée corrigée → jouable |
 | O10 | logique | « Quitter » avec la fiche ouverte : ni fiche ni voile ; magasins inchangés |
+| O11 | mise en page | « Valider » : swipe sans source, QCU à longue explication, Tri à huit faits ; bouton |
+| O12 | mise en page | « Corriger la réponse » : liste, autre valeur et sa note, choix du fait, dialogue avec toutes ses phrases |
+| O13 | mise en page | ligne « validée », encadré d'échec, envoi en cours |
+| O14 | logique | fin de niveau, tout valider à la suite : chaque écran en haut ; annonce ; fiche fermée |
+| O15 | logique | serveur lent : suivante tout de suite ; une demande à la fois ; échec |
+| O16 | logique | Tri à huit faits : le bouton est hors écran à l'ouverture et s'atteint en faisant défiler |
+| O17 | logique | valeur corrigée, « Rejouer » : nouvelle réponse ; bannière à jour |
+| O18 | logique | « Quitter » pendant une validation : carte normale ; magasins inchangés |
+
+États du lot 316 pour `?cadre=` : `aValider`, `sansSource`, `qcuAValider`, `tri8`, `dialogueComplet`.

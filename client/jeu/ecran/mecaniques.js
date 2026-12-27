@@ -16,11 +16,24 @@ export function verifierSansErreur(verifier, contexte) {
 }
 
 // `enchainement` (lot-205.md § 6.6) : « pile » (cartes empilées, sans temps de lecture) ou « fondu » (question remplacée en fondu après le temps de lecture) ; absent = « pile ».
-export function definirMecanique(nom, { verifier, creerVue, enchainement = 'pile' } = {}) {
+// `colonnesMontrees` (lot-316.md § 6.7), facultative : ({ question, ligne, niveau, index }) → entrées « Onglet:Colonne » que la question montre ; sans elle, la question ne se valide pas en jeu.
+export function definirMecanique(nom, { verifier, creerVue, enchainement = 'pile', colonnesMontrees } = {}) {
   if (typeof nom !== 'string' || nom === '' || typeof verifier !== 'function' || typeof creerVue !== 'function' || !['pile', 'fondu'].includes(enchainement)) {
     throw creerErreurDeJeu('mecanique_mal_formee');
   }
-  registre.set(nom, Object.freeze({ verifier, creerVue, enchainement }));
+  registre.set(nom, Object.freeze({ verifier, creerVue, enchainement, colonnesMontrees }));
+}
+
+// null si la mécanique n'en déclare pas ou si sa déclaration lève.
+export function colonnesMontreesDe(nom, contexte) {
+  const declaration = registre.get(nom)?.colonnesMontrees;
+  if (typeof declaration !== 'function') return null;
+  try {
+    return declaration(contexte);
+  } catch (erreur) {
+    console.error(erreur);
+    return null;
+  }
 }
 
 export function mecaniqueDe(nom) {

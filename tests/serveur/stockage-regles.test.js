@@ -59,3 +59,10 @@ test('17. verifierLignesAAjouter : ligne trop courte, trop longue, non tableau',
   assert.equal(code(() => verifierLignesAAjouter('ab', 2)), 'ligne_invalide');
   assert.equal(code(() => verifierLignesAAjouter([['a', 'b'], ['c', 'd']], 2)), undefined);
 });
+
+test('lot 316. grouperEnBlocs : numéros consécutifs ensemble, liste vide, doublon refusé', () => {
+  const { grouperEnBlocs } = chargerServeur();
+  assert.deepEqual(grouperEnBlocs([5, 3, 4, 9]), [[3, 4, 5], [9]]);
+  assert.deepEqual(grouperEnBlocs([]), []);
+  assert.equal(code(() => grouperEnBlocs([3, 3])), 'ligne_invalide');
+});

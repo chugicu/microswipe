@@ -72,6 +72,18 @@ function verifierLignesAAjouter(lignes, largeur) {
   if (!valide) throw creerErreur('ligne_invalide');
 }
 
+// Numéros de lignes triés et regroupés en suites consécutives, pour une écriture par bloc (lot-506.md § 6.7). Un numéro en double est refusé.
+function grouperEnBlocs(numeros) {
+  const tries = [...numeros].sort((a, b) => a - b);
+  const blocs = [];
+  tries.forEach((numero, rang) => {
+    if (rang > 0 && numero === tries[rang - 1]) throw creerErreur('ligne_invalide');
+    if (rang > 0 && numero === tries[rang - 1] + 1) blocs[blocs.length - 1].push(numero);
+    else blocs.push([numero]);
+  });
+  return blocs;
+}
+
 if (typeof module !== 'undefined') {
   module.exports = {
     texteDeCellule,
@@ -81,5 +93,6 @@ if (typeof module !== 'undefined') {
     LECTURES_CARNET_REA,
     verifierLectureAutorisee,
     verifierLignesAAjouter,
+    grouperEnBlocs,
   };
 }

@@ -1,7 +1,9 @@
 // Déroulement des outils de correction du mode test (lot-315.md § 6.11) : fiche, choix de la question, envoi au serveur, brouillons en mémoire.
 import { nettoyerSaisie } from '../../signalement/regles.js';
 import { texte } from '../../jeu/moteur/lecture.js';
+import { creerCorrectionDeReponse } from './corriger-reponse.js';
 import { creerEcransDesOutils } from './ecrans-outils.js';
+import { creerValidation } from './valider.js';
 import {
   champsDeLaQuestion, changementsDepuis, DELAI_DES_OUTILS_MS, effetSurLesInternes, indexModifie, ligneApresCorrection, motifsParNiveau,
   nouveauxMotifs, perdSaValidation, phrasesDuDialogue, TEXTES_DES_OUTILS, texteDeLErreur,
@@ -14,7 +16,7 @@ export function creerOutils(dependances) {
   const outils = [];
   const vues = []; // identifiants des questions vues dans la partie, la plus récente d'abord
   const brouillons = new Map(); // « question:écran » → saisie, oublié à la réussite et à la sortie
-  let fiche = null; // { poignee, ecrans, question, choix }
+  let fiche = null; // { poignee, ecrans, question, choix, ecran, seule, passees, retenu, vu }
   let envoiEnCours = false;
   let dialogue = null;
   let session = 0; // change à la sortie du mode test : une réponse attendue d'avant est ignorée
@@ -39,6 +41,8 @@ export function creerOutils(dependances) {
 
   function montrerListe() {
     if (!fiche) return;
+    fiche.ecran = 'liste';
+    fiche.retenu = false;
     const questions = fiche.choix
       .map((id) => ({ id, ligne: ligneDe(id), archivee: archivee(id) !== null }))
       .filter((q) => q.ligne !== null);
@@ -57,6 +61,7 @@ export function creerOutils(dependances) {
   function montrerCorrection(id) {
     const ligne = ligneDe(id);
     if (!fiche || !ligne) return;
+    fiche.ecran = 'corriger';
     const cle = `${id}:corriger`;
     fiche.ecrans.corriger({
       id,
@@ -72,6 +77,7 @@ export function creerOutils(dependances) {
 
   function montrerSuggestion(id) {
     if (!fiche) return;
+    fiche.ecran = 'suggerer';
     const cle = `${id}:suggerer`;
     fiche.ecrans.suggerer({
       id,
@@ -86,12 +92,11 @@ export function creerOutils(dependances) {
 
   // --- Envoi : une demande à la fois ---
 
-  async function envoyer({ action, corps, cleBrouillon, reussie, annonce }) {
+  // `traiter(code, reponse)` : code nul si réussie. Après la sortie du mode test, la réponse est ignorée.
+  async function appeler(action, corps, traiter) {
     if (envoiEnCours) return;
     envoiEnCours = true;
     const sessionDeDepart = session;
-    const ficheDeDepart = fiche;
-    ficheDeDepart?.ecrans.occuper(true);
     let reponse;
     let code = null;
     try {
@@ -102,24 +107,37 @@ export function creerOutils(dependances) {
     }
     if (sessionDeDepart !== session) return;
     envoiEnCours = false;
-    if (code === null) {
-      try {
-        reussie(reponse);
-      } catch (erreur) {
-        code = erreur?.code ?? 'erreur_interne';
+    traiter(code, reponse);
+    validation.surLibre();
+  }
+
+  function envoyer({ action, corps, cleBrouillon, reussie, annonce, retourALaListe }) {
+    if (envoiEnCours) return undefined;
+    const ficheDeDepart = fiche;
+    ficheDeDepart?.ecrans.occuper(true);
+    return appeler(action, corps, (refus, reponse) => {
+      let code = refus;
+      if (code === null) {
+        try {
+          reussie(reponse);
+        } catch (erreur) {
+          code = erreur?.code ?? 'erreur_interne';
+        }
       }
-    }
-    if (code === null) {
-      if (cleBrouillon) brouillons.delete(cleBrouillon);
-      if (fiche && fiche === ficheDeDepart) fiche.poignee.fermer();
-      else fiche?.ecrans.occuper(false);
-      d.annoncer(annonce);
-      return;
-    }
-    console.error('Outils :', code); // un code seulement : jamais la saisie
-    fiche?.ecrans.occuper(false);
-    if (fiche && fiche === ficheDeDepart) fiche.ecrans.erreur(texteDeLErreur(code));
-    else d.annoncer(texteDeLErreur(code));
+      if (code === null) {
+        if (cleBrouillon) brouillons.delete(cleBrouillon);
+        if (fiche && fiche === ficheDeDepart) {
+          if (retourALaListe) montrerListe();
+          else fiche.poignee.fermer();
+        } else fiche?.ecrans.occuper(false);
+        d.annoncer(annonce);
+        return;
+      }
+      console.error('Outils :', code); // un code seulement : jamais la saisie
+      fiche?.ecrans.occuper(false);
+      if (fiche && fiche === ficheDeDepart) fiche.ecrans.erreur(texteDeLErreur(code));
+      else d.annoncer(texteDeLErreur(code));
+    });
   }
 
   function ouvrirLeDialogue(options) {
@@ -203,6 +221,25 @@ export function creerOutils(dependances) {
   ajouterOutil({ id: 'suggerer', ordre: 30, libelle: T.suggerer, disponible: () => true, ouvrir: montrerSuggestion });
   ajouterOutil({ id: 'archiver', ordre: 40, libelle: T.archiver, disponible: () => true, ouvrir: archiver });
 
+  // Ce que les deux outils du lot 316 partagent avec ceux-ci.
+  const commun = {
+    modeTest: d.modeTest,
+    registre: () => d.registre(),
+    fiche: () => fiche,
+    ligneDe,
+    brouillons,
+    montrerListe,
+    envoyer,
+    appeler,
+    occupe: () => envoiEnCours,
+    ouvrirLeDialogue,
+    annoncer: (message) => d.annoncer(message),
+    vuesDuJeu: () => [...vues].reverse(),
+  };
+  const validation = creerValidation(commun);
+  ajouterOutil(creerCorrectionDeReponse(commun));
+  ajouterOutil(validation.outil);
+
   // --- Ouverture et fermeture ---
 
   // Fiche déjà ouverte : rien. Une seconde fiche fermerait la première, dont la fermeture relancerait la partie.
@@ -214,7 +251,7 @@ export function creerOutils(dependances) {
     if (!choix.includes(voulue)) choix.unshift(voulue);
     d.suspendreLaPartie();
     const ecrans = d.creerEcrans();
-    const ouverte = { ecrans, question: voulue, choix, poignee: null };
+    const ouverte = { ecrans, question: voulue, choix, poignee: null, seule: !vues.includes(voulue), passees: new Set() };
     fiche = ouverte;
     montrerListe();
     ouverte.poignee = d.ouvrirFiche({
@@ -243,6 +280,7 @@ export function creerOutils(dependances) {
   function fermerSurLeChamp() {
     session += 1;
     envoiEnCours = false;
+    validation.oublier();
     brouillons.clear();
     oublierLaPartie();
     dialogue?.fermer();

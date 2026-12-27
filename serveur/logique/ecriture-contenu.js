@@ -15,6 +15,9 @@ const MOTIFS_DE_L_HISTORIQUE = {
   revalidation: 'leurres ou réponse propre modifiés',
   archivage: 'archivage en jeu',
   retablissement: 'archivage annulé',
+  correctionDeReponse: 'réponse corrigée en jeu',
+  faitCorrige: 'fait corrigé',
+  validation: 'validation en jeu',
 };
 const CHANGEMENTS_MAX = 4;
 

@@ -15,6 +15,8 @@ function tableDesActions() {
     archiverQuestion: { executer: actionArchiverQuestion, publique: false },
     retablirQuestion: { executer: actionRetablirQuestion, publique: false },
     suggererCorrection: { executer: actionSuggererCorrection, publique: false },
+    corrigerReponse: { executer: actionCorrigerReponse, publique: false },
+    validerQuestion: { executer: actionValiderQuestion, publique: false },
   };
 }
 

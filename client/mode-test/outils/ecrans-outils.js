@@ -7,6 +7,7 @@ import { texte } from '../../jeu/moteur/lecture.js';
 import { LONGUEURS_DES_CHAMPS, TEXTES_DES_OUTILS } from './regles-outils.js';
 
 const T = TEXTES_DES_OUTILS;
+const LONGUEUR_D_UNE_VALEUR = 1000; // comme le serveur (lot-316.md § 6.1)
 let rang = 0; // des identifiants uniques relient chaque libellé à son champ
 
 function noeud(nom, classe, parent, contenu) {
@@ -187,5 +188,173 @@ export function creerEcransDesOutils() {
     encadre.scrollIntoView?.({ block: 'nearest' });
   }
 
-  return { element, liste, corriger, suggerer, occuper, erreur };
+  // Une ligne par texte : libellé à gauche, valeur à droite.
+  function lignes(parent, liste) {
+    const bloc = noeud('dl', 'outils-fiche-lignes', parent);
+    for (const { libelle, valeur, gras } of liste) {
+      const ligne = noeud('div', 'outils-fiche-ligne', bloc);
+      noeud('dt', 'outils-fiche-libelle', ligne, libelle);
+      noeud('dd', gras ? 'outils-fiche-valeur outils-fiche-forte' : 'outils-fiche-valeur', ligne, valeur);
+    }
+    return bloc;
+  }
+
+  function lien(parent, classe, libelle, surAppui) {
+    const bouton = noeud('button', `lien-action ${classe}`, parent, libelle);
+    bouton.type = 'button';
+    bouton.addEventListener('click', surAppui);
+    return bouton;
+  }
+
+  function menu(parent, libelle) {
+    rang += 1;
+    const bloc = noeud('div', 'champ-compte', parent);
+    const etiquette = noeud('label', 'champ-libelle', bloc, libelle);
+    const choix = noeud('select', 'champ-saisie outils-choix', bloc);
+    choix.id = `outils-champ-${rang}`;
+    etiquette.htmlFor = choix.id;
+    sansTirerLaFiche(choix);
+    return choix;
+  }
+
+  const option = (parent, valeur, libelle) => {
+    const o = noeud('option', '', parent, libelle);
+    o.value = valeur;
+    return o;
+  };
+
+  function corrigerReponse({
+    identifiant, faits, rang: rangDuFait, montrees, actuelle, lues, autres, noteReponsePropre, brouillon, controler,
+    surFait, surSaisie, surEnregistrer, surRetour,
+  }) {
+    vider();
+    noeud('h2', 'outils-titre', element, T.corrigerReponse);
+    noeud('p', 'outils-identifiant', element, identifiant);
+    let choixDuFait = null;
+    if (faits.length > 0) {
+      choixDuFait = menu(element, T.choixFait);
+      faits.forEach((libelle, i) => option(choixDuFait, String(i), libelle));
+      choixDuFait.value = String(rangDuFait);
+      choixDuFait.addEventListener('change', () => surFait(Number(choixDuFait.value)));
+    }
+    lignes(element, [...montrees, { libelle: T.valeurActuelle, valeur: actuelle || T.vide, gras: true }]);
+    // Une valeur préfixée dans le menu : « Autre valeur… » ne se confond avec aucune valeur du tableur.
+    const liste = menu(element, T.nouvelleValeur);
+    if (actuelle === '') option(liste, 'v:', T.vide);
+    for (const [titre, valeurs] of [[T.groupeLues, lues], [T.groupeAutres, autres]]) {
+      if (valeurs.length === 0) continue;
+      const groupe = noeud('optgroup', '', liste);
+      groupe.label = titre;
+      for (const valeur of valeurs) option(groupe, `v:${valeur}`, valeur);
+    }
+    option(liste, 'autre', T.autreValeur);
+    liste.value = brouillon.choix ?? `v:${actuelle}`;
+    const bloc = noeud('div', '', element);
+    const saisie = () => ({ choix: liste.value, autre: autreChamp.champ.value });
+    const valeur = () => (liste.value === 'autre' ? autreChamp.champ.value : liste.value.slice(2));
+    const changer = () => {
+      surSaisie(saisie());
+      maj();
+    };
+    const autreChamp = creerChamp(bloc, {
+      libelle: T.champAutreValeur, valeur: brouillon.autre ?? '', longueurMax: LONGUEUR_D_UNE_VALEUR, taille: 'reponse', surSaisie: changer,
+    });
+    if (noteReponsePropre) noeud('p', 'outils-note', element, T.noteReponsePropre);
+    const inconnue = noeud('p', 'outils-note', element, T.noteValeurInconnue);
+    const maj = () => {
+      bloc.hidden = liste.value !== 'autre';
+      const controle = controler(valeur());
+      inconnue.hidden = !controle.inconnue;
+      etatDeLEnvoi.valide = controle.valide;
+      majDuPrincipal();
+    };
+    liste.addEventListener('change', changer);
+    pied({
+      libelle: T.enregistrer, inactifs: [liste, autreChamp.champ, ...(choixDuFait ? [choixDuFait] : [])], surRetour,
+      surEnvoyer: () => surEnregistrer(valeur()),
+    });
+    maj();
+  }
+
+  // Au changement de question, l'écran revient en haut et le focus va au titre.
+  function revenirEnHaut(titre) {
+    queueMicrotask(() => {
+      const corps = element.closest('.fiche-corps');
+      if (corps) corps.scrollTop = 0;
+      titre.focus({ preventScroll: true });
+    });
+  }
+
+  let parties = null; // l'écran « Valider » affiché : ses zones qui changent sans le redessiner
+
+  function valider({
+    entete, nullePart, alertes = [], lignes: duJeu = [], faits = [], reviennentAussi, resteHorsJeu, libelleBouton, confirmation,
+    surValider, surPasser, surRetour,
+  }) {
+    vider();
+    const confirme = noeud('p', 'outils-confirmation', element, confirmation);
+    confirme.setAttribute('role', 'status');
+    const encadre = noeud('div', 'encadre-erreur', element);
+    encadre.setAttribute('role', 'alert');
+    encadre.hidden = true;
+    const titre = noeud('h2', 'outils-titre', element, T.valider);
+    titre.tabIndex = -1;
+    const identifiant = noeud('p', 'outils-identifiant', element, entete);
+    let principal = null;
+    if (nullePart) {
+      noeud('p', 'outils-note', element, nullePart);
+    } else {
+      for (const alerte of alertes) noeud('p', 'outils-note outils-alerte', element, alerte);
+      lignes(element, duJeu);
+      for (const fait of faits) {
+        const bloc = noeud('section', 'outils-fait', element);
+        noeud('h3', 'outils-identifiant', bloc, fait.titre);
+        lignes(bloc, fait.lignes);
+        if (fait.autres.length === 0) continue;
+        const details = noeud('details', 'outils-toute-la-ligne', bloc);
+        noeud('summary', '', details, T.voirLaLigne);
+        lignes(details, fait.autres);
+      }
+      for (const phrase of [reviennentAussi, resteHorsJeu]) {
+        if (phrase) noeud('p', 'outils-note', element, phrase);
+      }
+      // À la fin du contenu, jamais collé en bas : on ne valide que ce qu'on a fait défiler.
+      principal = noeud('button', 'bouton-principal outils-principal', element, libelleBouton);
+      principal.type = 'button';
+      principal.addEventListener('click', surValider);
+      lien(element, 'outils-retour outils-passer', T.passer, surPasser);
+    }
+    lien(element, 'outils-retour', T.retour, surRetour);
+    parties = { confirme, encadre, identifiant, principal, libelleBouton };
+    revenirEnHaut(titre);
+  }
+
+  function occuperLaValidation(occupe) {
+    const bouton = parties?.principal;
+    if (!bouton) return;
+    bouton.disabled = occupe;
+    bouton.replaceChildren();
+    if (!occupe) {
+      bouton.textContent = parties.libelleBouton;
+      return;
+    }
+    noeud('span', 'indicateur', bouton).setAttribute('aria-hidden', 'true');
+    noeud('span', '', bouton, T.enCours);
+    parties.encadre.hidden = true;
+  }
+
+  function confirmer(message, entete) {
+    if (!parties) return;
+    parties.confirme.textContent = message;
+    parties.identifiant.textContent = entete;
+  }
+
+  function echec(message) {
+    if (!parties) return;
+    parties.encadre.textContent = message;
+    parties.encadre.hidden = false;
+    parties.encadre.scrollIntoView?.({ block: 'nearest' });
+  }
+
+  return { element, liste, corriger, corrigerReponse, suggerer, valider, occuper, occuperLaValidation, confirmer, echec, erreur };
 }

@@ -2,7 +2,7 @@
 // Ni page, ni adresse, ni stockage, ni heure, ni hasard : tout arrive par les paramètres.
 import { formater, preparerNiveauPourLeJeu } from '../../jeu/ecran/regles-ecran.js';
 import { FORMES_PAR_MECANIQUE, TYPES_JOUABLES } from '../../jeu/moteur/constantes.js';
-import { lireListe, texte } from '../../jeu/moteur/lecture.js';
+import { lireChamps, lireListe, lireReferences, texte } from '../../jeu/moteur/lecture.js';
 import { lireReglesDuBoss } from '../../progression/regles-du-boss.js';
 
 // Les textes marqués d'une coche au § 6.8 sont confirmés ; les autres sont à confirmer par l'auteur.
@@ -55,6 +55,45 @@ export const TEXTES_DES_OUTILS = Object.freeze({
   erreurDroit: 'Ce compte n\'a pas le droit de contenu.',
   erreurRelecture: 'L\'enregistrement est à vérifier : la question relue n\'est pas celle que tu as écrite.',
   erreurAutre: 'L\'enregistrement a échoué ({code}).',
+  // Lot 316 (§ 6.6). Les clés finies par « Une » sont le singulier.
+  corrigerReponse: 'Corriger la réponse',
+  valider: 'Valider',
+  choixFait: 'Fait à corriger',
+  valeurActuelle: 'Valeur actuelle',
+  nouvelleValeur: 'Nouvelle valeur',
+  autreValeur: 'Autre valeur…',
+  champAutreValeur: 'Autre valeur',
+  groupeLues: 'Valeurs lues par les niveaux',
+  groupeAutres: 'Autres valeurs du tableur',
+  noteReponsePropre: 'La réponse de cette question est écrite à part : corriger ce fait ne la change pas. Elle se corrige dans « Corriger la rédaction ».',
+  noteValeurInconnue: 'Aucun niveau ne sait lire cette valeur.',
+  touche: 'Cette correction touche {n} questions. Elles sortent du jeu des internes jusqu\'à validation.',
+  toucheUne: 'Cette correction touche 1 question. Elle sort du jeu des internes jusqu\'à validation.',
+  montreesAussi: '{n} autres questions montrent cette valeur : elles sortent aussi.',
+  montreesAussiUne: '1 autre question montre cette valeur : elle sort aussi.',
+  aRelire: '{n} questions sont à relire une par une : elles ont une réponse, des leurres ou une explication à elles.',
+  aRelireUne: '1 question est à relire : elle a une réponse, des leurres ou une explication à elle.',
+  plusPoseesNullePart: 'Avec cette valeur, {n} questions ne seront plus posées, même validées.',
+  plusPoseesNullePartUne: 'Avec cette valeur, 1 question ne sera plus posée, même validée.',
+  boutonValiderSource: 'Valider · {source}',
+  resteAValider: '{id} · encore {n} à valider',
+  reponseDansLeJeu: 'Réponse dans le jeu',
+  reponseDansLeNiveau: 'Réponse dans « {titre} »',
+  champSource: 'Source',
+  sansSource: 'Aucune source notée',
+  vide: '(vide)',
+  voirLaLigne: 'Voir toute la ligne',
+  noteACorriger: 'Noté « À corriger » dans le tableur. {commentaire}',
+  reviennentAussi: '{n} autres questions déjà validées reviennent avec elle.',
+  reviennentAussiUne: '1 autre question déjà validée revient avec elle.',
+  resteHorsJeu: 'Une fois validée, elle restera hors du jeu des internes : {motifs}.',
+  nullePart: 'Aucun niveau ne pose cette question : il n\'y a rien à valider. {motifs}',
+  passer: 'Passer',
+  validee: '{id} validée',
+  validationEchouee: '{id} n\'est pas validée. {erreur}',
+  toutValide: 'Plus rien à valider',
+  erreurFaitModifie: 'Une valeur a changé entre-temps. Quitte le mode test et rouvre-le pour voir la nouvelle version.',
+  erreurFaitIllisible: 'Ce fait ne peut pas être modifié ici ({code}).',
 });
 
 // Mêmes valeurs que COLONNES_CORRIGEABLES du serveur (serveur/logique/ecriture-contenu.js) : si l'une change, l'autre suit.
@@ -64,6 +103,7 @@ export const DELAI_DES_OUTILS_MS = 60000;
 const STATUT_VALIDE = 'Validé';
 const STATUT_A_VALIDER = 'À valider';
 const MOTIF_NON_VALIDEE = 'question_non_validee';
+const MOTIF_FAIT_NON_VALIDE = 'fait_non_valide';
 const COLONNES_QUI_REVALIDENT = ['Réponse propre', 'Leurres'];
 
 const aLeChamp = (objet, cle) => Object.prototype.hasOwnProperty.call(objet, cle);
@@ -81,20 +121,74 @@ export function ligneApresCorrection(ligne, changements) {
   return apres;
 }
 
-function etatModifie(entree, ligne) {
+// Les colonnes que le serveur ne sert jamais (COLONNES_RESERVEES de serveur/logique/paquets-filtre.js).
+export const COLONNES_RESERVEES = Object.freeze(['Statut', 'Validé par', 'Date de validation', 'Commentaire du validateur', 'Champs validés', 'Archivé le', 'Modifié le', 'Modifié par']);
+
+export function couplesDe(ligne) {
+  const references = lireReferences(ligne?.Fait);
+  if (references === null) return [];
+  const champs = lireChamps(ligne.Champ, references.length);
+  if (champs === null) return [];
+  return references.map(({ onglet, identifiant }, rang) => ({ onglet, identifiant, champ: champs[rang] }));
+}
+
+export const champValide = (fait, champ) => texte(fait.Statut) === STATUT_VALIDE || lireListe(fait['Champs validés']).includes(champ);
+
+// Comme le filtre du serveur : `fait_non_valide` à la fin ; un fait absent du paquet (archivé) laisse le motif tel qu'il était.
+function motifsDesFaits(index, ligne, avait) {
+  let inconnu = false;
+  for (const { onglet, identifiant, champ } of couplesDe(ligne)) {
+    const lignes = index.faitsParCle.get(`${onglet}:${identifiant}`);
+    if (!lignes || lignes.length !== 1) {
+      inconnu = true;
+      continue;
+    }
+    if (!aLeChamp(lignes[0], champ) || COLONNES_RESERVEES.includes(champ)) continue;
+    if (!champValide(lignes[0], champ)) return true;
+  }
+  return inconnu && avait;
+}
+
+function etatModifie(index, entree, ligne) {
   if (!entree) return entree;
-  const autres = (entree.motifs ?? []).filter((motif) => motif !== MOTIF_NON_VALIDEE);
-  const motifs = texte(ligne.Statut) === STATUT_VALIDE ? autres : [MOTIF_NON_VALIDEE, ...autres];
+  const avant = entree.motifs ?? [];
+  const motifs = avant.filter((motif) => motif !== MOTIF_NON_VALIDEE && motif !== MOTIF_FAIT_NON_VALIDE);
+  if (texte(ligne.Statut) !== STATUT_VALIDE) motifs.unshift(MOTIF_NON_VALIDEE);
+  if (motifsDesFaits(index, ligne, avant.includes(MOTIF_FAIT_NON_VALIDE))) motifs.push(MOTIF_FAIT_NON_VALIDE);
   return { servie: motifs.length === 0, motifs };
 }
 
+// Les lignes de faits remplacées, dans les faits du paquet et dans les espèces du bestiaire.
+function faitsModifies(base, faits) {
+  const faitsParCle = new Map(base.faitsParCle);
+  const especesParId = new Map(base.especesParId);
+  let especes = base.especes;
+  const ongletDesEspeces = texte(base.reglages?.['bestiaire.onglet']);
+  for (const [cle, ligne] of faits) {
+    if (faitsParCle.has(cle)) faitsParCle.set(cle, [ligne]);
+    const coupure = cle.indexOf(':');
+    if (cle.slice(0, coupure) !== ongletDesEspeces) continue;
+    const id = cle.slice(coupure + 1);
+    if (!especesParId.has(id)) continue;
+    especesParId.set(id, ligne);
+    especes = especes.map((espece) => (texte(espece.ID) === id ? ligne : espece));
+  }
+  return { faitsParCle, especesParId, especes };
+}
+
 // L'index que donnerait le paquet reconstruit par le serveur ; `base` n'est jamais modifié.
+// `modifications` : Map question → { ligne, archivee }, ou { questions, faits } avec `faits` : Map « Onglet:ID » → ligne (lot 316).
 export function indexModifie(base, modifications) {
-  if (!base || !modifications || modifications.size === 0) return base;
+  const parties = modifications instanceof Map ? { questions: modifications } : modifications ?? {};
+  const questions = parties.questions ?? new Map();
+  const faits = parties.faits ?? new Map();
+  if (!base || (questions.size === 0 && faits.size === 0)) return base;
   const questionsParId = new Map(base.questionsParId);
   const compositionParNiveau = new Map(base.compositionParNiveau);
   const etat = base.etatDesQuestions ? { ...base.etatDesQuestions } : base.etatDesQuestions;
-  for (const [id, { ligne, archivee }] of modifications) {
+  const index = { ...base, ...faitsModifies(base, faits), questionsParId, compositionParNiveau, etatDesQuestions: etat };
+  const aRecalculer = new Set();
+  for (const [id, { ligne, archivee }] of questions) {
     if (!questionsParId.has(id)) continue;
     if (archivee) {
       questionsParId.delete(id);
@@ -104,16 +198,25 @@ export function indexModifie(base, modifications) {
       }
     } else {
       questionsParId.set(id, ligne);
-      if (etat && aLeChamp(etat, id)) etat[id] = etatModifie(etat[id], ligne);
+      aRecalculer.add(id);
     }
   }
-  return { ...base, questionsParId, compositionParNiveau, etatDesQuestions: etat };
+  if (faits.size > 0) {
+    for (const [id, ligne] of questionsParId) {
+      if (couplesDe(ligne).some((c) => faits.has(`${c.onglet}:${c.identifiant}`))) aRecalculer.add(id);
+    }
+  }
+  for (const id of aRecalculer) {
+    if (etat && aLeChamp(etat, id)) etat[id] = etatModifie(index, etat[id], questionsParId.get(id));
+  }
+  return index;
 }
 
-// Ce que les internes perdraient si la question sortait de leur jeu ; les mondes invisibles ne comptent pas.
-export function effetSurLesInternes(index, id) {
+// Ce que les internes perdraient si la ou les questions sortaient de leur jeu ; les mondes invisibles ne comptent pas.
+export function effetSurLesInternes(index, ids) {
+  const sortantes = new Set(Array.isArray(ids) ? ids : [ids]);
   const servie = (q) => index.etatDesQuestions?.[q]?.servie === true;
-  const effet = { servie: servie(id), niveauxVides: [], bossFermes: [] };
+  const effet = { servie: [...sortantes].some(servie), niveauxVides: [], bossFermes: [] };
   if (!effet.servie) return effet;
   const mondes = new Map(index.mondes.filter((m) => texte(m.Visible) === 'oui').map((m) => [texte(m.ID), m]));
   for (const niveau of index.niveaux) {
@@ -121,8 +224,8 @@ export function effetSurLesInternes(index, id) {
     if (!monde || !TYPES_JOUABLES.includes(texte(niveau.Type))) continue;
     const idNiveau = texte(niveau.ID);
     const servies = new Set(questionsDe(index.compositionParNiveau.get(idNiveau)).filter(servie));
-    if (!servies.has(id)) continue;
-    const reste = servies.size - 1;
+    const reste = [...servies].filter((q) => !sortantes.has(q)).length;
+    if (reste === servies.size) continue;
     const regles = texte(niveau.Type) === 'boss' ? lireReglesDuBoss(monde) : null;
     if (regles && servies.size >= regles.questions && reste < regles.questions) {
       effet.bossFermes.push({ niveau: idNiveau, reste, demandees: regles.questions });
@@ -219,7 +322,18 @@ export function changementsDepuis(ligne, saisie) {
   return { changements, erreurs };
 }
 
-const titreDuNiveau = (index, idNiveau) => texte(index.niveauxParId.get(idNiveau)?.Titre) || idNiveau;
+export const titreDuNiveau = (index, idNiveau) => texte(index.niveauxParId.get(idNiveau)?.Titre) || idNiveau;
+
+// Niveaux vidés et boss fermés.
+export function phrasesDesNiveaux(effet, index) {
+  const T = TEXTES_DES_OUTILS;
+  const phrases = effet.niveauxVides.map((niveau) => formater(T.niveauVide, { titre: titreDuNiveau(index, niveau) }));
+  for (const { niveau, reste, demandees } of effet.bossFermes) {
+    const modele = reste === 0 ? T.bossFermeZero : reste === 1 ? T.bossFermeUn : T.bossFerme;
+    phrases.push(formater(modele, { titre: titreDuNiveau(index, niveau), r: reste, n: demandees }));
+  }
+  return phrases;
+}
 
 // Le texte du dialogue, vide s'il n'y a rien à prévenir. `effet` est null quand la question ne sort pas du jeu.
 export function phrasesDuDialogue({ action, effet, motifs = [], index }) {
@@ -228,11 +342,7 @@ export function phrasesDuDialogue({ action, effet, motifs = [], index }) {
   const archivage = action === 'archiver';
   if (effet?.servie) {
     phrases.push(archivage ? T.sortieArchive : T.sortie);
-    for (const niveau of effet.niveauxVides) phrases.push(formater(T.niveauVide, { titre: titreDuNiveau(index, niveau) }));
-    for (const { niveau, reste, demandees } of effet.bossFermes) {
-      const modele = reste === 0 ? T.bossFermeZero : reste === 1 ? T.bossFermeUn : T.bossFerme;
-      phrases.push(formater(modele, { titre: titreDuNiveau(index, niveau), r: reste, n: demandees }));
-    }
+    phrases.push(...phrasesDesNiveaux(effet, index));
   }
   for (const { niveau, motif } of motifs) phrases.push(formater(T.plusPosee, { titre: titreDuNiveau(index, niveau), motif }));
   if (archivage) phrases.push(T.retablirPossible);
@@ -252,9 +362,16 @@ const TEXTES_PAR_CODE = Object.freeze({
   leurre_egal_reponse: 'erreurEgale',
   leurre_en_double: 'erreurDouble',
   reponse_propre_interdite: 'erreurVide',
+  fait_modifie: 'erreurFaitModifie',
+  questions_differentes: 'erreurFaitModifie',
+  fait_introuvable: 'erreurFaitIllisible',
+  fait_en_double: 'erreurFaitIllisible',
+  fait_archive: 'erreurFaitIllisible',
+  onglet_inattendu: 'erreurFaitIllisible',
+  champ_introuvable: 'erreurFaitIllisible',
 });
 
 export function texteDeLErreur(codeOuRejet) {
   const code = typeof codeOuRejet === 'string' ? codeOuRejet : codeOuRejet?.code ?? 'erreur_interne';
-  return aLeChamp(TEXTES_PAR_CODE, code) ? TEXTES_DES_OUTILS[TEXTES_PAR_CODE[code]] : formater(TEXTES_DES_OUTILS.erreurAutre, { code });
+  return aLeChamp(TEXTES_PAR_CODE, code) ? formater(TEXTES_DES_OUTILS[TEXTES_PAR_CODE[code]], { code }) : formater(TEXTES_DES_OUTILS.erreurAutre, { code });
 }
