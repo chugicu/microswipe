@@ -34,6 +34,6 @@ test('19. textes gelés, égaux au § 6.9 ; annonces courtes', () => {
     indisponible: 'L\'état des sauvegardes n\'a pas pu être lu.',
   });
   assert.ok(T.note.length <= 32);
-  // La spec donne ce texte au § 6.9 et demande au test 19 au plus 32 caractères : il en a 34. Signalé à l'auteur.
+  // La spec donne ce texte au § 6.9 et demande au test 19 au plus 32 caractères : il en a 34. L'auteur garde le texte (27 décembre 2026).
   assert.equal(T.echec.length, 34);
 });
