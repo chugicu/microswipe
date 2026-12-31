@@ -4,6 +4,20 @@ Mémoire du projet d'une session à l'autre : lis ce fichier en premier, mets-le
 
 ## État
 
+- **Lot 402 — ELO officiel à la synchronisation et estimation sur le téléphone (31 décembre 2026)** : **codé et testé en Node** sur `groupe-elo`. `VERSION_SERVEUR` **17**, `VERSION_CLIENT` et coquille **100**. Essais de l'auteur : « Essais du groupe A ».
+  - **Fait** : traitement dérivé `elo`, après `progression` ; `lireEloOfficiel` rend aussi `reponsesComptees` ; copie du moteur, estimation et ligne de Profil (ordre 30, icône `elo`, lame d'information). Tests 1 à 29. Les fonctions de l'éditeur ont aussi été jouées sur un faux stockage en mémoire, hors du dépôt.
+  - **Non recodé, existait déjà** : `ecrireLignesEntieres`, `grouperEnBlocs` (lot 506 : ne pas les récrire), `EN_TETE_SCORES` (`logique/progression-officielle.js`).
+  - **Raison `restauration`** ajoutée à `RAISONS_DE_RECALCUL_ELO` (accord de l'auteur) : `sauvegardes.js` appelle maintenant `noterRecalculElo` sans condition.
+  - **Anciens tests adaptés, avec l'accord de l'auteur** : version client 99 → 100 (jeu/fin, progression, révélation, animations de la carte) ; `reponsesComptees: null` dans les objets comparés du lot 309 (`sync/logique` 9, `sync/synchroniseur` 24 et 311-19) ; liste des traitements `progression,elo` (`etat/structure-310` 39 bis).
+  - **Choix mineurs, à confirmer** : `demarrerElo` se branche dans la suite du second temps, hors de `DEMARRAGES_BRANCHES` ; la ligne de Profil se relit aussi quand le contenu change (l'estimation en dépend) ; un en-tête inattendu de `Scores` ou d'`Etalonnage` donne `entete_inattendu`, noté `ecriture_interrompue`, sans rien écrire.
+  - **Limite connue** : exécution tuée entre l'écriture d'`Etalonnage` et celle de `Suivi` → le paquet renvoyé est compté deux fois dans `Etalonnage` et `Scores`. Rien ne le détecte ; seul le recalcul (lot 403) le répare.
+  - **Pour les lots suivants (critère 9)** :
+    - **Corriger le moteur dans `serveur/logique/elo.js`, puis recopier dans `client/elo/moteur.js`** (entre les deux lignes repères).
+    - 403 : `calculerLotElo`, conversions (`reglagesDepuisLignes`, `numeroDeQuestion`, `idDeQuestion`, `lireVuesDuSuivi`, `ecrireVuesDansLeSuivi`, `etatInterneDepuisScores`, `etatQuestionDepuisEtalonnage`, `cellulesDeScores`, `ligneDEtalonnage`, `ligneSelonEnTete`), cibles `CIBLE_ELO_REELLE` et `CIBLE_ELO_ESSAI`, propriétés `ELO_EMPREINTE` et `ELO_A_RECALCULER`. Le lot 403 efface `ELO_A_RECALCULER` et réécrit `ELO_EMPREINTE`.
+    - 404 : réutiliser `texteElo` et `lireElo()` ; l'estimation prend l'ELO de départ du palier.
+    - 404 à 408, 706 : un nouveau mode doit avoir sa ligne dans `EFFETS_ELO_PAR_MODE`.
+    - 504 : une valeur de `Reglages` saisie à la main n'atteint les téléphones qu'après une hausse de `contenu.version`.
+    - Durée du traitement `elo` : écrite par `essaiElo`, à relever pendant les essais.
 - **Lot 401 — moteur ELO, fonctions pures (31 décembre 2026)** : **codé et testé en Node** sur la branche `groupe-elo` (partie de `bce0c3b`), avec les lots 402 et 403 à la suite (accord de l'auteur : une seule session, une branche à part, `clasp push` une seule fois à la fin). `VERSION_SERVEUR` **16** ; `VERSION_CLIENT` inchangé (99).
   - **Fait** : `serveur/logique/elo.js` (tout le moteur), `tests/serveur/elo-donnees-de-test.js`, `elo-reglages.test.js` (1 à 7), `elo-calcul.test.js` (8 à 23), `elo-rejeu.test.js` (24 à 30, et la structure du fichier). Tous les nombres attendus de la spec sortent tels quels.
   - **Test 30** : 100 000 réponses rejouées en 0,05 s environ (ordinateur du cloud).
@@ -890,6 +904,13 @@ Cache M9 : nom attendu `microbio-coquille-v<version>`, déduit et non lu (voir D
 Lots 401, 402 et 403, à faire par l'auteur, dans l'ordre, une fois les trois codés. Un seul `clasp push` pour les trois.
 
 1. **401** : `clasp push` depuis `groupe-elo` passe ; déploiement de test mis à jour ; `ping` répond avec la version finale.
+2. **402** (éditeur Apps Script, projet de test) :
+   1. `installerReglagesElo` : 7 clés ajoutées, version du contenu + 1 ; relancée : 0 clé, version inchangée.
+   2. `installerEssaiElo` : classeur fictif créé ; relancée : elle échoue sans rien créer.
+   3. `essaiElo`, deux fois de suite : étapes 1 à 4 réussies ; noter les durées.
+   4. Jouer et synchroniser un niveau de campagne, clés vides : lignes au journal, `ELO_A_RECALCULER` porte `reglages_invalides`, colonnes ELO de `Scores` inchangées.
+   5. Téléphone : aucune ligne d'ELO dans Profil ; un niveau en mode test ne change ni Profil ni `Scores`.
+   6. **À vérifier plus tard** (402 § 9, 7.2), une fois les sept clés remplies et le pré-test passé : Profil affiche `ELO <entier> · provisoire` ou `ELO <entier>`, comme `Scores`.
 
 ## Points à vérifier
 

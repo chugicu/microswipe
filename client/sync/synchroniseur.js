@@ -159,7 +159,9 @@ export function creerSynchroniseur(dependances) {
     if (numerosASupprimer.length > 0) await depot.supprimerDeLaFile(numerosASupprimer);
     if (refus.length > 0) await noterLesRefus(refus);
     if (elo !== null) {
-      await depot.ecrireMeta(`elo:${idCompte}`, { valeur: elo.valeur, provisoire: elo.provisoire, recuLe: reponse.recuLe });
+      await depot.ecrireMeta(`elo:${idCompte}`, {
+        valeur: elo.valeur, provisoire: elo.provisoire, reponsesComptees: elo.reponsesComptees ?? null, recuLe: reponse.recuLe,
+      });
     }
     if (versionContenu > d.versionContenuLocale()) d.demanderRechargementDuContenu();
     // Rien de confirmé : continuer renverrait le même paquet en boucle.

@@ -171,13 +171,13 @@ test('24. ELO : base, estimation, correction, elo nul', async () => {
   assert.equal(await m.s.lireElo(), null);
   m.serveur.elo = { valeur: 1000, provisoire: true };
   await m.s.synchroniser({ memeSiVide: true });
-  assert.deepEqual(await m.s.lireElo(), { valeur: 1000, provisoire: true, estime: false });
+  assert.deepEqual(await m.s.lireElo(), { valeur: 1000, provisoire: true, reponsesComptees: null, estime: false });
   m.s.definirEstimateur((base, reponses) => base + reponses.length);
   await m.jouer(3);
-  assert.deepEqual(await m.s.lireElo(), { valeur: 1003, provisoire: true, estime: true });
+  assert.deepEqual(await m.s.lireElo(), { valeur: 1003, provisoire: true, reponsesComptees: null, estime: true });
   m.serveur.elo = { valeur: 1010, provisoire: false };
   await m.s.synchroniser();
-  assert.deepEqual(await m.s.lireElo(), { valeur: 1010, provisoire: false, estime: false });
+  assert.deepEqual(await m.s.lireElo(), { valeur: 1010, provisoire: false, reponsesComptees: null, estime: false });
   m.serveur.elo = null;
   await m.s.synchroniser({ memeSiVide: true });
   assert.equal((await m.s.lireElo()).valeur, 1010);
@@ -326,9 +326,9 @@ test('311-19. seules les réponses comptent : file et ELO estimé', async () => 
   await m.s.synchroniser({ memeSiVide: true });
   m.s.definirEstimateur((base, reponses) => base + reponses.length);
   await m.s.mettreSignalementEnFile(SIGNALEMENT);
-  assert.deepEqual([await attente(m), await m.s.lireElo()], [0, { valeur: 1000, provisoire: false, estime: false }]);
+  assert.deepEqual([await attente(m), await m.s.lireElo()], [0, { valeur: 1000, provisoire: false, reponsesComptees: null, estime: false }]);
   await m.jouer(2);
-  assert.deepEqual([await attente(m), await m.s.lireElo()], [2, { valeur: 1002, provisoire: false, estime: true }]);
+  assert.deepEqual([await attente(m), await m.s.lireElo()], [2, { valeur: 1002, provisoire: false, reponsesComptees: null, estime: true }]);
   await m.s.synchroniser();
   assert.deepEqual(m.serveur.nouveaux.map((e) => e.type), ['signalement', 'reponse', 'reponse']);
 });

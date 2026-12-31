@@ -64,13 +64,15 @@ export function delaiDeRenvoi(nbEchecs) {
   return DELAIS_RENVOI_S[Math.min(nbEchecs, DELAIS_RENVOI_S.length) - 1];
 }
 
+// L'estimateur rend un nombre, ou { valeur, provisoire, reponsesComptees } (lot-402.md § 6.9).
 export function calculerEstimation(base, reponsesEnFile, estimateur) {
   if (base === null || base === undefined) return null;
-  return {
-    valeur: estimateur(base.valeur, reponsesEnFile),
-    provisoire: base.provisoire,
-    estime: reponsesEnFile.length > 0,
-  };
+  const rendu = estimateur(base.valeur, reponsesEnFile, base);
+  const estime = reponsesEnFile.length > 0;
+  if (typeof rendu === 'number') {
+    return { valeur: rendu, provisoire: base.provisoire, reponsesComptees: base.reponsesComptees ?? null, estime };
+  }
+  return { valeur: rendu.valeur, provisoire: rendu.provisoire, reponsesComptees: rendu.reponsesComptees, estime };
 }
 
 export function texteFileEnAttente(n) {

@@ -19,8 +19,7 @@ function cibleReelleDesSauvegardes() {
     lireVersionDesPaquets: () => lireEntierOuNull(() => versEntier(lirePropriete('PAQUETS_VERSION'))),
     noterRecalculs: (date) => {
       ecrirePropriete('PROGRESSION_A_RECALCULER', 'restauration;' + date);
-      // Le recalcul de l'ELO arrive avec le lot 402.
-      if (typeof noterRecalculElo === 'function') noterRecalculElo('restauration', date);
+      noterRecalculElo('restauration', date);
     },
   };
 }

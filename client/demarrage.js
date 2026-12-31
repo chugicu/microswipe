@@ -17,6 +17,7 @@ import { demarrerVibration } from './vibration/demarrage.js';
 import { demarrerSon } from './son/demarrage.js';
 import { demarrerStyle } from './style/demarrage.js';
 import { demarrerSynchronisation } from './sync/declencheurs.js';
+import { demarrerElo } from './elo/branchement.js';
 import { demarrerEtatDeLInterne } from './etat/demarrage.js';
 import { demarrerSignalement } from './signalement/signalement.js';
 import { installerMatieres } from './design/matieres.js';
@@ -62,6 +63,7 @@ const secondTemps = creerSecondTemps({
   effacerLesLignesLocales: effacerLesLignesLocalesReelles,
   brancherLesDroits,
   suite: () => {
+    lancer(demarrerElo); // lot 402 : après demarrerSynchronisation, dont il reprend le synchroniseur
     lancer(demarrerModeTest);
     if (!surLaPageDeVerification) {
       lancer(() => afficherLaNavigation(document.getElementById('appli')));

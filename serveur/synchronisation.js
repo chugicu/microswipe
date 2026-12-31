@@ -53,7 +53,12 @@ function lireEloOfficielDuCompte(idCompte) {
   if (ligne === null) return null;
   const texte = texteDeCellule(ligne.valeurs['ELO']);
   if (texte === '' || !Number.isFinite(Number(texte))) return null;
-  return { valeur: Number(texte), provisoire: texteDeCellule(ligne.valeurs['Provisoire']) === 'oui' };
+  const compte = texteDeCellule(ligne.valeurs['Réponses comptées']);
+  return {
+    valeur: Number(texte),
+    provisoire: texteDeCellule(ligne.valeurs['Provisoire']) === 'oui',
+    reponsesComptees: /^[0-9]+$/.test(compte) ? Number(compte) : null,
+  };
 }
 
 function dependancesDeSynchronisation(verifierLaSession) {

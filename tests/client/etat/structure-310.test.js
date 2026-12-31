@@ -37,7 +37,7 @@ test('39. structure du lot 310', () => {
 test('39 bis. portée unique du serveur : traitement `progression` branché', () => {
   const contexte = vm.createContext({ console });
   for (const f of fichiersJs('serveur')) vm.runInContext(lire(f), contexte, { filename: f });
-  assert.equal(vm.runInContext("listerTraitementsDerives().map((t) => t.nom).join()", contexte), 'progression');
+  assert.equal(vm.runInContext("listerTraitementsDerives().map((t) => t.nom).join()", contexte), 'progression,elo'); // lot 402
   assert.equal(vm.runInContext('typeof essaiProgression + typeof lireEtatDeLInterne', contexte), 'functionfunction');
 });
 

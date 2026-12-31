@@ -1,6 +1,8 @@
 // Moteur ELO en fonctions pures : réglages, formule, effet d'une réponse, rejeu (lot-401.md). Seule formule d'ELO de l'appli.
 // Le fichier se suffit à lui-même (aucun nom d'un autre fichier du serveur) : il est copié pour le téléphone et chargé seul par la simulation.
+// Toute correction se fait ici, puis se recopie entre les deux lignes repères de client/elo/moteur.js (un test compare).
 
+// >>> moteur ELO : début du corps commun
 const CLES_REGLAGES_ELO = [
   'elo.interne.depart',
   'elo.interne.k',
@@ -290,6 +292,8 @@ function rejouerReponsesElo(reponses, questions, reglages) {
   reponses.forEach((reponse) => appliquerReponseElo(etat, reponse, questions, lus.reglages));
   return { valide: true, etat };
 }
+
+// <<< moteur ELO : fin du corps commun
 
 if (typeof module !== 'undefined') {
   module.exports = {

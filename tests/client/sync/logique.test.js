@@ -79,8 +79,8 @@ test('8. delaiDeRenvoi', () => {
 test('9. calculerEstimation', () => {
   const plusUn = (base, reponses) => base + reponses.length;
   assert.equal(calculerEstimation(null, [{}], plusUn), null);
-  assert.deepEqual(calculerEstimation({ valeur: 1000, provisoire: true }, [], plusUn), { valeur: 1000, provisoire: true, estime: false });
-  assert.deepEqual(calculerEstimation({ valeur: 1000, provisoire: false }, [{}, {}], plusUn), { valeur: 1002, provisoire: false, estime: true });
+  assert.deepEqual(calculerEstimation({ valeur: 1000, provisoire: true }, [], plusUn), { valeur: 1000, provisoire: true, reponsesComptees: null, estime: false });
+  assert.deepEqual(calculerEstimation({ valeur: 1000, provisoire: false }, [{}, {}], plusUn), { valeur: 1002, provisoire: false, reponsesComptees: null, estime: true });
 });
 
 test('10. texteFileEnAttente', () => {
