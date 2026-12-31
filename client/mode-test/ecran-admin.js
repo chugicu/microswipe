@@ -1,5 +1,6 @@
-// Écran Admin (lot 213 § 6.4 ; design system § 13.1) : l'entrée dans le mode test, « Résultats des tests » (lot 314) et les blocs d'autres lots (317 : sauvegardes), ouvert depuis la ligne « Admin » de Profil, et l'icône de cette ligne.
+// Écran Admin (lot 213 § 6.4 ; design system § 13.1) : l'entrée dans le mode test, « Recalcul de l'ELO » (lot 403), « Résultats des tests » (lot 314) et les blocs d'autres lots (317 : sauvegardes), ouvert depuis la ligne « Admin » de Profil, et l'icône de cette ligne.
 // Les lots 315, 316 et 501 le complètent.
+import { TEXTES_DU_RECALCUL } from '../admin/recalcul-elo/modele.js';
 import { TEXTES_DE_L_EXPORT } from '../export/regles.js';
 import { creerIcone } from '../design/icones.js';
 import { creerLame } from '../design/lame.js';
@@ -30,9 +31,9 @@ export function messageDuRefus(code) {
 
 // entrer() → promesse ; rejet portant `code`. La réussite est traitée par l'appelant (la carte du mode test s'affiche).
 // `surFermer` (facultatif) : l'écran, ouvert par-dessus Profil, n'a pas de barre ; un bouton « Fermer » en haut, comme celui de l'écran de jeu.
-// Chaque entrée dépend de son droit : `entrer` nul sans le droit « contenu », `surResultats` nul sans le droit « résultats ».
+// Chaque entrée dépend de son droit : `entrer` et `surRecalcul` nuls sans le droit « contenu », `surResultats` nul sans le droit « résultats ».
 // `blocs` : fonctions qui rendent chacune un élément, posées en fin de colonne : un bloc qui arrive après sa réponse ne déplace rien au-dessus de lui.
-export function creerEcranAdmin({ entrer = null, surFermer = null, surResultats = null, blocs = [] }) {
+export function creerEcranAdmin({ entrer = null, surFermer = null, surRecalcul = null, surResultats = null, blocs = [] }) {
   return (conteneur) => {
     if (typeof surFermer === 'function') {
       const barre = document.createElement('div');
@@ -69,6 +70,11 @@ export function creerEcranAdmin({ entrer = null, surFermer = null, surResultats 
         .finally(() => { bouton.disabled = false; });
     });
     if (typeof entrer === 'function') colonne.append(bouton, encadre);
+    if (typeof surRecalcul === 'function') {
+      const lame = creerLame({ icone: 'elo', texte: TEXTES_DU_RECALCUL.titre, surAppui: surRecalcul });
+      lame.dataset.entree = 'recalcul-elo';
+      colonne.append(lame);
+    }
     if (typeof surResultats === 'function') {
       const lame = creerLame({ icone: 'partager', texte: TEXTES_DE_L_EXPORT.entreeAdmin, surAppui: surResultats });
       lame.dataset.entree = 'resultats';

@@ -4,6 +4,19 @@ Mémoire du projet d'une session à l'autre : lis ce fichier en premier, mets-le
 
 ## État
 
+- **Lot 403 — Recalcul complet de l'ELO, par tranches (31 décembre 2026)** : **codé et testé** sur `groupe-elo`. `VERSION_SERVEUR` **18**, `VERSION_CLIENT` et coquille **101**. Essais de l'auteur : « Essais du groupe A ».
+  - **Fait** : `serveur/logique/elo-recalcul.js`, `elo-recalcul-service.js`, `serveur/elo-recalcul.js`, `installation-recalcul.js`, deux actions, `client/admin/recalcul-elo/` (`modele.js`, `ecran.js`), entrée « Recalcul de l'ELO » de l'écran Admin (lame, icône `elo`, avant « Résultats des tests »). Tests 1 à 26. Recalcul **identique** au fil de l'eau (test 10, et essai joué sur un faux stockage).
+  - **Vérifié dans Chromium** avec un serveur simulé, hors du dépôt (la spec ne demande pas de page) : ligne ELO de Profil, écran de recalcul dans tous ses états, croix et Retour, droit absent ; 320, 390 et 768 px, aucune erreur de console.
+  - **Trou de la spec, comblé, à confirmer** : `avancerLaPosition` passe à l'année suivante dès un bloc incomplet ; les réponses arrivées ensuite dans la dernière année n'auraient jamais été lues (le test 18 le demande). L'état garde donc `finDeLaDerniereAnnee`, et `reprendreLaDerniereAnnee` y revient avant la bascule. Aucun nombre ni aucune règle d'ELO n'en dépend.
+  - **Choix mineurs, à confirmer** : au moins un bloc lu par appel, même durée écoulée ; `recalculerEloDepuisLEditeur` sans argument lance, ou continue le recalcul en cours (l'éditeur ne passe pas d'argument) ; entrée Admin absente en mode test ; après une erreur, « Reprendre » relit l'état si aucun recalcul n'est en cours ; mise en page reprise de « Résultats des tests » (classes `export`) ; une seconde ligne de `Suivi` d'un même compte n'est pas touchée.
+  - **Anciens tests adaptés, avec l'accord de l'auteur** : version client 100 → 101 (les quatre mêmes fichiers).
+  - **Pour les lots suivants (critère 9)** :
+    - 501, 504 : `eloRecalculEtat {}` → `{ etat, reglages, aRecalculer, dernier, avancement }` ; `eloRecalculTranche { ordre: 'lancer' | 'continuer' }` → `{ termine, avancement, resume }`. Codes : `droit_refuse`, `message_invalide`, `recalcul_deja_en_cours`, `recalcul_non_lance`, `reglages_invalides` (avec `defauts`), `journal_introuvable`, `journal_incomplet`, `journal_inattendu`, `suivi_illisible`, `entete_inattendu`, `occupe`.
+    - 501 : l'entrée « Recalcul de l'ELO » de l'écran Admin est à conserver.
+    - 504, auteur : **après tout changement des sept clés ELO, lancer le recalcul.**
+    - Le recalcul ne touche que l'ELO ; celui de `Progression` depuis le journal reste à faire ; `lireIntervalle` et `listerNomsDeProprietes` y serviront.
+    - Fichier d'état supprimé à la main pendant un recalcul : effacer la propriété `RECALCUL_ELO_ETAT`, puis relancer.
+    - Essai : 18 appels par recalcul (blocs de 7 lignes), état de 2 Ko environ ; durées à relever sur le vrai serveur. À mesurer aussi : la bascule doit rester sous 20 s, le fichier d'état sous 5 Mo.
 - **Lot 402 — ELO officiel à la synchronisation et estimation sur le téléphone (31 décembre 2026)** : **codé et testé en Node** sur `groupe-elo`. `VERSION_SERVEUR` **17**, `VERSION_CLIENT` et coquille **100**. Essais de l'auteur : « Essais du groupe A ».
   - **Fait** : traitement dérivé `elo`, après `progression` ; `lireEloOfficiel` rend aussi `reponsesComptees` ; copie du moteur, estimation et ligne de Profil (ordre 30, icône `elo`, lame d'information). Tests 1 à 29. Les fonctions de l'éditeur ont aussi été jouées sur un faux stockage en mémoire, hors du dépôt.
   - **Non recodé, existait déjà** : `ecrireLignesEntieres`, `grouperEnBlocs` (lot 506 : ne pas les récrire), `EN_TETE_SCORES` (`logique/progression-officielle.js`).
@@ -901,9 +914,9 @@ Cache M9 : nom attendu `microbio-coquille-v<version>`, déduit et non lu (voir D
 
 ## Essais du groupe A
 
-Lots 401, 402 et 403, à faire par l'auteur, dans l'ordre, une fois les trois codés. Un seul `clasp push` pour les trois.
+Lots 401, 402 et 403, à faire par l'auteur, dans l'ordre, une fois les trois codés (`VERSION_SERVEUR` 18, client 101). Un seul `clasp push` pour les trois.
 
-1. **401** : `clasp push` depuis `groupe-elo` passe ; déploiement de test mis à jour ; `ping` répond avec la version finale.
+1. **401** : `clasp push` depuis `groupe-elo` passe ; déploiement de test mis à jour ; `ping` répond avec la version 18.
 2. **402** (éditeur Apps Script, projet de test) :
    1. `installerReglagesElo` : 7 clés ajoutées, version du contenu + 1 ; relancée : 0 clé, version inchangée.
    2. `installerEssaiElo` : classeur fictif créé ; relancée : elle échoue sans rien créer.
@@ -911,6 +924,12 @@ Lots 401, 402 et 403, à faire par l'auteur, dans l'ordre, une fois les trois co
    4. Jouer et synchroniser un niveau de campagne, clés vides : lignes au journal, `ELO_A_RECALCULER` porte `reglages_invalides`, colonnes ELO de `Scores` inchangées.
    5. Téléphone : aucune ligne d'ELO dans Profil ; un niveau en mode test ne change ni Profil ni `Scores`.
    6. **À vérifier plus tard** (402 § 9, 7.2), une fois les sept clés remplies et le pré-test passé : Profil affiche `ELO <entier> · provisoire` ou `ELO <entier>`, comme `Scores`.
+3. **403** :
+   1. `installerEssaiRecalcul` : deux onglets créés ; relancée : elle échoue sans rien créer.
+   2. `essaiRecalcul`, deux fois de suite : étape 4 `identique`, étape 5 réussie ; noter les durées.
+   3. `recalculerEloDepuisLEditeur`, réglages vides : `reglages_invalides`, rien ne change.
+   4. Téléphone, compte de droit « contenu » : Profil › Admin › « Recalcul de l'ELO » : réglages en défaut affichés, bouton inactif ; un compte sans droit ne voit pas l'entrée.
+   5. **À vérifier plus tard** (403 § 9, 7.3), une fois les sept clés remplies : lancer, confirmer, voir l'avancement puis la fin ; fermer pendant le recalcul, revenir, « Reprendre » termine.
 
 ## Points à vérifier
 

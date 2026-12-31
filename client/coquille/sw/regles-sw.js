@@ -179,6 +179,8 @@ const FICHIERS_DE_LA_COQUILLE = [
   'client/elo/moteur.js',
   'client/elo/estimation.js',
   'client/elo/branchement.js',
+  'client/admin/recalcul-elo/modele.js',
+  'client/admin/recalcul-elo/ecran.js',
   'client/etat/regles.js',
   'client/etat/demarrage.js',
   'client/signalement/regles.js',

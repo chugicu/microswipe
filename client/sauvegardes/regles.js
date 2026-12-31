@@ -20,7 +20,7 @@ const T = TEXTES_DES_SAUVEGARDES;
 const MOIS = Object.freeze(['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre']);
 
 // '2027-01-01' → « 1er janvier 2027 » ; lu dans le texte, sans passer par l'heure du téléphone.
-function jourEnToutesLettres(jour) {
+export function jourEnToutesLettres(jour) {
   const [annee, mois, numero] = jour.split('-').map(Number);
   return `${numero === 1 ? '1er' : numero} ${MOIS[mois - 1]} ${annee}`;
 }

@@ -19,6 +19,8 @@ function tableDesActions() {
     validerQuestion: { executer: actionValiderQuestion, publique: false },
     etatDesSauvegardes: { executer: actionEtatDesSauvegardes, publique: false },
     noterTelechargement: { executer: actionNoterTelechargement, publique: false },
+    eloRecalculEtat: { executer: actionEloRecalculEtat, publique: false },
+    eloRecalculTranche: { executer: actionEloRecalculTranche, publique: false },
   };
 }
 

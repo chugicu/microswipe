@@ -1,5 +1,7 @@
 // Démarrage du mode test (lot 213) : ligne « Admin » de Profil et ses écrans, carte du mode test, options de partie, bannière, bloc Admin de la fiche, sortie.
 // Les droits viennent du fournisseur remplaçable (acces.js) ; ce fichier n'en vérifie aucun autrement.
+import { creerEcranDuRecalcul } from '../admin/recalcul-elo/ecran.js';
+import { TEXTES_DU_RECALCUL } from '../admin/recalcul-elo/modele.js';
 import { definirSourceDeLaCarte } from '../carte/source.js';
 import { definirComplementDeFiche, fermerLaFiche } from '../fiche/fiche-du-niveau.js';
 import { surLiberation } from '../contenu/rechargement.js';
@@ -205,30 +207,38 @@ export async function demarrerModeTest({ origineDuContenu: origineEssai, appeler
     const contenu = document.createElement('div');
     creerEcranAdmin({
       entrer: droits.contenu === true ? () => modeTest.entrer() : null,
+      // Lot 403 : hors du mode test seulement.
+      surRecalcul: droits.contenu === true && !modeTest.estActif() ? ouvrirLeRecalcul : null,
       surResultats: droits.resultats === true ? ouvrirLesResultats : null,
       surFermer: () => ecran?.fermer(),
       blocs: droits.contenu === true ? [() => creerBlocDesSauvegardes({ appelerServeur: serveur, ouvrirDialogue, annoncer })] : [],
     })(contenu);
     ecran = ouvrirEcranEnfant({ libelle: TEXTES_DU_MODE_TEST.entree, contenu, sansEntree });
   };
-  // « Résultats des tests » prend la place de l'écran Admin ; sa croix et le Retour y ramènent (lot 314, décision de l'auteur).
-  function ouvrirLesResultats() {
+  // Un écran ouvert depuis Admin prend sa place ; sa croix et le Retour y ramènent (lot 314, décision de l'auteur).
+  // `creer({ surFermer })` rend { racine, abandonner }.
+  function ouvrirDepuisAdmin(libelle, creer) {
     const enModeTest = modeTest.estActif();
-    const revenir = () => {
-      resultats.abandonner();
-      ouvrirLEcranAdmin({ sansEntree: true });
-    };
-    const resultats = creerEcranDeLExport({ appelerServeur: serveur, surFermer: revenir });
+    const ecran = creer({
+      surFermer: () => {
+        ecran.abandonner();
+        ouvrirLEcranAdmin({ sansEntree: true });
+      },
+    });
     ouvrirEcranEnfant({
-      libelle: TEXTES_DE_L_EXPORT.titre,
-      contenu: resultats.racine,
+      libelle,
+      contenu: ecran.racine,
       // Différé : le routeur finit d'abord de fermer. La sortie du mode test ferme aussi l'écran, sans rouvrir Admin.
       surRetour: () => {
-        resultats.abandonner();
+        ecran.abandonner();
         queueMicrotask(() => { if (modeTest.estActif() === enModeTest) ouvrirLEcranAdmin({ sansEntree: true }); });
       },
     });
   }
+  const ouvrirLesResultats = () => ouvrirDepuisAdmin(TEXTES_DE_L_EXPORT.titre, ({ surFermer }) => creerEcranDeLExport({ appelerServeur: serveur, surFermer }));
+  const ouvrirLeRecalcul = () => ouvrirDepuisAdmin(TEXTES_DU_RECALCUL.titre, ({ surFermer }) => (
+    creerEcranDuRecalcul({ appelerServeur: serveur, ouvrirDialogue, surFermer })
+  ));
   ajouterLigneProfil({
     id: ID_ENTREE_ADMIN,
     ordre: ORDRE_LIGNE_ADMIN,

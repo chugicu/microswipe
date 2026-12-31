@@ -5,19 +5,24 @@ const ENTETE_SUIVI_DE_DEPART = ['ID compte', 'Mis à jour le', 'État 1'];
 const MOTIF_COLONNE_ETAT = /^État ([0-9]+)$/;
 
 // Cellules d'état de la ligne, dans l'ordre des numéros, sans aucune coupure de texte.
+function cellulesDEtatDuSuivi(valeurs) {
+  return Object.keys(valeurs)
+    .filter((nom) => MOTIF_COLONNE_ETAT.test(nom))
+    .sort((a, b) => parseInt(a.match(MOTIF_COLONNE_ETAT)[1], 10) - parseInt(b.match(MOTIF_COLONNE_ETAT)[1], 10))
+    .map((nom) => (valeurs[nom] === null || valeurs[nom] === undefined ? '' : String(valeurs[nom])));
+}
+
 function lireSuiviDuCompte(idCompte) {
   const idJoueurs = lirePropriete('ID_JOUEURS');
   if (!ongletExiste(idJoueurs, 'Suivi')) return [];
   const ligne = trouverLigne(idJoueurs, 'Suivi', 'ID compte', idCompte);
   if (ligne === null) return [];
-  return Object.keys(ligne.valeurs)
-    .filter((nom) => MOTIF_COLONNE_ETAT.test(nom))
-    .sort((a, b) => parseInt(a.match(MOTIF_COLONNE_ETAT)[1], 10) - parseInt(b.match(MOTIF_COLONNE_ETAT)[1], 10))
-    .map((nom) => (ligne.valeurs[nom] === null || ligne.valeurs[nom] === undefined ? '' : String(ligne.valeurs[nom])));
+  return cellulesDEtatDuSuivi(ligne.valeurs);
 }
 
-function ecrireSuiviDuCompte(idCompte, recuLe, morceaux) {
-  const idJoueurs = lirePropriete('ID_JOUEURS');
+// `idFichier` : seulement pour l'essai du recalcul (lot 403), sur son classeur fictif.
+function ecrireSuiviDuCompte(idCompte, recuLe, morceaux, idFichier) {
+  const idJoueurs = idFichier || lirePropriete('ID_JOUEURS');
   if (!ongletExiste(idJoueurs, 'Suivi')) creerOnglet(idJoueurs, 'Suivi', ENTETE_SUIVI_DE_DEPART);
   let enTete = lireEnTete(idJoueurs, 'Suivi');
   const nombreEtats = enTete.filter((nom) => MOTIF_COLONNE_ETAT.test(nom)).length;
