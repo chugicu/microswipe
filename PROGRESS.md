@@ -4,6 +4,18 @@ Mémoire du projet d'une session à l'autre : lis ce fichier en premier, mets-le
 
 ## État
 
+- **Lot 401 — moteur ELO, fonctions pures (31 décembre 2026)** : **codé et testé en Node** sur la branche `groupe-elo` (partie de `bce0c3b`), avec les lots 402 et 403 à la suite (accord de l'auteur : une seule session, une branche à part, `clasp push` une seule fois à la fin). `VERSION_SERVEUR` **16** ; `VERSION_CLIENT` inchangé (99).
+  - **Fait** : `serveur/logique/elo.js` (tout le moteur), `tests/serveur/elo-donnees-de-test.js`, `elo-reglages.test.js` (1 à 7), `elo-calcul.test.js` (8 à 23), `elo-rejeu.test.js` (24 à 30, et la structure du fichier). Tous les nombres attendus de la spec sortent tels quels.
+  - **Test 30** : 100 000 réponses rejouées en 0,05 s environ (ordinateur du cloud).
+  - **Étape 0, commit à part** : listes « fichiers hors lot inchangés » de jeu/fin 22, jeu/tri 13, jeu/qcu 12 (lot 316) et progression 54 (lot 713) complétées, avec l'accord de l'auteur ; aucun autre fichier en écart.
+  - **Pour les lots suivants (critère 8)** :
+    - Signatures : `decouperListeElo(texte)`, `lireNombreElo(texte)`, `lireEntierElo(texte)`, `lireTranchesElo(texte)`, `lireListeNommeeElo(texte)`, `lireReglagesElo(reglages)`, `empreinteDesReglagesElo(reglages)`, `arrondirElo(x)`, `normaliserResultatElo(x)`, `chanceAuHasard(reponsesProposees)`, `probabiliteDeReussite(eloInterne, eloQuestion, c)`, `kDeLaTranche(tranches, nombre)`, `estProvisoire(etatInterne, lus)`, `creerEtatInterneElo(lus)`, `infoQuestionElo(ligne)`, `indexerQuestionsElo(lignes)`, `departDeLaQuestion(info, lus)`, `eloCourantDeLaQuestion(etatQuestion, info, depart)`, `calculerEffetElo(entree, lus)`, `creerEtatElo()`, `appliquerReponseElo(etat, reponse, questions, lus)`, `rejouerReponsesElo(reponses, questions, reglages)`.
+    - 102, 402, 403, 504, phase 0 lot 5 : sept clés de `Reglages`, en textes : `elo.interne.depart` (nombre), `elo.interne.k` et `elo.question.k` (tranches `0:K;N:K`), `elo.interne.provisoire` (entier), `elo.question.poids_entrainement` (0 à 1), `elo.paliers` (liste `nom:valeur`, au moins une entrée), `elo.planchers` (liste, peut être vide). **Une clé présente mais vide est « illisible »**, sauf `elo.planchers`, acceptée vide.
+    - 402 : le fichier se suffit à lui-même : il sera copié pour le téléphone.
+    - 403 : l'état est un objet JSON simple ; un rejeu interrompu puis repris donne le même résultat.
+    - 402, 403 : l'ordre fait le résultat ; l'ordre de référence est celui du journal.
+    - Tout lot qui ajoute un mode (313, 404 à 408, 706) : sa ligne dans `EFFETS_ELO_PAR_MODE` : classé (interne bouge, étalonne, vue) ; campagne (étalonne, vue) ; entraînement (étalonne au poids réduit, vue) ; sprint, survie, jour, duel (vue seulement) ; pré-test (interne bouge seulement) ; post-test (rien).
+    - 404 : la règle du QCM (`2^choix − 2`) n'est pas codée ici, comme convenu.
 - **Lot 713 — musique et bruitages (31 décembre 2026)** : **codé et testé en Node et dans Chrome ; fusionné dans `dev` le 31 décembre, à la demande de l'auteur** (branche `son`, partie de `e699364`, avance rapide) ; **critères 2 et 3 (écoute, téléphones) pas encore confirmés**. `VERSION_CLIENT` et `VERSION_DE_LA_COQUILLE` **99** ; `VERSION_SERVEUR` inchangé ; aucune migration, aucun changement de schéma.
   - **Fait** : 15 musiques calmes, 12 thèmes de boss, 173 bruitages (`sons/`, 61 Mo) ; `client/son/` ; signaux dans l'écran de fin, la carte, ses animations, la fiche, le dialogue et la nuance ; cache des sons à part dans `sw.js` ; lignes « Musique » et « Bruitages » de Profil ; atelier de composition dans `outils/son/`.
   - **Vérifié** : tests 1 à 14 du lot ; `node --test` en entier (seul échec : « core.hooksPath vaut .githooks », propre à ce clone ; `.githooks/pre-commit` lancé à la main) ; une partie entière à 390 × 844 avec `?contenu=fictif`, session factice, `profil` simulé, réseau extérieur coupé : sons, réglages, rechargement, hors ligne.
@@ -872,6 +884,12 @@ Cache M9 : nom attendu `microbio-coquille-v<version>`, déduit et non lu (voir D
 8. **M8** : disponible partout, appli installée comprise ; rien à reporter dans la spec 303.
 9. **Tablette : l'appli n'occupe qu'une colonne de 480 px** (remarque de l'auteur, capture du 6 décembre). Conforme au design system (§ 5 : colonne de 480 px centrée au-delà de 480 px). Faut-il l'élargir sur les grands écrans ? Décision du design system à rouvrir par l'auteur, ou non.
 10. **Ouverture de la page dans l'appli installée** : la ligne « Vérifications 108 » de Profil est publiée et visible de tous ; à retirer à la recette (lot 319) avec la page.
+
+## Essais du groupe A
+
+Lots 401, 402 et 403, à faire par l'auteur, dans l'ordre, une fois les trois codés. Un seul `clasp push` pour les trois.
+
+1. **401** : `clasp push` depuis `groupe-elo` passe ; déploiement de test mis à jour ; `ping` répond avec la version finale.
 
 ## Points à vérifier
 
