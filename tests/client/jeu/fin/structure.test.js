@@ -62,8 +62,13 @@ test('22. fichiers hors lot inchangés depuis le commit de départ', () => {
     'client/jeu/ecran/ecran-de-jeu.css',
     'client/jeu/ecran/ecran-de-jeu.js',
     'client/jeu/ecran/lancement.js', // lot 209 : option intercalaire
+    'client/jeu/ecran/mecaniques.js', // lot 316
     'client/jeu/ecran/regles-ecran.js',
     'client/jeu/moteur/constantes.js', // lot 211 : `TYPES_JOUABLES`
     'client/jeu/moteur/lecture.js',
+    'client/jeu/qcm/qcm.js', // lot 316, comme les trois suivants
+    'client/jeu/qcu/qcu.js',
+    'client/jeu/swipe/swipe.js',
+    'client/jeu/tri/tri.js',
   ]);
 });
