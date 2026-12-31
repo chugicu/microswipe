@@ -47,7 +47,7 @@ test('20. structure du lot 307', () => {
       assert.ok(['client/contenu/source-fictive.js', 'client/donnees-fictives/paquets-fictifs.js'].includes(f), `${f} importe un paquet fictif`);
     }
     if (f !== 'client/contenu/source-serveur.js') assert.ok(!texte.includes("appelerServeur('contenu'"), f);
-    if (f !== 'client/reseau/appel-serveur.js' && f !== 'client/reseau/appel-carnet-rea.js') assert.ok(!texte.includes('fetch('), `${f} : fetch`);
+    if (f !== 'client/reseau/appel-serveur.js' && f !== 'client/reseau/appel-carnet-rea.js' && f !== 'client/son/chargeur.js') assert.ok(!texte.includes('fetch('), `${f} : fetch`);
   }
   for (const f of [...FICHIERS_CREES, 'client/contenu/demarrage.js', 'client/contenu/chargeur.js']) {
     const texte = sansCommentaires(lire(f));

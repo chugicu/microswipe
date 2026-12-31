@@ -6,6 +6,7 @@ import { jouerSequence as jouerSequenceParDefaut } from '../design/sequence.js';
 import { emetteurDuJeu } from '../jeu/moteur/evenements.js';
 import { MODE_CAMPAGNE } from '../jeu/moteur/constantes.js';
 import { definirEcran, evenements as evenementsDuRouteur } from '../navigation/routeur.js';
+import { signalerAuSon } from '../son/signal.js';
 import { creerCarte } from './carte.js';
 import { annoncesApresPartie, etapesApresPartie, transitionsEntre } from './regles-animations.js';
 
@@ -143,6 +144,7 @@ export function creerAnimateurDeLaCarte(dependances = {}) {
 
     // Une étape refusée par preparerSequence lève ici, avant toute minuterie.
     const sequence = d.jouerSequence(aJouer);
+    signalerAuSon('carte-animee', { etapes: etapes.map(({ role, debut }) => ({ role, debut })) });
     const cetEnchainement = { passer: () => sequence.passer() };
     enCours = cetEnchainement;
 

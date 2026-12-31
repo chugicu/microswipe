@@ -4,6 +4,7 @@ import { animerRessort, lireDuree, lireJeton, lireNombre, mouvementReduit } from
 import { decisionAuRelachement, peutTirerLaFiche } from './regles-fiche.js';
 import { pileDeRetour } from './retour.js';
 import { continuitePossible, trajetDeContinuite } from './regles-continuite.js';
+import { signalerAuSon } from '../son/signal.js';
 
 const ATTENTE_DU_RETOUR = 300; // ms : au plus, l'attente du retour d'historique avant de retirer la fiche quand même
 
@@ -126,6 +127,7 @@ export function ouvrirFiche({ libelle, contenu, sombre = false, surFermeture, co
   function fermer() {
     if (ferme) return;
     ferme = true;
+    signalerAuSon('fiche', { ouverte: false });
     retirerDuRetour();
     document.removeEventListener('keydown', surTouche);
     const depart = position;
@@ -241,6 +243,7 @@ export function ouvrirFiche({ libelle, contenu, sombre = false, surFermeture, co
   element.addEventListener('touchcancel', relacher);
 
   document.body.append(voile, element);
+  signalerAuSon('fiche', { ouverte: true });
   // Continuité : l'arrivée est mesurée la fiche à sa place, avant que la montée ne la déplace.
   if (continuite && typeof continuite.vers === 'function') {
     const trouve = continuite.vers();

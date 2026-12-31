@@ -34,7 +34,8 @@ test('24. unlock.js : clés et délai de grâce, empreinte inchangée depuis la 
 
 test('25. fetch( seulement dans les deux modules d\'appel ; ADRESSE_CARNET_REA lue par appel-carnet-rea.js seulement', () => {
   const avec = JS.filter((f) => /\bfetch\(/.test(sans(f))).sort();
-  assert.deepEqual(avec, ['client/reseau/appel-carnet-rea.js', 'client/reseau/appel-serveur.js']);
+  // Lot 713 : chargeur.js ne demande que les fichiers de sons de l'appli elle-même (tests 9 et 13 du lot).
+  assert.deepEqual(avec, ['client/reseau/appel-carnet-rea.js', 'client/reseau/appel-serveur.js', 'client/son/chargeur.js']);
   const lecteurs = JS.filter((f) => /\bADRESSE_CARNET_REA\b/.test(sans(f))).sort();
   assert.deepEqual(lecteurs, ['client/config.js', 'client/reseau/appel-carnet-rea.js']);
 });

@@ -81,7 +81,8 @@ test('11. aucun stockage local interdit, caches seulement dans sw.js, aucun appe
     if (fichier !== 'sw.js') assert.ok(!/\bcaches\s*[.[]/.test(texte), `${fichier} appelle caches`);
     // Lot 301 : le module d'appel du serveur est le seul fichier du client à appeler fetch.
     // Lot 303 : un second module d'appel, celui de Carnet Réa.
-    if (fichier.startsWith('client/') && !['client/reseau/appel-serveur.js', 'client/reseau/appel-carnet-rea.js'].includes(fichier)) assert.ok(!texte.includes('fetch('), `${fichier} contient fetch(`);
+    // Lot 713 : le chargeur des sons, qui ne lit que les fichiers du dossier sons/ de l'appli.
+    if (fichier.startsWith('client/') && !['client/reseau/appel-serveur.js', 'client/reseau/appel-carnet-rea.js', 'client/son/chargeur.js'].includes(fichier)) assert.ok(!texte.includes('fetch('), `${fichier} contient fetch(`);
   }
   assert.ok(/\bcaches\s*\./.test(lire('sw.js')));
 });

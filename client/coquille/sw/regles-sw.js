@@ -2,6 +2,11 @@
 
 const PREFIXE_DES_CACHES = 'microbio-coquille-v';
 
+// Lot 713 : les sons ont leur propre cache, rempli au fil du jeu. Il survit aux nouvelles versions de l'appli ; seul un changement des sons l'augmente.
+const DOSSIER_DES_SONS = 'sons/';
+const PREFIXE_DU_CACHE_DES_SONS = 'microbio-sons-v';
+const VERSION_DES_SONS = 1;
+
 // Pages de vérification du lot 108 : servies par le réseau, jamais rangées.
 const DOSSIERS_HORS_COQUILLE = ['client/verifications/'];
 
@@ -150,6 +155,14 @@ const FICHIERS_DE_LA_COQUILLE = [
   'client/carte/animations.js',
   'client/carte/animations.css',
   'client/vibration/regles.js',
+  'client/son/catalogue.js',
+  'client/son/chargeur.js',
+  'client/son/demarrage.js',
+  'client/son/ecoute.js',
+  'client/son/moteur.js',
+  'client/son/reglages.js',
+  'client/son/regles.js',
+  'client/son/signal.js',
   'client/vibration/depot-indexeddb.js',
   'client/vibration/vibration.js',
   'client/vibration/demarrage.js',
@@ -246,11 +259,12 @@ function nomDuCache(version) {
 // Seuls les noms à préfixe microbio-coquille-v sont rendus : les caches des autres applis du domaine ne se touchent pas.
 function cachesASupprimer(noms, version) {
   const courant = nomDuCache(version);
-  return noms.filter((nom) => nom.startsWith(PREFIXE_DES_CACHES) && nom !== courant);
+  const sons = PREFIXE_DU_CACHE_DES_SONS + VERSION_DES_SONS;
+  return noms.filter((nom) => (nom.startsWith(PREFIXE_DES_CACHES) && nom !== courant) || (nom.startsWith(PREFIXE_DU_CACHE_DES_SONS) && nom !== sons));
 }
 
 // requete : { methode, url, mode } ; portee : adresse de la portée du service worker.
-// Rend 'page', 'coquille', 'reseau' ou 'ignorer'.
+// Rend 'page', 'coquille', 'son', 'reseau' ou 'ignorer'.
 function strategiePour(requete, portee, fichiers) {
   if (requete.methode !== 'GET') return 'ignorer';
   let adresse;
@@ -265,12 +279,15 @@ function strategiePour(requete, portee, fichiers) {
   if (requete.mode === 'navigate') return 'page';
   // new URL() a déjà retiré ?… et #… du chemin.
   const relatif = adresse.pathname.slice(racine.pathname.length) || './';
+  if (relatif.startsWith(DOSSIER_DES_SONS)) return 'son';
   return fichiers.includes(relatif) ? 'coquille' : 'reseau';
 }
 
 if (typeof module !== 'undefined') {
   module.exports = {
     PREFIXE_DES_CACHES,
+    PREFIXE_DU_CACHE_DES_SONS,
+    VERSION_DES_SONS,
     DOSSIERS_HORS_COQUILLE,
     FICHIERS_DE_LA_COQUILLE,
     nomDuCache,

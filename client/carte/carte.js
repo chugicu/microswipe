@@ -5,6 +5,7 @@ import { lireDuree, lireJeton, lireLongueur, lireNombre, mouvementReduit, surMou
 import { barresVisibles as barresVisiblesParDefaut, basculerBarres, definirTitreDeLaCarte, definirTotalEtoiles, evenements as evenementsDesBarresParDefaut } from '../navigation/barres.js';
 import { evenementsDuStyle } from '../design/style-des-dessins.js';
 import { definirEcran } from '../navigation/routeur.js';
+import { signalerAuSon } from '../son/signal.js';
 import { actionDuNiveau, definirSourceDeLaCarte, evenements as evenementsDeSource, sourceDeLaCarte } from './source.js';
 import { bornesDeLaPile, cameraPile, cameraZoomee, centreDuMonde, defilementCentreSur, defilementDuMonde, dispositionDeLaPile, echelles, hauteurDuDefilement, mondeApresGlissement, mondeLePlusProche, rangDuDefilement } from './camera.js';
 import { construireLaScene, construireLeBoutonTousLesMondes, construireLeDefilement, dessinerLeCorpsDuPoint, dessinerLeCouvercle, dessinerLesObjets } from './dessin.js';
@@ -166,6 +167,7 @@ export function creerCarte(conteneur, dependances = {}) {
     }
     const monde = modele.mondes.find((m) => m.monde === mondeAffiche);
     deps.definirTitreDeLaCarte(zoom ? (monde ? monde.titre : null) : TEXTES_DE_LA_CARTE.tousLesMondes);
+    signalerAuSon('monde', { monde: monde?.monde ?? null, rang: monde?.rang ?? null, vue }); // lot 713 : la musique suit le monde
   }
 
   // Mouvement réduit : la caméra change d'un coup, sous un fondu court.

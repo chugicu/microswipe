@@ -12,6 +12,7 @@ import { jouerSequence } from '../../design/sequence.js';
 import { poserMilieu } from '../../design/milieux.js';
 import { ouvrirEcranEnfant } from '../../navigation/routeur.js';
 import { registreDesSignales } from '../../signalement/regles.js';
+import { signalerAuSon } from '../../son/signal.js';
 import { demarrerJeu } from '../ecran/lancement.js';
 import { enregistrerEcranDeFin } from './invitation-fin.js';
 import {
@@ -262,6 +263,9 @@ export function ouvrirEcranDeFin({ fin, etat, contexte = {}, bilan = null, deblo
       service.revueOuverte();
     });
   }
+
+  // Lot 713 : le son suit les étoiles et le résultat ; il ne change rien à l'écran.
+  signalerAuSon('fin', { boss: modele.boss, reussi: fin.reussi === true, etoiles: modele.etoiles });
 
   // --- Séquence ---
 

@@ -3,6 +3,7 @@
 
 import { ouvrirFiche } from '../design/fiche.js';
 import { creerCorpsDExplication } from '../jeu/fin/explication.js';
+import { signalerAuSon } from '../son/signal.js';
 import { nuancesDuNiveau, TEXTES_DE_LA_REVELATION } from './regles.js';
 
 export function creerContenuDeLaNuance(nuances) {
@@ -28,5 +29,6 @@ export function ouvrirLaNuance({ index, idNiveau, surFermee = () => {}, dependan
     surFermee();
     return null;
   }
+  signalerAuSon('nuance');
   return ouvrir({ libelle: TEXTES_DE_LA_REVELATION.titreFeuille, contenu: creerContenuDeLaNuance(nuances), surFermeture: surFermee });
 }

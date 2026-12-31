@@ -14,6 +14,7 @@ import { demarrerBestiaire } from './bestiaire/demarrage.js';
 import { demarrerRevelation } from './revelation/demarrage.js';
 import { demarrerAnimationsDeLaCarte } from './carte/animations.js';
 import { demarrerVibration } from './vibration/demarrage.js';
+import { demarrerSon } from './son/demarrage.js';
 import { demarrerStyle } from './style/demarrage.js';
 import { demarrerSynchronisation } from './sync/declencheurs.js';
 import { demarrerEtatDeLInterne } from './etat/demarrage.js';
@@ -49,6 +50,8 @@ document.addEventListener('gesturestart', (evenement) => evenement.preventDefaul
 lancer(demarrerInstallation);
 lancer(() => demarrerMiseAJour({ pendantLAccueil: true }));
 DEMARRAGES_DU_PREMIER_TEMPS.forEach(lancer);
+// Lot 713 : le son n'a besoin ni du compte ni du contenu ; il se branche avant que la carte ne signale son premier monde.
+lancer(() => demarrerSon());
 
 const surLaPageDeVerification = location.hash === '#verifications-108';
 

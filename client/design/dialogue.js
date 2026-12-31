@@ -3,6 +3,7 @@ import { preparerDialogue } from './regles-dialogue.js';
 import { memoriserLeFocus, pieger } from './piege-focus.js';
 import { pileDeRetour } from './retour.js';
 import { lireDuree } from './mouvement.js';
+import { signalerAuSon } from '../son/signal.js';
 
 let compteur = 0;
 let courant = null;
@@ -11,6 +12,7 @@ const file = [];
 function ouvrirVraiment(entree, enchaine = false, focusHerite = null) {
   courant = entree;
   const { options, prepare } = entree;
+  signalerAuSon('dialogue');
   const identifiant = `dialogue-${++compteur}`;
   // Enchaîné, le focus reviendra là où il était avant le premier dialogue.
   const rendreLeFocus = focusHerite ?? memoriserLeFocus();

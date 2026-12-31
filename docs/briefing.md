@@ -283,7 +283,7 @@ Les numéros suivent la liste de travail ; les numéros absents ont été retir�
 - **G13** : attestation visible dans le profil Carnet Réa en fin de stage. **Spec 709** : elle est donnée quand les deux tests sont faits, **quel que soit le score**, qui n'y figure pas ; visible par l'interne et par les séniors qui voient déjà son profil. Accord et avis du DPO requis.
 - **G14** : vibration en cas d'erreur, désactivable dans les réglages. **Safari sur iPhone ne prend pas en charge la vibration web** : le réglage y est masqué, sans contournement (décidé le 16 novembre, lot 108). **Lot 215** (ajouté le 7 décembre, décision de l'auteur) : vibration à une réponse fausse, **activée par défaut**, aussi en mode test ; réglage dans Profil, gardé sur le téléphone.
 - **G15** : partage en image, dessinée par l'appli (par exemple dans le groupe WhatsApp des internes) : une réussite ou son ELO, jamais un niveau raté ni un ELO provisoire ; pseudo sur demande (spec 707).
-- **Sons** : discrets et coupés par défaut (contexte hospitalier), aucun au lancement. Aucun lot ne les porte encore.
+- **Musique et bruitages** (décidé le 30 décembre 2026, lot 713) : une musique par monde, un thème par boss, bruitages de labo accordés à la musique ; **allumés par défaut**, deux réglages dans Profil. Pendant une question, la musique perd sa mélodie et son rythme. Remplace « discrets et coupés par défaut, aucun au lancement ».
 
 ---
 
@@ -492,7 +492,7 @@ Réglages à chiffrer ou à saisir plus tard (par l'auteur, dans le fichier Cont
 - **Apparence sombre de l'écran de jeu** (§ 6) : la garder en alternative, et où la choisir.
 
 Sans lot pour l'instant :
-- XP (G1), indice de certitude (P3), écologie locale (P10), réglages par profil (C6), sons, branchement d'une rubrique nouvelle du tableur.
+- XP (G1), indice de certitude (P3), écologie locale (P10), réglages par profil (C6), branchement d'une rubrique nouvelle du tableur.
 - Mise en production du serveur et création du fichier Contenu de production (avec ses seuils d'étoiles et ses sept clés ELO) : la spec 319 propose un lot 320.
 - Cases à cocher (§ 7, J2) : lot 612, spec à écrire.
 

@@ -3,12 +3,22 @@
 importScripts('client/coquille/sw/regles-sw.js');
 
 // Même valeur que VERSION_CLIENT (client/version.js), sur une seule ligne : un test les compare.
-const VERSION_DE_LA_COQUILLE = 98;
+const VERSION_DE_LA_COQUILLE = 99;
 
 const NOM_DU_CACHE = nomDuCache(VERSION_DE_LA_COQUILLE);
 
 function adresseDansLaPortee(chemin) {
   return new URL(chemin, self.registration.scope).href;
+}
+
+// Lot 713 : un son déjà entendu vient du téléphone ; un son nouveau vient du réseau, puis se garde. Un rangement raté (place manquante) n'empêche pas de l'entendre.
+async function servirUnSon(requete) {
+  const cache = await caches.open(PREFIXE_DU_CACHE_DES_SONS + VERSION_DES_SONS);
+  const garde = await cache.match(requete, { ignoreSearch: true });
+  if (garde) return garde;
+  const reponse = await fetch(requete);
+  if (reponse.status === 200) cache.put(requete, reponse.clone()).catch(() => {});
+  return reponse;
 }
 
 self.addEventListener('install', (evenement) => {
@@ -46,6 +56,10 @@ self.addEventListener('fetch', (evenement) => {
   if (strategie === 'ignorer') return; // le navigateur fait la requête lui-même
   if (strategie === 'reseau') {
     evenement.respondWith(fetch(requete));
+    return;
+  }
+  if (strategie === 'son') {
+    evenement.respondWith(servirUnSon(requete));
     return;
   }
   const cle = strategie === 'page' ? adresseDansLaPortee('index.html') : requete;
