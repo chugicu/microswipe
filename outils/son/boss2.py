@@ -29,7 +29,7 @@ kit('03',dict(T='X..-.x',t='..x...',J='x..x.x'),dict(K='X..X..',s='..x.xX',m='.x
 kit('04',dict(T='X.......X...x...',e='....x.......x...',k='X.......X.......'),dict(K='X.X...x.X.X...x.',s='....X.......X...',a='....x.......x...',t='..............xx'),ff=R2,v=.64)
 kit('05',dict(k='X.....X...X.....',h='x.x.x.x.x.x.x.x.',r='....x.......x...'),dict(K='X...X...X...X...',s='....X.......X..x',o='..x...x...x...x.',h='x-xxx-xxx-xxx-xx'))
 kit('06',dict(s='x.-x-.x.x.-x-.xx',T='X.......X.......'),dict(K='X...X...X...X...',s='X.-x-.X.X.-x-.XX',t='x..x..x.x..x..x.',a='....-.......-...'),fb=dict(s='xxx.xxxX'),ff=R2,v=.56)
-kit('07',dict(J='X..x..x.X..x..x.',v='....x.......x...',x='x-x-x-x-x-x-x-x-'),dict(K='X..x..x.X..x..x.',s='....X..-....X..-',t='..x...x...x...x.',h='x-x-x-x-x-x-x-x-'))
+kit('07',dict(J='X..x..x.X..x..x.',v='....-.......-...'),dict(K='X..x..x.X..x..x.',s='....X..-....X..-',t='..x...x...x...x.',h='x-x-x-x-x-x-x-x-'))
 kit('08',dict(K='X..x..X.X..x..X.',e='....x.......x...',h='x-x-x-x-x-x-x-x-'),dict(k='X.X.X.X.X.X.X.X.',s='....X.......X.x.',a='x.....x.....x...',o='..x...x...x...x.'),ff=R2,v=.62)
 kit('09',dict(k='X.....x.X.x.....',s='....x..-.-..x..-',h='x-xxx-x-x-xxx-x-',w='..x..x....x..x..'),dict(k='X..x..x.X..x..x.',g='--.-.--.-.--.-.-',n='..x.x..x..x.x.x.',N='x.....x.x.....x.',o='......x.......x.'))
 kit('10',dict(k='X.....',r='..x.x.',f='x.-.-.'),dict(K='X..x..',s='..x.xx',h='xxxxxx',u='x.x.x.'),fb=dict(t='x.x'),ff=dict(s='xxX'),pas=.5)
