@@ -7,7 +7,7 @@ def chroma(x):
     X=np.abs(np.fft.rfft(x.mean(1)*np.hanning(len(x))))**2; f=np.fft.rfftfreq(len(x),1/SR); k=(f>110)&(f<2200); m=69+12*np.log2(f[k]/440); pc=np.round(m).astype(int)%12; c=np.bincount(pc,X[k],12); ec=(m-np.round(m)); w=X[k]
     return c/c.sum(), float((ec*w).sum()/w.sum()*100), float(w[np.abs(ec)<.2].sum()/w.sum())
 if __name__=='__main__':
-    from ecriture import MODES; from themes import TH; from boss import B; TH={**TH,**B}
+    from ecriture import MODES; import arrangements,boss2; from themes import TH; from boss import B; TH={**TH,**B}
     for d in sys.argv[1:] or sorted(TH):
         I=json.load(open(f'musique/{d}/info.json')); g=TH[d]['ton']%12; sc=set((g+i)%12 for i in MODES[TH[d]['mode']]); print(d,I['titre'])
         for k,L in I['sections'].items():

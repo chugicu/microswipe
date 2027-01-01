@@ -8,8 +8,8 @@ for c in sorted(os.listdir('musique')):
 META=json.load(open('bruits/meta.json'))
 for n,m in META.items(): J.append((f'bruits/{n}.wav',f'{D}/bruits/{n}.mp3','mono' if m['cat'] in('interface','jeu') and not n.startswith('lame') else 'amb' if m['cat']=='ambiance' else 'st'))
 def e(j):
-    q={'mono':['-ac','1','-b:a','56k'],'st':['-q:a','6.5'],'amb':['-b:a','48k'],'fond':['-q:a','7.2'],'haut':['-q:a','6.6']}[j[2]]
-    subprocess.run(['ffmpeg','-v','error','-y','-i',j[0],'-c:a','libmp3lame',*q,'-cutoff','15000','-map_metadata','-1','-id3v2_version','0',j[1]],check=True)
+    q={'mono':['-ac','1','-b:a','72k'],'st':['-q:a','4.5'],'amb':['-b:a','64k'],'fond':['-q:a','5.3'],'haut':['-q:a','5.2']}[j[2]]
+    subprocess.run(['ffmpeg','-v','error','-y','-i',j[0],'-c:a','libmp3lame',*q,'-cutoff','17000','-map_metadata','-1','-id3v2_version','0',j[1]],check=True)
 with ThreadPoolExecutor(3) as p: list(p.map(e,J))
 T={}
 for c in sorted(os.listdir('musique')): T[c]=json.load(open(f'musique/{c}/info.json'))

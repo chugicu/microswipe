@@ -2,7 +2,7 @@
 // Une section est rendue avec sa résonance : la suivante commence à l'heure exacte pendant que la précédente s'éteint, donc aucune boucle ne s'entend.
 import { BRUITS, THEMES } from './catalogue.js';
 import {
-  dureeDeRespiration, melangeDe, sectionSuivante, sectionsAvantRespiration, varianteDe, vitesseDeLecture,
+  dureeDeRespiration, effacementPour, melangeDe, sectionSuivante, sectionsAvantRespiration, varianteDe, vitesseDeLecture,
 } from './regles.js';
 
 const NIVEAU_MUSIQUE = 0.85;
@@ -13,7 +13,6 @@ const PAS_DE_LA_BOUCLE_MS = 500;
 const FONDU_DU_MELANGE = 0.9; // constante de temps, en secondes
 const FONDU_DU_THEME = 0.45;
 const DUREE_DE_SORTIE = 2.2;
-const EFFACEMENT = 0.14; // musique pendant un grand moment sonore
 const BRUITS_EN_MEMOIRE = 48;
 const SEUIL_DU_DEBUT = 0.0008;
 
@@ -206,11 +205,11 @@ export function creerMoteur({
     return p;
   }
 
-  function effacerLaMusique(debut, duree) {
+  function effacerLaMusique(niveau, debut, duree) {
     const g = sorties.effacement.gain;
     g.cancelScheduledValues(debut);
-    g.setTargetAtTime(EFFACEMENT, debut, 0.08);
-    g.setTargetAtTime(1, debut + duree * 0.8, 0.9);
+    g.setTargetAtTime(niveau, debut, niveau < 0.3 ? 0.08 : 0.04);
+    g.setTargetAtTime(1, debut + duree * 0.8, niveau < 0.3 ? 0.9 : 0.35);
   }
 
   function bruit(demande, { debut = 0, volume = 1 } = {}) {
@@ -231,7 +230,8 @@ export function creerMoteur({
       const depart = Math.max(heure, maintenant());
       s.start(depart, tete);
       s.onended = () => g.disconnect();
-      if (fiche.grand) effacerLaMusique(depart, fiche.duree / vitesse);
+      const niveau = effacementPour(nom, fiche);
+      if (niveau !== null) effacerLaMusique(niveau, depart, fiche.duree / vitesse);
       return nom;
     }).catch(() => null);
   }

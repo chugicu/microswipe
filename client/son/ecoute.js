@@ -6,6 +6,7 @@ import {
 // Un monde traversé en faisant défiler la carte ne lance pas sa musique : il faut s'y arrêter.
 const ARRET_SUR_UN_MONDE_MS = 700;
 const RETARD_DU_COUP = 0.06;
+const RETARD_DE_LA_COLLECTION = 0.1; // après le clic de l'onglet
 
 export function creerEcoute({
   moteur, jeu, navigation, son, lireIndex, lireDurees, mouvementReduit = () => false,
@@ -94,7 +95,11 @@ export function creerEcoute({
   ecouter(son, 'nuance', () => moteur.bruit('revelation'));
 
   // --- Navigation ---
-  ecouter(navigation, 'onglet-change', ({ id }) => { onglet = id; if (!partie) rejoindreLeLieu(); });
+  ecouter(navigation, 'onglet-change', ({ id }) => {
+    if (id === 'collection' && onglet !== id) moteur.bruit('collection-ouvre', { debut: RETARD_DE_LA_COLLECTION });
+    onglet = id;
+    if (!partie) rejoindreLeLieu();
+  });
   ecouter(navigation, 'carte-visible', () => { partie = null; rejoindreLeLieu(); });
   ecouter(navigation, 'ecran-enfant-change', ({ ouvert }) => {
     // Pré-test et post-test n'émettent rien : leur écran suffit pour alléger la musique.

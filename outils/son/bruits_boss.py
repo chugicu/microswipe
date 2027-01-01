@@ -1,13 +1,13 @@
 """Bruitages des boss : entrées, coups, scènes de défaite, ambiances."""
 from bruits import *
 from boss import B as BOSS
-serie('boss-coup',3,'boss',True,-22)(lambda i:Sc(.9,.8)(sourd(.9,100+12*i,.2))(clic(900,.6,i))(verre(2093,.2,.4,i,.5),.01).n('timbale' ,48+(0,2,7)[i],0,.4,.4).n('kalimba',(72,74,79)[i],.08,.4,.45).fin(.35))
-serie('boss-riposte',2,'boss',True,-23)(lambda i:Sc(1.2,.9)(souffle(.2,300,1400,.5,i,.7)).n('tubast',(43,41)[i],.17,.15,.55).n('bassonst',(55,53)[i],.17,.15,.5).n('tubast',(38,36)[i],.36,.3,.55).n('bassonst',(50,48)[i],.36,.3,.5).fin(.35))
+serie('boss-coup',3,'boss',True,-18)(lambda i:Sc(.9,.8)(sourd(.9,100+12*i,.2))(claire(.7,i),0,1,0,.12)(clic(900,.6,i))(verre(2093,.2,.4,i,.5),.01).n('timbale' ,48+(0,2,7)[i],0,.4,.4).n('marimba',(72,74,79)[i],.07,.2,.6).n('celesta',(79,84,91)[i],.14,.6,.7).fin(.35))
+serie('boss-riposte',2,'boss',True,-17.5)(lambda i:Sc(1.2,.9)(souffle(.2,300,1400,.5,i,.7)).n('tubast',(43,41)[i],.17,.15,.55).n('bassonst',(55,53)[i],.17,.15,.5).n('tubast',(38,36)[i],.36,.3,.55).n('bassonst',(50,48)[i],.36,.3,.5).n('marimba',(67,65)[i],.17,.15,.75).n('marimba',(62,60)[i],.36,.3,.8).fin(.35))
 def rire(i):
     s=Sc(1.1,.8); N=((67,64,60,67,64),(62,67,62,67,58))[i]
     for k,m in enumerate(N): s.n(('bassonst','trompsourd')[i],m-(12 if i==0 else 0),.115*k,.08,.6-.05*k,rel=.05)
     return s.fin(.3)
-serie('boss-rire',2,'boss',False,-26)(rire)
+serie('boss-rire',2,'boss',False,-22)(rire)
 son('boss-ombre','boss',False,-29)(lambda:(lambda n:Sc(8.2,3.2,1800)(nappe(36,5.4,.6,240,att=2.4,rel=2.),0)(nappe(37,3.,.16,240,att=1.6,rel=2.),2.2)(pb(bruit(6.5,5),300,1)*env(n,2.6,3.)[:,None]*.16).n('cb',29,1.2,3.6,.2,att=1.2,rel=1.5).fin(1.5))(int(6.5*SR)))
 son('boss-silhouette','boss',False,-27)(lambda:Sc(1.8,1.8,2400)(sourd(.6,60,.35))(goutte(160,.5,.7,.4,2,.02),.1).n('celli',36,.1,.9,.3).fin(.6))
 son('boss-gelule','boss',False,-23)(lambda:Sc(1.7,1.2)(souffle(1.25,240,2600,.7,8,.85))(glisse(300,880,1.2,.14,.02),.05)(cymbale(1.25,.4,True),0).fin(.3))
@@ -15,7 +15,7 @@ son('boss-impact','boss',False,-17)(lambda:Sc(2.6,2.4)(gcaisse(1.,40,150,.7))(ti
 son('boss-aspiration','boss',False,-23)(lambda:Sc(1.6,.9)(souffle(1.3,3200,260,.8,12,.8)[::1])(glisse(900,130,1.25,.22,.03))(bouchon(.9,260),1.3).fin(.2))
 son('boss-medaille','boss',False,-20)(lambda:Sc(2.8,2.2)(sourd(1.,85,.25))(metal(520,.7,1.4,2))(metal(1046,.5,1.6,4),.01).n('carillon',72,.02,1.2,.5).n('carillon',79,.02,1.2,.45).n('glock',91,.5,.8,.3).fin(.9))
 son('boss-accessoire','boss',False,-26)(lambda:Sc(1.1,.8)(sourd(.5,190,.1))(metal(1250,.3,.4,3))(sourd(.35,210,.08),.17)(metal(1250,.18,.3,3),.17)(sourd(.22,220,.07),.28)(metal(1250,.1,.3,3),.28).fin(.3))
-son('boss-perdu','boss',True,-21)(lambda:Sc(4.2,2.2,3000).n('bassonst',55,0,.25,.5).n('bassonst',53,.3,.25,.5).n('bassonst',51,.6,.25,.48).n('basson',50,.9,1.1,.45).n('celli',38,.9,1.3,.36).n('timbale',38,.9,.8,.4).n('piano',62,1.9,.4,.3).n('piano',67,2.2,1.,.34).fin(1.2))
+son('boss-perdu','boss',True,-18)(lambda:Sc(4.2,2.2,3000).n('bassonst',55,0,.25,.5).n('bassonst',53,.3,.25,.5).n('bassonst',51,.6,.25,.48).n('basson',50,.9,1.1,.45).n('celli',38,.9,1.3,.36).n('timbale',38,.9,.8,.4).n('piano',62,1.9,.4,.3).n('piano',67,2.2,1.,.34).fin(1.2))
 def vaincu():
     s=Sc(7.6,2.8); t=.0
     for k,(d,x) in enumerate(((1,0),(5,.2),(6,.4),(10,.6))): 
@@ -27,7 +27,7 @@ def vaincu():
     tutti(t,(41,53,57,60,65),.5,.42); s.n('trompst',74,t,.4,.5); tutti(t+.6,(43,55,59,62,67),.5,.42); s.n('trompst',79,t+.6,.4,.5)
     T1=t+1.25; s(cymbale(1.2,.6,True),T1-1.2); tutti(T1,(36,55,60,64,67),2.4,.46); motif(s,'carillon',[8,12,13,17,16,15],T1+.25,.2,.45,d=.9); motif(s,'glock',[15,19,20,24,23,22],T1+.25,.2,.34,d=.6,pan=.3)
     [s.n('harpe',m,T1+.03*k,.9,.36,pan=-.6+.12*k) for k,m in enumerate((48,55,60,64,67,72,76,79,84,88))]; return s.fin(1.6)
-son('boss-vaincu','boss',False,-17)(vaincu)
+son('boss-vaincu','boss',False,-15.5)(vaincu)
 son('boss-reveil','boss',False,-25)(lambda:Sc(1.2,.8)(glisse(260,620,.16,.5,.02))(bouchon(.5,350),.1).n('bassonst',50,.24,.1,.5).n('bassonst',45,.4,.3,.5).fin(.3))
 son('boss-cache','boss',False,-26)(lambda:Sc(1.,.7)(glisse(700,240,.3,.35,.02))(frotte(.2,.5,7),.2)(sourd(.4,150,.1),.4).fin(.25))
 son('boss-etourdi','boss',False,-29)(lambda:(lambda s:[s.n('glock',m,.13*k,.3,.26,pan=np.sin(k*1.2)*.7) for k,m in enumerate((91,94,91,88,91,94,91,88))]and s.fin(.5))(Sc(1.9,1.6)))
@@ -95,7 +95,8 @@ def fab(n):
             if loud(telephone(y))-loud(y)>-5: break
             b=pbande(z,55,480,1); e=np.abs(b).max()*.35+1e-9; y=z*(1-.12*dose)+pb(ph(np.tanh(b/e)*e,480,2),3200,1)*dose
     if not np.isfinite(y).all(): return n,None
-    g=10**((m['niv']-loud(y))/20); y=y*g; pk=np.abs(y).max(); y=limiteur(y,.8,.05)
+    ref=loud(telephone(y))+2. if n.startswith(('juste','faux','partiel','boss-coup','boss-riposte')) else loud(y)   # une réponse se règle sur ce qu'un téléphone en rend
+    g=10**((m['niv']-ref)/20); y=y*g; pk=np.abs(y).max(); y=limiteur(y,.8,.05)
     if m.get('boucle') is None:
         a=np.abs(y).max(1); i=np.where(a>max(3e-4,pk*.0012))[0][-1]+1; y=y[:min(len(y),i+int(.02*SR))]; q=min(len(y)//3,int(.03*SR)); y[-q:]*=np.linspace(1,0,q)[:,None]
     sf.write(f'bruits/{n}.wav',y.astype('float32'),SR,subtype='PCM_24'); return n,(round(len(y)/SR,3),round(float(pk),2),round(float(loud(y)),1),[round(b) for b in __import__('analyse').bandes(y)],round(float(loud(telephone(y))-loud(y)),1))

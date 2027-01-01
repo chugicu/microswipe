@@ -24,18 +24,18 @@ def cloche(x,f,db,q=1.):
 # --- échantillons
 F={ # nom : (fragment de famille, filtre de nom, décalage d'octave, gain, passe-bas, attaque, relâche)
  'piano':('Upright Piano, Knight','',12,.9,3200,.002,.35),'pianoclair':('Upright Piano, Knight','',12,.8,7500,.002,.35),
- 'marimba':('Marimba','',12,.8,5200,.001,.5),'balafon':('Balafon','',12,.7,5000,.001,.4),'kalimba':('Kalimba','',12,.75,6000,.001,.6),
- 'glock':('Glockenspiel','soft',12,.45,8000,.001,.9),'carillon':('Hand Chimes','',12,.6,6500,.003,1.2),'harpe':('Concert Harp','',0,.8,7000,.001,.9),
- 'fm':('FM Piano','',0,.7,4200,.002,.3),'luth':('Harpsichord','',12,.5,5200,.001,.25),'psalterion':('Psaltery','',12,.5,6500,.001,.6),
- 'verre':('Wine Glasses','',12,.55,5000,.6,1.2),'orgue':('Renaissance Organ','',12,.4,2600,.06,.25),
- 'violons':('Violin Section/susVib','',12,.6,5200,.22,.6),'violonspizz':('Violin Section/Pizz','',12,.75,7000,.001,.4),'violonsspic':('Violin Section/Spic','',12,.65,7500,.001,.25),'violonstrem':('Violin Section/Trem','',12,.5,5500,.2,.5),
- 'altos':('Viola Section/susvib','',12,.6,4600,.22,.6),'altospizz':('Viola Section/pizz','',12,.75,6500,.001,.4),
- 'celli':('Cello Section/susvib','',12,.7,4200,.2,.6),'cellipizz':('Cello Section/pizz','',12,.8,5500,.001,.5),'cellispic':('Cello Section/spic','',12,.7,6500,.001,.25),
- 'cbpizz':('Contrabass/Pizz','',12,.95,3000,.001,.3),'cb':('Contrabass/SusVib','',12,.8,2600,.15,.4),
- 'basson':('Bassoon/sus','',12,.55,4200,.05,.2),'bassonst':('Bassoon/stac','',12,.65,5500,.001,.15),'clar':('Clarinet/susLong','',12,.55,4600,.05,.25),'clarst':('Clarinet/stac','',12,.6,6000,.001,.15),
- 'flute':('Flute/susvib','',12,.55,6500,.05,.25),'flutest':('Flute/stac','',12,.6,8000,.001,.15),'hautbois':('Oboe/Sus','',12,.42,5000,.05,.2),'hautboisst':('Oboe/Stacc','',12,.5,6500,.001,.15),
- 'cor':('F Horn/sus','_v1_',12,.6,3200,.06,.3),'corst':('F Horn/stac','',12,.65,4800,.001,.2),'tromb':('Trombone/sus','',12,.5,3600,.05,.25),'trombst':('Trombone/stac','',12,.6,5500,.001,.2),
- 'tubast':('Tuba/stac','',12,.75,3600,.001,.2),'trompst':('Trumpet/stac','',12,.45,6500,.001,.2),'trompsourd':('harmonM','',12,.35,6000,.04,.2),'picst':('Piccolo/Stac','',12,.4,9000,.001,.15),'flbec':('Recorder/Staccato','',12,.5,7000,.001,.15)}
+ 'marimba':('Marimba','',12,.8,8500,.001,.5),'balafon':('Balafon','',12,.7,8000,.001,.4),'kalimba':('Kalimba','',12,.75,9500,.001,.6),
+ 'glock':('Glockenspiel','soft',12,.45,15000,.001,.9),'carillon':('Hand Chimes','',12,.6,11000,.003,1.2),'harpe':('Concert Harp','',0,.8,12000,.001,.9),
+ 'fm':('FM Piano','',0,.7,4200,.002,.3),'luth':('Harpsichord','',12,.5,8500,.001,.25),'psalterion':('Psaltery','',12,.5,11000,.001,.6),
+ 'verre':('Wine Glasses','',12,.55,9000,.6,1.2),'orgue':('Renaissance Organ','',12,.4,2600,.06,.25),
+ 'violons':('Violin Section/susVib','',12,.6,10500,.22,.6),'violonspizz':('Violin Section/Pizz','',12,.75,10000,.001,.4),'violonsspic':('Violin Section/Spic','',12,.65,11000,.001,.25),'violonstrem':('Violin Section/Trem','',12,.5,10000,.2,.5),
+ 'altos':('Viola Section/susvib','',12,.6,9000,.22,.6),'altospizz':('Viola Section/pizz','',12,.75,9500,.001,.4),
+ 'celli':('Cello Section/susvib','',12,.7,8000,.2,.6),'cellipizz':('Cello Section/pizz','',12,.8,8000,.001,.5),'cellispic':('Cello Section/spic','',12,.7,9500,.001,.25),
+ 'cbpizz':('Contrabass/Pizz','',12,.95,5000,.001,.3),'cb':('Contrabass/SusVib','',12,.8,4500,.15,.4),
+ 'basson':('Bassoon/sus','',12,.55,7500,.05,.2),'bassonst':('Bassoon/stac','',12,.65,8500,.001,.15),'clar':('Clarinet/susLong','',12,.55,8500,.05,.25),'clarst':('Clarinet/stac','',12,.6,9000,.001,.15),
+ 'flute':('Flute/susvib','',12,.55,12000,.05,.25),'flutest':('Flute/stac','',12,.6,12000,.001,.15),'hautbois':('Oboe/Sus','',12,.42,9500,.05,.2),'hautboisst':('Oboe/Stacc','',12,.5,9500,.001,.15),
+ 'cor':('F Horn/sus','_v1_',12,.6,6500,.06,.3),'corst':('F Horn/stac','',12,.65,7500,.001,.2),'tromb':('Trombone/sus','',12,.5,7000,.05,.25),'trombst':('Trombone/stac','',12,.6,8500,.001,.2),
+ 'tubast':('Tuba/stac','',12,.75,5500,.001,.2),'trompst':('Trumpet/stac','',12,.45,10000,.001,.2),'trompsourd':('harmonM','',12,.35,9500,.04,.2),'picst':('Piccolo/Stac','',12,.4,9000,.001,.15),'flbec':('Recorder/Staccato','',12,.5,10500,.001,.15)}
 def _zones(nom):
     fam,flt,oct_,*_=F[nom]; Z={}
     for k,v in IDX.items():
@@ -62,13 +62,86 @@ def _hauteur(nom,m16):
     y=np.stack([map_coordinates(x[:,c],[pos],order=3,mode='constant') for c in (0,1)],1)
     # égalise le niveau ressenti d'une note à l'autre
     y=_portillon(y); y=pb(y,F[nom][4],2); w=ph(y[:int(.6*SR)],300,1)+.35*y[:int(.6*SR)]; e=np.sqrt((w**2).mean())+1e-7; y=y*np.clip(.1/e,.05,80); return y.astype('float32')
+V2=json.load(open(I+'/index2.json')); D2=I+'/v2/'
+@lru_cache(maxsize=900)
+def _v2(k):
+    x,_=sf.read(D2+k+'.flac',dtype='float32',always_2d=True); return x
+ZK={n:{c:sorted((v['midi'],k) for k,v in V2.items() if v['inst']==n and v['couche']==c) for c in range(5)} for n in ('steinway','rhodes')}
+@lru_cache(maxsize=2500)
+def _touche(nom,c,m16):
+    m=m16/16; L=ZK[nom][c]; r,k=min(L,key=lambda z:(abs(z[0]-m),z[0])); q=2**((m-r)/12); x=_v2(k)
+    if abs(q-1)>1e-6:
+        n=int(len(x)/q)-2; pos=np.arange(n)*q; x=np.stack([map_coordinates(x[:,i],[pos],order=3,mode='constant') for i in (0,1)],1)
+    w=ph(x[:int(.5*SR)],250,1)+.35*x[:int(.5*SR)]; return (x*(.1/(np.sqrt((w**2).mean())+1e-7))).astype('float32')
+def touche(nom,m,dur,vel=.6,rel=None,feutre=False):
+    """vrai clavier : la nuance choisit l'enregistrement, pas seulement le volume"""
+    n=4 if nom=='steinway' else 5; p=np.clip((vel-.18)/.82,0,.999)*n-.5; a=int(np.clip(np.floor(p),0,n-1)); b=min(n-1,a+1); f=float(np.clip(p-a,0,1))
+    x=_touche(nom,a,int(round(m*16)))
+    if nom=='rhodes' and b!=a and f>.05:   # le Rhodes passe d'une nuance à l'autre en fondu ; le piano, non (les cordes se battraient)
+        y=_touche(nom,b,int(round(m*16))); L=min(len(x),len(y)); x=x[:L]*(1-f)+y[:L]*f
+    elif f>.5: x=_touche(nom,b,int(round(m*16)))
+    r=(.28 if nom=='steinway' else .22) if rel is None else rel; n=min(len(x),int((dur+r)*SR)); y=x[:n].copy(); k=min(n,int(r*SR)); y[-k:]*=(np.cos(np.linspace(0,np.pi/2,k))**2)[:,None]
+    pan=np.clip((m-62)/60,-.35,.35)*(1 if nom=='steinway' else .4)
+    if nom=='rhodes':
+        t=np.arange(n)/SR; tr=.13*np.sin(2*np.pi*4.3*t); y=y*np.stack([1+tr,1-tr],1)
+    if feutre: y=pb(y,2600+2600*vel,1)
+    return y*np.array([1-pan*.5,1+pan*.5])*vel**1.15*(1.25 if nom=='steinway' else 1.05)
+def celesta(m,dur,vel=.5):
+    """lames frappées au clavier : tines du Rhodes très doux, lame de glockenspiel et un soupçon de kalimba pour le bois"""
+    y=touche('rhodes',m,max(dur,1.1),.3+.2*vel,rel=.7)*1.7; g=note('glock',m if m>=79 else m+12,max(dur,1.),.5,rel=.8)*(.55 if m>=79 else .22); k=note('kalimba',m,.15,.3,rel=.12)*.3
+    o=np.zeros((max(map(len,(y,g,k))),2)); 
+    for z in (y,g,k): o[:len(z)]+=z
+    return o*vel
+@lru_cache(maxsize=400)
+def _gel(nom,m16,graine):
+    """nappe organique : un vrai son tenu, étiré à l'infini (phases tirées au hasard trame par trame)"""
+    x=_hauteur(nom,m16); a=int(.45*SR); z=x[a:a+int(3.2*SR)] if len(x)>2*SR else x; W=16384
+    if len(z)<W+2000: z=np.pad(z,((0,W+4000-len(z)),(0,0)),mode='wrap')
+    r=np.random.default_rng(graine+m16); h=np.hanning(W)[:,None]; n=int(15*SR); o=np.zeros((n+W,2)); H=W//4; p=0.
+    for i in range(0,n,H):
+        p=(p+H*.22)%(len(z)-W); M=np.abs(np.fft.rfft(z[int(p):int(p)+W]*h,axis=0)); ph0=r.uniform(0,2*np.pi,M.shape[0]); ph1=ph0+r.normal(0,.9,M.shape[0]); o[i:i+W]+=np.fft.irfft(np.stack([M[:,0]*np.exp(1j*ph0),M[:,1]*np.exp(1j*ph1)],1),axis=0)*h
+    o=o[W//2:W//2+n]; return (o*(.1/np.sqrt((o**2).mean()))).astype('float32')
+PADS={'soie':(('celli',.9),('altos',.8),('violons',.75)),'voile':(('verre',.55),('flute',.35)),'brume':(('clar',.6),('cb',.3)),'choeur':(('flute',.6),('altos',.5),('clar',.3))}
+def nappe2(genre,m,dur,vel=.5,att=1.1,rel=1.8,graine=0):
+    o=None
+    for nom,g in PADS[genre]:
+        Z=ZONES.setdefault(nom,_zones(nom)); lo,hi=min(Z)-3,max(Z)+4
+        if not lo<=m<=hi: continue
+        y=_gel(nom,int(round(m*16)),graine)*g; o=y.copy() if o is None else o+y
+    if o is None: o=_gel('altos',int(round(m*16)),graine).copy()
+    if genre=='choeur': o=.35*o+1.5*pbande(o,620,900,1)+1.0*pbande(o,1050,1350,1)+.5*pbande(o,2500,3200,1)
+    n=min(len(o),int((dur+rel)*SR)); y=o[:n].copy(); return y*env(n,min(att,dur*.6),rel)[:,None]*.62*vel
+def archets(nom,m,dur,vel=.6,att=None,rel=None,cresc=0.):
+    """pupitre élargi : trois lectures du même trait, de joueurs différents, légèrement décalées"""
+    a=note(nom,m,dur,vel,att,rel); o=np.zeros((len(a)+int(.05*SR),2)); o[:len(a)]+=a*.8; r=np.random.default_rng(int(m*10+dur*100))
+    Z=ZONES.setdefault(nom,_zones(nom))
+    for k,(dec,pan) in enumerate(((2,-.5),(-2,.5))):
+        z=min(Z,key=lambda q:abs(q-(m+dec))); y=_decale(nom,m,z); n=min(len(y),len(a)); y=y[:n]*(np.abs(a[:n]).max()/(np.abs(y[:n]).max()+1e-9)); e=env(n,(att or F[nom][5])*1.25,rel or F[nom][6]); i=int(r.uniform(.006,.028)*SR); o[i:i+n]+=y*e[:,None]*.55*np.array([1-pan*.6,1+pan*.6])
+    n=len(o); t=np.linspace(0,1,n); souffle=(.78+.22*np.sin(np.pi*np.clip(t*1.05,0,1))**.8)*(1+cresc*(t-.5)); return o*souffle[:,None]*.72
+@lru_cache(maxsize=1500)
+def _decale(nom,m,z):
+    k,d=ZONES[nom][z]; x,_=sf.read(f'{I}/son/{k}',dtype='float32',always_2d=True)
+    if x.shape[1]==1: x=np.repeat(x,2,1)
+    q=2**((m-z-d+(.04 if z>m else -.04))/12); n=int(len(x)/q)-2; pos=np.arange(n)*q; y=np.stack([map_coordinates(x[:,c],[pos],order=3,mode='constant') for c in (0,1)],1); return pb(y,F[nom][4],2).astype('float32')
+COUPS={}
+for _k,_v in V2.items():
+    if _v['inst'] not in ('steinway','rhodes'): COUPS.setdefault(_v['inst'],{}).setdefault(_v['couche'],[]).append(_k)
+def coup(inst,vel=.6,g=0,taux=1.,maxi=3.5):
+    """vraie frappe : couche d'après la force, prise différente à chaque fois"""
+    C=COUPS[inst]; cs=sorted(C); c=cs[int(np.clip(vel,0,.999)*len(cs))]; L=sorted(C[c]); k=L[g%len(L)]
+    if len(L)==1 and len(cs)>3: c=cs[int(np.clip(int(vel*len(cs))+(g%3)-1,0,len(cs)-1))]; k=C[c][0]
+    x=_v2(k)[:int(maxi*SR*max(1,taux))]
+    if taux!=1: pos=np.arange(int(len(x)/taux)-2)*taux; x=np.stack([map_coordinates(x[:,i],[pos],order=3) for i in (0,1)],1)
+    x=x.copy(); n=min(len(x),int(.15*SR)); x[-n:]*=np.linspace(1,0,n)[:,None]; return x*vel**1.35
+def montee_cymbale(d=2.,vel=.5,g=0):
+    x=coup('crash_sizzle',.55,g,maxi=d+.3)[:int(d*SR)][::-1].copy(); x[:int(.3*SR)]*=np.linspace(0,1,int(.3*SR))[:,None]; return ph(x,500,1)*vel*1.1
 def note(nom,m,dur,vel=.7,att=None,rel=None):
     x=_hauteur(nom,int(round(m*16))); _,_,_,g,_,a0,r0=F[nom]; a=a0 if att is None else att; r=r0 if rel is None else rel
     n=min(len(x),int((dur+r)*SR)); y=x[:n].copy(); e=np.ones(n)
     na=max(8,min(int(a*SR),n)); e[:na]*=np.sin(np.linspace(0,np.pi/2,na))**1.5
     nr=min(int(r*SR),n); e[-nr:]*=np.cos(np.linspace(0,np.pi/2,nr))**2
     y*=e[:,None]*g*vel
-    if vel<.75: y=pb(y,max(900,F[nom][4]*(.6+.55*vel)),1)  # plus doux = plus feutré
+    if vel<.75: y=pb(y,max(1500,F[nom][4]*(.72+.38*vel)),1)  # plus doux = plus feutré
     return y
 def pas_accorde(frag,i=0,taux=1.,gain=1.,maxi=3.):
     L=sorted(k for k,v in IDX.items() if frag in (v['fam']+'/'+v['nom'])); assert L,frag
@@ -196,3 +269,12 @@ def presence(x,f=1100,dose=.5):
     """harmoniques douces au-dessus de f : la musique reste audible sur un haut-parleur de téléphone"""
     b=pbande(x,250,1400,1); e=np.sqrt((b**2).mean())+1e-9; return x+ph(np.tanh(b/e*.9)*e,f,2)*dose
 def telephone(x): return ph(x.mean(1,keepdims=True).repeat(2,1),420,3)
+
+# --- deuxième version : les percussions calculées laissent la place à de vraies frappes
+def timbale(m,vel=.7,d=2.4):
+    a=coup('ltom_center',min(.95,vel),int(m*3),.58,3.)*1.0; b=coup('kick_snoff',min(.9,vel),1,.8,2.)*.8; o=np.zeros((max(len(a),len(b)),2)); o[:len(a)]+=a; o[:len(b)]+=b; return o*1.15
+def gcaisse(vel=.7,f0=46,f1=105,d=.42): return coup('kick_snon',min(.95,vel),int(f1),.92 if f1>120 else .85,1.6)*1.1
+def tom(m,vel=.7,d=.9): return coup('ltom_center' if m<48 else 'htom_center',vel,int(m),.9 if m<41 else 1.,2.)
+def claire(vel=.6,g=0,d=.28): return coup('snare_center',vel,g,1.,1.2)
+def cymbale(d=2.5,vel=.5,montee=False,g=0): return montee_cymbale(d,vel,g)*.8 if montee else coup('crash_crash',min(.9,vel),g,1.,max(2.5,d+.8))*.85
+def vibra(m,dur,vel=.7): return touche('rhodes',m,dur+.9,.25+.4*vel,rel=.8)*(vel*1.6)

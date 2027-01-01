@@ -5,7 +5,7 @@ const PREFIXE_DES_CACHES = 'microbio-coquille-v';
 // Lot 713 : les sons ont leur propre cache, rempli au fil du jeu. Il survit aux nouvelles versions de l'appli ; seul un changement des sons l'augmente.
 const DOSSIER_DES_SONS = 'sons/';
 const PREFIXE_DU_CACHE_DES_SONS = 'microbio-sons-v';
-const VERSION_DES_SONS = 1;
+const VERSION_DES_SONS = 2;
 
 // Pages de vérification du lot 108 : servies par le réseau, jamais rangées.
 const DOSSIERS_HORS_COQUILLE = ['client/verifications/'];

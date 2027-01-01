@@ -38,10 +38,22 @@ test('2. sections : A d\'abord, jamais une des deux dernières, la mélodie chan
   }
 });
 
+test('2 bis. forme : le refrain s\'attend, revient souvent, et la musique change de section après lui', () => {
+  const { sections } = THEMES['monde-01'];
+  const hasard = hasardDe(11);
+  const historique = [];
+  for (let i = 0; i < 1200; i += 1) historique.push(R.sectionSuivante({ sections, historique, hasard }));
+  const part = (l) => historique.filter((h) => h.lettre === l).length / historique.length;
+  assert.ok(part('E') > 0.17 && part('E') < 0.34, `refrain ${part('E')}`);
+  assert.ok(part('D') < part('E') && part('F') < part('E'), 'la respiration et le pont restent plus rares');
+  for (const l of 'ABCDF') assert.ok(part(l) > 0.06, `${l} ${part(l)}`);
+});
+
 test('3. mélange : ni mélodie ni rythme pendant une question ; la fureur attend la fin du combat', () => {
   assert.equal(R.melangeDe('question').chant, 0);
   assert.ok(R.melangeDe('question').fond > 0);
   assert.equal(R.melangeDe('inconnue'), R.MELANGES.carte);
+  for (const c of ['fond', 'chant', 'fureur']) assert.ok(R.MELANGES['boss-furieux'][c] >= R.MELANGES.boss[c] - 0.1);
   assert.equal(R.situationDuBoss({ rang: 12, total: 20 }), 'boss');
   assert.equal(R.situationDuBoss({ rang: 13, total: 20 }), 'boss-furieux');
   assert.equal(R.situationDuBoss({ rang: 1, total: 0 }), 'boss');
@@ -72,6 +84,13 @@ test('6. réponses : la gamme monte puis plafonne, une erreur la ramène en bas'
   assert.deepEqual(entendus, ['juste-1', 'juste-2', 'juste-3', 'juste-4', 'juste-5', 'juste-5', 'faux', 'juste-1']);
 });
 
+test('6 bis. la musique se retire derrière une réponse, et davantage pendant un grand moment', () => {
+  const niveau = (n) => R.effacementPour(n, BRUITS[n]);
+  for (const n of ['juste-1', 'juste-5', 'faux-1', 'boss-coup-1', 'boss-riposte-2']) assert.ok(niveau(n) > 0.3 && niveau(n) < 0.7, n);
+  assert.ok(niveau('niveau-reussi') < 0.2);
+  for (const n of ['glisse-1', 'toucher-1', 'carte-arrive-1']) assert.equal(niveau(n), null, n);
+});
+
 test('7. écran de fin et carte : chaque bruit existe et tombe à son heure', () => {
   const durees = { colonie: 200, etoiles: [600, 1200, 1800] };
   assert.deepEqual(R.bruitsDeLaFin({ reussi: true, etoiles: 2, durees }), [
@@ -85,7 +104,7 @@ test('7. écran de fin et carte : chaque bruit existe et tombe à son heure', ()
   assert.deepEqual(carte, [{ nom: 'monde-maitrise', debut: 0.9 }, { nom: 'strie', debut: 0.5 }]);
   assert.deepEqual(R.bruitsDeLaCarte([{ role: 'reflet', debut: 0 }, { role: 'couvercle-levee', debut: 1500 }]).map((b) => b.nom), ['monde-ouvert']);
   assert.deepEqual(R.bruitsDeLaCarte(), []);
-  const noms = ['colonie', 'etoile-1', 'etoile-3', 'niveau-reussi', 'niveau-parfait', 'niveau-rate', 'boss-vaincu', 'boss-perdu', 'strie', 'niveau-ouvert', 'monde-ouvert', 'monde-maitrise', 'boss-coup', 'boss-riposte', 'carte-arrive', 'question-suivante', 'glisse', 'fiche-ouvre', 'fiche-ferme', 'dialogue', 'revelation', 'choix-coche', 'choix-decoche', 'indisponible', 'toucher', 'valider', 'retour', 'onglet', 'faux'];
+  const noms = ['colonie', 'etoile-1', 'etoile-3', 'niveau-reussi', 'niveau-parfait', 'niveau-rate', 'boss-vaincu', 'boss-perdu', 'strie', 'niveau-ouvert', 'monde-ouvert', 'monde-maitrise', 'boss-coup', 'boss-riposte', 'carte-arrive', 'question-suivante', 'glisse', 'fiche-ouvre', 'fiche-ferme', 'dialogue', 'revelation', 'choix-coche', 'choix-decoche', 'indisponible', 'toucher', 'valider', 'retour', 'onglet', 'faux', 'collection-ouvre'];
   for (const n of noms) assert.ok(R.varianteDe({ nom: n, bruits: BRUITS, hasard: () => 0 }), n);
 });
 

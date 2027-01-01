@@ -53,8 +53,8 @@ export const MELANGES = Object.freeze({
   menu: Object.freeze({ fond: 0.75, chant: 0.6, fureur: 0 }),
   question: Object.freeze({ fond: 0.8, chant: 0, fureur: 0 }),
   fin: Object.freeze({ fond: 0.7, chant: 0.35, fureur: 0 }),
-  boss: Object.freeze({ fond: 0.8, chant: 0.4, fureur: 0 }),
-  'boss-furieux': Object.freeze({ fond: 0.8, chant: 0.5, fureur: 0.6 }),
+  boss: Object.freeze({ fond: 0.95, chant: 0.55, fureur: 0 }),
+  'boss-furieux': Object.freeze({ fond: 0.9, chant: 0.65, fureur: 0.85 }),
 });
 export function melangeDe(situation) {
   return MELANGES[situation] ?? MELANGES.carte;
@@ -77,6 +77,20 @@ function tirer(choix, hasard) {
 
 const MEMOIRE_DES_SECTIONS = 2;
 
+// La forme d'un morceau : A, B et C sont les couplets, D respire, E est le refrain, F le pont.
+// Le refrain s'attend (deux sections au moins), puis la musique redescend : c'est ce qui donne l'élan. Un boss n'a pas de refrain.
+const REFRAIN = 'E';
+const POIDS_DES_SECTIONS = Object.freeze({ A: 1, B: 1, C: 1, D: 0.5, E: 0.1, F: 0.6 });
+const POIDS_APRES_LE_REFRAIN = Object.freeze({ A: 0.8, B: 0.5, C: 0.8, D: 1.4, F: 1.2 });
+const POIDS_DU_REFRAIN_ATTENDU = 4;
+function poidsDeLaSection(lettre, historique) {
+  const derniere = historique[historique.length - 1]?.lettre;
+  if (derniere === REFRAIN) return POIDS_APRES_LE_REFRAIN[lettre] ?? 1;
+  if (lettre !== REFRAIN) return POIDS_DES_SECTIONS[lettre] ?? 1;
+  const depuis = [...historique].reverse().findIndex((h) => h.lettre === REFRAIN);
+  return (depuis === -1 ? historique.length : depuis) >= 2 ? POIDS_DU_REFRAIN_ATTENDU : POIDS_DES_SECTIONS.E;
+}
+
 // Section suivante : la première est toujours A ; jamais une des deux dernières ; la mélodie change à chaque retour de la même section, et se tait parfois.
 export function sectionSuivante({ sections, historique = [], hasard }) {
   const lettres = [...new Set(Object.keys(sections).filter((s) => s.startsWith('fond-')).map((s) => s.slice(5)))].sort();
@@ -85,8 +99,8 @@ export function sectionSuivante({ sections, historique = [], hasard }) {
   let lettre = lettres[0];
   if (historique.length > 0) {
     const permises = lettres.filter((l) => !recentes.includes(l));
-    // D est la section qui respire : plus rare.
-    lettre = tirer(permises.map((l) => ({ valeur: l, poids: l === 'D' ? 0.7 : 1 })), hasard);
+    const poids = lettres.includes(REFRAIN) ? (l) => poidsDeLaSection(l, historique) : () => 1;
+    lettre = tirer(permises.map((l) => ({ valeur: l, poids: poids(l) })), hasard);
   }
   const derniere = [...historique].reverse().find((h) => h.lettre === lettre);
   const couches = ['chant', 'autre'].filter((c) => `${c}-${lettre}` in sections);
@@ -135,6 +149,15 @@ export function serieApres(serie, juste) {
   return juste ? Math.min(serie + 1, DEGRES) : 0;
 }
 export const bruitDeLaCorrection = ({ juste, serie }) => (juste ? `juste-${Math.max(1, Math.min(serie, DEGRES))}` : 'faux');
+
+// La musique se retire derrière un son : presque entièrement pendant un grand moment, d'un cran pendant la réponse, pour que juste et faux s'entendent toujours.
+const EFFACEMENT_D_UN_GRAND_MOMENT = 0.14;
+const EFFACEMENT_D_UNE_REPONSE = 0.45;
+const REPONSES = /^(juste|faux|partiel|boss-coup|boss-riposte)(-|$)/;
+export function effacementPour(nom, fiche) {
+  if (fiche.grand) return EFFACEMENT_D_UN_GRAND_MOMENT;
+  return REPONSES.test(nom) ? EFFACEMENT_D_UNE_REPONSE : null;
+}
 
 // Bruit d'un toucher d'après la nature du bouton ; null : le toucher a déjà son propre bruit, ou n'en mérite pas.
 const CLICS = Object.freeze([

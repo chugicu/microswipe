@@ -1,11 +1,13 @@
 // Tests 9 à 12 du lot 713 : moteur et écoute, avec une horloge et un audio fictifs.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { THEMES } from '../../../client/son/catalogue.js';
 import { creerChargeur } from '../../../client/son/chargeur.js';
 import { creerEcoute } from '../../../client/son/ecoute.js';
 import { creerMoteur, debutAudible } from '../../../client/son/moteur.js';
 import { creerReglagesDuSon } from '../../../client/son/reglages.js';
 
+const DUREE = THEMES['monde-01'].sections['fond-A']; // toutes les sections de ce morceau durent autant
 const laisserPasser = async () => { for (let i = 0; i < 12; i += 1) await Promise.resolve(); };
 
 function audioFictif() {
@@ -59,7 +61,7 @@ test('10. musique : rien avant le premier toucher, sections bout à bout, couche
   let silences = 0;
   for (let i = 1; i < fonds.length; i += 1) {
     const ecart = fonds[i].t - fonds[i - 1].t;
-    if (Math.abs(ecart - 22.8571) > 0.001) { silences += 1; assert.ok(ecart > 22.8571 + 13.9 && ecart < 22.8571 + 26.1, String(ecart)); }
+    if (Math.abs(ecart - DUREE) > 0.001) { silences += 1; assert.ok(ecart > DUREE + 13.9 && ecart < DUREE + 26.1, String(ecart)); }
   }
   assert.ok(silences >= 1, 'la musique respire');
   for (const d of departs.filter((e) => /\/(chant|autre)-/.test(e.nom))) assert.ok(fonds.some((f) => f.t === d.t && f.nom.slice(-1) === d.nom.slice(-1)), d.nom);
@@ -127,7 +129,7 @@ test('12. écoute : une partie, un boss, l\'écran de fin, les mondes traversés
 
   emettre(navigation, 'onglet-change', { id: 'collection' });
   emettre(navigation, 'onglet-change', { id: 'profil' });
-  assert.deepEqual(vider(), ['theme collection', 'situation menu', 'theme accueil', 'situation menu']);
+  assert.deepEqual(vider(), ['bruit collection-ouvre +0.1', 'theme collection', 'situation menu', 'theme accueil', 'situation menu']);
   ecoute.arreter();
   emettre(navigation, 'carte-visible');
   assert.deepEqual(vider(), []);
