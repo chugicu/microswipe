@@ -193,20 +193,6 @@ def pulse(m,dur,vel=.5,coul=1400):
         if f*h>9000: break
         y+=np.sin(2*np.pi*f*h*t)*(1/h)*np.exp(-(f*h/coul)*(.35+t*5))
     y*=env(len(t),.004,.2)*np.exp(-t*3.2); return np.stack([y,y],1)*.3*vel
-def timbale(m,vel=.7,d=2.4):
-    rng=np.random.default_rng(int(m)); y=modal(hz(m),[(1,1,2.2),(1.5,.6,1.7),(1.98,.35,1.3),(2.44,.2,.9),(.62,.35,.25)],d); n=rng.normal(size=len(y))*np.exp(-T(d)*60)[:len(y)]; y+=pb(n,900)*.5
-    return np.stack([y,y],1)*.38*vel
-def gcaisse(vel=.7,f0=46,f1=105,d=.42):
-    t=T(d); f=f0+(f1-f0)*np.exp(-t*38); y=np.sin(2*np.pi*np.cumsum(f)/SR)*np.exp(-t*9)*env(len(t),.003,.08); return np.stack([y,y],1)*.62*vel
-def tom(m,vel=.7,d=.9):
-    t=T(d); f=hz(m)*(1+.25*np.exp(-t*30)); y=np.sin(2*np.pi*np.cumsum(f)/SR)*np.exp(-t*6)+.3*np.sin(2*np.pi*np.cumsum(f*1.55)/SR)*np.exp(-t*11)
-    y+=pb(np.random.default_rng(3).normal(size=len(t)),1800)*np.exp(-t*90)*.5; y*=env(len(t),.002,.1); return np.stack([y,y],1)*.42*vel
-def balai(vel=.6,d=.24,g=0):
-    rng=np.random.default_rng(100+g); t=T(d); n=rng.normal(size=(len(t),2)); y=pbande(n,900,6500,1); return y*(np.exp(-t*17)*np.minimum(1,t/.006))[:,None]*.17*vel
-def claire(vel=.6,g=0,d=.28):
-    rng=np.random.default_rng(200+g); t=T(d); n=pbande(rng.normal(size=(len(t),2)),700,8000,1)*np.exp(-t*20)[:,None]*.26; c=(np.sin(2*np.pi*186*t)+.6*np.sin(2*np.pi*331*t))*np.exp(-t*28)*.34; return (n+c[:,None])*env(len(t),.001,.05)[:,None]*vel
-def frise(vel=.5,d=.05,g=0,f=6500):
-    rng=np.random.default_rng(300+g); t=T(d+.03); y=ph(rng.normal(size=(len(t),2)),f,2)*np.exp(-t/d*3.2)[:,None]; return y*env(len(t),.001,.01)[:,None]*.13*vel
 def boisclic(m=84,vel=.5):
     y=modal(hz(m),[(1,1,.09),(2.7,.4,.05),(5.1,.15,.03)],.16,frappe=.0008); return np.stack([y,y],1)*.35*vel
 def cymbale(d=2.5,vel=.5,montee=False,g=0):
@@ -271,10 +257,5 @@ def presence(x,f=1100,dose=.5):
 def telephone(x): return ph(x.mean(1,keepdims=True).repeat(2,1),420,3)
 
 # --- deuxième version : les percussions calculées laissent la place à de vraies frappes
-def timbale(m,vel=.7,d=2.4):
-    a=coup('ltom_center',min(.95,vel),int(m*3),.58,3.)*1.0; b=coup('kick_snoff',min(.9,vel),1,.8,2.)*.8; o=np.zeros((max(len(a),len(b)),2)); o[:len(a)]+=a; o[:len(b)]+=b; return o*1.15
-def gcaisse(vel=.7,f0=46,f1=105,d=.42): return coup('kick_snon',min(.95,vel),int(f1),.92 if f1>120 else .85,1.6)*1.1
-def tom(m,vel=.7,d=.9): return coup('ltom_center' if m<48 else 'htom_center',vel,int(m),.9 if m<41 else 1.,2.)
-def claire(vel=.6,g=0,d=.28): return coup('snare_center',vel,g,1.,1.2)
 def cymbale(d=2.5,vel=.5,montee=False,g=0): return montee_cymbale(d,vel,g)*.8 if montee else coup('crash_crash',min(.9,vel),g,1.,max(2.5,d+.8))*.85
 def vibra(m,dur,vel=.7): return touche('rhodes',m,dur+.9,.25+.4*vel,rel=.8)*(vel*1.6)

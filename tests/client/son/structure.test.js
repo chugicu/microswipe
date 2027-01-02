@@ -28,7 +28,7 @@ test('13. catalogue et fichiers se répondent exactement ; poids tenu', () => {
     // Les couches d'une même section durent exactement autant.
     for (const [s, d] of Object.entries(sections)) assert.equal(d, sections[`fond-${s.slice(-1)}`], `${cle} ${s}`);
   }
-  assert.ok(total / 1e6 < 120);
+  assert.ok(total / 1e6 < 145);
 });
 
 test('14. structure : règles pures, réseau dans chargeur.js seulement, cache des sons à part, démarrage', () => {
@@ -43,7 +43,7 @@ test('14. structure : règles pures, réseau dans chargeur.js seulement, cache d
   const strategie = (chemin) => strategiePour({ methode: 'GET', url: portee + chemin, mode: 'cors' }, portee, FICHIERS_DE_LA_COQUILLE);
   assert.equal(strategie('sons/bruits/valider.mp3'), 'son');
   assert.equal(strategie('client/son/moteur.js'), 'coquille');
-  assert.deepEqual(cachesASupprimer(['microbio-coquille-v98', 'microbio-coquille-v99', 'microbio-sons-v3', 'microbio-sons-v2', 'carnet-rea-v12'], 99), ['microbio-coquille-v98', 'microbio-sons-v2']);
+  assert.deepEqual(cachesASupprimer(['microbio-coquille-v98', 'microbio-coquille-v99', 'microbio-sons-v4', 'microbio-sons-v3', 'carnet-rea-v12'], 99), ['microbio-coquille-v98', 'microbio-sons-v3']);
   assert.match(lire('client/demarrage.js'), /DEMARRAGES_DU_PREMIER_TEMPS\.forEach\(lancer\);\n\/\/ Lot 713[^\n]*\nlancer\(\(\) => demarrerSon\(\)\);/);
   assert.ok(existsSync(`${SONS}LICENCE.md`));
 });

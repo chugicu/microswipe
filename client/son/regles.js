@@ -27,11 +27,12 @@ export function ligneDeProfil(sorte, active) {
 
 // --- Morceaux ---
 
-const NOMBRE_DE_THEMES = 12;
+const NOMBRE_DE_THEMES = 20;
+const NOMBRE_DE_BOSS = 12; // les mondes suivants reprennent les thèmes de boss depuis le premier
 const deuxChiffres = (n) => String(n).padStart(2, '0');
 
-// Aucun monde n'est écrit en dur : les douze musiques se suivent selon la colonne Ordre, et recommencent au-delà.
-// Une colonne facultative `Musique` (1 à 12), absente aujourd'hui, permettra d'attacher un morceau à un monde qui change de place.
+// Aucun monde n'est écrit en dur : les vingt musiques se suivent selon la colonne Ordre, et recommencent au-delà.
+// Une colonne facultative `Musique` (1 à 20), absente aujourd'hui, permettra d'attacher un morceau à un monde qui change de place.
 function entierPositif(valeur) {
   const n = typeof valeur === 'string' && valeur.trim() === '' ? NaN : Number(valeur);
   return Number.isInteger(n) && n > 0 ? n : null;
@@ -43,8 +44,9 @@ export function numeroDuMonde({ ligne = null, rang = null } = {}) {
   return n === null ? null : ((n - 1) % NOMBRE_DE_THEMES) + 1;
 }
 export const themeDuMonde = (numero) => (numero === null ? 'accueil' : `monde-${deuxChiffres(numero)}`);
-export const themeDuBoss = (numero) => `boss-${deuxChiffres(numero ?? 1)}`;
-export const entreeDuBoss = (numero) => `boss-entree-${deuxChiffres(numero ?? 1)}`;
+const numeroDuBoss = (numero) => (((numero ?? 1) - 1) % NOMBRE_DE_BOSS) + 1;
+export const themeDuBoss = (numero) => `boss-${deuxChiffres(numeroDuBoss(numero))}`;
+export const entreeDuBoss = (numero) => `boss-entree-${deuxChiffres(numeroDuBoss(numero))}`;
 
 // Ce qu'on entend selon l'endroit : `chant` porte la mélodie et le rythme, absents pendant une question.
 export const MELANGES = Object.freeze({

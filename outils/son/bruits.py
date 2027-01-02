@@ -71,7 +71,7 @@ def serie(nom,n,*a,**k):
 # ================= INTERFACE
 serie('toucher',3,'interface',True,-27)(lambda i:Sc(.35,.5)(clic(1350+90*i,.7,i))(verre(2093*(1,1.122,.944)[i],.22,.25,i,.35),.004).fin(.1))
 son('retour','interface',True,-28)(lambda:Sc(.35,.5)(clic(820,.7,4))(verre(1568,.16,.25,2,.3),.012).fin(.1))
-son('onglet','interface',True,-28)(lambda:Sc(.45,.6)(frotte(.09,.5,2))(clic(1050,.5,6),.06).n('kalimba',72,.06,.15,.22).fin(.12))
+son('onglet','interface',True,-26)(lambda:Sc(.3,.45)(clic(1180,.8,6))(verre(2349,.12,.16,6,.3),.003).fin(.1))   # un clic sec : jamais d'air ni de frottement
 son('valider','interface',True,-23)(lambda:Sc(.8,.8)(sourd(.5,120,.12))(clic(1100,.7,8),.0).n('marimba',67,.02,.2,.5).n('kalimba',72,.085,.4,.5).fin(.25))
 son('choix-coche','interface',True,-26)(lambda:Sc(.4,.5)(bouchon(.45,520)).n('kalimba',74,.03,.15,.3).fin(.12))
 son('choix-decoche','interface',True,-28)(lambda:Sc(.35,.5)(bouchon(.35,360)).n('kalimba',67,.03,.12,.22).fin(.12))
@@ -135,22 +135,21 @@ son('erreur-reprise','jeu',True,-25)(lambda:Sc(1.,1.).n('harpe',62,0,.3,.35).n('
 # ================= PROGRESSION
 serie('etoile',3,'progression',True,-19)(lambda i:(lambda s:(s(verre(hz((84,86,91)[i])*2,.28,1.2,i)),s.n('glock',(84,86,91)[i],0,.8,.6).n('celesta',(84,86,91)[i],0,.9,.7),s.n('marimba',(60,62,67)[i],0,.3,.42),i==2 and s(bulles(8,.4,1500,3200,.16,9),.05))and s.fin(.6))(Sc(1.6,1.7)))
 def reussi(parfait):
-    """levée de caisse, motif de la question en rafale, puis deux accords syncopés et l'accord d'arrivée tenu"""
+    """motif de la question en rafale, puis deux accords syncopés et l'accord d'arrivée tenu"""
     s=Sc(5.6 if parfait else 4.4,2.,6500); p=.115
-    [s(claire(.22+.05*k,k),.0+.0575*k,rev=.12) for k in range(6)]
     motif(s,'steinway',[1,5,6,10],.0,p,.8,d=.3); motif(s,'steinway',[8,12,13,17],.0,p,.7,d=.3); motif(s,'violonsspic',[8,12,13,17],.0,p,.55,d=.2,pan=-.25); motif(s,'celesta',[8,12,13,17],.0,p,.6,d=.4,pan=.3)
     def plein(t,b,N,d,v,cuivre=True):
-        s.n('steinway',b,t,d,v).n('steinway',b-12,t,d,v*.9).n('cbpizz',b-12 if b>45 else b,t,.4,.7)(gcaisse(.75),t,rev=.06)(claire(.55,int(t*50)),t,rev=.15)
+        s.n('steinway',b,t,d,v).n('steinway',b-12,t,d,v*.9).n('cbpizz',b-12 if b>45 else b,t,.4,.7)
         for m in N: s.n('steinway',m,t,d,v*.85).n('violons' if d>.5 else 'violonsspic',m+12 if m<72 else m,t,d,v*.55,pan=-.3)
         if cuivre:
             for m in N[:3]: s.n('cor' if d>.5 else 'corst',m,t,d,v*.55,pan=.15)
     t=4*p+.0; plein(t,53,(65,69,72),.18,.7); t+=.27; plein(t,55,(67,71,74),.18,.75); T1=t+.4
-    plein(T1,48,(64,67,72,79),2.2 if parfait else 1.5,.72); s(cymbale(2.6 if parfait else 1.9,.6),T1)
+    plein(T1,48,(64,67,72,79),2.2 if parfait else 1.5,.72)
     motif(s,'celesta',[15,17,19,22],T1+.1,.1,.6,d=.9,pan=.25); [s.n('harpe',m,T1+.02+.028*k,.9,.42,pan=-.5+.11*k) for k,m in enumerate((55,60,64,67,72,76,79,84,88))]
     if parfait:
         for i,m in (('trompst',72),('trompst',76)): s.n(i,m,4*p,.16,.5).n(i,m+3 if i else m,4*p+.27,.16,.5)
         for i,m in (('tromb',48),('tromb',55),('cor',64),('celli',48),('altos',64),('violons',84)): s.n(i,m,T1,2.3,.42)
-        s(timbale(48,.7),T1)(montee_cymbale(.9,.4),0); motif(s,'glock',[15,19,20,24,23,22],T1+.35,.115,.42,d=.7,pan=-.2); motif(s,'celesta',[15,19,20,24,23,22],T1+.35,.115,.6,d=.7,pan=.2)
+        motif(s,'glock',[15,19,20,24,23,22],T1+.35,.115,.42,d=.7,pan=-.2); motif(s,'celesta',[15,19,20,24,23,22],T1+.35,.115,.6,d=.7,pan=.2)
     return s.fin(1.3)
 son('niveau-reussi','progression',True,-17)(lambda:reussi(0)); son('niveau-parfait','progression',True,-16)(lambda:reussi(1))
 def rate():
@@ -165,18 +164,18 @@ def monde_ouvert():
     t=2.0; motif(s,'cor',[1,5,6,10],t,.36,.5,d=.42); motif(s,'violons',[8,12,13,17],t,.36,.32,d=.45); s.n('cor',74,t+1.44,.5,.5).n('violons',86,t+1.44,.5,.32)
     T1=t+1.98
     for i,m in (('cb',36),('celli',48),('celli',55),('altos',64),('violons',72),('violons',79),('cor',60),('piano',48),('piano',60),('piano',67)): s.n(i,m,T1,1.9,.42)
-    s(cymbale(1.6,.6,True),T1-1.55)(cymbale(3,.7),T1)(timbale(48,.7),T1); [s.n('glock',m,T1+.08*k,.8,.4,pan=.5-.2*k) for k,m in enumerate((84,88,91,96,98))]; return s.fin(1.4)
+    [s.n('glock',m,T1+.08*k,.8,.4,pan=.5-.2*k) for k,m in enumerate((84,88,91,96,98))]; return s.fin(1.4)
 son('monde-ouvert','progression',False,-17.5)(monde_ouvert)
 def maitrise():
     s=Sc(6.,3.); [s.n('glock',m,.05+.07*k,.9,.38,pan=np.sin(k)*.6) for k,m in enumerate((79,84,86,91,96,98,103))]
     s(souffle(.9,800,6000,.25,8,.7)); t=.62; motif(s,'carillon',[8,12,13,17,16,15],t,.24,.5,d=1.1); motif(s,'harpe',[1,5,6,10,9,8],t,.24,.5,d=.9); T1=t+1.2
     for i,m in (('celli',36),('celli',48),('altos',55),('violons',64),('violons',72),('piano',48),('piano',67),('piano',76)): s.n(i,m,T1,1.8,.38)
-    s(cymbale(2.6,.5),T1)(verre(4186,.3,2,2,2),T1+.1); return s.fin(1.4)
+    s(verre(4186,.3,2,2,2),T1+.1); return s.fin(1.4)
 son('monde-maitrise','progression',False,-18)(maitrise)
 son('contamination','progression',False,-29)(lambda:Sc(1.5,1.2,2600)(papier(.9,.5,33,45,500,3000))(goutte(240,.4,.7,.4,5),.2)(goutte(190,.4,.75,.35,6),.55).n('celli',37,.1,.8,.2).fin(.5))
 son('decontamination','progression',True,-24)(lambda:Sc(1.5,1.3)(coule(.55,.35,4))(souffle(.5,700,3800,.35,9,.4),.1).n('kalimba',67,.42,.3,.4).n('kalimba',72,.52,.3,.4).n('glock',86,.62,.5,.35).fin(.5))
 def revelation():
-    s=Sc(4.4,2.8,4400); s(nappe(50,2.6,.5,500),0).n('violonstrem',62,.05,1.5,.2).n('violonstrem',69,.05,1.5,.18)(cymbale(1.5,.5,True),.15); t=1.65
+    s=Sc(4.4,2.8,4400); s(nappe(50,2.6,.5,500),0).n('violonstrem',62,.05,1.5,.2).n('violonstrem',69,.05,1.5,.18); t=1.65
     for i,m in (('piano',48),('piano',55),('vibra',76),('altos',64),('violons',71),('celli',48),('harpe',60)): s.n(i,m,t,1.6,.42)
     [s.n('harpe',m,t+.06*k,.9,.34,pan=-.4+.15*k) for k,m in enumerate((64,67,71,74,79,83))]; return s.fin(1.2)
 son('revelation','progression',False,-20)(revelation)
@@ -195,21 +194,20 @@ def rare():
     retourne(s,.8,.48,.8); t=1.24
     [s.n('harpe',m,1.0+.035*k,.6,.34,pan=-.5+.14*k) for k,m in enumerate((60,62,67,72,74,79,84))]
     for i,m,v in (('harpe',48,.6),('steinway',60,.5),('steinway',67,.45),('celesta',79,.7),('celesta',86,.6),('violons',74,.34),('violons',79,.3)): s.n(i,m,t,1.1,v)
-    [s.n('glock',m,t+.07+.06*k,.6,.34,pan=np.sin(k*2)*.7) for k,m in enumerate((86,91,84,96,98,91))]; motif(s,'celesta',[12,15,16,19],t+.3,.12,.6,d=.8); s(cymbale(1.8,.45),t)(souffle(.6,2500,8000,.16,5,.5),1.7); return s.fin(1.)
+    [s.n('glock',m,t+.07+.06*k,.6,.34,pan=np.sin(k*2)*.7) for k,m in enumerate((86,91,84,96,98,91))]; motif(s,'celesta',[12,15,16,19],t+.3,.12,.6,d=.8); s(souffle(.6,2500,8000,.16,5,.5),1.7); return s.fin(1.)
 son('carte-rare','cartes',True,-19.5)(rare)
 def legendaire():
     s=Sc(6.6,3.4,5600); s(souffle(.7,160,800,.45,6,.7)); s(nappe(36,2.1,.5,300,att=1.),0)(nappe(43,2.1,.4,400,att=1.2),.1)
     for k,t in enumerate((.6,1.1,1.66)):
-        s(timbale(36,.55+.18*k),t)(timbale(36,.3+.12*k),t+.13)(casse((3,6,1)[k],.10+.07*k,1.25,5200,.7),t+.03,pan=(-.3,.3,0)[k])(verre((2350,2790,3320)[k],.22,.7,k),t+.04)
+        s.n('steinway',36,t,.9,.5+.12*k).n('cbpizz',36,t,.5,.6+.1*k)(casse((3,6,1)[k],.10+.07*k,1.25,5200,.7),t+.03,pan=(-.3,.3,0)[k])(verre((2350,2790,3320)[k],.22,.7,k),t+.04)
     for m,v in ((60,.2),(67,.2),(74,.18),(79,.16)): s.n('violonstrem',m,.7,1.3,v*1.5)
-    s(cymbale(1.45,.8,True),.6)
     t=2.06; [s.n('harpe',m,t-.02+.03*k,.9,.4,pan=-.6+.11*k) for k,m in enumerate((48,55,60,62,67,72,74,79,84,86,91,96))]
-    s(gcaisse(.9),t)(timbale(48,.8),t)(cymbale(3.6,.9),t)
+    s.n('steinway',36,t,1.2,.75).n('steinway',48,t,1.2,.6)
     for i,m,v in (('cb',36,.5),('celli',48,.45),('celli',55,.4),('altos',62,.4),('violons',72,.4),('violons',79,.36),('cor',60,.5),('cor',67,.5),('tromb',48,.42),('piano',36,.5),('piano',48,.45)): s.n(i,m,t,.95,v)
     p=.245; motif(s,'cor',[5,8,12],t+.05,p,.5,d=.26); motif(s,'violons',[12,15,19],t+.05,p,.36,d=.26)
     T1=3.04
     for i,m,v in (('cb',36,.5),('celli',48,.45),('celli',55,.42),('altos',64,.4),('violons',76,.4),('violons',84,.36),('cor',64,.5),('cor',72,.5),('tromb',55,.42),('tromb',60,.42),('piano',36,.5),('piano',60,.4),('piano',67,.4),('carillon',84,.5)): s.n(i,m,T1,1.9,v)
-    s(timbale(36,.8),T1)(cymbale(3.4,.7),T1); [s.n('glock',m,T1+.05+.075*k,.8,.4,pan=np.sin(k*2.1)*.8) for k,m in enumerate((84,91,88,96,103,98,100,108))]; s(verre(4186,.3,2,3,2),3.3)(souffle(.9,3000,9000,.14,7,.5),3.3); return s.fin(1.5)
+    [s.n('glock',m,T1+.05+.075*k,.8,.4,pan=np.sin(k*2.1)*.8) for k,m in enumerate((84,91,88,96,103,98,100,108))]; s(verre(4186,.3,2,3,2),3.3)(souffle(.9,3000,9000,.14,7,.5),3.3); return s.fin(1.5)
 son('carte-legendaire','cartes',False,-16.5)(legendaire)
 def collection_ouvre():
     s=Sc(2.4,2.6,7000); [s.n('harpe',m,.03*k,.9,.4,pan=-.5+.12*k) for k,m in enumerate((55,60,62,67,72,74,79,84))]

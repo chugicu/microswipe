@@ -1,7 +1,7 @@
 """Rejoue l'enchaînement du jeu à partir des MP3 livrés : niveau d'ensemble, crêtes, raccords, départ des sections."""
 import subprocess,sys,json
 from studio import *
-import arrangements,boss2; from themes import TH; from boss import B
+import arrangements,mondes_suite,boss2; from themes import TH; from boss import B
 S='/home/claude/microswipe/sons/musique/'
 def dec(f): r=subprocess.run(['ffmpeg','-v','error','-i',f,'-f','f32le','-ac','2','-ar','44100','-'],capture_output=True).stdout; return np.frombuffer(r,'<f4').reshape(-1,2)
 def tension(x,t,l=.02):  # saut d'énergie large bande autour du raccord, comparé au reste du morceau

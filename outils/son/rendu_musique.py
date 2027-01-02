@@ -1,7 +1,7 @@
 import sys, json, os, time
 from multiprocessing import Pool
 from themes import TH
-import arrangements
+import arrangements, mondes_suite
 from ecriture import *
 FICHIERS=[('fond',s) for s in 'ABCDEF']+[('chant',s) for s in 'ABCDEF']+[('autre',s) for s in 'ABE']
 def fini(y,th,stem):

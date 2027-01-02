@@ -7,17 +7,20 @@ import * as R from '../../../client/son/regles.js';
 // Hasard reproductible (générateur congruentiel).
 const hasardDe = (graine) => { let x = graine; return () => { x = (x * 1103515245 + 12345) % 2147483648; return x / 2147483648; }; };
 
-test('1. numéro du monde : Musique, puis Ordre, puis rang ; recommence après douze', () => {
+test('1. numéro du monde : Musique, puis Ordre, puis rang ; recommence après vingt, les boss après douze', () => {
   assert.equal(R.numeroDuMonde({ ligne: { Ordre: '3' }, rang: 1 }), 3);
   assert.equal(R.numeroDuMonde({ ligne: { Ordre: '3', Musique: '7' }, rang: 1 }), 7);
   assert.equal(R.numeroDuMonde({ ligne: { Ordre: '3', Musique: '40' } }), 3);
   assert.equal(R.numeroDuMonde({ ligne: { Ordre: '' }, rang: 2 }), 2);
-  assert.equal(R.numeroDuMonde({ ligne: { Ordre: 13 } }), 1);
+  assert.equal(R.numeroDuMonde({ ligne: { Ordre: 13 } }), 13);
+  assert.equal(R.numeroDuMonde({ ligne: { Ordre: 21 } }), 1);
+  assert.equal(R.themeDuBoss(13), 'boss-01');
+  assert.equal(R.entreeDuBoss(20), 'boss-entree-08');
   assert.equal(R.numeroDuMonde({}), null);
   assert.equal(R.themeDuMonde(null), 'accueil');
   assert.equal(R.themeDuBoss(null), 'boss-01');
-  for (let n = 1; n <= 12; n += 1) for (const cle of [R.themeDuMonde(n), R.themeDuBoss(n)]) assert.ok(cle in THEMES, cle);
-  for (let n = 1; n <= 12; n += 1) assert.ok(R.entreeDuBoss(n) in BRUITS);
+  for (let n = 1; n <= 20; n += 1) for (const cle of [R.themeDuMonde(n), R.themeDuBoss(n)]) assert.ok(cle in THEMES, cle);
+  for (let n = 1; n <= 20; n += 1) assert.ok(R.entreeDuBoss(n) in BRUITS);
 });
 
 test('2. sections : A d\'abord, jamais une des deux dernières, la mélodie change au retour', () => {

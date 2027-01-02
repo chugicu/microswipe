@@ -4,7 +4,7 @@ Programmes qui ont composé et rendu `sons/` (lot 713). L'appli n'en a pas besoi
 
 | Fichier | Rôle |
 |---|---|
-| `themes.py`, `boss.py`, puis `arrangements.py`, `boss2.py` (deuxième version : refrains, ponts, batterie) | Les partitions : accords, mélodies en degrés de la gamme, accompagnements. **C'est là qu'on change une musique.** |
+| `themes.py`, `boss.py`, puis `arrangements.py`, `boss2.py` (deuxième version : refrains, ponts), `mondes_suite.py` (mondes 13 à 20) | Les partitions : accords, mélodies en degrés de la gamme, accompagnements. **C'est là qu'on change une musique.** |
 | `bruits.py`, `bruits_boss.py` | Les bruitages. |
 | `studio.py`, `ecriture.py` | Instruments, espace, mixage ; langage d'écriture. |
 | `rendu_musique.py`, `analyse.py`, `couture.py`, `export.py` | Rendu, mesures, contrôle des raccords, MP3 et `client/son/catalogue.js`. |

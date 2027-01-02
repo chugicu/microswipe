@@ -214,6 +214,6 @@ test('15. structure', async () => {
   const coquille = lire('client/coquille/sw/regles-sw.js');
   for (const f of DU_LOT) assert.ok(coquille.includes(`'${f}'`), `${f} absent de FICHIERS_DE_LA_COQUILLE`);
   const client = Number(/VERSION_CLIENT = (\d+)/.exec(lire('client/version.js'))[1]);
-  assert.equal(client, 101); // lot 713, son sans shaker
+  assert.equal(client, 102); // lot 713, son sans batterie
   assert.equal(Number(/VERSION_DE_LA_COQUILLE = (\d+)/.exec(lire('sw.js'))[1]), client);
 });

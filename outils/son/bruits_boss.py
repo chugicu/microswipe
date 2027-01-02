@@ -1,7 +1,7 @@
 """Bruitages des boss : entrées, coups, scènes de défaite, ambiances."""
 from bruits import *
 from boss import B as BOSS
-serie('boss-coup',3,'boss',True,-18)(lambda i:Sc(.9,.8)(sourd(.9,100+12*i,.2))(claire(.7,i),0,1,0,.12)(clic(900,.6,i))(verre(2093,.2,.4,i,.5),.01).n('timbale' ,48+(0,2,7)[i],0,.4,.4).n('marimba',(72,74,79)[i],.07,.2,.6).n('celesta',(79,84,91)[i],.14,.6,.7).fin(.35))
+serie('boss-coup',3,'boss',True,-18)(lambda i:Sc(.9,.8)(sourd(.9,100+12*i,.2))(clic(900,.6,i))(verre(2093,.2,.4,i,.5),.01).n('steinway',36+(0,2,7)[i],0,.4,.6).n('marimba',(72,74,79)[i],.07,.2,.6).n('celesta',(79,84,91)[i],.14,.6,.7).fin(.35))
 serie('boss-riposte',2,'boss',True,-17.5)(lambda i:Sc(1.2,.9)(souffle(.2,300,1400,.5,i,.7)).n('tubast',(43,41)[i],.17,.15,.55).n('bassonst',(55,53)[i],.17,.15,.5).n('tubast',(38,36)[i],.36,.3,.55).n('bassonst',(50,48)[i],.36,.3,.5).n('marimba',(67,65)[i],.17,.15,.75).n('marimba',(62,60)[i],.36,.3,.8).fin(.35))
 def rire(i):
     s=Sc(1.1,.8); N=((67,64,60,67,64),(62,67,62,67,58))[i]
@@ -11,19 +11,19 @@ serie('boss-rire',2,'boss',False,-22)(rire)
 son('boss-ombre','boss',False,-29)(lambda:(lambda n:Sc(8.2,3.2,1800)(nappe(36,5.4,.6,240,att=2.4,rel=2.),0)(nappe(37,3.,.16,240,att=1.6,rel=2.),2.2)(pb(bruit(6.5,5),300,1)*env(n,2.6,3.)[:,None]*.16).n('cb',29,1.2,3.6,.2,att=1.2,rel=1.5).fin(1.5))(int(6.5*SR)))
 son('boss-silhouette','boss',False,-27)(lambda:Sc(1.8,1.8,2400)(sourd(.6,60,.35))(goutte(160,.5,.7,.4,2,.02),.1).n('celli',36,.1,.9,.3).fin(.6))
 son('boss-gelule','boss',False,-23)(lambda:Sc(1.7,1.2)(souffle(1.25,240,2600,.7,8,.85))(glisse(300,880,1.2,.14,.02),.05)(cymbale(1.25,.4,True),0).fin(.3))
-son('boss-impact','boss',False,-17)(lambda:Sc(2.6,2.4)(gcaisse(1.,40,150,.7))(timbale(36,1.))(casse(6,.5,.85,6000,1.4),.01)(cymbale(2.4,.8))(sourd(1.,70,.4)).fin(.8))
+son('boss-impact','boss',False,-17)(lambda:Sc(2.6,2.4)(sourd(1.,55,.6)).n('steinway',29,0,1.6,.8)(casse(6,.5,.85,6000,1.4),.01)(cymbale(2.4,.8))(sourd(1.,70,.4)).fin(.8))
 son('boss-aspiration','boss',False,-23)(lambda:Sc(1.6,.9)(souffle(1.3,3200,260,.8,12,.8)[::1])(glisse(900,130,1.25,.22,.03))(bouchon(.9,260),1.3).fin(.2))
 son('boss-medaille','boss',False,-20)(lambda:Sc(2.8,2.2)(sourd(1.,85,.25))(metal(520,.7,1.4,2))(metal(1046,.5,1.6,4),.01).n('carillon',72,.02,1.2,.5).n('carillon',79,.02,1.2,.45).n('glock',91,.5,.8,.3).fin(.9))
 son('boss-accessoire','boss',False,-26)(lambda:Sc(1.1,.8)(sourd(.5,190,.1))(metal(1250,.3,.4,3))(sourd(.35,210,.08),.17)(metal(1250,.18,.3,3),.17)(sourd(.22,220,.07),.28)(metal(1250,.1,.3,3),.28).fin(.3))
-son('boss-perdu','boss',True,-18)(lambda:Sc(4.2,2.2,3000).n('bassonst',55,0,.25,.5).n('bassonst',53,.3,.25,.5).n('bassonst',51,.6,.25,.48).n('basson',50,.9,1.1,.45).n('celli',38,.9,1.3,.36).n('timbale',38,.9,.8,.4).n('piano',62,1.9,.4,.3).n('piano',67,2.2,1.,.34).fin(1.2))
+son('boss-perdu','boss',True,-18)(lambda:Sc(4.2,2.2,3000).n('bassonst',55,0,.25,.5).n('bassonst',53,.3,.25,.5).n('bassonst',51,.6,.25,.48).n('basson',50,.9,1.1,.45).n('celli',38,.9,1.3,.36).n('steinway',38,.9,1.2,.45).n('piano',62,1.9,.4,.3).n('piano',67,2.2,1.,.34).fin(1.2))
 def vaincu():
     s=Sc(7.6,2.8); t=.0
     for k,(d,x) in enumerate(((1,0),(5,.2),(6,.4),(10,.6))): 
-        m=60+[0,2,4,5,7,9,11][(d-1)%7]+12*((d-1)//7); s.n('trompst',m,x,.16,.55).n('corst',m-12,x,.18,.6).n('violonsspic',m+12 if m<75 else m,x,.15,.5)(claire(.5,k),x)
-    t=.85; s(claire(.6,9),t-.12)(claire(.5,8),t-.06)
+        m=60+[0,2,4,5,7,9,11][(d-1)%7]+12*((d-1)//7); s.n('trompst',m,x,.16,.55).n('corst',m-12,x,.18,.6).n('violonsspic',m+12 if m<75 else m,x,.15,.5)
+    t=.85
     def tutti(T1,ch,d,v):
         for i,m in (('cb',ch[0]-12),('celli',ch[0]),('tromb',ch[1]),('tromb',ch[2]),('cor',ch[2]),('cor',ch[3]),('violons',ch[3]+12),('violons',ch[4]+12),('piano',ch[0]),('piano',ch[3])): s.n(i,m,T1,d,v)
-        s(timbale(ch[0] if ch[0]>40 else ch[0]+12,.7),T1)(cymbale(2.2,.6),T1)
+        s(cymbale(2.2,.6),T1)
     tutti(t,(41,53,57,60,65),.5,.42); s.n('trompst',74,t,.4,.5); tutti(t+.6,(43,55,59,62,67),.5,.42); s.n('trompst',79,t+.6,.4,.5)
     T1=t+1.25; s(cymbale(1.2,.6,True),T1-1.2); tutti(T1,(36,55,60,64,67),2.4,.46); motif(s,'carillon',[8,12,13,17,16,15],T1+.25,.2,.45,d=.9); motif(s,'glock',[15,19,20,24,23,22],T1+.25,.2,.34,d=.6,pan=.3)
     [s.n('harpe',m,T1+.03*k,.9,.36,pan=-.6+.12*k) for k,m in enumerate((48,55,60,64,67,72,76,79,84,88))]; return s.fin(1.6)
@@ -35,11 +35,11 @@ def entree(i):
     th=BOSS[f'boss-{i:02d}']; c=[x for x in th['chant'] if x['c']=='chant'][0]; ins=c['inst']; o=c.get('oct_',0); ton=th['ton']; b=ton
     while b>47: b-=12
     minr=th['mode'] not in('maj','mix'); q=[0,7,8 if th['mode'] in('min','harm','phr') else 9,15 if minr else 16,14]
-    s=Sc(4.4,2.4,4400); s(cymbale(.9,.6,True),0); [s(timbale(b,.10+.022*k),.06*k) for k in range(14)]
+    s=Sc(4.4,2.4,4400); s(cymbale(.9,.6,True),0); [s.n('cellispic' if k%2 else 'cbpizz',b,.0+.115*k,.1,.3+.05*k) for k in range(8)]
     for k,x in enumerate(q): s.n(ins,ton+o+x,.92+.24*k,.2 if k<4 else 1.2,1.0).n('cellispic',b+12 if k%2 else b,.92+.24*k,.2,.5)
     t=.92+.96
     for ii,m in (('tromb',b+12),('tromb',b+19),('tubast',b),('cb',b)): s.n(ii,m,t,1.1,.45)
-    s(timbale(b,.45),t)(cymbale(2.,.6),t); return s.fin(1.)
+    s.n('steinway',b,t,1.2,.55)(cymbale(2.,.6),t); return s.fin(1.)
 for i in range(1,13): son(f'boss-entree-{i:02d}','boss',False,-19)((lambda i:lambda:entree(i))(i))
 # ---- douze scènes de défaite (le milieu seulement ; gélule, impact, aspiration, médaille et accessoire sont communs)
 def monte(y): return y*(env(len(y),.3,.4)*np.linspace(.4,1,len(y)))[:,None]
@@ -61,7 +61,7 @@ def d7():
     s=Sc(5.4,2.2); s(souffle(2.2,400,1500,.6,11,.4)); [s(papier(.09,.45,150+k,170),.25+.16*k,pan=np.sin(k*2)*.7).n('psalterion',(81,79,76,74,72,69,67,64)[k],.3+.2*k,.6,.3,pan=np.sin(k)*.5) for k in range(8)]; s(cristal(79,1.4,.4),2.1)(ph(bruit(1.2,9),4500,1)*env(int(1.2*SR),.4,.6)[:,None]*.03,2.1); [s(clic(300-20*k,.7,k,.6),3.2+(.0,.3,.5,.64,.74)[k]) for k in range(5)]; s(frotte(.7,.6,5,120,700),3.55)(sourd(1.,62,.4),4.25)(papier(.4,.5,170,60),4.27); return s.fin(.5)
 def d8():
     s=Sc(5.6,1.6); [s(metal(1000+130*k,.5,.4,k),.13*k,pan=(-1)**k*.5) for k in range(4)]; s(sourd(.7,110,.2),.52); t=T(1.6); s(st(np.tanh(np.sin(2*np.pi*np.cumsum(90*(4.5**(t/1.6)))/SR)*2)*env(len(t),.1,.05)*.12*(.6+.4*np.sin(2*np.pi*(6+10*t)*t))),.75)(ph(bruit(1.6,4),2500,1)*np.linspace(0,1,int(1.6*SR))[:,None]**2*.08,.75)(souffle(1.,300,4200,.8,17,.3),2.35)(glisse(320,2100,.8,.12,.01),2.4)
-    for k,(x,p) in enumerate(((3.35,0),(3.75,-.6),(4.1,.55),(4.3,-.1))): s(gcaisse(.7,50,140),x,pan=p)(cymbale(1.,.5,g=k),x,pan=p); [s(clic(R(k*9+j).uniform(2500,5200),.35,j,.05),x+.08+.05*j,pan=p) for j in range(8)]; s.n('glock',(91,96,98,103)[k],x+.03,.6,.35,pan=p)
+    for k,(x,p) in enumerate(((3.35,0),(3.75,-.6),(4.1,.55),(4.3,-.1))): s(sourd(.8,70,.35),x,pan=p)(cymbale(1.,.5,g=k),x,pan=p); [s(clic(R(k*9+j).uniform(2500,5200),.35,j,.05),x+.08+.05*j,pan=p) for j in range(8)]; s.n('glock',(91,96,98,103)[k],x+.03,.6,.35,pan=p)
     return s.fin(.6)
 def d9():
     s=Sc(5.2,1.); [s(clic(700+110*k,.7,k,.6),.16*k,pan=np.sin(k)*.6)(metal(1300+200*k,.2,.3,k),.16*k+.09,pan=np.sin(k)*.6) for k in range(7)]; r=R(8); [s(pb(st(np.sign(np.sin(2*np.pi*110*T(.05)))*expo(int(.05*SR),.02)*.18)+ph(bruit(.05,k),3000)*.08,7000,1),1.35+x,pan=r.uniform(-.5,.5)) for k,x in enumerate(np.sort(r.uniform(0,.8,9)))]; s(verre(3500,.5,.5,3,.5),2.3)(casse(3,.2,1.4,6500,.5),2.3); [s(sourd(.5,140-6*k,.15),2.75+.09*k,pan=np.sin(k*2)*.6)(metal(500+140*k,.28,.5,40+k),2.76+.09*k,pan=np.sin(k*2)*.6) for k in range(9)]; s(glisse(900,420,.35,.18,.02),3.9)(sourd(.35,170,.1),4.25); return s.fin(.35)
@@ -72,7 +72,7 @@ def d11():
     for k in range(6): s.n(('flutest','bassonst')[k%2],((79,55),(83,57),(86,59))[k//2][k%2],.17*k,.1,.6,pan=(-.5,.5)[k%2])
     t=T(1.1); s(st(np.sin(2*np.pi*np.cumsum(180*(2.6**(t/1.1))*(1+.02*np.sin(2*np.pi*17*t)))/SR)*env(len(t),.05,.02)*.22),1.15)(frotte(1.,.5,7,300,1200),1.2); s(clic(900,1.,2),2.26)(glisse(700,120,.14,.4),2.26)(sourd(1.,110,.2),2.42).n('xylo' if False else 'marimba',84,2.42,.1,.6)(verre(1800,.3,.5,3),2.43); s(bulles(60,1.6,400,2200,.32,180),2.9)(ph(bruit(1.6,6),4000,1)*env(int(1.6*SR),.3,.9)[:,None]*.03,2.9).n('flute',79,3.0,.5,.3,pan=-.3).n('basson',55,3.0,.5,.3,pan=.3).n('flute',72,3.6,.7,.24,pan=-.3).n('basson',48,3.6,.7,.24,pan=.3); return s.fin(.5)
 def d12():
-    s=Sc(5.4,1.7); s(clic(1300,1.,2))(sourd(.8,170,.1)); r=R(5); [s(clic(r.uniform(900,1600),.65*(1-k/16),k,.5),.07+.02*k*k**.45*1.1,pan=r.uniform(-.8,.8)) for k in range(12)]; [s(glisse(900-40*k,260,.22,.1),1.7+.13*k,pan=np.sin(k*2)*.6)(sourd(.55,150-5*k,.12),1.9+.13*k,pan=np.sin(k*2)*.6) for k in range(8)]; s(gcaisse(1.,45,160,.5),3.15)(cymbale(1.8,.6),3.15); [s(metal(r.uniform(1900,3600),.34*r.uniform(.5,1),.5,60+k),3.25+x,pan=r.uniform(-.8,.8)) for k,x in enumerate(np.sort(r.beta(1.3,2.4,26)*1.7))]; return s.fin(.6)
+    s=Sc(5.4,1.7); s(clic(1300,1.,2))(sourd(.8,170,.1)); r=R(5); [s(clic(r.uniform(900,1600),.65*(1-k/16),k,.5),.07+.02*k*k**.45*1.1,pan=r.uniform(-.8,.8)) for k in range(12)]; [s(glisse(900-40*k,260,.22,.1),1.7+.13*k,pan=np.sin(k*2)*.6)(sourd(.55,150-5*k,.12),1.9+.13*k,pan=np.sin(k*2)*.6) for k in range(8)]; s(sourd(1.,65,.4),3.15)(cymbale(1.8,.6),3.15); [s(metal(r.uniform(1900,3600),.34*r.uniform(.5,1),.5,60+k),3.25+x,pan=r.uniform(-.8,.8)) for k,x in enumerate(np.sort(r.beta(1.3,2.4,26)*1.7))]; return s.fin(.6)
 for i,f in enumerate((d1,d2,d3,d4,d5,d6,d7,d8,d9,d10,d11,d12)): son(f'boss-defaite-{i+1:02d}','boss',False,-20)(f)
 # ---- ambiances (respirations entre deux morceaux), bouclées par recouvrement
 def amb(nuit):
